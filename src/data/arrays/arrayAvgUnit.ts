@@ -1,0 +1,1418 @@
+import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
+import {
+  LOOP_BODY_PATH,
+  LOOP_COND_BACK_PATH,
+  LOOP_COND_ENTRY_PATH,
+  LOOP_END_PATH,
+  LOOP_EXIT_PATH,
+  LOOP_INPUT_PATH,
+  LOOP_PREP_PATH,
+  LOOP_START_PATH,
+  LOOP_STEP_PATH,
+  makeTraversalState,
+} from './arrayHelpers';
+
+function fmtAvg(val: number): string {
+  return Number.isInteger(val) ? String(val) : val.toFixed(2);
+}
+
+const AVG_EXAMPLES: CodeExample[] = [
+  {
+    id: 'avg-total',
+    title: 'Κλασικός μέσος όρος Α[1..ν]',
+    summary: 'Άθροιση όλων των στοιχείων και διαίρεση μ <- σ / ν μετά το τέλος του βρόχου.',
+    inputsSpec: [{ name: 'ν', min: 3, max: 5, step: 1 }],
+    presets: [
+      { label: 'ν = 5', values: { ν: 5 } },
+      { label: 'ν = 4', values: { ν: 4 } },
+      { label: 'ν = 3', values: { ν: 3 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Μέσος_Όρος_Απλός',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], ν, σ, i',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: μ',
+      'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ ν',
+      '  σ <- 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
+      '    σ <- σ + Α[i]',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  μ <- σ / ν',
+      '  ΓΡΑΨΕ μ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'ΔΙΑΒΑΣΕ ν',
+      prepBox: 'σ <- 0, i <- 1',
+      cond1: 'i <= ν',
+      bodyBox: 'σ <- σ + Α[i]',
+      stepBox: 'i <- i + 1',
+      out: 'μ <- σ/ν, ΓΡΑΨΕ μ',
+    },
+    buildSteps(values) {
+      const n = Math.max(3, Math.min(5, Math.trunc(values.ν ?? 5)));
+      const arr = [12, 16, 14, 18, 10].slice(0, n);
+      let sum = 0;
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { ν: '?', σ: '?', μ: '?', i: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: `ν = ${n}`,
+          path: LOOP_INPUT_PATH,
+          vars: { ν: n, σ: '?', μ: '?', i: '?' },
+          outputs: [],
+          explanation: `ΔΙΑΒΑΣΕ ν = ${n}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'σ <- 0, i <- 1',
+          path: LOOP_PREP_PATH,
+          vars: { ν: n, σ: 0, μ: '?', i: 1 },
+          outputs: [],
+          explanation: 'Μηδενισμός αθροιστή σ <- 0.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
+        },
+      ];
+
+      for (let i = 1; i <= n; i++) {
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= ${n}`,
+          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { ν: n, σ: sum, μ: '?', i: i },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        sum += arr[i - 1];
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: `σ <- ${sum}`,
+          path: LOOP_BODY_PATH,
+          vars: { ν: n, σ: sum, μ: '?', i: i },
+          outputs: [],
+          explanation: `σ <- σ + Α[${i}] (${arr[i - 1]}) = ${sum}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i + 1}`,
+          path: LOOP_STEP_PATH,
+          vars: { ν: n, σ: sum, μ: '?', i: i + 1 },
+          outputs: [],
+          explanation: `Αύξηση i σε ${i + 1}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx <= i ? 'sorted' : 'default') }),
+        });
+      }
+
+      const avg = fmtAvg(sum / n);
+      steps.push(
+        {
+          lineIndex: 7,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${n + 1} <= ${n}: ΨΕΥΔΗΣ`,
+          path: LOOP_COND_BACK_PATH,
+          vars: { ν: n, σ: sum, μ: '?', i: n + 1 },
+          outputs: [],
+          explanation: 'Τέλος άθροισης. Τώρα γίνεται η διαίρεση.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'sorted' }),
+        },
+        {
+          lineIndex: 11,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `μ = ${avg}`,
+          path: LOOP_EXIT_PATH,
+          vars: { ν: n, σ: sum, μ: avg },
+          outputs: [avg],
+          explanation: `μ <- ${sum} / ${n} = ${avg}. ΓΡΑΨΕ ${avg}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'found', statusText: `Μ.Ο. = ${avg}` }),
+        },
+        {
+          lineIndex: 12,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { σ: sum, μ: avg },
+          outputs: [avg],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'found' }),
+        }
+      );
+      return steps;
+    },
+  },
+  {
+    id: 'avg-filtered-safe',
+    title: 'Μ.Ο. υπό συνθήκη (πλ > 0)',
+    summary: 'Μέσος όρος βαθμών >= βάση με υποχρεωτικό έλεγχο πλ > 0 πριν τη διαίρεση!',
+    inputsSpec: [{ name: 'βάση', min: 10, max: 20, step: 2 }],
+    presets: [
+      { label: 'βάση = 10', values: { βάση: 10 } },
+      { label: 'βάση = 16', values: { βάση: 16 } },
+      { label: 'βάση = 20 (κανένας)', values: { βάση: 20 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Μέσος_Όρος_Επιτυχόντων',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Β[5], βάση, σ, πλ, i',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: μ',
+      'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ βάση',
+      '  σ <- 0',
+      '  πλ <- 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+      '    ΑΝ Β[i] >= βάση ΤΟΤΕ',
+      '      σ <- σ + Β[i]',
+      '      πλ <- πλ + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΑΝ πλ > 0 ΤΟΤΕ ΓΡΑΨΕ σ / πλ ΑΛΛΙΩΣ ΓΡΑΨΕ "Κανένας"',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'ΔΙΑΒΑΣΕ βάση',
+      prepBox: 'σ <- 0, πλ <- 0',
+      cond1: 'i <= 5',
+      bodyBox: 'ΑΝ Β[i]>=βάση: σ+, πλ+',
+      stepBox: 'i <- i + 1',
+      out: 'ΑΝ πλ>0: ΓΡΑΨΕ σ/πλ',
+    },
+    buildSteps(values) {
+      const base = Math.trunc(values.βάση ?? 10);
+      const arr = [8, 14, 18, 9, 16];
+      let sum = 0;
+      let cnt = 0;
+      const picked = new Set<number>();
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { βάση: '?', σ: '?', πλ: '?', i: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: arr }),
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: `βάση = ${base}`,
+          path: LOOP_INPUT_PATH,
+          vars: { βάση: base, σ: '?', πλ: '?', i: '?' },
+          outputs: [],
+          explanation: `ΔΙΑΒΑΣΕ βάση = ${base}.`,
+          arrayState: makeTraversalState({ arrayName: 'Β', values: arr }),
+        },
+        {
+          lineIndex: 7,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'σ <- 0, πλ <- 0',
+          path: LOOP_PREP_PATH,
+          vars: { βάση: base, σ: 0, πλ: 0, i: 1 },
+          outputs: [],
+          explanation: 'Μηδενισμός αθροιστή σ και μετρητή πλ.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: arr, activeIndex: 1 }),
+        },
+      ];
+
+      for (let i = 1; i <= 5; i++) {
+        const ok = arr[i - 1] >= base;
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= 5`,
+          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { βάση: base, σ: sum, πλ: cnt, i: i },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= 5 → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: arr,
+            statusFn: (idx) => (idx === i ? 'compare' : picked.has(idx) ? 'found' : idx < i ? 'discarded' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        if (ok) {
+          sum += arr[i - 1];
+          cnt += 1;
+          picked.add(i);
+        }
+        steps.push({
+          lineIndex: ok ? 10 : 9,
+          stateKind: ok ? 'true' : 'false',
+          activeNodeId: 'node-body',
+          condLabel: `Β[${i}]=${arr[i - 1]} >= ${base}: ${ok ? 'ΝΑΙ' : 'ΟΧΙ'}`,
+          path: LOOP_BODY_PATH,
+          vars: { βάση: base, σ: sum, πλ: cnt, i: i },
+          outputs: [],
+          explanation: ok
+            ? `${arr[i - 1]} >= ${base} → σ = ${sum}, πλ = ${cnt}.`
+            : `${arr[i - 1]} < ${base} → παράλειψη.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: arr,
+            statusFn: (idx) => (picked.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: ok ? 'emerald' : 'rose' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 13,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i + 1}`,
+          path: LOOP_STEP_PATH,
+          vars: { βάση: base, σ: sum, πλ: cnt, i: i + 1 },
+          outputs: [],
+          explanation: `i <- ${i + 1}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: arr,
+            statusFn: (idx) => (picked.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+          }),
+        });
+      }
+
+      const resultText = cnt > 0 ? fmtAvg(sum / cnt) : 'Κανένας';
+      steps.push(
+        {
+          lineIndex: 8,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
+          path: LOOP_COND_BACK_PATH,
+          vars: { βάση: base, σ: sum, πλ: cnt, i: 6 },
+          outputs: [],
+          explanation: 'Τέλος επανάληψης.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: arr, statusFn: (idx) => (picked.has(idx) ? 'found' : 'discarded') }),
+        },
+        {
+          lineIndex: 14,
+          stateKind: cnt > 0 ? 'true' : 'false',
+          activeNodeId: 'node-out',
+          condLabel: cnt > 0 ? `Μ.Ο. = ${resultText}` : 'πλ = 0 -> Αποφυγή /0',
+          path: LOOP_EXIT_PATH,
+          vars: { σ: sum, πλ: cnt, μ: cnt > 0 ? resultText : '-' },
+          outputs: [resultText],
+          explanation:
+            cnt > 0
+              ? `πλ = ${cnt} > 0 → σ / πλ = ${sum} / ${cnt} = ${resultText}.`
+              : 'πλ = 0: Αποτρέπεται διαίρεση με το μηδέν! Εμφανίζεται «Κανένας».',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: arr, statusFn: (idx) => (picked.has(idx) ? 'found' : 'discarded') }),
+        },
+        {
+          lineIndex: 15,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { σ: sum, πλ: cnt },
+          outputs: [resultText],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: arr, statusFn: (idx) => (picked.has(idx) ? 'found' : 'discarded') }),
+        }
+      );
+      return steps;
+    },
+  },
+  {
+    id: 'avg-even-values',
+    title: 'Μ.Ο. άρτιων στοιχείων',
+    summary: 'Μέσος όρος μόνο των άρτιων αριθμών (Α[i] MOD 2 = 0) στον πίνακα.',
+    inputsSpec: [{ name: 'Α1', min: 3, max: 14, step: 1 }],
+    presets: [
+      { label: 'Α1 = 8 (άρτιος)', values: { Α1: 8 } },
+      { label: 'Α1 = 5 (περιττός)', values: { Α1: 5 } },
+      { label: 'Α1 = 12 (άρτιος)', values: { Α1: 12 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Μέσος_Άρτιων',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], σ, πλ, i',
+      'ΑΡΧΗ',
+      '  ! Έστω Α = [Α1, 7, 10, 3, 6]',
+      '  σ <- 0',
+      '  πλ <- 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+      '    ΑΝ Α[i] MOD 2 = 0 ΤΟΤΕ σ<-σ+Α[i], πλ<-πλ+1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΑΝ πλ > 0 ΤΟΤΕ ΓΡΑΨΕ σ / πλ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'Έστω Α[1..5]',
+      prepBox: 'σ <- 0, πλ <- 0',
+      cond1: 'i <= 5',
+      bodyBox: 'Άρτιος; σ+, πλ+',
+      stepBox: 'i <- i + 1',
+      out: 'ΓΡΑΨΕ σ / πλ',
+    },
+    buildSteps(values) {
+      const a1 = Math.trunc(values.Α1 ?? 8);
+      const arr = [a1, 7, 10, 3, 6];
+      let sum = 0;
+      let cnt = 0;
+      const evenSet = new Set<number>();
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { 'Α[1]': a1, σ: '?', πλ: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: 'Δεδομένα',
+          path: LOOP_INPUT_PATH,
+          vars: { 'Α[1]': a1, σ: '?', πλ: '?' },
+          outputs: [],
+          explanation: `Δεδομένα Α = [${arr.join(', ')}].`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'σ <- 0, πλ <- 0',
+          path: LOOP_PREP_PATH,
+          vars: { σ: 0, πλ: 0, i: 1 },
+          outputs: [],
+          explanation: 'Μηδενισμός σ και πλ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
+        },
+      ];
+
+      for (let i = 1; i <= 5; i++) {
+        const ok = arr[i - 1] % 2 === 0;
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= 5`,
+          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { σ: sum, πλ: cnt, i: i, 'Α[i]': arr[i - 1] },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= 5 → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx === i ? 'compare' : evenSet.has(idx) ? 'found' : idx < i ? 'discarded' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        if (ok) {
+          sum += arr[i - 1];
+          cnt += 1;
+          evenSet.add(i);
+        }
+        steps.push({
+          lineIndex: 8,
+          stateKind: ok ? 'true' : 'false',
+          activeNodeId: 'node-body',
+          condLabel: `${arr[i - 1]} MOD 2 = ${arr[i - 1] % 2}`,
+          path: LOOP_BODY_PATH,
+          vars: { σ: sum, πλ: cnt, i: i },
+          outputs: [],
+          explanation: ok ? `${arr[i - 1]} άρτιος → σ=${sum}, πλ=${cnt}.` : `${arr[i - 1]} περιττός → αγνοείται.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (evenSet.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: ok ? 'emerald' : 'rose' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i + 1}`,
+          path: LOOP_STEP_PATH,
+          vars: { σ: sum, πλ: cnt, i: i + 1 },
+          outputs: [],
+          explanation: `i <- ${i + 1}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (evenSet.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default') }),
+        });
+      }
+
+      const avg = fmtAvg(sum / cnt);
+      steps.push(
+        {
+          lineIndex: 7,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
+          path: LOOP_COND_BACK_PATH,
+          vars: { σ: sum, πλ: cnt, i: 6 },
+          outputs: [],
+          explanation: 'Τέλος.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (evenSet.has(idx) ? 'found' : 'discarded') }),
+        },
+        {
+          lineIndex: 10,
+          stateKind: 'true',
+          activeNodeId: 'node-out',
+          condLabel: `Μ.Ο. = ${avg}`,
+          path: LOOP_EXIT_PATH,
+          vars: { σ: sum, πλ: cnt, μ: avg },
+          outputs: [avg],
+          explanation: `σ / πλ = ${sum} / ${cnt} = ${avg}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (evenSet.has(idx) ? 'found' : 'discarded') }),
+        },
+        {
+          lineIndex: 11,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { μ: avg },
+          outputs: [avg],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (evenSet.has(idx) ? 'found' : 'discarded') }),
+        }
+      );
+      return steps;
+    },
+  },
+  {
+    id: 'avg-above-count',
+    title: 'Πλήθος άνω του μέσου όρου',
+    summary: 'Κλασικό Πανελλαδικό μοτίβο 2 βρόχων: 1ος βρίσκει τον μ, 2ος μετρά Α[i] > μ.',
+    inputsSpec: [{ name: 'Α5', min: 10, max: 30, step: 5 }],
+    presets: [
+      { label: 'Α5 = 25', values: { Α5: 25 } },
+      { label: 'Α5 = 10', values: { Α5: 10 } },
+      { label: 'Α5 = 30', values: { Α5: 30 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Άνω_Του_Μέσου',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], πλ, i',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: μ',
+      'ΑΡΧΗ',
+      '  ! 1ος βρόχος -> μ, 2ος βρόχος -> πλ',
+      '  μ <- (10 + 14 + 16 + 12 + Α5) / 5',
+      '  πλ <- 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+      '    ΑΝ Α[i] > μ ΤΟΤΕ πλ <- πλ + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ πλ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'Έστω Α[1..5]',
+      prepBox: 'Υπολογισμός μ, πλ<-0',
+      cond1: 'i <= 5',
+      bodyBox: 'ΑΝ Α[i]>μ: πλ<-πλ+1',
+      stepBox: 'i <- i + 1',
+      out: 'ΓΡΑΨΕ πλ',
+    },
+    buildSteps(values) {
+      const a5 = Math.trunc(values.Α5 ?? 25);
+      const arr = [10, 14, 16, 12, a5];
+      const avgNum = arr.reduce((a, b) => a + b, 0) / 5;
+      const avgStr = fmtAvg(avgNum);
+      let cnt = 0;
+      const above = new Set<number>();
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { 'Α[5]': a5, μ: '?', πλ: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: 'Δεδομένα',
+          path: LOOP_INPUT_PATH,
+          vars: { 'Α[5]': a5, μ: '?', πλ: '?' },
+          outputs: [],
+          explanation: `Πίνακας Α = [${arr.join(', ')}].`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 7,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: `μ = ${avgStr}, πλ <- 0`,
+          path: LOOP_PREP_PATH,
+          vars: { μ: avgStr, πλ: 0, i: 1 },
+          outputs: [],
+          explanation: `1ος βρόχος έδωσε μ = ${avgStr}. Τώρα μετράμε πόσα Α[i] > ${avgStr}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1, statusText: `Μέσος όρος μ = ${avgStr}` }),
+        },
+      ];
+
+      for (let i = 1; i <= 5; i++) {
+        const ok = arr[i - 1] > avgNum;
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= 5`,
+          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { μ: avgStr, πλ: cnt, i: i, 'Α[i]': arr[i - 1] },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= 5 → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx === i ? 'compare' : above.has(idx) ? 'found' : idx < i ? 'discarded' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        if (ok) {
+          cnt += 1;
+          above.add(i);
+        }
+        steps.push({
+          lineIndex: 9,
+          stateKind: ok ? 'true' : 'false',
+          activeNodeId: 'node-body',
+          condLabel: `${arr[i - 1]} > ${avgStr}: ${ok ? 'ΝΑΙ' : 'ΟΧΙ'}`,
+          path: LOOP_BODY_PATH,
+          vars: { μ: avgStr, πλ: cnt, i: i },
+          outputs: [],
+          explanation: ok ? `${arr[i - 1]} > ${avgStr} → πλ = ${cnt}.` : `${arr[i - 1]} <= ${avgStr} → όχι.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (above.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: ok ? 'emerald' : 'rose' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 10,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i + 1}`,
+          path: LOOP_STEP_PATH,
+          vars: { μ: avgStr, πλ: cnt, i: i + 1 },
+          outputs: [],
+          explanation: `i <- ${i + 1}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (above.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default') }),
+        });
+      }
+
+      steps.push(
+        {
+          lineIndex: 8,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
+          path: LOOP_COND_BACK_PATH,
+          vars: { μ: avgStr, πλ: cnt, i: 6 },
+          outputs: [],
+          explanation: 'Τέλος.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (above.has(idx) ? 'found' : 'discarded') }),
+        },
+        {
+          lineIndex: 11,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `πλ = ${cnt}`,
+          path: LOOP_EXIT_PATH,
+          vars: { μ: avgStr, πλ: cnt },
+          outputs: [String(cnt)],
+          explanation: `ΓΡΑΨΕ πλ: ${cnt} στοιχεία είναι > ${avgStr}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (above.has(idx) ? 'found' : 'discarded') }),
+        },
+        {
+          lineIndex: 12,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { πλ: cnt },
+          outputs: [String(cnt)],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (above.has(idx) ? 'found' : 'discarded') }),
+        }
+      );
+      return steps;
+    },
+  },
+  {
+    id: 'avg-weighted',
+    title: 'Σταθμισμένος μέσος όρος',
+    summary: 'Μέσος όρος με παράλληλο πίνακα συντελεστών Σ[i]: (Β[i]*Σ[i]) / άθροισμα Σ[i].',
+    inputsSpec: [{ name: 'ν', min: 3, max: 4, step: 1 }],
+    presets: [
+      { label: 'ν = 4', values: { ν: 4 } },
+      { label: 'ν = 3', values: { ν: 3 } },
+      { label: 'ν = 4 (όλα)', values: { ν: 4 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Σταθμισμένος_ΜΟ',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Β[4], Σ[4], ν, άθρ, βάρ, i',
+      'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ ν',
+      '  άθρ <- 0',
+      '  βάρ <- 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
+      '    άθρ <- άθρ + Β[i] * Σ[i] ! βάρ<-βάρ+Σ[i]',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ άθρ / βάρ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'ΔΙΑΒΑΣΕ ν',
+      prepBox: 'άθρ<-0, βάρ<-0',
+      cond1: 'i <= ν',
+      bodyBox: 'άθρ+=Β[i]*Σ[i], βάρ+=Σ[i]',
+      stepBox: 'i <- i + 1',
+      out: 'ΓΡΑΨΕ άθρ / βάρ',
+    },
+    buildSteps(values) {
+      const n = Math.max(3, Math.min(4, Math.trunc(values.ν ?? 4)));
+      const grades = [15, 18, 12, 20].slice(0, n);
+      const weights = [2, 3, 1, 4].slice(0, n);
+      let sNum = 0;
+      let sW = 0;
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { ν: '?', άθρ: '?', βάρ: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, secondaryArrayName: 'Σ', secondaryValues: weights }),
+        },
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: `ν = ${n}`,
+          path: LOOP_INPUT_PATH,
+          vars: { ν: n, άθρ: '?', βάρ: '?' },
+          outputs: [],
+          explanation: `ΔΙΑΒΑΣΕ ν = ${n}.`,
+          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, secondaryArrayName: 'Σ', secondaryValues: weights }),
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'άθρ<-0, βάρ<-0',
+          path: LOOP_PREP_PATH,
+          vars: { ν: n, άθρ: 0, βάρ: 0, i: 1 },
+          outputs: [],
+          explanation: 'Μηδενισμός αριθμητή άθρ και παρονομαστή βάρ.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, activeIndex: 1, secondaryArrayName: 'Σ', secondaryValues: weights }),
+        },
+      ];
+
+      for (let i = 1; i <= n; i++) {
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= ${n}`,
+          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { άθρ: sNum, βάρ: sW, i: i },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: grades,
+            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+            secondaryArrayName: 'Σ',
+            secondaryValues: weights,
+            secondaryStatusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+          }),
+        });
+        sNum += grades[i - 1] * weights[i - 1];
+        sW += weights[i - 1];
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: `άθρ=${sNum}, βάρ=${sW}`,
+          path: LOOP_BODY_PATH,
+          vars: { άθρ: sNum, βάρ: sW, i: i },
+          outputs: [],
+          explanation: `+ ${grades[i - 1]}*${weights[i - 1]} → άθρ = ${sNum}, βάρ = ${sW}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: grades,
+            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+            secondaryArrayName: 'Σ',
+            secondaryValues: weights,
+            secondaryStatusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+          }),
+        });
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i + 1}`,
+          path: LOOP_STEP_PATH,
+          vars: { άθρ: sNum, βάρ: sW, i: i + 1 },
+          outputs: [],
+          explanation: `i <- ${i + 1}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: grades,
+            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            secondaryArrayName: 'Σ',
+            secondaryValues: weights,
+            secondaryStatusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+          }),
+        });
+      }
+
+      const res = fmtAvg(sNum / sW);
+      steps.push(
+        {
+          lineIndex: 7,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${n + 1} <= ${n}: ΨΕΥΔΗΣ`,
+          path: LOOP_COND_BACK_PATH,
+          vars: { άθρ: sNum, βάρ: sW, i: n + 1 },
+          outputs: [],
+          explanation: 'Τέλος.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, statusFn: () => 'sorted', secondaryArrayName: 'Σ', secondaryValues: weights, secondaryStatusFn: () => 'sorted' }),
+        },
+        {
+          lineIndex: 10,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `Μ.Ο. = ${res}`,
+          path: LOOP_EXIT_PATH,
+          vars: { άθρ: sNum, βάρ: sW, ΜΟ: res },
+          outputs: [res],
+          explanation: `ΓΡΑΨΕ ${sNum} / ${sW} = ${res}.`,
+          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, statusFn: () => 'found', secondaryArrayName: 'Σ', secondaryValues: weights, secondaryStatusFn: () => 'found' }),
+        },
+        {
+          lineIndex: 11,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { ΜΟ: res },
+          outputs: [res],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, statusFn: () => 'found', secondaryArrayName: 'Σ', secondaryValues: weights, secondaryStatusFn: () => 'found' }),
+        }
+      );
+      return steps;
+    },
+  },
+  {
+    id: 'avg-trimmed-max',
+    title: 'Μ.Ο. χωρίς το μέγιστο',
+    summary: 'Εύρεση αθροίσματος σ και μέγιστου μεγ στον ίδιο βρόχο, και Μ.Ο. <- (σ - μεγ) / 4.',
+    inputsSpec: [{ name: 'Α3', min: 15, max: 50, step: 5 }],
+    presets: [
+      { label: 'Α3 = 40', values: { Α3: 40 } },
+      { label: 'Α3 = 20', values: { Α3: 20 } },
+      { label: 'Α3 = 50', values: { Α3: 50 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ ΜΟ_Χωρίς_Μέγιστο',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], σ, μεγ, i',
+      'ΑΡΧΗ',
+      '  ! Έστω Α = [10, 15, Α3, 25, 20]',
+      '  σ <- Α[1]',
+      '  μεγ <- Α[1]',
+      '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
+      '    σ <- σ + Α[i]  ! και ΑΝ Α[i]>μεγ -> μεγ<-Α[i]',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ (σ - μεγ) / 4',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'Έστω Α[1..5]',
+      prepBox: 'σ<-Α[1], μεγ<-Α[1]',
+      cond1: 'i <= 5',
+      bodyBox: 'σ+=Α[i], ενημέρωση μεγ',
+      stepBox: 'i <- i + 1',
+      out: 'ΓΡΑΨΕ (σ - μεγ) / 4',
+    },
+    buildSteps(values) {
+      const a3 = Math.trunc(values.Α3 ?? 40);
+      const arr = [10, 15, a3, 25, 20];
+      let sum = arr[0];
+      let maxVal = arr[0];
+      let maxIdx = 1;
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { 'Α[3]': a3, σ: '?', μεγ: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: 'Δεδομένα',
+          path: LOOP_INPUT_PATH,
+          vars: { 'Α[3]': a3, σ: '?', μεγ: '?' },
+          outputs: [],
+          explanation: `Α = [${arr.join(', ')}].`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: `σ<-${sum}, μεγ<-${maxVal}`,
+          path: LOOP_PREP_PATH,
+          vars: { σ: sum, μεγ: maxVal, i: 2 },
+          outputs: [],
+          explanation: `Αρχικοποίηση με το 1ο στοιχείο: σ = ${sum}, μεγ = ${maxVal}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
+        },
+      ];
+
+      for (let i = 2; i <= 5; i++) {
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= 5`,
+          path: i === 2 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { σ: sum, μεγ: maxVal, i: i, 'Α[i]': arr[i - 1] },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= 5 → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx === i ? 'compare' : idx === maxIdx ? 'found' : 'default'),
+            pointers: [
+              { label: 'i', index: i, tone: 'sky' },
+              { label: 'max', index: maxIdx, tone: 'emerald' },
+            ],
+          }),
+        });
+        sum += arr[i - 1];
+        if (arr[i - 1] > maxVal) {
+          maxVal = arr[i - 1];
+          maxIdx = i;
+        }
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: `σ=${sum}, μεγ=${maxVal}`,
+          path: LOOP_BODY_PATH,
+          vars: { σ: sum, μεγ: maxVal, i: i },
+          outputs: [],
+          explanation: `σ <- ${sum}, μεγ = ${maxVal}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx === maxIdx ? 'found' : idx <= i ? 'sorted' : 'default'),
+            pointers: [{ label: 'max', index: maxIdx, tone: 'emerald' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i + 1}`,
+          path: LOOP_STEP_PATH,
+          vars: { σ: sum, μεγ: maxVal, i: i + 1 },
+          outputs: [],
+          explanation: `i <- ${i + 1}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'found' : idx <= i ? 'sorted' : 'default') }),
+        });
+      }
+
+      const trimmed = fmtAvg((sum - maxVal) / 4);
+      steps.push(
+        {
+          lineIndex: 7,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
+          path: LOOP_COND_BACK_PATH,
+          vars: { σ: sum, μεγ: maxVal, i: 6 },
+          outputs: [],
+          explanation: 'Τέλος βρόχου.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'discarded' : 'sorted') }),
+        },
+        {
+          lineIndex: 10,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `(${sum}-${maxVal})/4 = ${trimmed}`,
+          path: LOOP_EXIT_PATH,
+          vars: { σ: sum, μεγ: maxVal, ΜΟ: trimmed },
+          outputs: [trimmed],
+          explanation: `Αφαιρούμε το μέγιστο ${maxVal}: (${sum} - ${maxVal}) / 4 = ${trimmed}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'discarded' : 'found') }),
+        },
+        {
+          lineIndex: 11,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { ΜΟ: trimmed },
+          outputs: [trimmed],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'discarded' : 'found') }),
+        }
+      );
+      return steps;
+    },
+  },
+  {
+    id: 'avg-deviations',
+    title: 'Αποκλίσεις από μέσο όρο',
+    summary: 'Αποθήκευση στον πίνακα Δ[i] <- Α[i] - μ της απόκλισης κάθε τιμής από τον Μ.Ο.',
+    inputsSpec: [{ name: 'Α1', min: 4, max: 16, step: 4 }],
+    presets: [
+      { label: 'Α1 = 8', values: { Α1: 8 } },
+      { label: 'Α1 = 4', values: { Α1: 4 } },
+      { label: 'Α1 = 16', values: { Α1: 16 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Αποκλίσεις_Πίνακα',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: Α[4], Δ[4], μ',
+      '  ΑΚΕΡΑΙΕΣ: i',
+      'ΑΡΧΗ',
+      '  ! Έστω Α = [Α1, 10, 12, 14] και μ γνωστό',
+      '  μ <- (Α1 + 10 + 12 + 14) / 4',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
+      '    Δ[i] <- Α[i] - μ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ Δ[4]',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'Έστω Α[1..4]',
+      prepBox: 'Υπολογισμός μ, i<-1',
+      cond1: 'i <= 4',
+      bodyBox: 'Δ[i] <- Α[i] - μ',
+      stepBox: 'i <- i + 1',
+      out: 'ΓΡΑΨΕ Δ[4]',
+    },
+    buildSteps(values) {
+      const a1 = Math.trunc(values.Α1 ?? 8);
+      const arr = [a1, 10, 12, 14];
+      const avgNum = arr.reduce((a, b) => a + b, 0) / 4;
+      const avgStr = fmtAvg(avgNum);
+      const dev: Array<number | string> = ['?', '?', '?', '?'];
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { 'Α[1]': a1, μ: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, secondaryArrayName: 'Δ', secondaryValues: [...dev] }),
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: 'Δεδομένα',
+          path: LOOP_INPUT_PATH,
+          vars: { 'Α[1]': a1, μ: '?' },
+          outputs: [],
+          explanation: `Α = [${arr.join(', ')}].`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, secondaryArrayName: 'Δ', secondaryValues: [...dev] }),
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: `μ = ${avgStr}`,
+          path: LOOP_PREP_PATH,
+          vars: { μ: avgStr, i: 1 },
+          outputs: [],
+          explanation: `Υπολογίστηκε μ = ${avgStr}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1, secondaryArrayName: 'Δ', secondaryValues: [...dev] }),
+        },
+      ];
+
+      for (let i = 1; i <= 4; i++) {
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= 4`,
+          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { μ: avgStr, i: i, 'Α[i]': arr[i - 1] },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= 4 → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            activeIndex: i,
+            secondaryArrayName: 'Δ',
+            secondaryValues: [...dev],
+            secondaryStatusFn: (idx) => (idx < i ? 'sorted' : 'default'),
+          }),
+        });
+        dev[i - 1] = fmtAvg(arr[i - 1] - avgNum);
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: `Δ[${i}] <- ${dev[i - 1]}`,
+          path: LOOP_BODY_PATH,
+          vars: { μ: avgStr, i: i, 'Δ[i]': dev[i - 1] },
+          outputs: [],
+          explanation: `Δ[${i}] <- ${arr[i - 1]} - ${avgStr} = ${dev[i - 1]}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            activeIndex: i,
+            secondaryArrayName: 'Δ',
+            secondaryValues: [...dev],
+            secondaryStatusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
+          }),
+        });
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i + 1}`,
+          path: LOOP_STEP_PATH,
+          vars: { μ: avgStr, i: i + 1 },
+          outputs: [],
+          explanation: `i <- ${i + 1}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, secondaryArrayName: 'Δ', secondaryValues: [...dev], secondaryStatusFn: (idx) => (idx <= i ? 'sorted' : 'default') }),
+        });
+      }
+
+      const outStr = String(dev[3]);
+      steps.push(
+        {
+          lineIndex: 7,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'i = 5 <= 4: ΨΕΥΔΗΣ',
+          path: LOOP_COND_BACK_PATH,
+          vars: { μ: avgStr, i: 5 },
+          outputs: [],
+          explanation: 'Τέλος.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, secondaryArrayName: 'Δ', secondaryValues: [...dev], secondaryStatusFn: () => 'sorted' }),
+        },
+        {
+          lineIndex: 10,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `Δ[4] = ${outStr}`,
+          path: LOOP_EXIT_PATH,
+          vars: { 'Δ[4]': outStr },
+          outputs: [outStr],
+          explanation: `ΓΡΑΨΕ Δ[4]: ${outStr}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, secondaryArrayName: 'Δ', secondaryValues: [...dev], secondaryStatusFn: () => 'sorted' }),
+        },
+        {
+          lineIndex: 11,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { 'Δ[4]': outStr },
+          outputs: [outStr],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, secondaryArrayName: 'Δ', secondaryValues: [...dev], secondaryStatusFn: () => 'sorted' }),
+        }
+      );
+      return steps;
+    },
+  },
+  {
+    id: 'avg-while-sentinel',
+    title: 'Μ.Ο. με φρουρό (-1)',
+    summary: 'Μέσος όρος μερικώς συμπληρωμένου πίνακα με ΟΣΟ Α[i] <> -1.',
+    inputsSpec: [{ name: 'Α4', min: -1, max: 20, step: 1 }],
+    presets: [
+      { label: 'Α4 = -1 (στοπ στο 3)', values: { Α4: -1 } },
+      { label: 'Α4 = 17 (στοπ στο 4)', values: { Α4: 17 } },
+      { label: 'Α4 = 10 (στοπ στο 4)', values: { Α4: 10 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ ΜΟ_Με_Φρουρό',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], σ, i',
+      'ΑΡΧΗ',
+      '  ! Έστω Α = [12, 16, 14, Α4, -1]',
+      '  σ <- 0',
+      '  i <- 1',
+      '  ΟΣΟ i <= 5 ΚΑΙ Α[i] <> -1 ΕΠΑΝΑΛΑΒΕ',
+      '    σ <- σ + Α[i]',
+      '    i <- i + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΑΝ i > 1 ΤΟΤΕ ΓΡΑΨΕ σ / (i - 1)',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'while-loop',
+      input: 'Έστω Α[1..5]',
+      prepBox: 'σ <- 0, i <- 1',
+      cond1: 'i<=5 ΚΑΙ Α[i]<>-1',
+      bodyBox: 'σ <- σ + Α[i]',
+      stepBox: 'i <- i + 1',
+      out: 'ΓΡΑΨΕ σ / (i - 1)',
+    },
+    buildSteps(values) {
+      const a4 = Math.trunc(values.Α4 ?? -1);
+      const arr = [12, 16, 14, a4, -1];
+      let sum = 0;
+      let i = 1;
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: LOOP_START_PATH,
+          vars: { 'Α[4]': a4, σ: '?', i: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: 'Δεδομένα',
+          path: LOOP_INPUT_PATH,
+          vars: { 'Α[4]': a4, σ: '?', i: '?' },
+          outputs: [],
+          explanation: `Α = [${arr.join(', ')}].`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'σ <- 0, i <- 1',
+          path: LOOP_PREP_PATH,
+          vars: { σ: 0, i: 1 },
+          outputs: [],
+          explanation: 'σ <- 0, i <- 1.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
+        },
+      ];
+
+      while (i <= 5 && arr[i - 1] !== -1) {
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `Α[${i}]=${arr[i - 1]} <> -1`,
+          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          vars: { σ: sum, i: i, 'Α[i]': arr[i - 1] },
+          outputs: [],
+          explanation: `Α[${i}] = ${arr[i - 1]} <> -1 → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        sum += arr[i - 1];
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: `σ <- ${sum}`,
+          path: LOOP_BODY_PATH,
+          vars: { σ: sum, i: i },
+          outputs: [],
+          explanation: `σ <- ${sum}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+          }),
+        });
+        i += 1;
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i <- ${i}`,
+          path: LOOP_STEP_PATH,
+          vars: { σ: sum, i: i },
+          outputs: [],
+          explanation: `i <- ${i}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'default') }),
+        });
+      }
+
+      const avg = fmtAvg(sum / (i - 1));
+      steps.push(
+        {
+          lineIndex: 7,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: `Α[${i}] = -1: ΨΕΥΔΗΣ`,
+          path: LOOP_COND_BACK_PATH,
+          vars: { σ: sum, i: i },
+          outputs: [],
+          explanation: `Βρέθηκε ο φρουρός -1 στη θέση ${i}. Πλήθος έγκυρων στοιχείων: i - 1 = ${i - 1}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'discarded') }),
+        },
+        {
+          lineIndex: 11,
+          stateKind: 'true',
+          activeNodeId: 'node-out',
+          condLabel: `Μ.Ο. = ${avg}`,
+          path: LOOP_EXIT_PATH,
+          vars: { σ: sum, 'i-1': i - 1, ΜΟ: avg },
+          outputs: [avg],
+          explanation: `ΓΡΑΨΕ ${sum} / ${i - 1} = ${avg}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'found' : 'discarded') }),
+        },
+        {
+          lineIndex: 12,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: LOOP_END_PATH,
+          vars: { ΜΟ: avg },
+          outputs: [avg],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'found' : 'discarded') }),
+        }
+      );
+      return steps;
+    },
+  },
+];
+
+export const ARRAY_AVG_UNIT: UnitContent = {
+  id: 'array-avg',
+  shortTitle: 'Μέσος όρος',
+  title: 'Μέσος Όρος Τιμών Πίνακα',
+  subtitle:
+    'Υπολογισμός απλού, υπό συνθήκη (με προστασία πλ > 0), σταθμισμένου και αποκεκομμένου μέσου όρου, καθώς και πλήθους στοιχείων άνω του μέσου όρου.',
+  syntaxTitle: '1. Πρότυπος Αλγόριθμος Μέσου Όρου Υπό Συνθήκη',
+  syntaxCode: `σ <- 0
+πλ <- 0
+ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν
+  ΑΝ Α[i] > 0 ΤΟΤΕ
+    σ <- σ + Α[i]
+    πλ <- πλ + 1
+  ΤΕΛΟΣ_ΑΝ
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΑΝ πλ > 0 ΤΟΤΕ ΓΡΑΨΕ σ / πλ ΑΛΛΙΩΣ ΓΡΑΨΕ 'Κανένα στοιχείο'`,
+  syntaxDescription:
+    'Ο μέσος όρος υπολογίζεται ΠΑΝΤΑ μετά την ολοκλήρωση της άθροισης. Όταν αθροίζουμε υπό συνθήκη, είναι υποχρεωτικό να ελέγχουμε «ΑΝ πλ > 0» πριν τη διαίρεση σ / πλ.',
+  secondaryTheory: {
+    title: '2. Βασικοί Τύποι Μέσου Όρου',
+    headers: ['Τύπος Μέσου Όρου', 'Μαθηματική Έκφραση', 'Προσοχή στην εξέταση'],
+    rows: [
+      { cells: ['Συνολικός', 'μ <- σ / Ν', 'Τύπος μεταβλητής μ: ΠΡΑΓΜΑΤΙΚΕΣ'], monoColumns: [1] },
+      { cells: ['Υπό συνθήκη', 'ΑΝ πλ > 0 ΤΟΤΕ μ <- σ / πλ', 'Πάντα έλεγχος διαίρεσης με το 0'], monoColumns: [1] },
+      { cells: ['Σταθμισμένος', 'Σ(Β[i]*Σ[i]) / Σ(Σ[i])', 'Διαίρεση με το άθροισμα βαρών, όχι Ν'], monoColumns: [1] },
+      { cells: ['Άνω του Μ.Ο.', '1ος βρόχος: μ, 2ος: ΑΝ Α[i]>μ', 'Δεν γίνεται σε ένα πέρασμα!'], monoColumns: [1] },
+    ],
+  },
+  examples: AVG_EXAMPLES,
+  traps: [
+    {
+      title: 'Παγίδα 1: Διαίρεση με το μηδέν (πλ = 0)',
+      description: 'Αν κανένα στοιχείο δεν ικανοποιεί τη συνθήκη, τότε πλ = 0 και η πράξη σ / πλ προκαλεί σφάλμα εκτέλεσης.',
+      badCode: `μ <- σ / πλ\nΓΡΑΨΕ μ`,
+      goodCode: `ΑΝ πλ > 0 ΤΟΤΕ\n  μ <- σ / πλ\n  ΓΡΑΨΕ μ\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ 'Δεν υπάρχουν στοιχεία'\nΤΕΛΟΣ_ΑΝ`,
+    },
+    {
+      title: 'Παγίδα 2: Διαίρεση με Ν αντί για πλ στον επιλεκτικό Μ.Ο.',
+      description: 'Όταν υπολογίζουμε μέσο όρο μόνο για όσα στοιχεία ικανοποιούν συνθήκη (π.χ. Α[i] >= 10), διαιρούμε με πλ και ΟΧΙ με το Ν!',
+      badCode: `ΑΝ Α[i] >= 10 ΤΟΤΕ σ <- σ + Α[i]\n...\nμ <- σ / Ν  ! Λάθος παρονομαστής`,
+      goodCode: `ΑΝ Α[i] >= 10 ΤΟΤΕ σ <- σ + Α[i], πλ <- πλ + 1\n...\nΑΝ πλ > 0 ΤΟΤΕ μ <- σ / πλ`,
+    },
+    {
+      title: 'Παγίδα 3: Υπολογισμός Μ.Ο. ΜΕΣΑ στον βρόχο',
+      description: 'Η διαίρεση σ / ν εκτελείται μία φορά ΜΕΤΑ το ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ, όχι σε κάθε επανάληψη.',
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  σ <- σ + Α[i]\n  μ <- σ / Ν\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  σ <- σ + Α[i]\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nμ <- σ / Ν`,
+    },
+    {
+      title: 'Παγίδα 4: Δήλωση της μεταβλητής μ ως ΑΚΕΡΑΙΕΣ',
+      description: 'Το πηλίκο «/» στη ΓΛΩΣΣΑ επιστρέφει ΠΡΑΓΜΑΤΙΚΟ αποτέλεσμα. Αν η μ δηλωθεί ΑΚΕΡΑΙΕΣ έχουμε ασυμβατότητα τύπων.',
+      badCode: `ΑΚΕΡΑΙΕΣ: σ, Ν, μ\nμ <- σ / Ν`,
+      goodCode: `ΑΚΕΡΑΙΕΣ: σ, Ν\nΠΡΑΓΜΑΤΙΚΕΣ: μ\nμ <- σ / Ν`,
+    },
+  ],
+};

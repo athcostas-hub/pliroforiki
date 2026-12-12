@@ -1,0 +1,6 @@
+{
+  "name": "ΑΕΠΠ Γ' Λυκείου — Στάθης Κωνσταντίνος",
+  "description": "Διαδραστικό εκπαιδευτικό περιβάλλον Πληροφορικής Γ' Λυκείου (ΓΛΩΣΣΑ, Διαγράμματα Ροής, Προσομοιωτής & Τεστ Πανελλαδικών).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

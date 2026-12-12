@@ -1,0 +1,3567 @@
+<!DOCTYPE html>
+<html lang="el" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Πληροφορική Γ' Λυκείου - ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ</title>
+  <style>
+    /* =====================================================================
+       1. ΜΙΝΙΜΑΛΙΣΤΙΚΗ ΧΡΩΜΑΤΙΚΗ ΠΑΛΕΤΑ (DEFAULT DARK MODE & LIGHT MODE)
+       ===================================================================== */
+    :root, [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242d;
+      --border: #2a303c;
+      --text: #e6e8ec;
+      --text-muted: #9aa2b1;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-text: #0b111e;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #dcdfe6;
+      --text: #1c2026;
+      --text-muted: #5c6473;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --accent-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 0 12px 24px 12px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 0 20px 28px 20px;
+      }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* =====================================================================
+       2. ΣΤΑΘΕΡΗ ΕΠΑΝΩ ΜΠΑΡΑ 2 ΓΡΑΜΜΩΝ (position: sticky; top: 0; z-index: 50)
+       ===================================================================== */
+    .sticky-topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--bg);
+      padding-top: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Γραμμή 1: Ετικέτα αριστερά, τίτλος στο κέντρο, κουμπί θέματος δεξιά */
+    .top-header-row {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .author-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    h1 {
+      font-size: clamp(1.05rem, 1.9vw, 1.35rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    .theme-btn {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Γραμμή 2: Απλά κουμπιά ενοτήτων χωρίς αρίθμηση και χωρίς επεξηγήσεις */
+    .modules-nav {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mod-btn {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex: 1 1 auto;
+    }
+
+    .mod-btn:hover:not(.is-pending) {
+      border-color: var(--accent);
+    }
+
+    .mod-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .mod-btn.is-pending {
+      color: var(--text-muted);
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .pending-tag {
+      font-size: 0.66rem;
+      font-weight: 600;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       3. ΕΝΣΩΜΑΤΩΜΕΝΟ ΠΛΑΙΣΙΟ ΠΡΟΒΟΛΗΣ (<iframe id="contentFrame">)
+       ===================================================================== */
+    .frame-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #contentFrame {
+      display: block;
+      width: 100%;
+      min-height: 780px;
+      height: 880px;
+      border: none;
+    }
+
+    /* =====================================================================
+       4. ΕΙΔΟΠΟΙΗΣΗ & ΥΠΟΣΕΛΙΔΟ
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Σταθερή επάνω μπάρα 2 γραμμών -->
+    <div class="sticky-topbar-wrap">
+      <!-- 1η γραμμή: Υπογραφή αριστερά, τίτλος στο κέντρο, θέμα δεξιά -->
+      <header class="top-header-row">
+        <span class="author-badge">ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ</span>
+        <h1>Πληροφορική Γ' Λυκείου</h1>
+        <button type="button" class="theme-btn" id="themeToggle">☀️ Φωτεινό Θέμα</button>
+      </header>
+
+      <!-- 2η γραμμή: Απλά κουμπιά ενοτήτων χωρίς αρίθμηση -->
+      <nav class="modules-nav" id="modulesNav" aria-label="Ενότητες μαθήματος"></nav>
+    </div>
+
+    <!-- Ενσωματωμένο πλαίσιο προβολής ενότητας -->
+    <main class="frame-shell">
+      <iframe
+        id="contentFrame"
+        title="Περιεχόμενο ενότητας Πληροφορικής Γ' Λυκείου"
+        loading="eager">
+      </iframe>
+    </main>
+
+    <footer>
+      ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ • Πληροφορική Γ' Λυκείου
+    </footer>
+  </div>
+
+  <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ΕΝΟΤΗΤΑ 1: ΔΟΜΗ ΑΚΟΛΟΥΘΙΑΣ                                          -->
+  <!-- ===================================================================== -->
+  <template id="tpl-akolouthia"><!DOCTYPE html>
+<html lang="el" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Δομή Ακολουθίας</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242d;
+      --border: #2a303c;
+      --text: #e6e8ec;
+      --text-muted: #9aa2b1;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-text: #0b111e;
+      --true-color: #4ade80;
+      --true-soft: rgba(74, 222, 128, 0.12);
+      --false-color: #f87171;
+      --false-soft: rgba(248, 113, 113, 0.12);
+      --code-bg: #12151b;
+      --svg-shape-fill: #1b2029;
+      --svg-shape-stroke: #4b5563;
+      --svg-line: #4b5563;
+      --kw-color: #93c5fd;
+      --str-color: #86efac;
+      --num-color: #fcd34d;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #dcdfe6;
+      --text: #1c2026;
+      --text-muted: #5c6473;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --accent-text: #ffffff;
+      --true-color: #16a34a;
+      --true-soft: rgba(22, 163, 74, 0.1);
+      --false-color: #dc2626;
+      --false-soft: rgba(220, 38, 38, 0.1);
+      --code-bg: #f8fafc;
+      --svg-shape-fill: #ffffff;
+      --svg-shape-stroke: #94a3b8;
+      --svg-line: #94a3b8;
+      --kw-color: #1d4ed8;
+      --str-color: #15803d;
+      --num-color: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 12px 24px 12px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 0 18px 28px 18px; }
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    /* Σταθερά 3 κουμπιά στο πάνω μέρος του frame (position: sticky; top: 0; z-index: 20) */
+    .frame-tabs-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg);
+      padding-top: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 680px) {
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .tab-btn {
+      background-color: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .pill-btn {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .action-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-btn.secondary {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .action-btn.secondary:hover { border-color: var(--accent); }
+
+    .sim-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 880px) {
+      .sim-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .step-counter {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .code-box {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+
+    .line-num {
+      color: var(--text-muted);
+      opacity: 0.6;
+      user-select: none;
+      min-width: 20px;
+      text-align: right;
+    }
+
+    .code-line.active {
+      background-color: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .kw { color: var(--kw-color); font-weight: 700; }
+    .str { color: var(--str-color); }
+    .num { color: var(--num-color); }
+
+    .state-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (min-width: 520px) {
+      .state-grid { grid-template-columns: 1.2fr 0.8fr; }
+    }
+
+    .mini-box {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+    }
+
+    .mini-box .section-label { margin-bottom: 6px; }
+
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+
+    .var-table th, .var-table td {
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .var-table th { color: var(--text-muted); font-size: 0.76rem; background-color: var(--surface); }
+    .var-table td { color: var(--accent); font-weight: 700; }
+
+    .console-out {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9rem;
+      min-height: 32px;
+      color: var(--text);
+    }
+
+    .explain-box {
+      background-color: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 10px 13px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    svg { width: 100%; max-width: 420px; height: auto; display: block; }
+
+    .fc-shape {
+      fill: var(--svg-shape-fill);
+      stroke: var(--svg-shape-stroke);
+      stroke-width: 2;
+      transition: stroke 0.25s ease, fill 0.25s ease;
+    }
+
+    .fc-shape.active {
+      stroke: var(--accent);
+      stroke-width: 3;
+      fill: var(--accent-soft);
+    }
+
+    .fc-text {
+      fill: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .fc-line { stroke: var(--svg-line); stroke-width: 2; fill: none; }
+
+    .theory-top-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (min-width: 820px) {
+      .theory-top-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .theory-panel {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    .theory-panel h2 { font-size: 1.02rem; margin-bottom: 8px; }
+
+    .op-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    .op-table th, .op-table td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; }
+    .op-table th { background-color: var(--surface); color: var(--text-muted); font-size: 0.78rem; }
+    .op-table code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--accent); font-weight: 700; }
+
+    .traps-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; }
+    .traps-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 780px) {
+      .traps-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .trap-card {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    .trap-card h3 { font-size: 0.96rem; margin-bottom: 6px; color: var(--accent); }
+    .trap-card p { font-size: 0.88rem; color: var(--text-muted); }
+
+    .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    @media (max-width: 540px) {
+      .compare-row { grid-template-columns: 1fr; }
+    }
+
+    .bad-box {
+      background-color: var(--false-soft);
+      border: 1px solid var(--false-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.83rem;
+      white-space: pre-line;
+    }
+
+    .good-box {
+      background-color: var(--true-soft);
+      border: 1px solid var(--true-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.83rem;
+      white-space: pre-line;
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .quiz-item {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q { font-weight: 600; margin-bottom: 9px; font-size: 0.95rem; }
+
+    .quiz-code {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre;
+      overflow-x: auto;
+      margin-bottom: 9px;
+    }
+
+    .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) {
+      .quiz-opts { grid-template-columns: 1fr 1fr; }
+    }
+
+    .opt-btn {
+      text-align: left;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: pre-line;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.correct { background-color: var(--true-soft); border-color: var(--true-color); font-weight: 600; }
+    .opt-btn.wrong { background-color: var(--false-soft); border-color: var(--false-color); }
+    .quiz-fb { margin-top: 9px; font-size: 0.87rem; color: var(--text-muted); }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quiz-summary { font-weight: 700; font-size: 0.93rem; color: var(--true-color); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="frame-tabs-sticky">
+      <nav class="tabs" aria-label="Ενότητες δομής ακολουθίας">
+        <button type="button" class="tab-btn active" data-tab="sim">Προσομοιωτής &amp; Διάγραμμα Ροής</button>
+        <button type="button" class="tab-btn" data-tab="theory">Θεωρία &amp; Παγίδες</button>
+        <button type="button" class="tab-btn" data-tab="quiz">Τεστ Αυτοαξιολόγησης</button>
+      </nav>
+    </div>
+
+    <section class="tab-panel active" id="tab-sim">
+      <div class="sim-toolbar">
+        <div class="btn-group" id="exampleButtons">
+          <button type="button" class="pill-btn active" data-ex="0">Παράδειγμα 1: Εμβαδόν &amp; Περίμετρος</button>
+          <button type="button" class="pill-btn" data-ex="1">Παράδειγμα 2: Αντιμετάθεση Τιμών</button>
+          <button type="button" class="pill-btn" data-ex="2">Παράδειγμα 3: DIV &amp; MOD</button>
+        </div>
+
+        <div class="btn-group" id="inputButtons"></div>
+
+        <div class="btn-group">
+          <button type="button" class="action-btn" id="stepBtn">Επόμενο Βήμα ➔</button>
+          <button type="button" class="action-btn secondary" id="autoBtn">▶ Αυτόματα</button>
+          <button type="button" class="action-btn secondary" id="resetBtn">↺ Επαναφορά</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="card">
+          <div class="section-header-row">
+            <span class="section-label">Πρόγραμμα στη ΓΛΩΣΣΑ</span>
+            <span class="step-counter" id="stepCounter">Βήμα 1 / 6</span>
+          </div>
+          <div class="code-box" id="codeContainer"></div>
+
+          <div class="state-grid">
+            <div class="mini-box">
+              <div class="section-label">Πίνακας Τιμών Μεταβλητών</div>
+              <div id="varsContainer"></div>
+            </div>
+            <div class="mini-box">
+              <div class="section-label">Οθόνη Εξόδου (ΓΡΑΨΕ)</div>
+              <div class="console-out" id="outputContainer">—</div>
+            </div>
+          </div>
+
+          <div class="explain-box" id="stepExplain">Πάτησε «Επόμενο Βήμα» για να ξεκινήσει η εκτέλεση.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-header-row">
+            <span class="section-label">Διάγραμμα Ροής (Δομή Ακολουθίας)</span>
+            <span class="step-counter" id="flowBadge">Ροή: Σειριακή</span>
+          </div>
+
+          <div class="svg-wrap">
+            <svg viewBox="0 0 380 465" id="flowSvg">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+              </defs>
+
+              <line x1="190" y1="42" x2="190" y2="66" class="fc-line" marker-end="url(#arrow)" />
+              <line x1="190" y1="108" x2="190" y2="132" class="fc-line" marker-end="url(#arrow)" />
+              <line x1="190" y1="176" x2="190" y2="200" class="fc-line" marker-end="url(#arrow)" />
+              <line x1="190" y1="244" x2="190" y2="268" class="fc-line" marker-end="url(#arrow)" />
+              <line x1="190" y1="312" x2="190" y2="338" class="fc-line" marker-end="url(#arrow)" />
+              <line x1="190" y1="380" x2="190" y2="408" class="fc-line" marker-end="url(#arrow)" />
+
+              <rect id="node-start" x="130" y="10" width="120" height="32" rx="16" class="fc-shape" />
+              <text x="190" y="26" class="fc-text">ΑΡΧΗ</text>
+
+              <polygon id="node-input" points="105,66 290,66 275,108 90,108" class="fc-shape" />
+              <text id="lbl-input" x="190" y="87" class="fc-text">ΔΙΑΒΑΣΕ β, υ</text>
+
+              <rect id="node-proc1" x="100" y="132" width="180" height="44" rx="6" class="fc-shape" />
+              <text id="lbl-proc1" x="190" y="154" class="fc-text">Ε &lt;- β * υ</text>
+
+              <rect id="node-proc2" x="100" y="200" width="180" height="44" rx="6" class="fc-shape" />
+              <text id="lbl-proc2" x="190" y="222" class="fc-text">Π &lt;- 2 * (β + υ)</text>
+
+              <rect id="node-proc3" x="100" y="268" width="180" height="44" rx="6" class="fc-shape" />
+              <text id="lbl-proc3" x="190" y="290" class="fc-text">(Συνέχεια ροής)</text>
+
+              <polygon id="node-out" points="105,338 290,338 275,380 90,380" class="fc-shape" />
+              <text id="lbl-out" x="190" y="359" class="fc-text">ΓΡΑΨΕ Ε, Π</text>
+
+              <rect id="node-end" x="130" y="408" width="120" height="32" rx="16" class="fc-shape" />
+              <text x="190" y="424" class="fc-text">ΤΕΛΟΣ</text>
+
+              <circle id="flowToken" cx="190" cy="26" r="7.5" fill="#60a5fa" stroke="#ffffff" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-theory">
+      <div class="card">
+        <div class="theory-top-grid">
+          <div class="theory-panel">
+            <h2>1. Τι είναι η Δομή Ακολουθίας &amp; Βασικές Εντολές</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+              Στη <strong>Δομή Ακολουθίας</strong> οι εντολές εκτελούνται <strong>σειριακά, μία προς μία, από πάνω προς τα κάτω</strong>, χωρίς διακλαδώσεις (<code>ΑΝ</code>) ή επαναλήψεις (<code>ΟΣΟ</code>, <code>ΓΙΑ</code>). Κάθε εντολή εκτελείται ακριβώς μία φορά.
+            </p>
+            <div class="code-box" style="padding: 12px; margin-bottom: 0;">
+              <div style="white-space: pre;"><span class="kw">ΔΙΑΒΑΣΕ</span> α, β          <span style="color:var(--text-muted);">! Εντολή Εισόδου</span>
+άθρ &lt;- α + β           <span style="color:var(--text-muted);">! Εντολή Εκχώρησης</span>
+<span class="kw">ΓΡΑΨΕ</span> <span class="str">'Άθροισμα:'</span>, άθρ  <span style="color:var(--text-muted);">! Εντολή Εξόδου</span></div>
+            </div>
+          </div>
+
+          <div class="theory-panel">
+            <h2>2. Αριθμητικοί Τελεστές &amp; Προτεραιότητα Πράξεων</h2>
+            <table class="op-table">
+              <thead>
+                <tr><th>Προτεραιότητα</th><th>Τελεστές</th><th>Περιγραφή &amp; Παράδειγμα</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1η (Υψηλότερη)</td><td><code>( )</code></td><td>Παρενθέσεις (από μέσα προς τα έξω)</td></tr>
+                <tr><td>2η</td><td><code>^</code></td><td>Ύψωση σε δύναμη: <code>2 ^ 3 = 8</code></td></tr>
+                <tr><td>3η</td><td><code>*</code>, <code>/</code>, <code>DIV</code>, <code>MOD</code></td><td><code>7 / 2 = 3.5</code>, <code>7 DIV 2 = 3</code>, <code>7 MOD 2 = 1</code></td></tr>
+                <tr><td>4η (Χαμηλότερη)</td><td><code>+</code>, <code>-</code></td><td>Πρόσθεση &amp; Αφαίρεση (από αριστερά προς δεξιά)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h2 class="traps-title">3. Οι 4 Κλασικές Παγίδες Πανελλαδικών Εξετάσεων</h2>
+        <div class="traps-grid">
+          <article class="trap-card">
+            <h3>Παγίδα 1: Αντιμετάθεση χωρίς βοηθητική μεταβλητή</h3>
+            <p>Αν γράψουμε <code>α &lt;- β</code> και μετά <code>β &lt;- α</code>, η αρχική τιμή του <code>α</code> χάνεται και οι δύο μεταβλητές καταλήγουν με την τιμή του <code>β</code>. Απαιτείται πάντα 3η βοηθητική μεταβλητή.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Λάθος:
+α &lt;- β
+β &lt;- α</div>
+              <div class="good-box">✅ Σωστό:
+βοηθ &lt;- α
+α &lt;- β
+β &lt;- βοηθ</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 2: Σύγχυση των DIV, MOD και /</h3>
+            <p>Ο τελεστής <code>/</code> εκτελεί πραγματική διαίρεση (αποτέλεσμα <code>ΠΡΑΓΜΑΤΙΚΗ</code>), ενώ οι <code>DIV</code> (ακέραιο πηλίκο) και <code>MOD</code> (ακέραιο υπόλοιπο) εφαρμόζονται <strong>μόνο σε ακέραιους</strong>.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Προσοχή:
+15 / 4 ➔ 3.75
+7.5 DIV 2 ➔ Λάθος!</div>
+              <div class="good-box">✅ Σωστό (ακέραιοι):
+15 DIV 4 ➔ 3
+15 MOD 4 ➔ 3</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 3: Σύνταξη της εντολής εκχώρησης (&lt;-)</h3>
+            <p>Στα αριστερά του βέλους εκχώρησης <code>&lt;-</code> γράφεται <strong>αποκλειστικά</strong> το όνομα μίας μεταβλητής (ποτέ σταθερά ή έκφραση), ενώ το <code>=</code> δεν κάνει εκχώρηση.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Λάθος:
+α + 5 &lt;- β
+10 &lt;- χ
+χ = 5</div>
+              <div class="good-box">✅ Σωστό:
+β &lt;- α + 5
+χ &lt;- 10
+χ &lt;- 5</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 4: Προτεραιότητα πράξεων &amp; παρενθέσεις</h3>
+            <p>Ο πολλαπλασιασμός και η διαίρεση προηγούνται της πρόσθεσης και αφαίρεσης. Η παράλειψη παρενθέσεων στον μέσο όρο οδηγεί σε λανθασμένο αποτέλεσμα.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Λάθος Μ.Ο.:
+μο &lt;- α + β / 2
+(διαιρεί μόνο το β)</div>
+              <div class="good-box">✅ Σωστός Μ.Ο.:
+μο &lt;- (α + β) / 2
+(αθροίζει πρώτα α+β)</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-quiz">
+      <div class="card">
+        <div class="quiz-header">
+          <div>
+            <h2 style="font-size: 1.1rem;">Τεστ Αυτοαξιολόγησης — Δομή Ακολουθίας</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">Απάντησε στις 10 ερωτήσεις Πανελλαδικών και έλεγξε την αιτιολόγηση.</p>
+          </div>
+          <div class="score-badge" id="scoreBadge">Βαθμολογία: 0 / 10</div>
+        </div>
+        <div id="quizContainer"></div>
+        <div class="quiz-footer">
+          <button type="button" class="action-btn secondary" id="retryQuizBtn">↺ Επανάληψη Τεστ</button>
+          <div class="quiz-summary" id="quizSummary"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function notifyResize() {
+      try {
+        window.parent.postMessage({ type: 'RESIZE_IFRAME', height: document.documentElement.scrollHeight }, '*');
+      } catch (e) {}
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        notifyResize();
+      });
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'SET_THEME') {
+        document.documentElement.setAttribute('data-theme', e.data.theme);
+      }
+    });
+
+    const examples = [
+      {
+        inputLabel: 'Είσοδος:',
+        presets: [
+          { label: 'β = 5, υ = 3', vals: { β: 5, υ: 3 } },
+          { label: 'β = 10, υ = 4', vals: { β: 10, υ: 4 } },
+          { label: 'β = 7, υ = 2', vals: { β: 7, υ: 2 } }
+        ],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Ορθογώνιο',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΠΡΑΓΜΑΤΙΚΕΣ</span>: β, υ, Ε, Π',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> β, υ',
+          '  Ε &lt;- β * υ',
+          '  Π &lt;- <span class="num">2</span> * (β + υ)',
+          '  <span class="kw">ΓΡΑΨΕ</span> Ε, Π',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: { input: 'ΔΙΑΒΑΣΕ β, υ', proc1: 'Ε <- β * υ', proc2: 'Π <- 2 * (β + υ)', proc3: '(Συνέχεια ροής)', out: 'ΓΡΑΨΕ Ε, Π' },
+        buildSteps(preset) {
+          const { β, υ } = preset.vals;
+          const area = β * υ;
+          const perim = 2 * (β + υ);
+          return [
+            { line: 3, node: 'node-start', badge: 'Βήμα: ΑΡΧΗ', path: [[190, 26]], vars: { β: '?', υ: '?', Ε: '?', Π: '?' }, out: [], msg: 'ΑΡΧΗ: Ξεκινά η σειριακή εκτέλεση του προγράμματος.' },
+            { line: 4, node: 'node-input', badge: 'Εντολή Εισόδου', path: [[190, 26], [190, 87]], vars: { β, υ, Ε: '?', Π: '?' }, out: [], msg: `ΔΙΑΒΑΣΕ β, υ: Εκχωρούνται από την είσοδο οι τιμές β = ${β} και υ = ${υ}.` },
+            { line: 5, node: 'node-proc1', badge: 'Εκχώρηση 1', path: [[190, 87], [190, 154]], vars: { β, υ, Ε: area, Π: '?' }, out: [], msg: `Ε <- β * υ: Υπολογίζεται ${β} * ${υ} = ${area} και αποθηκεύεται στη μεταβλητή Ε.` },
+            { line: 6, node: 'node-proc2', badge: 'Εκχώρηση 2', path: [[190, 154], [190, 222]], vars: { β, υ, Ε: area, Π: perim }, out: [], msg: `Π <- 2 * (β + υ): Υπολογίζεται 2 * (${β} + ${υ}) = ${perim} και αποθηκεύεται στη μεταβλητή Π.` },
+            { line: 7, node: 'node-out', badge: 'Εντολή Εξόδου', path: [[190, 222], [190, 290], [190, 359]], vars: { β, υ, Ε: area, Π: perim }, out: [`Ε = ${area}, Π = ${perim}`], msg: `ΓΡΑΨΕ Ε, Π: Εμφανίζονται στην οθόνη οι τιμές ${area} και ${perim}.` },
+            { line: 8, node: 'node-end', badge: 'ΤΕΛΟΣ', path: [[190, 359], [190, 424]], vars: { β, υ, Ε: area, Π: perim }, out: [`Ε = ${area}, Π = ${perim}`], msg: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εκτέλεση της δομής ακολουθίας.' }
+          ];
+        }
+      },
+      {
+        inputLabel: 'Είσοδος:',
+        presets: [
+          { label: 'α = 4, β = 9', vals: { α: 4, β: 9 } },
+          { label: 'α = 12, β = 5', vals: { α: 12, β: 5 } },
+          { label: 'α = -3, β = 8', vals: { α: -3, β: 8 } }
+        ],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Αντιμετάθεση',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΑΚΕΡΑΙΕΣ</span>: α, β, βοηθ',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> α, β',
+          '  βοηθ &lt;- α',
+          '  α &lt;- β',
+          '  β &lt;- βοηθ',
+          '  <span class="kw">ΓΡΑΨΕ</span> α, β',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: { input: 'ΔΙΑΒΑΣΕ α, β', proc1: 'βοηθ <- α', proc2: 'α <- β', proc3: 'β <- βοηθ', out: 'ΓΡΑΨΕ α, β' },
+        buildSteps(preset) {
+          const { α, β } = preset.vals;
+          return [
+            { line: 3, node: 'node-start', badge: 'Βήμα: ΑΡΧΗ', path: [[190, 26]], vars: { α: '?', β: '?', βοηθ: '?' }, out: [], msg: 'ΑΡΧΗ: Έναρξη αντιμετάθεσης (ανταλλαγής) των τιμών δύο μεταβλητών.' },
+            { line: 4, node: 'node-input', badge: 'Εντολή Εισόδου', path: [[190, 26], [190, 87]], vars: { α, β, βοηθ: '?' }, out: [], msg: `ΔΙΑΒΑΣΕ α, β: Αρχικές τιμές α = ${α} και β = ${β}.` },
+            { line: 5, node: 'node-proc1', badge: 'Εκχώρηση 1', path: [[190, 87], [190, 154]], vars: { α, β, βοηθ: α }, out: [], msg: `βοηθ <- α: Διασώζουμε την αρχική τιμή του α (${α}) στη βοηθητική μεταβλητή βοηθ.` },
+            { line: 6, node: 'node-proc2', badge: 'Εκχώρηση 2', path: [[190, 154], [190, 222]], vars: { α: β, β, βοηθ: α }, out: [], msg: `α <- β: Το α παίρνει την τιμή του β (${β}). Και οι δύο έχουν προσωρινά ${β}.` },
+            { line: 7, node: 'node-proc3', badge: 'Εκχώρηση 3', path: [[190, 222], [190, 290]], vars: { α: β, β: α, βοηθ: α }, out: [], msg: `β <- βοηθ: Το β παίρνει την αποθηκευμένη τιμή του βοηθ (${α}). Η αντιμετάθεση ολοκληρώθηκε!` },
+            { line: 8, node: 'node-out', badge: 'Εντολή Εξόδου', path: [[190, 290], [190, 359]], vars: { α: β, β: α, βοηθ: α }, out: [`α = ${β}, β = ${α}`], msg: `ΓΡΑΨΕ α, β: Εμφανίζονται οι αντιμετατεθειμένες τιμές ${β} και ${α}.` },
+            { line: 9, node: 'node-end', badge: 'ΤΕΛΟΣ', path: [[190, 359], [190, 424]], vars: { α: β, β: α, βοηθ: α }, out: [`α = ${β}, β = ${α}`], msg: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Τέλος εκτέλεσης.' }
+          ];
+        }
+      },
+      {
+        inputLabel: 'Είσοδος:',
+        presets: [
+          { label: 'λεπτά = 135', vals: { λεπτά: 135 } },
+          { label: 'λεπτά = 60', vals: { λεπτά: 60 } },
+          { label: 'λεπτά = 45', vals: { λεπτά: 45 } }
+        ],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Μετατροπή_Χρόνου',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΑΚΕΡΑΙΕΣ</span>: λεπτά, ώρες, υπόλ',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> λεπτά',
+          '  ώρες &lt;- λεπτά <span class="kw">DIV</span> <span class="num">60</span>',
+          '  υπόλ &lt;- λεπτά <span class="kw">MOD</span> <span class="num">60</span>',
+          '  <span class="kw">ΓΡΑΨΕ</span> ώρες, υπόλ',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: { input: 'ΔΙΑΒΑΣΕ λεπτά', proc1: 'ώρες <- λεπτά DIV 60', proc2: 'υπόλ <- λεπτά MOD 60', proc3: '(Συνέχεια ροής)', out: 'ΓΡΑΨΕ ώρες, υπόλ' },
+        buildSteps(preset) {
+          const { λεπτά } = preset.vals;
+          const hours = Math.floor(λεπτά / 60);
+          const rem = λεπτά % 60;
+          return [
+            { line: 3, node: 'node-start', badge: 'Βήμα: ΑΡΧΗ', path: [[190, 26]], vars: { λεπτά: '?', ώρες: '?', υπόλ: '?' }, out: [], msg: 'ΑΡΧΗ: Μετατροπή συνολικών λεπτών σε ακέραιες ώρες και εναπομείναντα λεπτά.' },
+            { line: 4, node: 'node-input', badge: 'Εντολή Εισόδου', path: [[190, 26], [190, 87]], vars: { λεπτά, ώρες: '?', υπόλ: '?' }, out: [], msg: `ΔΙΑΒΑΣΕ λεπτά: Εισάγεται η τιμή λεπτά = ${λεπτά}.` },
+            { line: 5, node: 'node-proc1', badge: 'Τελεστής DIV', path: [[190, 87], [190, 154]], vars: { λεπτά, ώρες: hours, υπόλ: '?' }, out: [], msg: `ώρες <- ${λεπτά} DIV 60: Το ακέραιο πηλίκο της διαίρεσης με το 60 είναι ${hours}.` },
+            { line: 6, node: 'node-proc2', badge: 'Τελεστής MOD', path: [[190, 154], [190, 222]], vars: { λεπτά, ώρες: hours, υπόλ: rem }, out: [], msg: `υπόλ <- ${λεπτά} MOD 60: Το ακέραιο υπόλοιπο της διαίρεσης με το 60 είναι ${rem}.` },
+            { line: 7, node: 'node-out', badge: 'Εντολή Εξόδου', path: [[190, 222], [190, 290], [190, 359]], vars: { λεπτά, ώρες: hours, υπόλ: rem }, out: [`${hours} ώρες και ${rem} λεπτά`], msg: `ΓΡΑΨΕ ώρες, υπόλ: Εμφανίζονται οι τιμές ${hours} και ${rem}.` },
+            { line: 8, node: 'node-end', badge: 'ΤΕΛΟΣ', path: [[190, 359], [190, 424]], vars: { λεπτά, ώρες: hours, υπόλ: rem }, out: [`${hours} ώρες και ${rem} λεπτά`], msg: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκλήρωση προγράμματος.' }
+          ];
+        }
+      }
+    ];
+
+    let curEx = 0, curPresetIdx = 0, steps = examples[0].buildSteps(examples[0].presets[0]), stepIdx = 0, autoTimer = null, animFrame = null;
+    const autoBtn = document.getElementById('autoBtn');
+
+    function stopAuto() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      autoBtn.textContent = '▶ Αυτόματα';
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animateTokenAlongPath(points) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const token = document.getElementById('flowToken');
+      if (!points || points.length < 2) {
+        if (points && points[0]) {
+          token.setAttribute('cx', points[0][0]);
+          token.setAttribute('cy', points[0][1]);
+        }
+        return;
+      }
+      const segLengths = [];
+      let totalLen = 0;
+      for (let i = 0; i < points.length - 1; i++) {
+        const len = Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]);
+        segLengths.push(len);
+        totalLen += len;
+      }
+      const duration = Math.max(1200, totalLen * 4.5);
+      const startTime = performance.now();
+
+      function tick(now) {
+        const rawT = Math.min((now - startTime) / duration, 1);
+        const targetDist = easeInOutCubic(rawT) * totalLen;
+        let acc = 0;
+        for (let i = 0; i < segLengths.length; i++) {
+          if (acc + segLengths[i] >= targetDist || i === segLengths.length - 1) {
+            const localT = segLengths[i] === 0 ? 1 : (targetDist - acc) / segLengths[i];
+            const x = points[i][0] + (points[i + 1][0] - points[i][0]) * localT;
+            const y = points[i][1] + (points[i + 1][1] - points[i][1]) * localT;
+            token.setAttribute('cx', x.toFixed(1));
+            token.setAttribute('cy', y.toFixed(1));
+            break;
+          }
+          acc += segLengths[i];
+        }
+        if (rawT < 1) {
+          animFrame = requestAnimationFrame(tick);
+        }
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    function renderInputButtons() {
+      const ex = examples[curEx];
+      const box = document.getElementById('inputButtons');
+      box.innerHTML = `<span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">${ex.inputLabel}</span>`;
+      ex.presets.forEach((preset, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill-btn' + (idx === curPresetIdx ? ' active' : '');
+        btn.textContent = preset.label;
+        btn.onclick = () => { curPresetIdx = idx; resetSim(); renderInputButtons(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderStep(animate = true) {
+      const ex = examples[curEx];
+      const st = steps[stepIdx];
+      document.getElementById('stepCounter').textContent = `Βήμα ${stepIdx + 1} / ${steps.length}`;
+      document.getElementById('flowBadge').textContent = st.badge;
+      document.getElementById('lbl-input').textContent = ex.labels.input;
+      document.getElementById('lbl-proc1').textContent = ex.labels.proc1;
+      document.getElementById('lbl-proc2').textContent = ex.labels.proc2;
+      document.getElementById('lbl-proc3').textContent = ex.labels.proc3;
+      document.getElementById('lbl-out').textContent = ex.labels.out;
+      document.getElementById('codeContainer').innerHTML = ex.lines
+        .map((lineHtml, idx) => `<div class="code-line ${idx === st.line ? 'active' : ''}"><span class="line-num">${String(idx + 1).padStart(2, '0')}</span><span>${lineHtml}</span></div>`)
+        .join('');
+      const entries = Object.entries(st.vars);
+      document.getElementById('varsContainer').innerHTML = `<table class="var-table"><thead><tr>${entries.map(([k]) => `<th>${k}</th>`).join('')}</tr></thead><tbody><tr>${entries.map(([, v]) => `<td>${v}</td>`).join('')}</tr></tbody></table>`;
+      document.getElementById('outputContainer').innerHTML = st.out.length ? st.out.map((o) => `<div>&gt; ${o}</div>`).join('') : '—';
+      document.getElementById('stepExplain').textContent = st.msg;
+      document.querySelectorAll('.fc-shape').forEach((el) => el.classList.remove('active'));
+      const activeNode = document.getElementById(st.node);
+      if (activeNode) activeNode.classList.add(st.nodeCls);
+      if (animate) {
+        animateTokenAlongPath(st.path);
+      } else {
+        const lastPt = st.path[st.path.length - 1];
+        document.getElementById('flowToken').setAttribute('cx', lastPt[0]);
+        document.getElementById('flowToken').setAttribute('cy', lastPt[1]);
+      }
+      notifyResize();
+    }
+
+    function resetSim() {
+      stopAuto();
+      steps = examples[curEx].buildSteps(examples[curEx].presets[curPresetIdx]);
+      stepIdx = 0;
+      renderStep(false);
+    }
+
+    document.querySelectorAll('#exampleButtons .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#exampleButtons .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        curEx = Number(btn.dataset.ex);
+        curPresetIdx = 0;
+        renderInputButtons();
+        resetSim();
+      });
+    });
+
+    document.getElementById('stepBtn').addEventListener('click', () => {
+      stopAuto();
+      if (stepIdx < steps.length - 1) { stepIdx++; renderStep(true); } else resetSim();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetSim);
+
+    autoBtn.addEventListener('click', () => {
+      if (autoTimer) { stopAuto(); return; }
+      if (stepIdx >= steps.length - 1) resetSim();
+      autoBtn.textContent = '⏸ Παύση';
+      autoTimer = setInterval(() => {
+        if (stepIdx < steps.length - 1) { stepIdx++; renderStep(true); } else stopAuto();
+      }, 1750);
+    });
+
+    const quizData = [
+      { q: '1. Τι θα εμφανίσει στην οθόνη το παρακάτω τμήμα κώδικα στη ΓΛΩΣΣΑ;', code: 'α <- 4\nβ <- 9\nα <- β\nβ <- α\nΓΡΑΨΕ α, β', opts: ['9  4', '9  9', '4  4', '4  9'], ans: 1, fb: 'Χωρίς βοηθητική μεταβλητή, η εντολή α <- β αντικαθιστά το 4 με 9 και στη συνέχεια η β <- α αντιγράφει πάλι το 9.' },
+      { q: '2. Ποια είναι η τιμή της αριθμητικής έκφρασης: 17 DIV 5 + 17 MOD 5 ;', code: null, opts: ['5', '5.4', '7', '6'], ans: 0, fb: '17 DIV 5 = 3 (ακέραιο πηλίκο) και 17 MOD 5 = 2 (ακέραιο υπόλοιπο). Άρα 3 + 2 = 5.' },
+      { q: '3. Ποια από τις παρακάτω εντολές εκχώρησης είναι ΣΥΝΤΑΚΤΙΚΑ ΟΡΘΗ στη ΓΛΩΣΣΑ;', code: null, opts: ['χ + 2 <- 10', '10 <- χ', 'χ <- χ + 2', 'χ = χ + 2'], ans: 2, fb: 'Αριστερά από το βέλος εκχώρησης <- επιτρέπεται μόνο το όνομα μίας μεταβλητής, ενώ δεξιά οποιαδήποτε έκφραση.' },
+      { q: '4. Τι θα εμφανίσει στην οθόνη ο παρακάτω αλγόριθμος για είσοδο χ = 248 ;', code: 'ΔΙΑΒΑΣΕ χ\nα <- χ DIV 100\nβ <- (χ MOD 100) DIV 10\nγ <- χ MOD 10\nΓΡΑΨΕ α + β + γ', opts: ['248', '14', '64', '12'], ans: 1, fb: 'Απομονώνει τα ψηφία του τριψήφιου αριθμού 248: α = 2, β = 4, γ = 8. Το άθροισμα 2 + 4 + 8 ισούται με 14.' },
+      { q: '5. Ποια είναι η τιμή της έκφρασης: 2 + 3 * 2 ^ 2 ;', code: null, opts: ['20', '38', '14', '100'], ans: 2, fb: 'Λόγω προτεραιότητας τελεστών: πρώτα η δύναμη 2 ^ 2 = 4, μετά ο πολλαπλασιασμός 3 * 4 = 12 και τέλος η πρόσθεση 2 + 12 = 14.' },
+      { q: '6. Σωστό ή Λάθος: Στη ΓΛΩΣΣΑ, οι τελεστές DIV και MOD μπορούν να εφαρμοστούν και σε πραγματικούς (δεκαδικούς) αριθμούς.', code: null, opts: ['Σωστό', 'Λάθος'], ans: 1, fb: 'Λάθος. Οι τελεστές DIV και MOD στη ΓΛΩΣΣΑ ορίζονται αποκλειστικά για ακέραιους αριθμούς (τύπου ΑΚΕΡΑΙΑ).' },
+      { q: '7. Τι θα εμφανίσει στην οθόνη το παρακάτω τμήμα κώδικα;', code: 'α <- 5\nβ <- 2\nα <- α + β\nβ <- α - β\nα <- α - β\nΓΡΑΨΕ α, β', opts: ['5  2', '2  5', '7  5', '3  2'], ans: 1, fb: 'Είναι η αριθμητική αντιμετάθεση: α γίνεται 7, μετά β γίνεται 7 - 2 = 5 και τέλος α γίνεται 7 - 5 = 2. Άρα τυπώνει 2 και 5.' },
+      { q: '8. Ποια από τις παρακάτω εντολές εισόδου στη ΓΛΩΣΣΑ περιέχει συντακτικό λάθος;', code: null, opts: ['ΔΙΑΒΑΣΕ α', 'ΔΙΑΒΑΣΕ α, β, γ', 'ΔΙΑΒΑΣΕ \'Δώσε αριθμό:\', α', 'ΔΙΑΒΑΣΕ βαθμός'], ans: 2, fb: 'Η εντολή ΔΙΑΒΑΣΕ δέχεται μόνο ονόματα μεταβλητών χωρισμένα με κόμμα και ΠΟΤΕ μηνύματα/σταθερές (αυτά μπαίνουν σε ΓΡΑΨΕ).' },
+      { q: '9. Σε ένα διάγραμμα ροής, ποιο σχήμα χρησιμοποιείται για την εντολή εκχώρησης «Ε <- β * υ»;', code: null, opts: ['Ρόμβος', 'Ορθογώνιο', 'Παραλληλόγραμμο', 'Έλλειψη'], ans: 1, fb: 'Το ορθογώνιο (σύμβολο επεξεργασίας) αναπαριστά υπολογισμούς και εντολές εκχώρησης, ενώ το παραλληλόγραμμο χρησιμοποιείται για είσοδο/έξοδο.' },
+      { q: '10. Πόσες φορές εκτελείται κάθε εντολή σε ένα πρόγραμμα που αποτελείται αποκλειστικά από Δομή Ακολουθίας;', code: null, opts: ['Ακριβώς μία φορά (1)', 'Καμία ή μία φορά (0 ή 1)', 'Όσες φορές ορίζει ο χρήστης', 'Τουλάχιστον δύο φορές'], ans: 0, fb: 'Στη δομή ακολουθίας δεν υπάρχουν συνθήκες ή βρόχοι, οπότε όλες οι εντολές εκτελούνται σειριακά ακριβώς μία φορά.' }
+    ];
+
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    function renderQuiz() {
+      const quizContainer = document.getElementById('quizContainer');
+      quizContainer.innerHTML = '';
+      quizData.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `<div class="quiz-q">${item.q}</div>${item.code ? `<pre class="quiz-code">${item.code}</pre>` : ''}<div class="quiz-opts"></div><div class="quiz-fb" id="fb-${qIdx}"></div>`;
+        const optsBox = div.querySelector('.quiz-opts');
+        const answered = userAnswers[qIdx] !== null;
+        item.opts.forEach((optText, oIdx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt-btn';
+          b.textContent = `${String.fromCharCode(913 + oIdx)}. ${optText}`;
+          if (answered) {
+            b.disabled = true;
+            if (oIdx === item.ans) b.classList.add('correct');
+            else if (oIdx === userAnswers[qIdx]) b.classList.add('wrong');
+          } else {
+            b.onclick = () => { userAnswers[qIdx] = oIdx; renderQuiz(); };
+          }
+          optsBox.appendChild(b);
+        });
+        if (answered) {
+          div.querySelector(`#fb-${qIdx}`).textContent = (userAnswers[qIdx] === item.ans ? '✅ Σωστό! ' : '❌ Λάθος. ') + item.fb;
+        }
+        quizContainer.appendChild(div);
+      });
+      let score = 0, count = 0;
+      userAnswers.forEach((ans, idx) => {
+        if (ans !== null) { count++; if (ans === quizData[idx].ans) score++; }
+      });
+      document.getElementById('scoreBadge').textContent = `Βαθμολογία: ${score} / ${quizData.length}`;
+      document.getElementById('quizSummary').textContent = count === quizData.length
+        ? (score >= 8
+          ? `Άριστη επίδοση (${score}/${quizData.length})! Κατέχεις πλήρως τη δομή ακολουθίας.`
+          : `Ολοκλήρωσες το τεστ (${score}/${quizData.length}). Διάβασε τις επεξηγήσεις και ξαναπροσπάθησε!`)
+        : '';
+      notifyResize();
+    }
+
+    document.getElementById('retryQuizBtn').addEventListener('click', () => {
+      userAnswers = new Array(quizData.length).fill(null);
+      renderQuiz();
+    });
+
+    renderInputButtons();
+    renderStep(false);
+    renderQuiz();
+    window.addEventListener('load', notifyResize);
+  </script>
+</body>
+</html></template>
+
+  <!-- ===================================================================== -->
+  <!-- ΕΝΟΤΗΤΑ 2: ΑΠΛΗ ΔΟΜΗ ΕΠΙΛΟΓΗΣ                                       -->
+  <!-- ===================================================================== -->
+  <template id="tpl-apli-epilogi"><!DOCTYPE html>
+<html lang="el" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Απλή Δομή Επιλογής</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242d;
+      --border: #2a303c;
+      --text: #e6e8ec;
+      --text-muted: #9aa2b1;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-text: #0b111e;
+      --true-color: #4ade80;
+      --true-soft: rgba(74, 222, 128, 0.12);
+      --false-color: #f87171;
+      --false-soft: rgba(248, 113, 113, 0.12);
+      --code-bg: #12151b;
+      --svg-shape-fill: #1b2029;
+      --svg-shape-stroke: #4b5563;
+      --svg-line: #4b5563;
+      --kw-color: #93c5fd;
+      --str-color: #86efac;
+      --num-color: #fcd34d;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #dcdfe6;
+      --text: #1c2026;
+      --text-muted: #5c6473;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --accent-text: #ffffff;
+      --true-color: #16a34a;
+      --true-soft: rgba(22, 163, 74, 0.1);
+      --false-color: #dc2626;
+      --false-soft: rgba(220, 38, 38, 0.1);
+      --code-bg: #f8fafc;
+      --svg-shape-fill: #ffffff;
+      --svg-shape-stroke: #94a3b8;
+      --svg-line: #94a3b8;
+      --kw-color: #1d4ed8;
+      --str-color: #15803d;
+      --num-color: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 12px 24px 12px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 0 18px 28px 18px; }
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    /* Σταθερά 3 κουμπιά στο πάνω μέρος του frame (position: sticky; top: 0; z-index: 20) */
+    .frame-tabs-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg);
+      padding-top: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 680px) {
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .tab-btn {
+      background-color: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .pill-btn {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .action-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-btn.secondary {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .action-btn.secondary:hover { border-color: var(--accent); }
+
+    .sim-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 880px) {
+      .sim-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .step-counter {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .code-box {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+
+    .line-num {
+      color: var(--text-muted);
+      opacity: 0.6;
+      user-select: none;
+      min-width: 20px;
+      text-align: right;
+    }
+
+    .code-line.active { background-color: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    .code-line.active-true { background-color: var(--true-soft); border-left-color: var(--true-color); font-weight: 600; }
+    .code-line.active-false { background-color: var(--false-soft); border-left-color: var(--false-color); font-weight: 600; }
+
+    .kw { color: var(--kw-color); font-weight: 700; }
+    .str { color: var(--str-color); }
+    .num { color: var(--num-color); }
+
+    .state-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (min-width: 520px) {
+      .state-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .mini-box {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+    }
+
+    .mini-box .section-label { margin-bottom: 6px; }
+
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+
+    .var-table th, .var-table td {
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .var-table th { color: var(--text-muted); font-size: 0.76rem; background-color: var(--surface); }
+    .var-table td { color: var(--accent); font-weight: 700; }
+
+    .console-out {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9rem;
+      min-height: 32px;
+      color: var(--text);
+    }
+
+    .explain-box {
+      background-color: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 10px 13px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    svg { width: 100%; max-width: 440px; height: auto; display: block; }
+
+    .fc-shape {
+      fill: var(--svg-shape-fill);
+      stroke: var(--svg-shape-stroke);
+      stroke-width: 2;
+      transition: stroke 0.25s ease, fill 0.25s ease;
+    }
+
+    .fc-shape.active { stroke: var(--accent); stroke-width: 3; fill: var(--accent-soft); }
+    .fc-shape.active-true { stroke: var(--true-color); stroke-width: 3; fill: var(--true-soft); }
+    .fc-shape.active-false { stroke: var(--false-color); stroke-width: 3; fill: var(--false-soft); }
+
+    .fc-text {
+      fill: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .fc-line { stroke: var(--svg-line); stroke-width: 2; fill: none; }
+    .fc-label-true { fill: var(--true-color); font-size: 12px; font-weight: 700; font-family: sans-serif; }
+    .fc-label-false { fill: var(--false-color); font-size: 12px; font-weight: 700; font-family: sans-serif; }
+
+    .theory-top-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (min-width: 820px) {
+      .theory-top-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .theory-panel {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    .theory-panel h2 { font-size: 1.02rem; margin-bottom: 8px; }
+
+    .op-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    .op-table th, .op-table td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; }
+    .op-table th { background-color: var(--surface); color: var(--text-muted); font-size: 0.78rem; }
+    .op-table code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--accent); font-weight: 700; }
+
+    .traps-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; }
+    .traps-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 780px) {
+      .traps-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .trap-card {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    .trap-card h3 { font-size: 0.96rem; margin-bottom: 6px; color: var(--accent); }
+    .trap-card p { font-size: 0.88rem; color: var(--text-muted); }
+
+    .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    @media (max-width: 540px) {
+      .compare-row { grid-template-columns: 1fr; }
+    }
+
+    .bad-box {
+      background-color: var(--false-soft);
+      border: 1px solid var(--false-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.83rem;
+      white-space: pre-line;
+    }
+
+    .good-box {
+      background-color: var(--true-soft);
+      border: 1px solid var(--true-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.83rem;
+      white-space: pre-line;
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .quiz-item {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q { font-weight: 600; margin-bottom: 9px; font-size: 0.95rem; }
+
+    .quiz-code {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre;
+      overflow-x: auto;
+      margin-bottom: 9px;
+    }
+
+    .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) {
+      .quiz-opts { grid-template-columns: 1fr 1fr; }
+    }
+
+    .opt-btn {
+      text-align: left;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: pre-line;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.correct { background-color: var(--true-soft); border-color: var(--true-color); font-weight: 600; }
+    .opt-btn.wrong { background-color: var(--false-soft); border-color: var(--false-color); }
+    .quiz-fb { margin-top: 9px; font-size: 0.87rem; color: var(--text-muted); }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quiz-summary { font-weight: 700; font-size: 0.93rem; color: var(--true-color); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="frame-tabs-sticky">
+      <nav class="tabs" aria-label="Ενότητες απλής δομής επιλογής">
+        <button type="button" class="tab-btn active" data-tab="sim">Προσομοιωτής &amp; Διάγραμμα Ροής</button>
+        <button type="button" class="tab-btn" data-tab="theory">Θεωρία &amp; Παγίδες</button>
+        <button type="button" class="tab-btn" data-tab="quiz">Τεστ Αυτοαξιολόγησης</button>
+      </nav>
+    </div>
+
+    <section class="tab-panel active" id="tab-sim">
+      <div class="sim-toolbar">
+        <div class="btn-group" id="exampleButtons">
+          <button type="button" class="pill-btn active" data-ex="0">Παράδειγμα 1: Πρόσημο Αριθμού</button>
+          <button type="button" class="pill-btn" data-ex="1">Παράδειγμα 2: Έκπτωση 10%</button>
+          <button type="button" class="pill-btn" data-ex="2">Παράδειγμα 3: Απόλυτη Τιμή</button>
+        </div>
+
+        <div class="btn-group" id="inputButtons"></div>
+
+        <div class="btn-group">
+          <button type="button" class="action-btn" id="stepBtn">Επόμενο Βήμα ➔</button>
+          <button type="button" class="action-btn secondary" id="autoBtn">▶ Αυτόματα</button>
+          <button type="button" class="action-btn secondary" id="resetBtn">↺ Επαναφορά</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="card">
+          <div class="section-header-row">
+            <span class="section-label">Πρόγραμμα στη ΓΛΩΣΣΑ</span>
+            <span class="step-counter" id="stepCounter">Βήμα 1 / 5</span>
+          </div>
+          <div class="code-box" id="codeContainer"></div>
+
+          <div class="state-grid">
+            <div class="mini-box">
+              <div class="section-label">Πίνακας Τιμών Μεταβλητών</div>
+              <div id="varsContainer"></div>
+            </div>
+            <div class="mini-box">
+              <div class="section-label">Οθόνη Εξόδου (ΓΡΑΨΕ)</div>
+              <div class="console-out" id="outputContainer">—</div>
+            </div>
+          </div>
+
+          <div class="explain-box" id="stepExplain">Πάτησε «Επόμενο Βήμα» για να ξεκινήσει η εκτέλεση.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-header-row">
+            <span class="section-label">Διάγραμμα Ροής</span>
+            <span class="step-counter" id="condBadge">Συνθήκη: —</span>
+          </div>
+
+          <div class="svg-wrap">
+            <svg viewBox="0 0 430 435" id="flowSvg">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+              </defs>
+
+              <line x1="215" y1="44" x2="215" y2="74" class="fc-line" marker-end="url(#arrow)" />
+              <line x1="215" y1="118" x2="215" y2="148" class="fc-line" marker-end="url(#arrow)" />
+              <polyline points="282,190 345,190 345,235" class="fc-line" marker-end="url(#arrow)" />
+              <polyline points="345,285 345,322 215,322 215,342" class="fc-line" marker-end="url(#arrow)" />
+              <polyline points="148,190 85,190 85,322 215,322" class="fc-line" />
+              <line x1="215" y1="386" x2="215" y2="404" class="fc-line" marker-end="url(#arrow)" />
+
+              <text x="312" y="179" class="fc-label-true">Αληθής</text>
+              <text x="115" y="179" class="fc-label-false">Ψευδής</text>
+
+              <rect id="node-start" x="155" y="10" width="120" height="34" rx="16" class="fc-shape" />
+              <text x="215" y="27" class="fc-text">ΑΡΧΗ</text>
+
+              <polygon id="node-input" points="140,74 305,74 290,118 125,118" class="fc-shape" />
+              <text id="lbl-input" x="215" y="96" class="fc-text">ΔΙΑΒΑΣΕ x</text>
+
+              <polygon id="node-cond" points="215,148 282,190 215,232 148,190" class="fc-shape" />
+              <text id="lbl-cond" x="215" y="190" class="fc-text">x &gt; 0</text>
+
+              <rect id="node-true" x="275" y="235" width="140" height="50" rx="6" class="fc-shape" />
+              <text id="lbl-true" x="345" y="260" class="fc-text">ΓΡΑΨΕ 'Θετικός'</text>
+
+              <polygon id="node-out" points="135,342 310,342 295,386 120,386" class="fc-shape" />
+              <text id="lbl-out" x="215" y="364" class="fc-text">ΓΡΑΨΕ 'Τέλος'</text>
+
+              <rect id="node-end" x="155" y="404" width="120" height="24" rx="12" class="fc-shape" />
+              <text x="215" y="416" class="fc-text" style="font-size: 11px;">ΤΕΛΟΣ</text>
+
+              <circle id="flowToken" cx="215" cy="27" r="7.5" fill="#60a5fa" stroke="#ffffff" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-theory">
+      <div class="card">
+        <div class="theory-top-grid">
+          <div class="theory-panel">
+            <h2>1. Γενική Σύνταξη &amp; Ροή Εκτέλεσης</h2>
+            <div class="code-box" style="margin-top: 8px; padding: 12px;">
+              <div style="white-space: pre;"><span class="kw">ΑΝ</span> &lt;συνθήκη&gt; <span class="kw">ΤΟΤΕ</span>
+   εντολή_1
+   εντολή_2
+   ...
+<span class="kw">ΤΕΛΟΣ_ΑΝ</span></div>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              Η απλή δομή επιλογής χρησιμοποιείται όταν μία ή περισσότερες εντολές πρέπει να εκτελεστούν <strong>μόνο εφόσον</strong> η λογική έκφραση <code>&lt;συνθήκη&gt;</code> αποτιμηθεί σε <strong>ΑΛΗΘΗΣ</strong>. Αν αποτιμηθεί σε <strong>ΨΕΥΔΗΣ</strong>, το μπλοκ εντολών παρακάμπτεται και η εκτέλεση συνεχίζεται αμέσως μετά το <code>ΤΕΛΟΣ_ΑΝ</code>.
+            </p>
+          </div>
+
+          <div class="theory-panel">
+            <h2>2. Συγκριτικοί &amp; Λογικοί Τελεστές στη ΓΛΩΣΣΑ</h2>
+            <table class="op-table">
+              <thead>
+                <tr><th>Κατηγορία</th><th>Τελεστές ΓΛΩΣΣΑΣ</th><th>Παράδειγμα Συνθήκης</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Συγκριτικοί</td><td><code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td><td><code>x &lt;&gt; 0</code> (διάφορο του μηδενός)</td></tr>
+                <tr><td>Λογικοί (κατά προτεραιότητα)</td><td><code>ΟΧΙ</code>, <code>ΚΑΙ</code>, <code>Ή</code></td><td><code>(x &gt;= 10) ΚΑΙ (x &lt;= 20)</code></td></tr>
+                <tr><td>Ακέραια Διαίρεση &amp; Υπόλοιπο</td><td><code>DIV</code>, <code>MOD</code></td><td><code>α MOD 2 = 0</code> (άρτιος αριθμός)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h2 class="traps-title">3. Οι 4 Κλασικές Παγίδες Πανελλαδικών Εξετάσεων</h2>
+        <div class="traps-grid">
+          <article class="trap-card">
+            <h3>Παγίδα 1: Παράλειψη του ΤΕΛΟΣ_ΑΝ</h3>
+            <p>Κάθε <code>ΑΝ</code> στη ΓΛΩΣΣΑ κλείνει υποχρεωτικά με <code>ΤΕΛΟΣ_ΑΝ</code>, ακόμη κι αν το σώμα της περιέχει μία μόνο εντολή.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Λάθος:
+ΑΝ x &gt; 0 ΤΟΤΕ
+  ΓΡΑΨΕ x</div>
+              <div class="good-box">✅ Σωστό:
+ΑΝ x &gt; 0 ΤΟΤΕ
+  ΓΡΑΨΕ x
+ΤΕΛΟΣ_ΑΝ</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 2: Σύγχυση σύγκρισης (=) με εκχώρηση (&lt;-)</h3>
+            <p>Στη συνθήκη του <code>ΑΝ</code> ελέγχουμε ισότητα με <code>=</code>, ενώ μέσα στο σώμα εκχωρούμε τιμή με <code>&lt;-</code>.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Λάθος:
+ΑΝ x &lt;- 5 ΤΟΤΕ
+  y = 10
+ΤΕΛΟΣ_ΑΝ</div>
+              <div class="good-box">✅ Σωστό:
+ΑΝ x = 5 ΤΟΤΕ
+  y &lt;- 10
+ΤΕΛΟΣ_ΑΝ</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 3: Χρήση ΑΛΛΙΩΣ στην απλή επιλογή</h3>
+            <p>Όταν η εκφώνηση ζητά ενέργεια μόνο σε μία περίπτωση (π.χ. <em>«αν ποσό &gt; 100 να γίνει έκπτωση 10%»</em>) χωρίς εναλλακτική ενέργεια, δεν γράφουμε <code>ΑΛΛΙΩΣ</code>.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Περιττό:
+ΑΝ π &gt; 100 ΤΟΤΕ
+  π &lt;- π * 0.9
+ΑΛΛΙΩΣ
+  π &lt;- π
+ΤΕΛΟΣ_ΑΝ</div>
+              <div class="good-box">✅ Καθαρό:
+ΑΝ π &gt; 100 ΤΟΤΕ
+  π &lt;- π * 0.9
+ΤΕΛΟΣ_ΑΝ</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 4: Εντολές έξω από το ΤΕΛΟΣ_ΑΝ</h3>
+            <p>Οποιαδήποτε εντολή βρίσκεται μετά το <code>ΤΕΛΟΣ_ΑΝ</code> ανήκει στην κύρια ροή και εκτελείται <strong>πάντα</strong>, ανεξάρτητα από τη συνθήκη.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Εκτός μπλοκ:
+ΑΝ x &gt; 0 ΤΟΤΕ
+  ΓΡΑΨΕ 'Θετικός'
+ΤΕΛΟΣ_ΑΝ
+ΓΡΑΨΕ 'Αρνητικός'</div>
+              <div class="good-box">✅ Ορθό:
+ΑΝ x &gt; 0 ΤΟΤΕ
+  ΓΡΑΨΕ 'Θετικός'
+ΤΕΛΟΣ_ΑΝ
+ΓΡΑΨΕ 'Τέλος ελέγχου'</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-quiz">
+      <div class="card">
+        <div class="quiz-header">
+          <div>
+            <h2 style="font-size: 1.1rem;">Τεστ Αυτοαξιολόγησης — Απλή Δομή Επιλογής</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">Απάντησε στις 10 ερωτήσεις Πανελλαδικών και έλεγξε την αιτιολόγηση.</p>
+          </div>
+          <div class="score-badge" id="scoreBadge">Βαθμολογία: 0 / 10</div>
+        </div>
+        <div id="quizContainer"></div>
+        <div class="quiz-footer">
+          <button type="button" class="action-btn secondary" id="retryQuizBtn">↺ Επανάληψη Τεστ</button>
+          <div class="quiz-summary" id="quizSummary"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function notifyResize() {
+      try {
+        window.parent.postMessage({ type: 'RESIZE_IFRAME', height: document.documentElement.scrollHeight }, '*');
+      } catch (e) {}
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        notifyResize();
+      });
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'SET_THEME') {
+        document.documentElement.setAttribute('data-theme', e.data.theme);
+      }
+    });
+
+    const examples = [
+      {
+        varName: 'x',
+        inputs: [5, 0, -3],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Πρόσημο',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΠΡΑΓΜΑΤΙΚΕΣ</span>: x',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> x',
+          '  <span class="kw">ΑΝ</span> x &gt; <span class="num">0</span> <span class="kw">ΤΟΤΕ</span>',
+          '    <span class="kw">ΓΡΑΨΕ</span> <span class="str">\'Θετικός\'</span>',
+          '  <span class="kw">ΤΕΛΟΣ_ΑΝ</span>',
+          '  <span class="kw">ΓΡΑΨΕ</span> <span class="str">\'Τέλος\'</span>',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: { input: 'ΔΙΑΒΑΣΕ x', cond: 'x > 0', trueBox: "ΓΡΑΨΕ 'Θετικός'", out: "ΓΡΑΨΕ 'Τέλος'" },
+        buildSteps(val) {
+          const isTrue = val > 0;
+          const steps = [
+            { line: 3, lineCls: 'active', node: 'node-start', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[215, 27]], vars: { x: '?' }, out: [], msg: 'ΑΡΧΗ: Ξεκινά η εκτέλεση του προγράμματος.' },
+            { line: 4, lineCls: 'active', node: 'node-input', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[215, 27], [215, 96]], vars: { x: val }, out: [], msg: `ΔΙΑΒΑΣΕ x: Η μεταβλητή x παίρνει την τιμή εισόδου ${val}.` },
+            { line: 5, lineCls: isTrue ? 'active-true' : 'active-false', node: 'node-cond', nodeCls: isTrue ? 'active-true' : 'active-false', condBadge: isTrue ? 'Συνθήκη: ΑΛΗΘΗΣ' : 'Συνθήκη: ΨΕΥΔΗΣ', path: [[215, 96], [215, 190]], vars: { x: val }, out: [], msg: `Έλεγχος συνθήκης: ${val} > 0 ➔ ${isTrue ? 'ΑΛΗΘΗΣ (είσοδος στον κλάδο ΤΟΤΕ)' : 'ΨΕΥΔΗΣ (παράκαμψη προς ΤΕΛΟΣ_ΑΝ)'}.` }
+          ];
+          if (isTrue) {
+            steps.push({ line: 6, lineCls: 'active-true', node: 'node-true', nodeCls: 'active-true', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[215, 190], [345, 190], [345, 260]], vars: { x: val }, out: ['Θετικός'], msg: 'Εκτελείται η εντολή ΓΡΑΨΕ \'Θετικός\' μέσα στο σώμα της επιλογής.' });
+            steps.push({ line: 8, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[345, 260], [345, 322], [215, 322], [215, 364]], vars: { x: val }, out: ['Θετικός', 'Τέλος'], msg: 'Μετά το ΤΕΛΟΣ_ΑΝ εκτελείται η εντολή ΓΡΑΨΕ \'Τέλος\'.' });
+          } else {
+            steps.push({ line: 8, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[215, 190], [85, 190], [85, 322], [215, 322], [215, 364]], vars: { x: val }, out: ['Τέλος'], msg: 'Το μπλοκ του ΑΝ παρακάμφθηκε. Εκτελείται μόνο το ΓΡΑΨΕ \'Τέλος\' μετά το ΤΕΛΟΣ_ΑΝ.' });
+          }
+          return steps;
+        }
+      },
+      {
+        varName: 'ποσό',
+        inputs: [120, 100, 60],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Έκπτωση',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΠΡΑΓΜΑΤΙΚΕΣ</span>: ποσό',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> ποσό',
+          '  <span class="kw">ΑΝ</span> ποσό &gt; <span class="num">100</span> <span class="kw">ΤΟΤΕ</span>',
+          '    ποσό &lt;- ποσό * <span class="num">0.9</span>',
+          '  <span class="kw">ΤΕΛΟΣ_ΑΝ</span>',
+          '  <span class="kw">ΓΡΑΨΕ</span> ποσό',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: { input: 'ΔΙΑΒΑΣΕ ποσό', cond: 'ποσό > 100', trueBox: 'ποσό <- ποσό*0.9', out: 'ΓΡΑΨΕ ποσό' },
+        buildSteps(val) {
+          const isTrue = val > 100;
+          const finalVal = isTrue ? Number((val * 0.9).toFixed(2)) : val;
+          const steps = [
+            { line: 3, lineCls: 'active', node: 'node-start', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[215, 27]], vars: { ποσό: '?' }, out: [], msg: 'ΑΡΧΗ: Έναρξη υπολογισμού πληρωτέου ποσού.' },
+            { line: 4, lineCls: 'active', node: 'node-input', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[215, 27], [215, 96]], vars: { ποσό: val }, out: [], msg: `ΔΙΑΒΑΣΕ ποσό: Αρχικό ποσό αγοράς = ${val}€.` },
+            { line: 5, lineCls: isTrue ? 'active-true' : 'active-false', node: 'node-cond', nodeCls: isTrue ? 'active-true' : 'active-false', condBadge: isTrue ? 'Συνθήκη: ΑΛΗΘΗΣ' : 'Συνθήκη: ΨΕΥΔΗΣ', path: [[215, 96], [215, 190]], vars: { ποσό: val }, out: [], msg: `Έλεγχος: ${val} > 100 ➔ ${isTrue ? 'ΑΛΗΘΗΣ (δικαιούται έκπτωση 10%)' : 'ΨΕΥΔΗΣ (δεν εφαρμόζεται έκπτωση)'}.` }
+          ];
+          if (isTrue) {
+            steps.push({ line: 6, lineCls: 'active-true', node: 'node-true', nodeCls: 'active-true', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[215, 190], [345, 190], [345, 260]], vars: { ποσό: finalVal }, out: [], msg: `Ενημέρωση μεταβλητής: ποσό <- ${val} * 0.9 = ${finalVal}€.` });
+            steps.push({ line: 8, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[345, 260], [345, 322], [215, 322], [215, 364]], vars: { ποσό: finalVal }, out: [`${finalVal} €`], msg: `ΓΡΑΨΕ ποσό: Εμφανίζεται το τελικό ποσό ${finalVal}€.` });
+          } else {
+            steps.push({ line: 8, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[215, 190], [85, 190], [85, 322], [215, 322], [215, 364]], vars: { ποσό: val }, out: [`${val} €`], msg: `Η έκπτωση παρακάμφθηκε (προσοχή: το 100 δεν είναι > 100). Εμφανίζεται ${val}€.` });
+          }
+          return steps;
+        }
+      },
+      {
+        varName: 'x',
+        inputs: [-7, 4, 0],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Απόλυτη_Τιμή',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΠΡΑΓΜΑΤΙΚΕΣ</span>: x',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> x',
+          '  <span class="kw">ΑΝ</span> x &lt; <span class="num">0</span> <span class="kw">ΤΟΤΕ</span>',
+          '    x &lt;- -x',
+          '  <span class="kw">ΤΕΛΟΣ_ΑΝ</span>',
+          '  <span class="kw">ΓΡΑΨΕ</span> x',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: { input: 'ΔΙΑΒΑΣΕ x', cond: 'x < 0', trueBox: 'x <- -x', out: 'ΓΡΑΨΕ x' },
+        buildSteps(val) {
+          const isTrue = val < 0;
+          const absVal = isTrue ? -val : val;
+          const steps = [
+            { line: 3, lineCls: 'active', node: 'node-start', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[215, 27]], vars: { x: '?' }, out: [], msg: 'ΑΡΧΗ: Έναρξη προγράμματος υπολογισμού απόλυτης τιμής.' },
+            { line: 4, lineCls: 'active', node: 'node-input', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[215, 27], [215, 96]], vars: { x: val }, out: [], msg: `ΔΙΑΒΑΣΕ x: Η μεταβλητή x παίρνει την τιμή ${val}.` },
+            { line: 5, lineCls: isTrue ? 'active-true' : 'active-false', node: 'node-cond', nodeCls: isTrue ? 'active-true' : 'active-false', condBadge: isTrue ? 'Συνθήκη: ΑΛΗΘΗΣ' : 'Συνθήκη: ΨΕΥΔΗΣ', path: [[215, 96], [215, 190]], vars: { x: val }, out: [], msg: `Έλεγχος: ${val} < 0 ➔ ${isTrue ? 'ΑΛΗΘΗΣ (αρνητικός, θα αλλάξει πρόσημο)' : 'ΨΕΥΔΗΣ (μη αρνητικός, παραμένει ως έχει)'}.` }
+          ];
+          if (isTrue) {
+            steps.push({ line: 6, lineCls: 'active-true', node: 'node-true', nodeCls: 'active-true', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[215, 190], [345, 190], [345, 260]], vars: { x: absVal }, out: [], msg: `Αλλαγή προσήμου: x <- -(${val}) = ${absVal}.` });
+            steps.push({ line: 8, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[345, 260], [345, 322], [215, 322], [215, 364]], vars: { x: absVal }, out: [String(absVal)], msg: `ΓΡΑΨΕ x: Εμφανίζεται η απόλυτη τιμή ${absVal}.` });
+          } else {
+            steps.push({ line: 8, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[215, 190], [85, 190], [85, 322], [215, 322], [215, 364]], vars: { x: val }, out: [String(val)], msg: `ΓΡΑΨΕ x: Η τιμή παρέμεινε ${val} και εμφανίζεται στην οθόνη.` });
+          }
+          return steps;
+        }
+      }
+    ];
+
+    let curEx = 0, curInput = examples[0].inputs[0], steps = examples[0].buildSteps(curInput), stepIdx = 0, autoTimer = null, animFrame = null;
+    const autoBtn = document.getElementById('autoBtn');
+
+    function stopAuto() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      autoBtn.textContent = '▶ Αυτόματα';
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animateTokenAlongPath(points) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const token = document.getElementById('flowToken');
+      if (!points || points.length < 2) {
+        if (points && points[0]) {
+          token.setAttribute('cx', points[0][0]);
+          token.setAttribute('cy', points[0][1]);
+        }
+        return;
+      }
+      const segLengths = [];
+      let totalLen = 0;
+      for (let i = 0; i < points.length - 1; i++) {
+        const len = Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]);
+        segLengths.push(len);
+        totalLen += len;
+      }
+      const duration = Math.max(1200, totalLen * 4.5);
+      const startTime = performance.now();
+
+      function tick(now) {
+        const rawT = Math.min((now - startTime) / duration, 1);
+        const targetDist = easeInOutCubic(rawT) * totalLen;
+        let acc = 0;
+        for (let i = 0; i < segLengths.length; i++) {
+          if (acc + segLengths[i] >= targetDist || i === segLengths.length - 1) {
+            const localT = segLengths[i] === 0 ? 1 : (targetDist - acc) / segLengths[i];
+            const x = points[i][0] + (points[i + 1][0] - points[i][0]) * localT;
+            const y = points[i][1] + (points[i + 1][1] - points[i][1]) * localT;
+            token.setAttribute('cx', x.toFixed(1));
+            token.setAttribute('cy', y.toFixed(1));
+            break;
+          }
+          acc += segLengths[i];
+        }
+        if (rawT < 1) {
+          animFrame = requestAnimationFrame(tick);
+        }
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    function renderInputButtons() {
+      const ex = examples[curEx];
+      const box = document.getElementById('inputButtons');
+      box.innerHTML = `<span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">Είσοδος ${ex.varName}:</span>`;
+      ex.inputs.forEach((val) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill-btn' + (val === curInput ? ' active' : '');
+        btn.textContent = `${ex.varName} = ${val}`;
+        btn.onclick = () => { curInput = val; resetSim(); renderInputButtons(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderStep(animate = true) {
+      const ex = examples[curEx];
+      const st = steps[stepIdx];
+      document.getElementById('stepCounter').textContent = `Βήμα ${stepIdx + 1} / ${steps.length}`;
+      document.getElementById('condBadge').textContent = st.condBadge;
+      document.getElementById('lbl-input').textContent = ex.labels.input;
+      document.getElementById('lbl-cond').textContent = ex.labels.cond;
+      document.getElementById('lbl-true').textContent = ex.labels.trueBox;
+      document.getElementById('lbl-out').textContent = ex.labels.out;
+      document.getElementById('codeContainer').innerHTML = ex.lines
+        .map((lineHtml, idx) => `<div class="code-line ${idx === st.line ? st.lineCls : ''}"><span class="line-num">${String(idx + 1).padStart(2, '0')}</span><span>${lineHtml}</span></div>`)
+        .join('');
+      const entries = Object.entries(st.vars);
+      document.getElementById('varsContainer').innerHTML = `<table class="var-table"><thead><tr>${entries.map(([k]) => `<th>${k}</th>`).join('')}</tr></thead><tbody><tr>${entries.map(([, v]) => `<td>${v}</td>`).join('')}</tr></tbody></table>`;
+      document.getElementById('outputContainer').innerHTML = st.out.length ? st.out.map((o) => `<div>&gt; ${o}</div>`).join('') : '—';
+      document.getElementById('stepExplain').textContent = st.msg;
+      document.querySelectorAll('.fc-shape').forEach((el) => el.classList.remove('active', 'active-true', 'active-false'));
+      const activeNode = document.getElementById(st.node);
+      if (activeNode) activeNode.classList.add(st.nodeCls);
+      if (animate) {
+        animateTokenAlongPath(st.path);
+      } else {
+        const lastPt = st.path[st.path.length - 1];
+        document.getElementById('flowToken').setAttribute('cx', lastPt[0]);
+        document.getElementById('flowToken').setAttribute('cy', lastPt[1]);
+      }
+      notifyResize();
+    }
+
+    function resetSim() {
+      stopAuto();
+      steps = examples[curEx].buildSteps(curInput);
+      stepIdx = 0;
+      renderStep(false);
+    }
+
+    document.querySelectorAll('#exampleButtons .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#exampleButtons .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        curEx = Number(btn.dataset.ex);
+        curInput = examples[curEx].inputs[0];
+        renderInputButtons();
+        resetSim();
+      });
+    });
+
+    document.getElementById('stepBtn').addEventListener('click', () => {
+      stopAuto();
+      if (stepIdx < steps.length - 1) { stepIdx++; renderStep(true); } else resetSim();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetSim);
+
+    autoBtn.addEventListener('click', () => {
+      if (autoTimer) { stopAuto(); return; }
+      if (stepIdx >= steps.length - 1) resetSim();
+      autoBtn.textContent = '⏸ Παύση';
+      autoTimer = setInterval(() => {
+        if (stepIdx < steps.length - 1) { stepIdx++; renderStep(true); } else stopAuto();
+      }, 1750);
+    });
+
+    const quizData = [
+      { q: '1. Τι θα εμφανίσει στην οθόνη το παρακάτω τμήμα προγράμματος;', code: 'x <- 10\nΑΝ x > 10 ΤΟΤΕ\n  x <- x + 5\nΤΕΛΟΣ_ΑΝ\nΓΡΑΨΕ x', opts: ['15', '10', '0', '5'], ans: 1, fb: 'Η συνθήκη 10 > 10 είναι Ψευδής, οπότε η εντολή x <- x + 5 παρακάμπτεται και εκτυπώνεται η αρχική τιμή 10.' },
+      { q: '2. Ποια δεσμευμένη λέξη τερματίζει υποχρεωτικά μια απλή δομή επιλογής στη ΓΛΩΣΣΑ;', code: null, opts: ['ΤΕΛΟΣ_ΕΠΙΛΟΓΗΣ', 'ΤΕΛΟΣ_ΑΝ', 'ΑΛΛΙΩΣ', 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ'], ans: 1, fb: 'Κάθε δομή ΑΝ ... ΤΟΤΕ στη ΓΛΩΣΣΑ κλείνει υποχρεωτικά με ΤΕΛΟΣ_ΑΝ.' },
+      { q: '3. Στην απλή δομή επιλογής, αν η συνθήκη αποτιμηθεί σε Ψευδής, τι συμβαίνει;', code: null, opts: ['Ο αλγόριθμος τερματίζει με μήνυμα λάθους.', 'Εκτελούνται οι εντολές αμέσως μετά το ΤΕΛΟΣ_ΑΝ.', 'Εκτελούνται οι εντολές ανάμεσα στο ΤΟΤΕ και το ΤΕΛΟΣ_ΑΝ.', 'Η συνθήκη επανελέγχεται μέχρι να γίνει Αληθής.'], ans: 1, fb: 'Όταν η συνθήκη είναι Ψευδής, παρακάμπτεται το μπλοκ εντολών και η ροή συνεχίζει μετά το ΤΕΛΟΣ_ΑΝ.' },
+      { q: '4. Ποια συνθήκη ελέγχει ορθά στη ΓΛΩΣΣΑ αν ο ακέραιος α είναι άρτιος;', code: null, opts: ['ΑΝ α MOD 2 = 0 ΤΟΤΕ', 'ΑΝ α DIV 2 = 0 ΤΟΤΕ', 'ΑΝ α MOD 2 <- 0 ΤΟΤΕ', 'ΑΝ α / 2 = 0 ΤΟΤΕ'], ans: 0, fb: 'Ο τελεστής MOD δίνει το υπόλοιπο της ακέραιας διαίρεσης, ενώ η ισότητα ελέγχεται με = (όχι <-).' },
+      { q: '5. Τι θα εμφανίσει στην οθόνη ο παρακάτω κώδικας για x = -4;', code: 'ΔΙΑΒΑΣΕ x\nΑΝ x < 0 ΤΟΤΕ\n  x <- -x\n  x <- x + 2\nΤΕΛΟΣ_ΑΝ\nΓΡΑΨΕ x', opts: ['-4', '-2', '4', '6'], ans: 3, fb: 'Επειδή -4 < 0 είναι Αληθής, εκτελούνται διαδοχικά x <- -(-4) = 4 και x <- 4 + 2 = 6.' },
+      { q: '6. Σωστό ή Λάθος: Στη ΓΛΩΣΣΑ, αν το σώμα μιας απλής δομής επιλογής περιέχει μόνο μία εντολή, επιτρέπεται να παραλείψουμε τη δεσμευμένη λέξη ΤΕΛΟΣ_ΑΝ.', code: null, opts: ['Σωστό', 'Λάθος'], ans: 1, fb: 'Λάθος. Στη ΓΛΩΣΣΑ το ΤΕΛΟΣ_ΑΝ είναι πάντα υποχρεωτικό, ανεξάρτητα από το πλήθος των εντολών.' },
+      { q: '7. Ποιο από τα παρακάτω τμήματα κώδικα στη ΓΛΩΣΣΑ περιέχει συντακτικό λάθος;', code: null, opts: ['ΑΝ α <> β ΤΟΤΕ\n  ΓΡΑΨΕ α\nΤΕΛΟΣ_ΑΝ', 'ΑΝ α <- 10 ΤΟΤΕ\n  ΓΡΑΨΕ α\nΤΕΛΟΣ_ΑΝ', 'ΑΝ ΟΧΙ (α = 0) ΤΟΤΕ\n  ΓΡΑΨΕ α\nΤΕΛΟΣ_ΑΝ', 'ΑΝ (α >= 1) ΚΑΙ (α <= 5) ΤΟΤΕ\n  ΓΡΑΨΕ α\nΤΕΛΟΣ_ΑΝ'], ans: 1, fb: 'Μέσα στη συνθήκη του ΑΝ επιτρέπεται μόνο ο συγκριτικός τελεστής = και ποτέ ο τελεστής εκχώρησης <-.' },
+      { q: '8. Τι θα εμφανίσει στην οθόνη το παρακάτω τμήμα κώδικα για α = 6 και β = 2;', code: 'ΔΙΑΒΑΣΕ α, β\nΑΝ (α MOD β = 0) ΚΑΙ (α > 10) ΤΟΤΕ\n  α <- α + β\nΤΕΛΟΣ_ΑΝ\nΓΡΑΨΕ α', opts: ['8', '6', '2', '12'], ans: 1, fb: 'Το α MOD β = 0 (6 MOD 2 = 0) είναι Αληθής, αλλά το α > 10 (6 > 10) είναι Ψευδής. Με τον τελεστή ΚΑΙ η σύνθετη συνθήκη γίνεται Ψευδής, οπότε το α παραμένει 6.' },
+      { q: '9. Σε ένα διάγραμμα ροής, ποιο γεωμετρικό σχήμα χρησιμοποιείται για να αναπαραστήσει τη συνθήκη μιας δομής επιλογής;', code: null, opts: ['Ορθογώνιο', 'Παραλληλόγραμμο', 'Ρόμβος', 'Κύκλος'], ans: 2, fb: 'Στα διαγράμματα ροής, ο ρόμβος (σχήμα απόφασης) περιέχει τη λογική συνθήκη με μία είσοδο και δύο εξόδους (Αληθής / Ψευδής).' },
+      { q: '10. Πόσες φορές το πολύ εκτελούνται οι εντολές που βρίσκονται ανάμεσα στο ΤΟΤΕ και το ΤΕΛΟΣ_ΑΝ σε μία διέλευση της απλής δομής επιλογής;', code: null, opts: ['Καμία ή μία φορά (0 ή 1)', 'Ακριβώς μία φορά (1)', 'Τουλάχιστον μία φορά (1 ή περισσότερες)', 'Όσες φορές ισχύει η συνθήκη'], ans: 0, fb: 'Η δομή επιλογής δεν είναι βρόχος επανάληψης: αν η συνθήκη είναι Ψευδής εκτελούνται 0 φορές, ενώ αν είναι Αληθής εκτελούνται ακριβώς 1 φορά.' }
+    ];
+
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    function renderQuiz() {
+      const quizContainer = document.getElementById('quizContainer');
+      quizContainer.innerHTML = '';
+      quizData.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `<div class="quiz-q">${item.q}</div>${item.code ? `<pre class="quiz-code">${item.code}</pre>` : ''}<div class="quiz-opts"></div><div class="quiz-fb" id="fb-${qIdx}"></div>`;
+        const optsBox = div.querySelector('.quiz-opts');
+        const answered = userAnswers[qIdx] !== null;
+        item.opts.forEach((optText, oIdx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt-btn';
+          b.textContent = `${String.fromCharCode(913 + oIdx)}. ${optText}`;
+          if (answered) {
+            b.disabled = true;
+            if (oIdx === item.ans) b.classList.add('correct');
+            else if (oIdx === userAnswers[qIdx]) b.classList.add('wrong');
+          } else {
+            b.onclick = () => { userAnswers[qIdx] = oIdx; renderQuiz(); };
+          }
+          optsBox.appendChild(b);
+        });
+        if (answered) {
+          div.querySelector(`#fb-${qIdx}`).textContent = (userAnswers[qIdx] === item.ans ? '✅ Σωστό! ' : '❌ Λάθος. ') + item.fb;
+        }
+        quizContainer.appendChild(div);
+      });
+      let score = 0, count = 0;
+      userAnswers.forEach((ans, idx) => {
+        if (ans !== null) { count++; if (ans === quizData[idx].ans) score++; }
+      });
+      document.getElementById('scoreBadge').textContent = `Βαθμολογία: ${score} / ${quizData.length}`;
+      document.getElementById('quizSummary').textContent = count === quizData.length
+        ? (score >= 8
+          ? `Άριστη επίδοση (${score}/${quizData.length})! Κατέχεις πλήρως την απλή επιλογή.`
+          : `Ολοκλήρωσες το τεστ (${score}/${quizData.length}). Διάβασε τις επεξηγήσεις και ξαναπροσπάθησε!`)
+        : '';
+      notifyResize();
+    }
+
+    document.getElementById('retryQuizBtn').addEventListener('click', () => {
+      userAnswers = new Array(quizData.length).fill(null);
+      renderQuiz();
+    });
+
+    renderInputButtons();
+    renderStep(false);
+    renderQuiz();
+    window.addEventListener('load', notifyResize);
+  </script>
+</body>
+</html></template>
+
+  <!-- ===================================================================== -->
+  <!-- ΕΝΟΤΗΤΑ 3: ΣΥΝΘΕΤΗ ΔΟΜΗ ΕΠΙΛΟΓΗΣ                                    -->
+  <!-- ===================================================================== -->
+  <template id="tpl-syntheti-epilogi"><!DOCTYPE html>
+<html lang="el" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Σύνθετη Δομή Επιλογής</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-alt: #1f242d;
+      --border: #2a303c;
+      --text: #e6e8ec;
+      --text-muted: #9aa2b1;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-text: #0b111e;
+      --true-color: #4ade80;
+      --true-soft: rgba(74, 222, 128, 0.12);
+      --false-color: #f87171;
+      --false-soft: rgba(248, 113, 113, 0.12);
+      --code-bg: #12151b;
+      --svg-shape-fill: #1b2029;
+      --svg-shape-stroke: #4b5563;
+      --svg-line: #4b5563;
+      --kw-color: #93c5fd;
+      --str-color: #86efac;
+      --num-color: #fcd34d;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #dcdfe6;
+      --text: #1c2026;
+      --text-muted: #5c6473;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --accent-text: #ffffff;
+      --true-color: #16a34a;
+      --true-soft: rgba(22, 163, 74, 0.1);
+      --false-color: #dc2626;
+      --false-soft: rgba(220, 38, 38, 0.1);
+      --code-bg: #f8fafc;
+      --svg-shape-fill: #ffffff;
+      --svg-shape-stroke: #94a3b8;
+      --svg-line: #94a3b8;
+      --kw-color: #1d4ed8;
+      --str-color: #15803d;
+      --num-color: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 12px 24px 12px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 0 18px 28px 18px; }
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    /* Σταθερά 3 κουμπιά στο πάνω μέρος του frame (position: sticky; top: 0; z-index: 20) */
+    .frame-tabs-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg);
+      padding-top: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 680px) {
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .tab-btn {
+      background-color: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .pill-btn {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .action-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-btn.secondary {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .action-btn.secondary:hover { border-color: var(--accent); }
+
+    .sim-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 880px) {
+      .sim-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .step-counter {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .code-box {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+
+    .line-num {
+      color: var(--text-muted);
+      opacity: 0.6;
+      user-select: none;
+      min-width: 20px;
+      text-align: right;
+    }
+
+    .code-line.active { background-color: var(--accent-soft); border-left-color: var(--accent); font-weight: 600; }
+    .code-line.active-true { background-color: var(--true-soft); border-left-color: var(--true-color); font-weight: 600; }
+    .code-line.active-false { background-color: var(--false-soft); border-left-color: var(--false-color); font-weight: 600; }
+
+    .kw { color: var(--kw-color); font-weight: 700; }
+    .str { color: var(--str-color); }
+    .num { color: var(--num-color); }
+
+    .state-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (min-width: 520px) {
+      .state-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .mini-box {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+    }
+
+    .mini-box .section-label { margin-bottom: 6px; }
+
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+
+    .var-table th, .var-table td {
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .var-table th { color: var(--text-muted); font-size: 0.76rem; background-color: var(--surface); }
+    .var-table td { color: var(--accent); font-weight: 700; }
+
+    .console-out {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9rem;
+      min-height: 32px;
+      color: var(--text);
+    }
+
+    .explain-box {
+      background-color: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 10px 13px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    svg { width: 100%; max-width: 450px; height: auto; display: block; }
+
+    .fc-shape {
+      fill: var(--svg-shape-fill);
+      stroke: var(--svg-shape-stroke);
+      stroke-width: 2;
+      transition: stroke 0.25s ease, fill 0.25s ease;
+    }
+
+    .fc-shape.active { stroke: var(--accent); stroke-width: 3; fill: var(--accent-soft); }
+    .fc-shape.active-true { stroke: var(--true-color); stroke-width: 3; fill: var(--true-soft); }
+    .fc-shape.active-false { stroke: var(--false-color); stroke-width: 3; fill: var(--false-soft); }
+
+    .fc-text {
+      fill: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .fc-line { stroke: var(--svg-line); stroke-width: 2; fill: none; }
+    .fc-label-true { fill: var(--true-color); font-size: 12px; font-weight: 700; font-family: sans-serif; }
+    .fc-label-false { fill: var(--false-color); font-size: 12px; font-weight: 700; font-family: sans-serif; }
+
+    .theory-top-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (min-width: 820px) {
+      .theory-top-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .theory-panel {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    .theory-panel h2 { font-size: 1.02rem; margin-bottom: 8px; }
+
+    .op-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    .op-table th, .op-table td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; }
+    .op-table th { background-color: var(--surface); color: var(--text-muted); font-size: 0.78rem; }
+    .op-table code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--accent); font-weight: 700; }
+
+    .traps-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; }
+    .traps-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 780px) {
+      .traps-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .trap-card {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+    }
+
+    .trap-card h3 { font-size: 0.96rem; margin-bottom: 6px; color: var(--accent); }
+    .trap-card p { font-size: 0.88rem; color: var(--text-muted); }
+
+    .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    @media (max-width: 540px) {
+      .compare-row { grid-template-columns: 1fr; }
+    }
+
+    .bad-box {
+      background-color: var(--false-soft);
+      border: 1px solid var(--false-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.83rem;
+      white-space: pre-line;
+    }
+
+    .good-box {
+      background-color: var(--true-soft);
+      border: 1px solid var(--true-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.83rem;
+      white-space: pre-line;
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .quiz-item {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q { font-weight: 600; margin-bottom: 9px; font-size: 0.95rem; }
+
+    .quiz-code {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre;
+      overflow-x: auto;
+      margin-bottom: 9px;
+    }
+
+    .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) {
+      .quiz-opts { grid-template-columns: 1fr 1fr; }
+    }
+
+    .opt-btn {
+      text-align: left;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: pre-line;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.correct { background-color: var(--true-soft); border-color: var(--true-color); font-weight: 600; }
+    .opt-btn.wrong { background-color: var(--false-soft); border-color: var(--false-color); }
+    .quiz-fb { margin-top: 9px; font-size: 0.87rem; color: var(--text-muted); }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quiz-summary { font-weight: 700; font-size: 0.93rem; color: var(--true-color); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="frame-tabs-sticky">
+      <nav class="tabs" aria-label="Ενότητες σύνθετης δομής επιλογής">
+        <button type="button" class="tab-btn active" data-tab="sim">Προσομοιωτής &amp; Διάγραμμα Ροής</button>
+        <button type="button" class="tab-btn" data-tab="theory">Θεωρία &amp; Παγίδες</button>
+        <button type="button" class="tab-btn" data-tab="quiz">Τεστ Αυτοαξιολόγησης</button>
+      </nav>
+    </div>
+
+    <section class="tab-panel active" id="tab-sim">
+      <div class="sim-toolbar">
+        <div class="btn-group" id="exampleButtons">
+          <button type="button" class="pill-btn active" data-ex="0">Παράδειγμα 1: Άρτιος / Περιττός</button>
+          <button type="button" class="pill-btn" data-ex="1">Παράδειγμα 2: Προαγωγή</button>
+          <button type="button" class="pill-btn" data-ex="2">Παράδειγμα 3: Μέγιστος 2 Αριθμών</button>
+        </div>
+
+        <div class="btn-group" id="inputButtons"></div>
+
+        <div class="btn-group">
+          <button type="button" class="action-btn" id="stepBtn">Επόμενο Βήμα ➔</button>
+          <button type="button" class="action-btn secondary" id="autoBtn">▶ Αυτόματα</button>
+          <button type="button" class="action-btn secondary" id="resetBtn">↺ Επαναφορά</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="card">
+          <div class="section-header-row">
+            <span class="section-label">Πρόγραμμα στη ΓΛΩΣΣΑ</span>
+            <span class="step-counter" id="stepCounter">Βήμα 1 / 5</span>
+          </div>
+          <div class="code-box" id="codeContainer"></div>
+
+          <div class="state-grid">
+            <div class="mini-box">
+              <div class="section-label">Πίνακας Τιμών Μεταβλητών</div>
+              <div id="varsContainer"></div>
+            </div>
+            <div class="mini-box">
+              <div class="section-label">Οθόνη Εξόδου (ΓΡΑΨΕ)</div>
+              <div class="console-out" id="outputContainer">—</div>
+            </div>
+          </div>
+
+          <div class="explain-box" id="stepExplain">Πάτησε «Επόμενο Βήμα» για να ξεκινήσει η εκτέλεση.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-header-row">
+            <span class="section-label">Διάγραμμα Ροής (Σύνθετη Επιλογή)</span>
+            <span class="step-counter" id="condBadge">Συνθήκη: —</span>
+          </div>
+
+          <div class="svg-wrap">
+            <svg viewBox="0 0 460 440" id="flowSvg">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+              </defs>
+
+              <line x1="230" y1="42" x2="230" y2="70" class="fc-line" marker-end="url(#arrow)" />
+              <line x1="230" y1="112" x2="230" y2="140" class="fc-line" marker-end="url(#arrow)" />
+
+              <polyline points="298,182 365,182 365,228" class="fc-line" marker-end="url(#arrow)" />
+              <polyline points="365,278 365,322 230,322 230,342" class="fc-line" marker-end="url(#arrow)" />
+
+              <polyline points="162,182 95,182 95,228" class="fc-line" marker-end="url(#arrow)" />
+              <polyline points="95,278 95,322 230,322" class="fc-line" />
+
+              <line x1="230" y1="386" x2="230" y2="406" class="fc-line" marker-end="url(#arrow)" />
+
+              <text x="330" y="171" class="fc-label-true">Αληθής</text>
+              <text x="128" y="171" class="fc-label-false">Ψευδής</text>
+
+              <rect id="node-start" x="170" y="10" width="120" height="32" rx="16" class="fc-shape" />
+              <text x="230" y="26" class="fc-text">ΑΡΧΗ</text>
+
+              <polygon id="node-input" points="145,70 330,70 315,112 130,112" class="fc-shape" />
+              <text id="lbl-input" x="230" y="91" class="fc-text">ΔΙΑΒΑΣΕ α</text>
+
+              <polygon id="node-cond" points="230,140 298,182 230,224 162,182" class="fc-shape" />
+              <text id="lbl-cond" x="230" y="182" class="fc-text">α MOD 2 = 0</text>
+
+              <rect id="node-true" x="292" y="228" width="146" height="50" rx="6" class="fc-shape" />
+              <text id="lbl-true" x="365" y="253" class="fc-text">ΓΡΑΨΕ 'Άρτιος'</text>
+
+              <rect id="node-false" x="22" y="228" width="146" height="50" rx="6" class="fc-shape" />
+              <text id="lbl-false" x="95" y="253" class="fc-text">ΓΡΑΨΕ 'Περιττός'</text>
+
+              <polygon id="node-out" points="145,342 330,342 315,386 130,386" class="fc-shape" />
+              <text id="lbl-out" x="230" y="364" class="fc-text">ΓΡΑΨΕ 'Τέλος'</text>
+
+              <rect id="node-end" x="170" y="406" width="120" height="24" rx="12" class="fc-shape" />
+              <text x="230" y="418" class="fc-text" style="font-size: 11px;">ΤΕΛΟΣ</text>
+
+              <circle id="flowToken" cx="230" cy="26" r="7.5" fill="#60a5fa" stroke="#ffffff" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-theory">
+      <div class="card">
+        <div class="theory-top-grid">
+          <div class="theory-panel">
+            <h2>1. Γενική Σύνταξη &amp; Λειτουργία</h2>
+            <div class="code-box" style="margin-top: 8px; padding: 12px;">
+              <div style="white-space: pre;"><span class="kw">ΑΝ</span> &lt;συνθήκη&gt; <span class="kw">ΤΟΤΕ</span>
+   εντολές_Αληθής
+<span class="kw">ΑΛΛΙΩΣ</span>
+   εντολές_Ψευδής
+<span class="kw">ΤΕΛΟΣ_ΑΝ</span></div>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              Στη σύνθετη δομή επιλογής ελέγχεται η λογική έκφραση <code>&lt;συνθήκη&gt;</code>. Αν αποτιμηθεί σε <strong>ΑΛΗΘΗΣ</strong>, εκτελούνται <strong>μόνο</strong> οι <code>εντολές_Αληθής</code> (μεταξύ <code>ΤΟΤΕ</code> και <code>ΑΛΛΙΩΣ</code>). Αν αποτιμηθεί σε <strong>ΨΕΥΔΗΣ</strong>, εκτελούνται <strong>μόνο</strong> οι <code>εντολές_Ψευδής</code> (μεταξύ <code>ΑΛΛΙΩΣ</code> και <code>ΤΕΛΟΣ_ΑΝ</code>). Οι δύο κλάδοι είναι <strong>αμοιβαία αποκλειόμενοι</strong>.
+            </p>
+          </div>
+
+          <div class="theory-panel">
+            <h2>2. Σύγκριση Απλής &amp; Σύνθετης Επιλογής</h2>
+            <table class="op-table">
+              <thead>
+                <tr>
+                  <th>Χαρακτηριστικό</th>
+                  <th>Απλή Επιλογή</th>
+                  <th>Σύνθετη Επιλογή</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Δεσμευμένες λέξεις</td>
+                  <td><code>ΑΝ ... ΤΟΤΕ ... ΤΕΛΟΣ_ΑΝ</code></td>
+                  <td><code>ΑΝ ... ΤΟΤΕ ... ΑΛΛΙΩΣ ... ΤΕΛΟΣ_ΑΝ</code></td>
+                </tr>
+                <tr>
+                  <td>Κλάδος Αληθής</td>
+                  <td>Εκτελείται αν ισχύει η συνθήκη</td>
+                  <td>Εκτελείται αν ισχύει η συνθήκη</td>
+                </tr>
+                <tr>
+                  <td>Κλάδος Ψευδής</td>
+                  <td>Δεν υπάρχει (παράκαμψη)</td>
+                  <td>Εκτελείται το τμήμα μετά το <code>ΑΛΛΙΩΣ</code></td>
+                </tr>
+                <tr>
+                  <td>Πλήθος κλάδων που εκτελούνται</td>
+                  <td>0 ή 1 κλάδος</td>
+                  <td><strong>Πάντα ακριβώς 1</strong> από τους 2 κλάδους</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h2 class="traps-title">3. Οι 4 Κλασικές Παγίδες Πανελλαδικών Εξετάσεων</h2>
+        <div class="traps-grid">
+          <article class="trap-card">
+            <h3>Παγίδα 1: Συνθήκη δίπλα στο ΑΛΛΙΩΣ</h3>
+            <p>Η δεσμευμένη λέξη <code>ΑΛΛΙΩΣ</code> γράφεται <strong>πάντα μόνη της</strong> σε γραμμή, χωρίς συνθήκη και χωρίς <code>ΤΟΤΕ</code> (καλύπτει αυτόματα την άρνηση της συνθήκης του <code>ΑΝ</code>).</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Λάθος:
+ΑΝ x &gt; 0 ΤΟΤΕ
+  ΓΡΑΨΕ 'Θετικός'
+ΑΛΛΙΩΣ x &lt;= 0 ΤΟΤΕ
+  ΓΡΑΨΕ 'Μη θετικός'
+ΤΕΛΟΣ_ΑΝ</div>
+              <div class="good-box">✅ Σωστό:
+ΑΝ x &gt; 0 ΤΟΤΕ
+  ΓΡΑΨΕ 'Θετικός'
+ΑΛΛΙΩΣ
+  ΓΡΑΨΕ 'Μη θετικός'
+ΤΕΛΟΣ_ΑΝ</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 2: Παράλειψη ή λάθος θέση του ΤΕΛΟΣ_ΑΝ</h3>
+            <p>Δεν βάζουμε <code>ΤΕΛΟΣ_ΑΝ</code> πριν από το <code>ΑΛΛΙΩΣ</code>, ούτε ξεχνάμε το μοναδικό <code>ΤΕΛΟΣ_ΑΝ</code> στο τέλος ολόκληρης της δομής.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Λάθος:
+ΑΝ β &gt;= 10 ΤΟΤΕ
+  ΓΡΑΨΕ 'Περνάει'
+ΤΕΛΟΣ_ΑΝ
+ΑΛΛΙΩΣ
+  ΓΡΑΨΕ 'Μένει'</div>
+              <div class="good-box">✅ Σωστό:
+ΑΝ β &gt;= 10 ΤΟΤΕ
+  ΓΡΑΨΕ 'Περνάει'
+ΑΛΛΙΩΣ
+  ΓΡΑΨΕ 'Μένει'
+ΤΕΛΟΣ_ΑΝ</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 3: Επαναλαμβανόμενες εντολές στους δύο κλάδους</h3>
+            <p>Όταν η ίδια εντολή (π.χ. εμφάνιση αποτελέσματος) εκτελείται και στις δύο περιπτώσεις, μεταφέρεται <strong>μία φορά μετά το ΤΕΛΟΣ_ΑΝ</strong> για καθαρό αλγόριθμο.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Περιττή επανάληψη:
+ΑΝ α &gt; β ΤΟΤΕ
+  μεγ &lt;- α
+  ΓΡΑΨΕ μεγ
+ΑΛΛΙΩΣ
+  μεγ &lt;- β
+  ΓΡΑΨΕ μεγ
+ΤΕΛΟΣ_ΑΝ</div>
+              <div class="good-box">✅ Βέλτιστο:
+ΑΝ α &gt; β ΤΟΤΕ
+  μεγ &lt;- α
+ΑΛΛΙΩΣ
+  μεγ &lt;- β
+ΤΕΛΟΣ_ΑΝ
+ΓΡΑΨΕ μεγ</div>
+            </div>
+          </article>
+
+          <article class="trap-card">
+            <h3>Παγίδα 4: Λανθασμένη αντιστροφή της συνθήκης</h3>
+            <p>Η άρνηση του <code>β &gt;= 10</code> είναι <code>β &lt; 10</code> (όχι <code>β &lt;= 10</code>). Προσοχή στις οριακές τιμές ισότητας.</p>
+            <div class="compare-row">
+              <div class="bad-box">❌ Προσοχή στα όρια:
+! Για β = 10:
+! β &gt; 10 είναι Ψευδής
+! άρα πάει στο ΑΛΛΙΩΣ!</div>
+              <div class="good-box">✅ Σωστό όριο:
+ΑΝ β &gt;= 10 ΤΟΤΕ
+  ΓΡΑΨΕ 'Προάγεται'
+ΑΛΛΙΩΣ
+  ΓΡΑΨΕ 'Απορρίπτεται'
+ΤΕΛΟΣ_ΑΝ</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-quiz">
+      <div class="card">
+        <div class="quiz-header">
+          <div>
+            <h2 style="font-size: 1.1rem;">Τεστ Αυτοαξιολόγησης — Σύνθετη Δομή Επιλογής</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">Απάντησε στις 10 ερωτήσεις Πανελλαδικών και έλεγξε την αιτιολόγηση.</p>
+          </div>
+          <div class="score-badge" id="scoreBadge">Βαθμολογία: 0 / 10</div>
+        </div>
+        <div id="quizContainer"></div>
+        <div class="quiz-footer">
+          <button type="button" class="action-btn secondary" id="retryQuizBtn">↺ Επανάληψη Τεστ</button>
+          <div class="quiz-summary" id="quizSummary"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function notifyResize() {
+      try {
+        window.parent.postMessage({ type: 'RESIZE_IFRAME', height: document.documentElement.scrollHeight }, '*');
+      } catch (e) {}
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        notifyResize();
+      });
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'SET_THEME') {
+        document.documentElement.setAttribute('data-theme', e.data.theme);
+      }
+    });
+
+    const examples = [
+      {
+        inputLabel: 'Είσοδος:',
+        presets: [
+          { label: 'α = 8', vals: { α: 8 } },
+          { label: 'α = 7', vals: { α: 7 } },
+          { label: 'α = 0', vals: { α: 0 } }
+        ],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Άρτιος_Περιττός',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΑΚΕΡΑΙΕΣ</span>: α',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> α',
+          '  <span class="kw">ΑΝ</span> α <span class="kw">MOD</span> <span class="num">2</span> = <span class="num">0</span> <span class="kw">ΤΟΤΕ</span>',
+          '    <span class="kw">ΓΡΑΨΕ</span> <span class="str">\'Άρτιος\'</span>',
+          '  <span class="kw">ΑΛΛΙΩΣ</span>',
+          '    <span class="kw">ΓΡΑΨΕ</span> <span class="str">\'Περιττός\'</span>',
+          '  <span class="kw">ΤΕΛΟΣ_ΑΝ</span>',
+          '  <span class="kw">ΓΡΑΨΕ</span> <span class="str">\'Τέλος\'</span>',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: {
+          input: 'ΔΙΑΒΑΣΕ α',
+          cond: 'α MOD 2 = 0',
+          trueBox: "ΓΡΑΨΕ 'Άρτιος'",
+          falseBox: "ΓΡΑΨΕ 'Περιττός'",
+          out: "ΓΡΑΨΕ 'Τέλος'"
+        },
+        buildSteps(preset) {
+          const { α } = preset.vals;
+          const isTrue = α % 2 === 0;
+          const steps = [
+            { line: 3, lineCls: 'active', node: 'node-start', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[230, 26]], vars: { α: '?' }, out: [], msg: 'ΑΡΧΗ: Έναρξη εκτέλεσης του προγράμματος.' },
+            { line: 4, lineCls: 'active', node: 'node-input', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[230, 26], [230, 91]], vars: { α }, out: [], msg: `ΔΙΑΒΑΣΕ α: Η μεταβλητή α παίρνει την τιμή ${α}.` },
+            { line: 5, lineCls: isTrue ? 'active-true' : 'active-false', node: 'node-cond', nodeCls: isTrue ? 'active-true' : 'active-false', condBadge: isTrue ? 'Συνθήκη: ΑΛΗΘΗΣ' : 'Συνθήκη: ΨΕΥΔΗΣ', path: [[230, 91], [230, 182]], vars: { α }, out: [], msg: `Έλεγχος συνθήκης: ${α} MOD 2 = 0 ➔ ${isTrue ? 'ΑΛΗΘΗΣ (εκτέλεση κλάδου ΤΟΤΕ)' : 'ΨΕΥΔΗΣ (μετάβαση στον κλάδο ΑΛΛΙΩΣ)'}.` }
+          ];
+          if (isTrue) {
+            steps.push({ line: 6, lineCls: 'active-true', node: 'node-true', nodeCls: 'active-true', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[230, 182], [365, 182], [365, 253]], vars: { α }, out: ['Άρτιος'], msg: 'Κλάδος Αληθής: Εμφανίζεται \'Άρτιος\' και το τμήμα ΑΛΛΙΩΣ παρακάμπτεται.' });
+            steps.push({ line: 10, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[365, 253], [365, 322], [230, 322], [230, 364]], vars: { α }, out: ['Άρτιος', 'Τέλος'], msg: 'Μετά το ΤΕΛΟΣ_ΑΝ εκτελείται η κοινή εντολή ΓΡΑΨΕ \'Τέλος\'.' });
+          } else {
+            steps.push({ line: 8, lineCls: 'active-false', node: 'node-false', nodeCls: 'active-false', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[230, 182], [95, 182], [95, 253]], vars: { α }, out: ['Περιττός'], msg: 'Κλάδος Ψευδής (ΑΛΛΙΩΣ): Εμφανίζεται \'Περιττός\'.' });
+            steps.push({ line: 10, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[95, 253], [95, 322], [230, 322], [230, 364]], vars: { α }, out: ['Περιττός', 'Τέλος'], msg: 'Μετά το ΤΕΛΟΣ_ΑΝ εκτελείται η κοινή εντολή ΓΡΑΨΕ \'Τέλος\'.' });
+          }
+          return steps;
+        }
+      },
+      {
+        inputLabel: 'Είσοδος:',
+        presets: [
+          { label: 'βαθμός = 14.5', vals: { βαθμός: 14.5 } },
+          { label: 'βαθμός = 10', vals: { βαθμός: 10 } },
+          { label: 'βαθμός = 8.5', vals: { βαθμός: 8.5 } }
+        ],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Προαγωγή_Μαθητή',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΠΡΑΓΜΑΤΙΚΕΣ</span>: βαθμός',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> βαθμός',
+          '  <span class="kw">ΑΝ</span> βαθμός &gt;= <span class="num">10</span> <span class="kw">ΤΟΤΕ</span>',
+          '    <span class="kw">ΓΡΑΨΕ</span> <span class="str">\'Προάγεται\'</span>',
+          '  <span class="kw">ΑΛΛΙΩΣ</span>',
+          '    <span class="kw">ΓΡΑΨΕ</span> <span class="str">\'Απορρίπτεται\'</span>',
+          '  <span class="kw">ΤΕΛΟΣ_ΑΝ</span>',
+          '  <span class="kw">ΓΡΑΨΕ</span> βαθμός',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: {
+          input: 'ΔΙΑΒΑΣΕ βαθμός',
+          cond: 'βαθμός >= 10',
+          trueBox: "ΓΡΑΨΕ 'Προάγεται'",
+          falseBox: "ΓΡΑΨΕ 'Απορρίπτεται'",
+          out: 'ΓΡΑΨΕ βαθμός'
+        },
+        buildSteps(preset) {
+          const { βαθμός } = preset.vals;
+          const isTrue = βαθμός >= 10;
+          const steps = [
+            { line: 3, lineCls: 'active', node: 'node-start', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[230, 26]], vars: { βαθμός: '?' }, out: [], msg: 'ΑΡΧΗ: Έλεγχος προαγωγής μαθητή (βάση 10).' },
+            { line: 4, lineCls: 'active', node: 'node-input', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[230, 26], [230, 91]], vars: { βαθμός }, out: [], msg: `ΔΙΑΒΑΣΕ βαθμός: Εισάγεται βαθμός = ${βαθμός}.` },
+            { line: 5, lineCls: isTrue ? 'active-true' : 'active-false', node: 'node-cond', nodeCls: isTrue ? 'active-true' : 'active-false', condBadge: isTrue ? 'Συνθήκη: ΑΛΗΘΗΣ' : 'Συνθήκη: ΨΕΥΔΗΣ', path: [[230, 91], [230, 182]], vars: { βαθμός }, out: [], msg: `Έλεγχος: ${βαθμός} >= 10 ➔ ${isTrue ? 'ΑΛΗΘΗΣ (είσοδος στο ΤΟΤΕ)' : 'ΨΕΥΔΗΣ (είσοδος στο ΑΛΛΙΩΣ)'}.` }
+          ];
+          if (isTrue) {
+            steps.push({ line: 6, lineCls: 'active-true', node: 'node-true', nodeCls: 'active-true', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[230, 182], [365, 182], [365, 253]], vars: { βαθμός }, out: ['Προάγεται'], msg: 'Κλάδος Αληθής: Εμφανίζεται \'Προάγεται\'.' });
+            steps.push({ line: 10, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[365, 253], [365, 322], [230, 322], [230, 364]], vars: { βαθμός }, out: ['Προάγεται', String(βαθμός)], msg: `ΓΡΑΨΕ βαθμός: Εμφανίζεται και ο βαθμός ${βαθμός}.` });
+          } else {
+            steps.push({ line: 8, lineCls: 'active-false', node: 'node-false', nodeCls: 'active-false', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[230, 182], [95, 182], [95, 253]], vars: { βαθμός }, out: ['Απορρίπτεται'], msg: 'Κλάδος Ψευδής: Εμφανίζεται \'Απορρίπτεται\'.' });
+            steps.push({ line: 10, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[95, 253], [95, 322], [230, 322], [230, 364]], vars: { βαθμός }, out: ['Απορρίπτεται', String(βαθμός)], msg: `ΓΡΑΨΕ βαθμός: Εμφανίζεται και ο βαθμός ${βαθμός}.` });
+          }
+          return steps;
+        }
+      },
+      {
+        inputLabel: 'Είσοδος:',
+        presets: [
+          { label: 'α = 12, β = 7', vals: { α: 12, β: 7 } },
+          { label: 'α = 4, β = 15', vals: { α: 4, β: 15 } },
+          { label: 'α = 9, β = 9', vals: { α: 9, β: 9 } }
+        ],
+        lines: [
+          '<span class="kw">ΠΡΟΓΡΑΜΜΑ</span> Μεγαλύτερος_Δύο',
+          '<span class="kw">ΜΕΤΑΒΛΗΤΕΣ</span>',
+          '  <span class="kw">ΠΡΑΓΜΑΤΙΚΕΣ</span>: α, β, μεγ',
+          '<span class="kw">ΑΡΧΗ</span>',
+          '  <span class="kw">ΔΙΑΒΑΣΕ</span> α, β',
+          '  <span class="kw">ΑΝ</span> α &gt; β <span class="kw">ΤΟΤΕ</span>',
+          '    μεγ &lt;- α',
+          '  <span class="kw">ΑΛΛΙΩΣ</span>',
+          '    μεγ &lt;- β',
+          '  <span class="kw">ΤΕΛΟΣ_ΑΝ</span>',
+          '  <span class="kw">ΓΡΑΨΕ</span> μεγ',
+          '<span class="kw">ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</span>'
+        ],
+        labels: {
+          input: 'ΔΙΑΒΑΣΕ α, β',
+          cond: 'α > β',
+          trueBox: 'μεγ <- α',
+          falseBox: 'μεγ <- β',
+          out: 'ΓΡΑΨΕ μεγ'
+        },
+        buildSteps(preset) {
+          const { α, β } = preset.vals;
+          const isTrue = α > β;
+          const maxVal = isTrue ? α : β;
+          const steps = [
+            { line: 3, lineCls: 'active', node: 'node-start', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[230, 26]], vars: { α: '?', β: '?', μεγ: '?' }, out: [], msg: 'ΑΡΧΗ: Εύρεση του μεγαλύτερου από δύο αριθμούς.' },
+            { line: 4, lineCls: 'active', node: 'node-input', nodeCls: 'active', condBadge: 'Συνθήκη: Αναμονή', path: [[230, 26], [230, 91]], vars: { α, β, μεγ: '?' }, out: [], msg: `ΔΙΑΒΑΣΕ α, β: Εισάγονται α = ${α} και β = ${β}.` },
+            { line: 5, lineCls: isTrue ? 'active-true' : 'active-false', node: 'node-cond', nodeCls: isTrue ? 'active-true' : 'active-false', condBadge: isTrue ? 'Συνθήκη: ΑΛΗΘΗΣ' : 'Συνθήκη: ΨΕΥΔΗΣ', path: [[230, 91], [230, 182]], vars: { α, β, μεγ: '?' }, out: [], msg: `Έλεγχος: ${α} > ${β} ➔ ${isTrue ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (περιλαμβάνει και την ισότητα α = β)'}.` }
+          ];
+          if (isTrue) {
+            steps.push({ line: 6, lineCls: 'active-true', node: 'node-true', nodeCls: 'active-true', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[230, 182], [365, 182], [365, 253]], vars: { α, β, μεγ: maxVal }, out: [], msg: `Κλάδος Αληθής: μεγ <- α (${maxVal}).` });
+            steps.push({ line: 10, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΑΛΗΘΗΣ', path: [[365, 253], [365, 322], [230, 322], [230, 364]], vars: { α, β, μεγ: maxVal }, out: [`μεγ = ${maxVal}`], msg: `ΓΡΑΨΕ μεγ: Εμφανίζεται η τιμή ${maxVal}.` });
+          } else {
+            steps.push({ line: 8, lineCls: 'active-false', node: 'node-false', nodeCls: 'active-false', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[230, 182], [95, 182], [95, 253]], vars: { α, β, μεγ: maxVal }, out: [], msg: `Κλάδος Ψευδής (ΑΛΛΙΩΣ): μεγ <- β (${maxVal}).` });
+            steps.push({ line: 10, lineCls: 'active', node: 'node-out', nodeCls: 'active', condBadge: 'Συνθήκη: ΨΕΥΔΗΣ', path: [[95, 253], [95, 322], [230, 322], [230, 364]], vars: { α, β, μεγ: maxVal }, out: [`μεγ = ${maxVal}`], msg: `ΓΡΑΨΕ μεγ: Εμφανίζεται η τιμή ${maxVal}.` });
+          }
+          return steps;
+        }
+      }
+    ];
+
+    let curEx = 0, curPresetIdx = 0, steps = examples[0].buildSteps(examples[0].presets[0]), stepIdx = 0, autoTimer = null, animFrame = null;
+    const autoBtn = document.getElementById('autoBtn');
+
+    function stopAuto() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      autoBtn.textContent = '▶ Αυτόματα';
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animateTokenAlongPath(points) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const token = document.getElementById('flowToken');
+      if (!points || points.length < 2) {
+        if (points && points[0]) {
+          token.setAttribute('cx', points[0][0]);
+          token.setAttribute('cy', points[0][1]);
+        }
+        return;
+      }
+      const segLengths = [];
+      let totalLen = 0;
+      for (let i = 0; i < points.length - 1; i++) {
+        const len = Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]);
+        segLengths.push(len);
+        totalLen += len;
+      }
+      const duration = Math.max(1200, totalLen * 4.5);
+      const startTime = performance.now();
+
+      function tick(now) {
+        const rawT = Math.min((now - startTime) / duration, 1);
+        const targetDist = easeInOutCubic(rawT) * totalLen;
+        let acc = 0;
+        for (let i = 0; i < segLengths.length; i++) {
+          if (acc + segLengths[i] >= targetDist || i === segLengths.length - 1) {
+            const localT = segLengths[i] === 0 ? 1 : (targetDist - acc) / segLengths[i];
+            const x = points[i][0] + (points[i + 1][0] - points[i][0]) * localT;
+            const y = points[i][1] + (points[i + 1][1] - points[i][1]) * localT;
+            token.setAttribute('cx', x.toFixed(1));
+            token.setAttribute('cy', y.toFixed(1));
+            break;
+          }
+          acc += segLengths[i];
+        }
+        if (rawT < 1) {
+          animFrame = requestAnimationFrame(tick);
+        }
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    function renderInputButtons() {
+      const ex = examples[curEx];
+      const box = document.getElementById('inputButtons');
+      box.innerHTML = `<span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">${ex.inputLabel}</span>`;
+      ex.presets.forEach((preset, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill-btn' + (idx === curPresetIdx ? ' active' : '');
+        btn.textContent = preset.label;
+        btn.onclick = () => { curPresetIdx = idx; resetSim(); renderInputButtons(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderStep(animate = true) {
+      const ex = examples[curEx];
+      const st = steps[stepIdx];
+      document.getElementById('stepCounter').textContent = `Βήμα ${stepIdx + 1} / ${steps.length}`;
+      document.getElementById('condBadge').textContent = st.condBadge;
+      document.getElementById('lbl-input').textContent = ex.labels.input;
+      document.getElementById('lbl-cond').textContent = ex.labels.cond;
+      document.getElementById('lbl-true').textContent = ex.labels.trueBox;
+      document.getElementById('lbl-false').textContent = ex.labels.falseBox;
+      document.getElementById('lbl-out').textContent = ex.labels.out;
+      document.getElementById('codeContainer').innerHTML = ex.lines
+        .map((lineHtml, idx) => `<div class="code-line ${idx === st.line ? st.lineCls : ''}"><span class="line-num">${String(idx + 1).padStart(2, '0')}</span><span>${lineHtml}</span></div>`)
+        .join('');
+      const entries = Object.entries(st.vars);
+      document.getElementById('varsContainer').innerHTML = `<table class="var-table"><thead><tr>${entries.map(([k]) => `<th>${k}</th>`).join('')}</tr></thead><tbody><tr>${entries.map(([, v]) => `<td>${v}</td>`).join('')}</tr></tbody></table>`;
+      document.getElementById('outputContainer').innerHTML = st.out.length ? st.out.map((o) => `<div>&gt; ${o}</div>`).join('') : '—';
+      document.getElementById('stepExplain').textContent = st.msg;
+      document.querySelectorAll('.fc-shape').forEach((el) => el.classList.remove('active', 'active-true', 'active-false'));
+      const activeNode = document.getElementById(st.node);
+      if (activeNode) activeNode.classList.add(st.nodeCls);
+      if (animate) {
+        animateTokenAlongPath(st.path);
+      } else {
+        const lastPt = st.path[st.path.length - 1];
+        document.getElementById('flowToken').setAttribute('cx', lastPt[0]);
+        document.getElementById('flowToken').setAttribute('cy', lastPt[1]);
+      }
+      notifyResize();
+    }
+
+    function resetSim() {
+      stopAuto();
+      steps = examples[curEx].buildSteps(examples[curEx].presets[curPresetIdx]);
+      stepIdx = 0;
+      renderStep(false);
+    }
+
+    document.querySelectorAll('#exampleButtons .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#exampleButtons .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        curEx = Number(btn.dataset.ex);
+        curPresetIdx = 0;
+        renderInputButtons();
+        resetSim();
+      });
+    });
+
+    document.getElementById('stepBtn').addEventListener('click', () => {
+      stopAuto();
+      if (stepIdx < steps.length - 1) { stepIdx++; renderStep(true); } else resetSim();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetSim);
+
+    autoBtn.addEventListener('click', () => {
+      if (autoTimer) { stopAuto(); return; }
+      if (stepIdx >= steps.length - 1) resetSim();
+      autoBtn.textContent = '⏸ Παύση';
+      autoTimer = setInterval(() => {
+        if (stepIdx < steps.length - 1) { stepIdx++; renderStep(true); } else stopAuto();
+      }, 1750);
+    });
+
+    const quizData = [
+      {
+        q: '1. Τι θα εμφανίσει στην οθόνη το παρακάτω τμήμα προγράμματος για α = 10 και β = 10;',
+        code: 'ΔΙΑΒΑΣΕ α, β\nΑΝ α > β ΤΟΤΕ\n  ΓΡΑΨΕ \'Πρώτος\'\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ \'Δεύτερος\'\nΤΕΛΟΣ_ΑΝ',
+        opts: ['Πρώτος', 'Δεύτερος', 'Πρώτος και Δεύτερος', 'Τίποτα'],
+        ans: 1,
+        fb: 'Για α = 10 και β = 10, η συνθήκη 10 > 10 είναι Ψευδής, οπότε εκτελείται ο κλάδος ΑΛΛΙΩΣ και εμφανίζεται \'Δεύτερος\'.'
+      },
+      {
+        q: '2. Ποιο από τα παρακάτω τμήματα κώδικα περιέχει ΣΥΝΤΑΚΤΙΚΟ ΛΑΘΟΣ στη ΓΛΩΣΣΑ;',
+        code: null,
+        opts: [
+          'ΑΝ x > 0 ΤΟΤΕ\n  ΓΡΑΨΕ x\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ -x\nΤΕΛΟΣ_ΑΝ',
+          'ΑΝ x > 0 ΤΟΤΕ\n  ΓΡΑΨΕ x\nΑΛΛΙΩΣ x <= 0 ΤΟΤΕ\n  ΓΡΑΨΕ -x\nΤΕΛΟΣ_ΑΝ',
+          'ΑΝ x = 0 ΤΟΤΕ\n  y <- 1\nΑΛΛΙΩΣ\n  y <- 2\nΤΕΛΟΣ_ΑΝ',
+          'ΑΝ ΟΧΙ (x < 0) ΤΟΤΕ\n  ΓΡΑΨΕ x\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ 0\nΤΕΛΟΣ_ΑΝ'
+        ],
+        ans: 1,
+        fb: 'Δίπλα στη δεσμευμένη λέξη ΑΛΛΙΩΣ δεν επιτρέπεται ποτέ να γράψουμε συνθήκη ή τη λέξη ΤΟΤΕ.'
+      },
+      {
+        q: '3. Στη σύνθετη δομή επιλογής, πόσοι από τους δύο κλάδους (ΤΟΤΕ ή ΑΛΛΙΩΣ) εκτελούνται σε κάθε διέλευση;',
+        code: null,
+        opts: [
+          'Κανένας αν η συνθήκη είναι Ψευδής.',
+          'Πάντα ακριβώς ένας από τους δύο.',
+          'Και οι δύο διαδοχικά.',
+          'Ένας ή δύο ανάλογα με τις μεταβλητές.'
+        ],
+        ans: 1,
+        fb: 'Οι κλάδοι ΤΟΤΕ και ΑΛΛΙΩΣ είναι αμοιβαία αποκλειόμενοι: εκτελείται υποχρεωτικά ο ένας από τους δύο και ποτέ και οι δύο ή κανένας.'
+      },
+      {
+        q: '4. Τι θα εμφανίσει στην οθόνη ο παρακάτω κώδικας για x = 6;',
+        code: 'ΔΙΑΒΑΣΕ x\nΑΝ x MOD 3 = 0 ΤΟΤΕ\n  x <- x DIV 3\nΑΛΛΙΩΣ\n  x <- x * 2\nΤΕΛΟΣ_ΑΝ\nΓΡΑΨΕ x',
+        opts: ['12', '2', '0', '6'],
+        ans: 1,
+        fb: 'Επειδή 6 MOD 3 = 0 είναι Αληθής, εκτελείται x <- 6 DIV 3 = 2 και παρακάμπτεται το ΑΛΛΙΩΣ.'
+      },
+      {
+        q: '5. Τι θα εμφανίσει στην οθόνη ο παρακάτω κώδικας για x = 7;',
+        code: 'ΔΙΑΒΑΣΕ x\nΑΝ x MOD 3 = 0 ΤΟΤΕ\n  x <- x DIV 3\nΑΛΛΙΩΣ\n  x <- x * 2\nΤΕΛΟΣ_ΑΝ\nΓΡΑΨΕ x',
+        opts: ['2', '14', '1', '7'],
+        ans: 1,
+        fb: 'Επειδή 7 MOD 3 = 1 <> 0, η συνθήκη είναι Ψευδής, οπότε εκτελείται το ΑΛΛΙΩΣ: x <- 7 * 2 = 14.'
+      },
+      {
+        q: '6. Σωστό ή Λάθος: Σε μια σύνθετη δομή επιλογής, απαιτείται ένα ΤΕΛΟΣ_ΑΝ πριν το ΑΛΛΙΩΣ και ένα δεύτερο ΤΕΛΟΣ_ΑΝ στο τέλος.',
+        code: null,
+        opts: ['Σωστό', 'Λάθος'],
+        ans: 1,
+        fb: 'Λάθος. Ολόκληρη η δομή ΑΝ ... ΤΟΤΕ ... ΑΛΛΙΩΣ κλείνει με ένα μοναδικό ΤΕΛΟΣ_ΑΝ στο τέλος.'
+      },
+      {
+        q: '7. Ποια συνθήκη στο ΑΝ είναι ισοδύναμη (δίνει ακριβώς το ίδιο αποτέλεσμα) με τον παρακάτω κώδικα;',
+        code: 'ΑΝ α >= 5 ΤΟΤΕ\n  ΓΡΑΨΕ \'Ναι\'\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ \'Όχι\'\nΤΕΛΟΣ_ΑΝ',
+        opts: [
+          'ΑΝ α < 5 ΤΟΤΕ ΓΡΑΨΕ \'Όχι\' ΑΛΛΙΩΣ ΓΡΑΨΕ \'Ναι\' ΤΕΛΟΣ_ΑΝ',
+          'ΑΝ α <= 5 ΤΟΤΕ ΓΡΑΨΕ \'Όχι\' ΑΛΛΙΩΣ ΓΡΑΨΕ \'Ναι\' ΤΕΛΟΣ_ΑΝ',
+          'ΑΝ α > 5 ΤΟΤΕ ΓΡΑΨΕ \'Ναι\' ΑΛΛΙΩΣ ΓΡΑΨΕ \'Όχι\' ΤΕΛΟΣ_ΑΝ',
+          'ΑΝ α = 5 ΤΟΤΕ ΓΡΑΨΕ \'Ναι\' ΑΛΛΙΩΣ ΓΡΑΨΕ \'Όχι\' ΤΕΛΟΣ_ΑΝ'
+        ],
+        ans: 0,
+        fb: 'Η άρνηση του α >= 5 είναι α < 5, οπότε αντιστρέφοντας τη συνθήκη πρέπει να αντιστρέψουμε και τους δύο κλάδους.'
+      },
+      {
+        q: '8. Τι θα εμφανίσει στην οθόνη ο παρακάτω αλγόριθμος για είσοδο χ = -5;',
+        code: 'ΔΙΑΒΑΣΕ χ\nΑΝ χ >= 0 ΤΟΤΕ\n  ψ <- χ + 1\nΑΛΛΙΩΣ\n  ψ <- -χ\nΤΕΛΟΣ_ΑΝ\nΓΡΑΨΕ χ + ψ',
+        opts: ['-4', '0', '10', '-10'],
+        ans: 1,
+        fb: 'Για χ = -5 η συνθήκη -5 >= 0 είναι Ψευδής, οπότε ψ <- -(-5) = 5. Μετά το ΤΕΛΟΣ_ΑΝ, χ + ψ = -5 + 5 = 0.'
+      },
+      {
+        q: '9. Σε ένα διάγραμμα ροής σύνθετης δομής επιλογής, πού καταλήγουν οι δύο κλάδοι (Αληθής και Ψευδής) μετά τις εντολές τους;',
+        code: null,
+        opts: [
+          'Επιστρέφουν ξανά στον ρόμβο της συνθήκης.',
+          'Ενώνονται σε κοινό σημείο ροής πριν την επόμενη εντολή.',
+          'Ο κλάδος Ψευδής τερματίζει απευθείας το πρόγραμμα.',
+          'Ο κλάδος Αληθής οδηγεί στον κλάδο Ψευδής.'
+        ],
+        ans: 1,
+        fb: 'Και οι δύο κλάδοι της σύνθετης επιλογής συγκλίνουν ξανά σε ένα κοινό σημείο μετά το ΤΕΛΟΣ_ΑΝ.'
+      },
+      {
+        q: '10. Πόσες εντολές επιτρέπεται να περιέχει ο κλάδος ΑΛΛΙΩΣ στη ΓΛΩΣΣΑ;',
+        code: null,
+        opts: [
+          'Ακριβώς μία εντολή.',
+          'Μέχρι δύο εντολές.',
+          'Οποιοδήποτε πλήθος εντολών (μία ή περισσότερες).',
+          'Μόνο εντολές ΓΡΑΨΕ.'
+        ],
+        ans: 2,
+        fb: 'Τόσο το τμήμα ΤΟΤΕ όσο και το τμήμα ΑΛΛΙΩΣ μπορούν να περιέχουν οποιοδήποτε πλήθος εντολών (ακόμη και άλλες δομές επιλογής ή επανάληψης).'
+      }
+    ];
+
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    function renderQuiz() {
+      const quizContainer = document.getElementById('quizContainer');
+      quizContainer.innerHTML = '';
+      quizData.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `<div class="quiz-q">${item.q}</div>${item.code ? `<pre class="quiz-code">${item.code}</pre>` : ''}<div class="quiz-opts"></div><div class="quiz-fb" id="fb-${qIdx}"></div>`;
+        const optsBox = div.querySelector('.quiz-opts');
+        const answered = userAnswers[qIdx] !== null;
+        item.opts.forEach((optText, oIdx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt-btn';
+          b.textContent = `${String.fromCharCode(913 + oIdx)}. ${optText}`;
+          if (answered) {
+            b.disabled = true;
+            if (oIdx === item.ans) b.classList.add('correct');
+            else if (oIdx === userAnswers[qIdx]) b.classList.add('wrong');
+          } else {
+            b.onclick = () => { userAnswers[qIdx] = oIdx; renderQuiz(); };
+          }
+          optsBox.appendChild(b);
+        });
+        if (answered) {
+          div.querySelector(`#fb-${qIdx}`).textContent = (userAnswers[qIdx] === item.ans ? '✅ Σωστό! ' : '❌ Λάθος. ') + item.fb;
+        }
+        quizContainer.appendChild(div);
+      });
+      let score = 0, count = 0;
+      userAnswers.forEach((ans, idx) => {
+        if (ans !== null) { count++; if (ans === quizData[idx].ans) score++; }
+      });
+      document.getElementById('scoreBadge').textContent = `Βαθμολογία: ${score} / ${quizData.length}`;
+      document.getElementById('quizSummary').textContent = count === quizData.length
+        ? (score >= 8
+          ? `Άριστη επίδοση (${score}/${quizData.length})! Κατέχεις πλήρως τη σύνθετη επιλογή.`
+          : `Ολοκλήρωσες το τεστ (${score}/${quizData.length}). Διάβασε τις επεξηγήσεις και ξαναπροσπάθησε!`)
+        : '';
+      notifyResize();
+    }
+
+    document.getElementById('retryQuizBtn').addEventListener('click', () => {
+      userAnswers = new Array(quizData.length).fill(null);
+      renderQuiz();
+    });
+
+    renderInputButtons();
+    renderStep(false);
+    renderQuiz();
+    window.addEventListener('load', notifyResize);
+  </script>
+</body>
+</html></template>
+
+  <script>
+    /* =====================================================================
+       ΕΝΟΤΗΤΕΣ (ΧΩΡΙΣ ΑΡΙΘΜΗΣΗ & ΧΩΡΙΣ ΕΠΕΞΗΓΗΣΕΙΣ)
+       ===================================================================== */
+    const MODULES_CONFIG = [
+      { id: 1, title: 'Δομή Ακολουθίας', tplId: 'tpl-akolouthia', ready: true },
+      { id: 2, title: 'Απλή Δομή Επιλογής', tplId: 'tpl-apli-epilogi', ready: true },
+      { id: 3, title: 'Σύνθετη Δομή Επιλογής', tplId: 'tpl-syntheti-epilogi', ready: true },
+      { id: 4, title: 'Πολλαπλή Επιλογή', tplId: '', ready: false },
+      { id: 5, title: 'Δομή ΟΣΟ', tplId: '', ready: false },
+      { id: 6, title: 'Δομή ΜΕΧΡΙΣ_ΟΤΟΥ', tplId: '', ready: false },
+      { id: 7, title: 'Δομή ΓΙΑ', tplId: '', ready: false },
+      { id: 8, title: 'Πίνακες', tplId: '', ready: false },
+      { id: 9, title: 'Υποπρογράμματα', tplId: '', ready: false }
+    ];
+
+    /* =====================================================================
+       ΔΙΑΧΕΙΡΙΣΗ ΘΕΜΑΤΟΣ, ΕΝΟΤΗΤΩΝ & ΑΥΤΟΜΑΤΟΥ ΥΨΟΥΣ <iframe id="contentFrame">
+       ===================================================================== */
+    const themeBtn = document.getElementById('themeToggle');
+    const contentFrame = document.getElementById('contentFrame');
+    let activeModuleId = 1;
+
+    function getCurrentTheme() {
+      return document.documentElement.getAttribute('data-theme') || 'dark';
+    }
+
+    function syncThemeToFrame(themeName) {
+      try {
+        if (contentFrame.contentDocument && contentFrame.contentDocument.documentElement) {
+          contentFrame.contentDocument.documentElement.setAttribute('data-theme', themeName);
+        }
+      } catch (e) {}
+
+      try {
+        if (contentFrame.contentWindow) {
+          contentFrame.contentWindow.postMessage({ type: 'SET_THEME', theme: themeName }, '*');
+        }
+      } catch (e) {}
+    }
+
+    function adjustFrameHeight(explicitHeight) {
+      try {
+        if (explicitHeight && explicitHeight > 300) {
+          contentFrame.style.height = (explicitHeight + 24) + 'px';
+          return;
+        }
+        if (contentFrame.contentDocument && contentFrame.contentDocument.documentElement) {
+          const h = contentFrame.contentDocument.documentElement.scrollHeight;
+          if (h > 300) {
+            contentFrame.style.height = (h + 24) + 'px';
+          }
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'RESIZE_IFRAME') {
+        adjustFrameHeight(e.data.height);
+      }
+    });
+
+    themeBtn.addEventListener('click', () => {
+      const isDark = getCurrentTheme() === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      themeBtn.textContent = isDark ? '🌙 Σκούρο Θέμα' : '☀️ Φωτεινό Θέμα';
+      syncThemeToFrame(nextTheme);
+    });
+
+    contentFrame.addEventListener('load', () => {
+      syncThemeToFrame(getCurrentTheme());
+      adjustFrameHeight();
+    });
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = message;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function selectModule(mod) {
+      activeModuleId = mod.id;
+      const tpl = mod.tplId ? document.getElementById(mod.tplId) : null;
+      contentFrame.srcdoc = tpl ? tpl.innerHTML : '';
+      renderNavButtons();
+    }
+
+    function renderNavButtons() {
+      const nav = document.getElementById('modulesNav');
+      nav.innerHTML = '';
+
+      MODULES_CONFIG.forEach((mod) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        if (mod.ready) {
+          btn.className = 'mod-btn' + (mod.id === activeModuleId ? ' active' : '');
+          btn.textContent = mod.title;
+          btn.addEventListener('click', () => {
+            if (mod.id !== activeModuleId) {
+              selectModule(mod);
+            }
+          });
+        } else {
+          btn.className = 'mod-btn is-pending';
+          btn.innerHTML = `<span>${mod.title}</span><span class="pending-tag">Προσεχώς</span>`;
+          btn.addEventListener('click', () => {
+            showToast(`Η ενότητα «${mod.title}» θα προστεθεί σύντομα.`);
+          });
+        }
+
+        nav.appendChild(btn);
+      });
+    }
+
+    window.onload = function () {
+      const firstReady = MODULES_CONFIG.find((m) => m.ready) || MODULES_CONFIG[0];
+      if (firstReady) {
+        selectModule(firstReady);
+      } else {
+        renderNavButtons();
+      }
+    };
+  </script>
+</body>
+</html>
