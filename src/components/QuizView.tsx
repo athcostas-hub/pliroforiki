@@ -141,7 +141,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
         <button
           type="button"
           onClick={() => onResetQuiz(unitQuestions.map((q) => q.id))}
-          className="min-h-[30px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Επανάληψη Τεστ
@@ -149,7 +149,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
 
         {answeredCount === unitQuestions.length && unitQuestions.length > 0 && (
           <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
-            {correctCount >= 8
+            {correctCount / unitQuestions.length >= 0.8
               ? `Άριστη επίδοση (${correctCount}/${unitQuestions.length})! Κατέχεις πλήρως την ενότητα.`
               : `Ολοκλήρωσες το τεστ (${correctCount}/${unitQuestions.length}). Διάβασε τις επεξηγήσεις και ξαναπροσπάθησε!`}
           </div>

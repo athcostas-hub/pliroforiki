@@ -2,41 +2,43 @@ import type {
   CodeExample,
   DSListNode,
   DSListPointer,
+  DSMemoryCompare,
   SimStep,
   UnitContent,
 } from '../../types/aepp';
 
 function makeListStep(params: {
-  lineIndex: number;
-  stateKind?: SimStep['stateKind'];
   condLabel: string;
   vars: Record<string, string | number>;
-  outputs: string[];
   explanation: string;
   subtitle?: string;
+  diagramCaption?: string;
   listNodes: DSListNode[];
   listPointers: DSListPointer[];
   isDoubly?: boolean;
-  isCircular?: boolean;
+  memoryCompare?: DSMemoryCompare;
+  highlights?: Array<{ label: string; text: string }>;
   stats?: Array<{ label: string; value: string | number }>;
   statusText?: string;
 }): SimStep {
   return {
-    lineIndex: params.lineIndex,
-    stateKind: params.stateKind ?? 'neutral',
+    lineIndex: -1,
+    stateKind: 'neutral',
     activeNodeId: 'node-list',
     condLabel: params.condLabel,
     path: [],
     vars: params.vars,
-    outputs: params.outputs,
+    outputs: [],
     explanation: params.explanation,
     dsState: {
       mode: 'list',
       subtitle: params.subtitle,
+      diagramCaption: params.diagramCaption,
       listNodes: params.listNodes,
       listPointers: params.listPointers,
       isDoubly: params.isDoubly,
-      isCircular: params.isCircular,
+      memoryCompare: params.memoryCompare,
+      highlights: params.highlights,
       stats: params.stats,
       statusText: params.statusText,
     },
@@ -45,734 +47,361 @@ function makeListStep(params: {
 
 const LIST_EXAMPLES: CodeExample[] = [
   {
-    id: 'list-traversal',
-    title: 'Διάσχιση Συνδεδεμένης Λίστας',
+    id: 'list-memory-structure',
+    title: 'Μνήμη & Δομή Κόμβου',
     summary:
-      'Σειριακή επίσκεψη όλων των κόμβων με βοηθητικό δείκτη p <- head χωρίς να χαθεί ο δείκτης head.',
-    inputsSpec: [{ name: 'βάση', min: 1, max: 20, step: 1 }],
+      'Σύγκριση συνεχόμενων θέσεων μνήμης ενός πίνακα με τις διάσπαρτες θέσεις μιας συνδεδεμένης λίστας (Σχ. 1.3.1 & 1.3.2 βιβλίου).',
+    inputsSpec: [],
     presets: [
-      { label: '[10, 20, 30, 40]', values: { βάση: 10 } },
-      { label: '[5, 10, 15, 20]', values: { βάση: 5 } },
-      { label: '[3, 6, 9, 12]', values: { βάση: 3 } },
+      { label: 'Λίστα [45, 8, 67, 13]', values: { σενάριο: 1 } },
+      { label: 'Λίστα [3, 12, 1, 95]', values: { σενάριο: 2 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Διάσχιση_Λίστας',
-      'ΑΡΧΗ',
-      '  p <- head',
-      '  ΟΣΟ p <> NIL ΕΠΑΝΑΛΑΒΕ',
-      '    ΓΡΑΨΕ p^.δεδ',
-      '    p <- p^.επόμ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'head', out: 'ΓΡΑΨΕ p^.δεδ' },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Κεφαλή', out: 'NULL' },
     buildSteps(values) {
-      const base = Math.max(1, Math.min(20, Math.trunc(values.βάση ?? 10)));
-      const vals = [1, 2, 3, 4].map((k) => k * base);
-      const printed: string[] = [];
+      const scenario = values.σενάριο === 2 ? 2 : 1;
+      const vals = scenario === 1 ? [45, 8, 67, 13] : [3, 12, 1, 95];
+      const addrs = scenario === 1 ? ['102', '108', '104', '111'] : ['205', '201', '212', '209'];
 
-      const makeNodes = (activeIdx: number, visitedUntil: number): DSListNode[] =>
-        vals.map((v, idx) => ({
-          id: idx,
-          value: v,
-          status: idx === activeIdx ? 'active' : idx < visitedUntil ? 'highlight' : 'default',
-        }));
-
-      const steps: SimStep[] = [
-        makeListStep({
-          lineIndex: 2,
-          condLabel: 'p <- head',
-          vars: { head: vals[0], p: vals[0] },
-          outputs: [],
-          explanation: `p <- head: Ο δείκτης p δείχνει στον 1ο κόμβο (${vals[0]}). Ο head μένει σταθερός στην αρχή!`,
-          subtitle: 'Μονά Συνδεδεμένη Λίστα',
-          listNodes: makeNodes(0, 0),
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'p', nodeIndex: 0, tone: 'sky' },
-          ],
-          stats: [{ label: 'Κόμβοι', value: vals.length }],
-        }),
-      ];
-
-      vals.forEach((v, idx) => {
-        printed.push(String(v));
-        steps.push(
-          makeListStep({
-            lineIndex: 4,
-            stateKind: 'true',
-            condLabel: `Επίσκεψη: ${v}`,
-            vars: { p: v },
-            outputs: [...printed],
-            explanation: `p <> NIL (Αληθής): ΓΡΑΨΕ p^.δεδ -> ${v}.`,
-            subtitle: 'Μονά Συνδεδεμένη Λίστα',
-            listNodes: makeNodes(idx, idx),
-            listPointers: [
-              { label: 'head', nodeIndex: 0, tone: 'emerald' },
-              { label: 'p', nodeIndex: idx, tone: 'sky' },
-            ],
-            stats: [{ label: 'Εκτυπώθηκαν', value: `${idx + 1}/${vals.length}` }],
-          })
-        );
-
-        const nextIdx = idx + 1;
-        steps.push(
-          makeListStep({
-            lineIndex: 5,
-            stateKind: nextIdx < vals.length ? 'neutral' : 'false',
-            condLabel: nextIdx < vals.length ? `p <- ${vals[nextIdx]}` : 'p <- NIL',
-            vars: { p: nextIdx < vals.length ? vals[nextIdx] : 'NIL' },
-            outputs: [...printed],
-            explanation:
-              nextIdx < vals.length
-                ? `p <- p^.επόμ: Ο δείκτης p μετακινείται στον κόμβο ${vals[nextIdx]}.`
-                : 'p <- p^.επόμ: Ο p γίνεται NIL, οπότε ο βρόχος τερματίζει.',
-            subtitle: 'Μονά Συνδεδεμένη Λίστα',
-            listNodes: makeNodes(nextIdx, nextIdx),
-            listPointers:
-              nextIdx < vals.length
-                ? [
-                    { label: 'head', nodeIndex: 0, tone: 'emerald' },
-                    { label: 'p', nodeIndex: nextIdx, tone: 'sky' },
-                  ]
-                : [{ label: 'head', nodeIndex: 0, tone: 'emerald' }],
-            statusText: nextIdx >= vals.length ? 'p = NIL · Τέλος διάσχισης' : undefined,
-          })
-        );
+      const baseMem = (activeIdx: number): DSMemoryCompare => ({
+        arrayTitle: 'Πίνακας: Συνεχόμενες Θέσεις Μνήμης',
+        arrayCells: vals.map((v, idx) => ({
+          addr: String(101 + idx),
+          val: v,
+          status: idx === activeIdx ? 'active' : 'default',
+        })),
+        listTitle: 'Συνδεδεμένη Λίστα: Διάσπαρτες Θέσεις Μνήμης',
+        listCells: vals.map((v, idx) => ({
+          addr: addrs[idx],
+          val: v,
+          nextAddr: idx < vals.length - 1 ? `Θέση ${addrs[idx + 1]}` : 'NULL (●)',
+          status: idx === activeIdx ? 'active' : idx < activeIdx ? 'highlight' : 'default',
+        })),
       });
 
-      return steps;
-    },
-  },
-  {
-    id: 'list-search',
-    title: 'Αναζήτηση Τιμής στη Λίστα',
-    summary:
-      'Σάρωση κόμβων με ΟΣΟ (p <> NIL) ΚΑΙ (ΟΧΙ βρέθηκε) μέχρι να εντοπιστεί η τιμή-στόχος x.',
-    inputsSpec: [{ name: 'x', min: 1, max: 60, step: 1 }],
-    presets: [
-      { label: 'x = 25 (υπάρχει)', values: { x: 25 } },
-      { label: 'x = 40 (τέλος)', values: { x: 40 } },
-      { label: 'x = 99 (λείπει)', values: { x: 99 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Αναζήτηση_Λίστας',
-      'ΑΡΧΗ',
-      '  ΔΙΑΒΑΣΕ x',
-      '  p <- head ; βρέθηκε <- ΨΕΥΔΗΣ',
-      '  ΟΣΟ (p <> NIL) ΚΑΙ (ΟΧΙ βρέθηκε) ΕΠΑΝΑΛΑΒΕ',
-      '    ΑΝ p^.δεδ = x ΤΟΤΕ',
-      '      βρέθηκε <- ΑΛΗΘΗΣ',
-      '    ΑΛΛΙΩΣ',
-      '      p <- p^.επόμ',
-      '    ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ βρέθηκε',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'ΔΙΑΒΑΣΕ x', out: 'ΓΡΑΨΕ βρέθηκε' },
-    buildSteps(values) {
-      const target = Math.trunc(values.x ?? 25);
-      const vals = [12, 25, 31, 40];
-      const steps: SimStep[] = [
+      return [
         makeListStep({
-          lineIndex: 3,
-          condLabel: `Στόχος x = ${target}`,
-          vars: { x: target, p: vals[0], βρέθηκε: 'ΨΕΥΔΗΣ' },
-          outputs: [],
-          explanation: `p <- head (${vals[0]}) και βρέθηκε <- ΨΕΥΔΗΣ. Ξεκινά η αναζήτηση του ${target}.`,
-          subtitle: `Αναζήτηση για x = ${target}`,
+          condLabel: 'Συνεχής vs Διάσπαρτη Μνήμη',
+          vars: { Κεφαλή: `${vals[0]} (Θέση ${addrs[0]})`, Κόμβοι: vals.length },
+          explanation:
+            'Ένας πίνακας απαιτεί συνεχόμενες θέσεις μνήμης και σταθερό μέγεθος. Αντίθετα, η συνδεδεμένη λίστα αποθηκεύει τα στοιχεία της σε διάσπαρτες ελεύθερες θέσεις μνήμης.',
+          subtitle: 'Οργάνωση στη Μνήμη (Σχ. 1.3.1)',
+          diagramCaption: 'Κάθε κόμβος αποτελείται από 2 μέρη: [ Δεδομένα | Δείκτης ]',
+          memoryCompare: baseMem(0),
           listNodes: vals.map((v, i) => ({
             id: i,
             value: v,
             status: i === 0 ? 'active' : 'default',
           })),
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'p', nodeIndex: 0, tone: 'sky' },
+          listPointers: [{ label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' }],
+          highlights: [
+            { label: 'Κεφαλή (Head)', text: `Δείχνει στον 1ο κόμβο (${vals[0]})` },
+            { label: 'Τέλος (NULL)', text: 'Ο τελευταίος κόμβος δείχνει στο ● (NULL)' },
           ],
-        }),
-      ];
-
-      let found = false;
-      for (let i = 0; i < vals.length && !found; i += 1) {
-        const v = vals[i];
-        const match = v === target;
-        if (match) found = true;
-
-        steps.push(
-          makeListStep({
-            lineIndex: match ? 6 : 8,
-            stateKind: match ? 'true' : 'false',
-            condLabel: match ? `Βρέθηκε το ${v}!` : `${v} <> ${target}`,
-            vars: { x: target, p: v, βρέθηκε: match ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-            outputs: [],
-            explanation: match
-              ? `p^.δεδ = ${target}: ΑΛΗΘΗΣ! Θέτουμε βρέθηκε <- ΑΛΗΘΗΣ και σταματάμε.`
-              : `p^.δεδ = ${v} <> ${target}: ΨΕΥΔΗΣ, οπότε προχωράμε στον επόμενο (p <- p^.επόμ).`,
-            subtitle: `Αναζήτηση για x = ${target}`,
-            listNodes: vals.map((item, idx) => ({
-              id: idx,
-              value: item,
-              status:
-                idx === i
-                  ? match
-                    ? 'highlight'
-                    : 'discarded'
-                  : idx < i
-                    ? 'discarded'
-                    : 'default',
-            })),
-            listPointers: [
-              { label: 'head', nodeIndex: 0, tone: 'emerald' },
-              { label: 'p', nodeIndex: i, tone: match ? 'emerald' : 'sky' },
-            ],
-          })
-        );
-      }
-
-      steps.push(
-        makeListStep({
-          lineIndex: 11,
-          stateKind: found ? 'true' : 'false',
-          condLabel: found ? 'Αποτέλεσμα: ΑΛΗΘΗΣ' : 'Αποτέλεσμα: ΨΕΥΔΗΣ',
-          vars: { x: target, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-          outputs: [found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'],
-          explanation: found
-            ? `ΓΡΑΨΕ βρέθηκε: Το στοιχείο ${target} εντοπίστηκε επιτυχώς.`
-            : `p = NIL: Το στοιχείο ${target} δεν υπάρχει στη λίστα (ΨΕΥΔΗΣ).`,
-          subtitle: `Αναζήτηση για x = ${target}`,
-          listNodes: vals.map((item, idx) => ({
-            id: idx,
-            value: item,
-            status: found && item === target ? 'highlight' : 'discarded',
-          })),
-          listPointers: [{ label: 'head', nodeIndex: 0, tone: 'emerald' }],
-        })
-      );
-
-      return steps;
-    },
-  },
-  {
-    id: 'list-insert-head',
-    title: 'Εισαγωγή Κόμβου στην Αρχή',
-    summary:
-      'Δημιουργία νέου κόμβου και σωστή σύνδεση στην κεφαλή (head) σε 2 βήματα: πρώτα νέος^.επόμ <- head, μετά head <- νέος.',
-    inputsSpec: [{ name: 'νέο', min: 1, max: 99, step: 1 }],
-    presets: [
-      { label: 'νέο = 5', values: { νέο: 5 } },
-      { label: 'νέο = 99', values: { νέο: 99 } },
-      { label: 'νέο = 1', values: { νέο: 1 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Εισαγωγή_Αρχή',
-      'ΑΡΧΗ',
-      '  ΔΙΑΒΑΣΕ x',
-      '  ΔΕΣΜΕΥΣΕ(νέος)',
-      '  νέος^.δεδ <- x',
-      '  νέος^.επόμ <- head',
-      '  head <- νέος',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'ΔΙΑΒΑΣΕ x', out: 'head' },
-    buildSteps(values) {
-      const nv = Math.trunc(values.νέο ?? 5);
-      const existing = [15, 28, 42];
-      const baseNodes: DSListNode[] = existing.map((v, idx) => ({
-        id: idx + 1,
-        value: v,
-        status: 'default',
-      }));
-
-      return [
-        makeListStep({
-          lineIndex: 2,
-          condLabel: `Είσοδος x = ${nv}`,
-          vars: { x: nv, head: 15 },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ x (${nv}): Αρχική λίστα [15, 28, 42] με head -> 15.`,
-          subtitle: 'Αρχική Λίστα',
-          listNodes: baseNodes,
-          listPointers: [{ label: 'head', nodeIndex: 0, tone: 'emerald' }],
+          statusText: 'Εκκίνηση από την Κεφαλή της λίστας',
         }),
         makeListStep({
-          lineIndex: 4,
-          stateKind: 'true',
-          condLabel: `Δημιουργία Κόμβου ${nv}`,
-          vars: { x: nv, νέος: nv, head: 15 },
-          outputs: [],
-          explanation: `ΔΕΣΜΕΥΣΕ(νέος) & νέος^.δεδ <- ${nv}: Ο νέος κόμβος δημιουργήθηκε στη μνήμη.`,
-          subtitle: 'Βήμα 1: Δέσμευση νέου κόμβου',
-          listNodes: [{ id: 0, value: nv, nextLabel: '?', status: 'insert' }, ...baseNodes],
-          listPointers: [
-            { label: 'νέος', nodeIndex: 0, tone: 'amber' },
-            { label: 'head', nodeIndex: 1, tone: 'emerald' },
-          ],
-        }),
-        makeListStep({
-          lineIndex: 5,
-          stateKind: 'true',
-          condLabel: 'νέος^.επόμ <- head',
-          vars: { νέος: nv, 'νέος^.επόμ': 15, head: 15 },
-          outputs: [],
-          explanation: `Κρίσιμο βήμα! Πρώτα συνδέουμε νέος^.επόμ <- head (ώστε ο ${nv} να δείχνει στον 15 και να μη χαθεί η λίστα).`,
-          subtitle: 'Βήμα 2: Σύνδεση με την παλιά κεφαλή',
-          listNodes: [{ id: 0, value: nv, status: 'insert' }, ...baseNodes],
-          listPointers: [
-            { label: 'νέος', nodeIndex: 0, tone: 'amber' },
-            { label: 'head', nodeIndex: 1, tone: 'emerald' },
-          ],
-        }),
-        makeListStep({
-          lineIndex: 6,
-          stateKind: 'true',
-          condLabel: 'head <- νέος',
-          vars: { head: nv },
-          outputs: [`[${nv}, 15, 28, 42]`],
-          explanation: `head <- νέος: Τώρα ο head δείχνει στον ${nv}. Η εισαγωγή στην αρχή ολοκληρώθηκε σε χρόνο O(1)!`,
-          subtitle: 'Τελική Λίστα',
-          listNodes: [{ id: 0, value: nv, status: 'highlight' }, ...baseNodes],
-          listPointers: [{ label: 'head', nodeIndex: 0, tone: 'emerald' }],
-          stats: [{ label: 'Πολυπλοκότητα', value: 'O(1)' }],
-        }),
-      ];
-    },
-  },
-  {
-    id: 'list-insert-after',
-    title: 'Εισαγωγή Ενδιάμεσα (μετά από prev)',
-    summary:
-      'Εισαγωγή νέου κόμβου αμέσως μετά τον κόμβο που δείχνει ο δείκτης prev, προσέχοντας τη σειρά των 2 δεικτών.',
-    inputsSpec: [{ name: 'τιμή', min: 1, max: 99, step: 1 }],
-    presets: [
-      { label: 'τιμή = 22', values: { τιμή: 22 } },
-      { label: 'τιμή = 25', values: { τιμή: 25 } },
-      { label: 'τιμή = 18', values: { τιμή: 18 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Εισαγωγή_Ενδιάμεσα',
-      'ΑΡΧΗ',
-      '  prev <- head^.επόμ   ! δείχνει στο 20',
-      '  ΔΕΣΜΕΥΣΕ(νέος)',
-      '  νέος^.δεδ <- x',
-      '  νέος^.επόμ <- prev^.επόμ',
-      '  prev^.επόμ <- νέος',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'x', out: 'Λίστα' },
-    buildSteps(values) {
-      const nv = Math.trunc(values.τιμή ?? 22);
-      const start = [10, 20, 30];
-
-      return [
-        makeListStep({
-          lineIndex: 2,
-          condLabel: 'Εντοπισμός prev (20)',
-          vars: { head: 10, prev: 20 },
-          outputs: [],
-          explanation: 'Ο δείκτης prev δείχνει στον κόμβο 20. Θέλουμε να εισάγουμε ανάμεσα στο 20 και το 30.',
-          listNodes: start.map((v, i) => ({
+          condLabel: 'Σύνδεση μέσω Δεικτών',
+          vars: { Τρέχων: `${vals[1]} (Θέση ${addrs[1]})`, Επόμενος: `Θέση ${addrs[2]}` },
+          explanation: `Ο κόμβος ${vals[0]} (θέση ${addrs[0]}) γνωρίζει πού βρίσκεται ο επόμενος (${vals[1]} στη θέση ${addrs[1]}) μέσω του δείκτη του, παρότι δεν είναι δίπλα στη μνήμη.`,
+          subtitle: 'Δείκτες Μετάβασης',
+          memoryCompare: baseMem(1),
+          listNodes: vals.map((v, i) => ({
             id: i,
             value: v,
+            status: i === 1 ? 'active' : i === 0 ? 'highlight' : 'default',
+          })),
+          listPointers: [
+            { label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' },
+            { label: 'Τρέχων', nodeIndex: 1, tone: 'sky' },
+          ],
+          stats: [{ label: 'Είδος Δομής', value: 'Δυναμική' }],
+          statusText: 'Ακολουθούμε τον δείκτη από κόμβο σε κόμβο',
+        }),
+        makeListStep({
+          condLabel: 'Τερματισμός στο NULL (●)',
+          vars: { Τελευταίος: `${vals[3]} (Θέση ${addrs[3]})`, Δείκτης: 'NULL (●)' },
+          explanation: `Ο τελευταίος κόμβος (${vals[3]}) δεν έχει επόμενο, γι' αυτό ο δείκτης του έχει την ειδική τιμή NULL (συμβολίζεται με ●).`,
+          subtitle: 'Ολοκλήρωση Μονής Σύνδεσης',
+          memoryCompare: baseMem(3),
+          listNodes: vals.map((v, i) => ({
+            id: i,
+            value: v,
+            status: i === 3 ? 'highlight' : 'default',
+          })),
+          listPointers: [{ label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' }],
+          highlights: [
+            { label: 'Μονόδρομη κίνηση', text: 'Στην απλά συνδεδεμένη κινούμαστε μόνο προς τα εμπρός' },
+            { label: 'Εύκολη επέκταση', text: 'Προσθέτουμε νέο κόμβο σε οποιοδήποτε ελεύθερο κελί' },
+          ],
+          statusText: 'Τέλος λίστας: Ο δείκτης του τελευταίου κόμβου είναι ● (NULL)',
+        }),
+      ];
+    },
+  },
+  {
+    id: 'list-insert-city',
+    title: 'Εισαγωγή Κόμβου (Διαδρομή)',
+    summary:
+      'Προσθήκη νέας πόλης (Βόλος / Τρίκαλα) ανάμεσα σε δύο κόμβους αλλάζοντας μόνο τους δείκτες, χωρίς μετακίνηση στοιχείων (Σχ. 1.3.4 & 1.3.5).',
+    inputsSpec: [],
+    presets: [
+      { label: 'Εισαγωγή: Βόλος', values: { πόλη: 1 } },
+      { label: 'Εισαγωγή: Τρίκαλα', values: { πόλη: 2 } },
+    ],
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Διαδρομή', out: 'Νέα Λίστα' },
+    buildSteps(values) {
+      const newCity = values.πόλη === 2 ? 'Τρίκαλα' : 'Βόλος';
+      const initial = ['Αθήνα', 'Λαμία', 'Λάρισα', 'Θεσσαλονίκη', 'Σέρρες'];
+
+      return [
+        makeListStep({
+          condLabel: 'Αρχική Διαδρομή',
+          vars: { Κεφαλή: 'Αθήνα', Στόχος: `Εισαγωγή «${newCity}» μετά τη Λαμία` },
+          explanation:
+            'Έχουμε μια απλά συνδεδεμένη λίστα πόλεων από την Αθήνα έως τις Σέρρες. Θέλουμε να προσθέσουμε τον κόμβο «' +
+            newCity +
+            '» ανάμεσα στη Λαμία και τη Λάρισα.',
+          subtitle: 'Αρχική Κατάσταση (Σχ. 1.3.4)',
+          listNodes: initial.map((c, i) => ({
+            id: i,
+            value: c,
             status: i === 1 ? 'active' : 'default',
           })),
           listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'prev', nodeIndex: 1, tone: 'sky' },
+            { label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' },
+            { label: 'Μετά από εδώ', nodeIndex: 1, tone: 'sky' },
           ],
+          statusText: 'Εντοπίστηκε η θέση εισαγωγής (μετά τη Λαμία)',
         }),
         makeListStep({
-          lineIndex: 5,
-          stateKind: 'true',
-          condLabel: 'νέος^.επόμ <- prev^.επόμ',
-          vars: { νέος: nv, prev: 20, 'νέος^.επόμ': 30 },
-          outputs: [],
-          explanation: `Πρώτα ο νέος κόμβος (${nv}) δείχνει στον 30 (prev^.επόμ), πριν διακοπεί ο σύνδεσμος 20 -> 30.`,
+          condLabel: `Σύνδεση ${newCity} → Λάρισα`,
+          vars: { 'Νέος Κόμβος': newCity, Δείκτης: 'Λάρισα' },
+          explanation: `Πρώτα δημιουργούμε τον νέο κόμβο «${newCity}» σε μια ελεύθερη θέση μνήμης και βάζουμε τον δείκτη του να δείχνει στη «Λάρισα», ώστε να μη χαθεί το υπόλοιπο ταξίδι.`,
+          subtitle: 'Βήμα 1: Δέσμευση & Σύνδεση με τον Επόμενο',
           listNodes: [
-            { id: 0, value: 10, status: 'default' },
-            { id: 1, value: 20, status: 'active' },
-            { id: 9, value: nv, status: 'insert' },
-            { id: 2, value: 30, status: 'default' },
+            { id: 0, value: 'Αθήνα', status: 'default' },
+            { id: 1, value: 'Λαμία', status: 'active' },
+            { id: 99, value: newCity, status: 'insert' },
+            { id: 2, value: 'Λάρισα', status: 'default' },
+            { id: 3, value: 'Θεσσαλονίκη', status: 'default' },
+            { id: 4, value: 'Σέρρες', status: 'default' },
           ],
           listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'prev', nodeIndex: 1, tone: 'sky' },
-            { label: 'νέος', nodeIndex: 2, tone: 'amber' },
+            { label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' },
+            { label: 'Νέος', nodeIndex: 2, tone: 'amber' },
           ],
+          highlights: [
+            { label: 'Κρίσιμος κανόνας', text: 'Πρώτα ο νέος κόμβος δείχνει στον επόμενο (Λάρισα)' },
+            { label: 'Μηδέν μετατοπίσεις', text: 'Λάρισα, Θεσσαλονίκη, Σέρρες μένουν ακίνητες!' },
+          ],
+          statusText: `Ο δείκτης του «${newCity}» δείχνει πλέον στη Λάρισα`,
         }),
         makeListStep({
-          lineIndex: 6,
-          stateKind: 'true',
-          condLabel: 'prev^.επόμ <- νέος',
-          vars: { head: 10, 'prev^.επόμ': nv },
-          outputs: [`[10, 20, ${nv}, 30]`],
-          explanation: `prev^.επόμ <- νέος: Τώρα ο 20 δείχνει στον ${nv} και ο ${nv} στον 30. Η λίστα έγινε [10, 20, ${nv}, 30]!`,
+          condLabel: `Σύνδεση Λαμία → ${newCity}`,
+          vars: { 'Συνολικοί Κόμβοι': 6, 'Νέα Σύνδεση': `Λαμία → ${newCity} → Λάρισα` },
+          explanation: `Τώρα ο δείκτης της «Λαμίας» αλλάζει για να δείχνει στον νέο κόμβο «${newCity}». Η εισαγωγή ολοκληρώθηκε με αλλαγή μόνο δύο δεικτών!`,
+          subtitle: 'Βήμα 2: Ολοκλήρωση Εισαγωγής (Σχ. 1.3.5)',
           listNodes: [
-            { id: 0, value: 10, status: 'default' },
-            { id: 1, value: 20, status: 'default' },
-            { id: 9, value: nv, status: 'highlight' },
-            { id: 2, value: 30, status: 'default' },
+            { id: 0, value: 'Αθήνα', status: 'default' },
+            { id: 1, value: 'Λαμία', status: 'highlight' },
+            { id: 99, value: newCity, status: 'highlight' },
+            { id: 2, value: 'Λάρισα', status: 'default' },
+            { id: 3, value: 'Θεσσαλονίκη', status: 'default' },
+            { id: 4, value: 'Σέρρες', status: 'default' },
           ],
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'νέος', nodeIndex: 2, tone: 'emerald' },
-          ],
+          listPointers: [{ label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' }],
+          stats: [{ label: 'Αλλαγές δεικτών', value: 2 }, { label: 'Μετακινήσεις στοιχείων', value: 0 }],
+          statusText: `Η διαδρομή ενημερώθηκε επιτυχώς με τον κόμβο «${newCity}»`,
         }),
       ];
     },
   },
   {
-    id: 'list-delete-head',
-    title: 'Διαγραφή Πρώτου Κόμβου',
+    id: 'list-delete-city',
+    title: 'Διαγραφή Κόμβου (Παράκαμψη)',
     summary:
-      'Ασφαλής διαγραφή της κεφαλής (head): αποθήκευση σε temp, μετακίνηση head <- head^.επόμ, και ΑΠΕΛΕΥΘΕΡΩΣΕ(temp).',
-    inputsSpec: [{ name: 'κεφ', min: 1, max: 50, step: 1 }],
+      'Αφαίρεση κόμβου από τη λίστα (Σχ. 1.3.6 βιβλίου): ο προηγούμενος κόμβος παρακάμπτει τον διαγραφόμενο και δείχνει στον επόμενο.',
+    inputsSpec: [],
     presets: [
-      { label: 'head = 12', values: { κεφ: 12 } },
-      { label: 'head = 7', values: { κεφ: 7 } },
-      { label: 'head = 35', values: { κεφ: 35 } },
+      { label: 'Διαγραφή: Λαμία', values: { στόχος: 1 } },
+      { label: 'Διαγραφή: Λάρισα', values: { στόχος: 2 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Διαγραφή_Αρχής',
-      'ΑΡΧΗ',
-      '  ΑΝ head <> NIL ΤΟΤΕ',
-      '    temp <- head',
-      '    head <- head^.επόμ',
-      '    ΑΠΕΛΕΥΘΕΡΩΣΕ(temp)',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'head', out: 'Νέος head' },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Διαγραφή', out: 'Τελική Λίστα' },
     buildSteps(values) {
-      const h = Math.trunc(values.κεφ ?? 12);
-      const rest = [24, 36, 48];
+      const idx = values.στόχος === 2 ? 2 : 1;
+      const route = ['Αθήνα', 'Λαμία', 'Βόλος', 'Λάρισα', 'Σέρρες'];
+      const targetName = route[idx];
+      const prevName = route[idx - 1];
+      const nextName = route[idx + 1];
 
       return [
         makeListStep({
-          lineIndex: 2,
-          stateKind: 'true',
-          condLabel: 'head <> NIL (Αληθής)',
-          vars: { head: h },
-          outputs: [],
-          explanation: `Έλεγχος ότι η λίστα δεν είναι κενή (head = ${h} <> NIL).`,
-          listNodes: [
-            { id: 0, value: h, status: 'active' },
-            ...rest.map((v, i) => ({ id: i + 1, value: v, status: 'default' as const })),
-          ],
-          listPointers: [{ label: 'head', nodeIndex: 0, tone: 'emerald' }],
-        }),
-        makeListStep({
-          lineIndex: 3,
-          condLabel: 'temp <- head',
-          vars: { head: h, temp: h },
-          outputs: [],
-          explanation: `temp <- head: Κρατάμε προσωρινή αναφορά στον 1ο κόμβο (${h}) για να τον απελευθερώσουμε μετά.`,
-          listNodes: [
-            { id: 0, value: h, status: 'delete' },
-            ...rest.map((v, i) => ({ id: i + 1, value: v, status: 'default' as const })),
-          ],
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'temp', nodeIndex: 0, tone: 'rose' },
-          ],
-        }),
-        makeListStep({
-          lineIndex: 4,
-          stateKind: 'true',
-          condLabel: 'head <- head^.επόμ',
-          vars: { head: 24, temp: h },
-          outputs: [],
-          explanation: `head <- head^.επόμ: Ο δείκτης head μετακινείται στον 2ο κόμβο (24).`,
-          listNodes: [
-            { id: 0, value: h, status: 'delete' },
-            ...rest.map((v, i) => ({
-              id: i + 1,
-              value: v,
-              status: i === 0 ? ('highlight' as const) : ('default' as const),
-            })),
-          ],
-          listPointers: [
-            { label: 'temp', nodeIndex: 0, tone: 'rose' },
-            { label: 'head', nodeIndex: 1, tone: 'emerald' },
-          ],
-        }),
-        makeListStep({
-          lineIndex: 5,
-          stateKind: 'true',
-          condLabel: 'ΑΠΕΛΕΥΘΕΡΩΣΕ(temp)',
-          vars: { head: 24 },
-          outputs: ['[24, 36, 48]'],
-          explanation: `ΑΠΕΛΕΥΘΕΡΩΣΕ(temp): Ο παλιός 1ος κόμβος (${h}) διαγράφεται από τη μνήμη. Νέα λίστα: [24, 36, 48].`,
-          listNodes: rest.map((v, i) => ({
-            id: i + 1,
-            value: v,
-            status: i === 0 ? 'highlight' : 'default',
+          condLabel: `Στόχος διαγραφής: ${targetName}`,
+          vars: { Προηγούμενος: prevName, Διαγραφή: targetName, Επόμενος: nextName },
+          explanation: `Θέλουμε να αφαιρέσουμε τη στάση «${targetName}» από τη διαδρομή. Πρέπει να συνδέσουμε τον προηγούμενο κόμβο («${prevName}») απευθείας με τον επόμενο («${nextName}»).`,
+          subtitle: 'Εντοπισμός Κόμβου προς Διαγραφή',
+          listNodes: route.map((c, i) => ({
+            id: i,
+            value: c,
+            status: i === idx ? 'delete' : i === idx - 1 ? 'active' : 'default',
           })),
-          listPointers: [{ label: 'head', nodeIndex: 0, tone: 'emerald' }],
+          listPointers: [
+            { label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' },
+            { label: 'Προηγ.', nodeIndex: idx - 1, tone: 'sky' },
+            { label: 'Προς διαγραφή', nodeIndex: idx, tone: 'rose' },
+          ],
+          statusText: `Ο κόμβος «${targetName}» σημειώθηκε για αφαίρεση`,
+        }),
+        makeListStep({
+          condLabel: `Παράκαμψη: ${prevName} → ${nextName}`,
+          vars: { 'Νέα Σύνδεση': `${prevName} → ${nextName}`, 'Απομείναντες Κόμβοι': 4 },
+          explanation: `Ο δείκτης του «${prevName}» αλλάζει ώστε να δείχνει απευθείας στον «${nextName}». Ο κόμβος «${targetName}» αποσυνδέεται και η μνήμη του ελευθερώνεται!`,
+          subtitle: 'Ολοκλήρωση Διαγραφής (Σχ. 1.3.6)',
+          listNodes: route
+            .filter((_, i) => i !== idx)
+            .map((c, i) => ({
+              id: i,
+              value: c,
+              status: i === idx - 1 || i === idx ? 'highlight' : 'default',
+            })),
+          listPointers: [{ label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' }],
+          highlights: [
+            { label: 'Ομαλή αφαίρεση', text: 'Κανένα από τα υπόλοιπα στοιχεία δεν μετακινείται' },
+            { label: 'Απελευθέρωση', text: `Η θέση μνήμης του «${targetName}» γίνεται ξανά διαθέσιμη` },
+          ],
+          statusText: `Η διαδρομή συνδέει πλέον απευθείας: ${prevName} → ${nextName}`,
         }),
       ];
     },
   },
   {
-    id: 'list-delete-value',
-    title: 'Διαγραφή Ενδιάμεσου Κόμβου (prev / p)',
+    id: 'list-sequential-search',
+    title: 'Σειριακή Προσπέλαση & Αναζήτηση',
     summary:
-      'Αναζήτηση του κόμβου με δύο δείκτες (prev, p) και παράκαμψη του διαγραφόμενου κόμβου: prev^.επόμ <- p^.επόμ.',
-    inputsSpec: [{ name: 'στόχος', min: 10, max: 40, step: 10 }],
+      'Στη συνδεδεμένη λίστα η πρόσβαση είναι υποχρεωτικά σειριακή από την Κεφαλή: δεν μπορούμε να πηδήξουμε απευθείας σε ενδιάμεση θέση.',
+    inputsSpec: [],
     presets: [
-      { label: 'Διαγραφή 20', values: { στόχος: 20 } },
-      { label: 'Διαγραφή 30', values: { στόχος: 30 } },
-      { label: 'Διαγραφή 40', values: { στόχος: 40 } },
+      { label: 'Αναζήτηση 67 (υπάρχει)', values: { στόχος: 67 } },
+      { label: 'Αναζήτηση 50 (δεν υπάρχει)', values: { στόχος: 50 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Διαγραφή_Κόμβου',
-      'ΑΡΧΗ',
-      '  prev <- NIL ; p <- head',
-      '  ΟΣΟ (p <> NIL) ΚΑΙ (p^.δεδ <> x) ΕΠΑΝΑΛΑΒΕ',
-      '    prev <- p',
-      '    p <- p^.επόμ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΑΝ p <> NIL ΤΟΤΕ',
-      '    prev^.επόμ <- p^.επόμ',
-      '    ΑΠΕΛΕΥΘΕΡΩΣΕ(p)',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'x', out: 'Νέα Λίστα' },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Αναζήτηση', out: 'Αποτέλεσμα' },
     buildSteps(values) {
-      const target = [20, 30, 40].includes(Math.trunc(values.στόχος ?? 30))
-        ? Math.trunc(values.στόχος ?? 30)
-        : 30;
-      const arr = [10, 20, 30, 40];
-      const targetIdx = arr.indexOf(target);
+      const target = values.στόχος === 50 ? 50 : 67;
+      const vals = [8, 13, 45, 67, 90];
       const steps: SimStep[] = [];
 
-      for (let i = 0; i <= targetIdx; i += 1) {
-        const isHit = i === targetIdx;
-        const ptrs: DSListPointer[] = [{ label: 'head', nodeIndex: 0, tone: 'emerald' }];
-        if (i > 0) ptrs.push({ label: 'prev', nodeIndex: i - 1, tone: 'amber' });
-        ptrs.push({ label: 'p', nodeIndex: i, tone: isHit ? 'rose' : 'sky' });
-
+      for (let i = 0; i < vals.length; i += 1) {
+        const v = vals[i];
+        const found = v === target;
         steps.push(
           makeListStep({
-            lineIndex: isHit ? 7 : 4,
-            stateKind: isHit ? 'true' : 'neutral',
-            condLabel: isHit ? `Εντοπίστηκε το ${target}` : `p = ${arr[i]} <> ${target}`,
-            vars: { prev: i > 0 ? arr[i - 1] : 'NIL', p: arr[i], x: target },
-            outputs: [],
-            explanation: isHit
-              ? `Ο δείκτης p έφτασε στο ${target} και ο prev δείχνει στον προηγούμενο (${arr[i - 1]}).`
-              : `p^.δεδ = ${arr[i]} <> ${target}. Μετακινούμε prev <- p (${arr[i]}) και p <- p^.επόμ.`,
-            listNodes: arr.map((v, idx) => ({
+            condLabel: found ? `Βρέθηκε το ${target}!` : `Έλεγχος κόμβου ${i + 1}: ${v}`,
+            vars: { Στόχος: target, 'Τρέχων Κόμβος': v, Βήμα: i + 1 },
+            explanation: found
+              ? `Φτάσαμε στον 4ο κόμβο και βρήκαμε την τιμή ${target}! Χρειάστηκε να περάσουμε διαδοχικά από τους 3 προηγούμενους κόμβους.`
+              : `Ελέγχουμε τον κόμβο ${i + 1} (${v}). Επειδή ${v} ≠ ${target}, ακολουθούμε τον δείκτη προς τον επόμενο κόμβο.`,
+            subtitle: 'Ακολουθιακή Προσπέλαση από την Κεφαλή',
+            listNodes: vals.map((item, idx) => ({
               id: idx,
-              value: v,
-              status: idx === i ? (isHit ? 'delete' : 'active') : idx === i - 1 ? 'highlight' : 'default',
-            })),
-            listPointers: ptrs,
-          })
-        );
-      }
-
-      const after = arr.filter((v) => v !== target);
-      steps.push(
-        makeListStep({
-          lineIndex: 8,
-          stateKind: 'true',
-          condLabel: 'prev^.επόμ <- p^.επόμ',
-          vars: { prev: arr[targetIdx - 1], 'prev^.επόμ': targetIdx + 1 < arr.length ? arr[targetIdx + 1] : 'NIL' },
-          outputs: [`[${after.join(', ')}]`],
-          explanation: `Ο σύνδεσμος του ${arr[targetIdx - 1]} παρακάμπτει το ${target} και το ΑΠΕΛΕΥΘΕΡΩΣΕ(p) ελευθερώνει τη μνήμη!`,
-          listNodes: after.map((v, idx) => ({
-            id: idx,
-            value: v,
-            status: idx === targetIdx - 1 ? 'highlight' : 'default',
-          })),
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'prev', nodeIndex: targetIdx - 1, tone: 'amber' },
-          ],
-        })
-      );
-
-      return steps;
-    },
-  },
-  {
-    id: 'list-sum-count',
-    title: 'Άθροισμα & Πλήθος Στοιχείων',
-    summary:
-      'Υπολογισμός αθροίσματος (σ) και πλήθους κόμβων (πλ) μίας συνδεδεμένης λίστας με μία απλή διάσχιση.',
-    inputsSpec: [{ name: 'πολλ', min: 1, max: 5, step: 1 }],
-    presets: [
-      { label: '[4, 8, 12, 16]', values: { πολλ: 4 } },
-      { label: '[2, 4, 6, 8]', values: { πολλ: 2 } },
-      { label: '[5, 10, 15, 20]', values: { πολλ: 5 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Άθροισμα_Λίστας',
-      'ΑΡΧΗ',
-      '  σ <- 0 ; πλ <- 0 ; p <- head',
-      '  ΟΣΟ p <> NIL ΕΠΑΝΑΛΑΒΕ',
-      '    σ <- σ + p^.δεδ',
-      '    πλ <- πλ + 1',
-      '    p <- p^.επόμ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ σ, πλ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'πολλ', out: 'ΓΡΑΨΕ σ, πλ' },
-    buildSteps(values) {
-      const m = Math.max(1, Math.min(5, Math.trunc(values.πολλ ?? 4)));
-      const arr = [1, 2, 3, 4].map((k) => k * m);
-      const steps: SimStep[] = [];
-      let sum = 0;
-
-      arr.forEach((v, idx) => {
-        sum += v;
-        steps.push(
-          makeListStep({
-            lineIndex: 4,
-            stateKind: 'true',
-            condLabel: `Κόμβος ${idx + 1}: σ=${sum}, πλ=${idx + 1}`,
-            vars: { p: v, σ: sum, πλ: idx + 1 },
-            outputs: [],
-            explanation: `p^.δεδ = ${v}: σ <- ${sum - v} + ${v} = ${sum} και πλ <- ${idx + 1}.`,
-            listNodes: arr.map((item, j) => ({
-              id: j,
               value: item,
-              status: j === idx ? 'active' : j < idx ? 'highlight' : 'default',
+              status: idx === i ? (found ? 'highlight' : 'active') : idx < i ? 'discarded' : 'default',
             })),
             listPointers: [
-              { label: 'head', nodeIndex: 0, tone: 'emerald' },
-              { label: 'p', nodeIndex: idx, tone: 'sky' },
+              { label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' },
+              { label: 'Έλεγχος', nodeIndex: i, tone: found ? 'emerald' : 'sky' },
             ],
-            stats: [
-              { label: 'Άθροισμα (σ)', value: sum },
-              { label: 'Πλήθος (πλ)', value: idx + 1 },
+            highlights: [
+              { label: 'Αδυναμία τυχαίας πρόσβασης', text: 'Δεν υπάρχει δείκτης θέσης όπως Α[4] στους πίνακες' },
+              { label: 'Δυαδική αναζήτηση', text: 'Αδύνατη σε λίστα (παρότι είναι ταξινομημένη), γιατί δεν βρίσκουμε άμεσα τη μέση' },
             ],
+            statusText: found
+              ? `Επιτυχής εντοπισμός της τιμής ${target} σε ${i + 1} βήματα`
+              : `Συνέχιση στον επόμενο κόμβο...`,
           })
         );
-      });
+        if (found) return steps;
+      }
 
       steps.push(
         makeListStep({
-          lineIndex: 8,
-          stateKind: 'true',
-          condLabel: `Τέλος: σ=${sum}, πλ=4`,
-          vars: { σ: sum, πλ: 4 },
-          outputs: [`σ=${sum}, πλ=4`],
-          explanation: `p = NIL: Ολοκληρώθηκε η διάσχιση. ΓΡΑΨΕ σ=${sum}, πλ=4.`,
-          listNodes: arr.map((item, j) => ({
-            id: j,
-            value: item,
-            status: 'highlight',
-          })),
-          listPointers: [{ label: 'head', nodeIndex: 0, tone: 'emerald' }],
-          stats: [
-            { label: 'Άθροισμα (σ)', value: sum },
-            { label: 'Πλήθος (πλ)', value: 4 },
-          ],
+          condLabel: 'Τέλος λίστας (NULL) — Δεν βρέθηκε',
+          vars: { Στόχος: target, Αποτέλεσμα: 'Δεν υπάρχει' },
+          explanation: `Ελέγξαμε όλους τους κόμβους μέχρι το NULL (●). Η τιμή ${target} δεν υπάρχει στη λίστα.`,
+          subtitle: 'Αποτυχία Αναζήτησης',
+          listNodes: vals.map((item, idx) => ({ id: idx, value: item, status: 'discarded' })),
+          listPointers: [{ label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' }],
+          statusText: `Ο δείκτης έφτασε στο ● (NULL): η τιμή ${target} δεν βρέθηκε`,
         })
       );
-
       return steps;
     },
   },
   {
-    id: 'list-doubly-circular',
-    title: 'Διπλά Συνδεδεμένη & Κυκλική Λίστα',
+    id: 'list-doubly-metro',
+    title: 'Διπλά Συνδεδεμένη Λίστα (Μετρό)',
     summary:
-      'Σύγκριση απλής, διπλά συνδεδεμένης (προς τα εμπρός & πίσω) και κυκλικής λίστας (τελευταίος^.επόμ = head).',
-    inputsSpec: [{ name: 'τύπ', min: 1, max: 2, step: 1 }],
+      'Παράδειγμα βιβλίου (Σχ. 1.3.8): Οι σταθμοί του μετρό με δύο δείκτες ανά κόμβο (επόμενος & προηγούμενος), Κεφαλή και Ουρά.',
+    inputsSpec: [],
     presets: [
-      { label: 'Διπλά Συνδεδεμένη', values: { τύπ: 1 } },
-      { label: 'Κυκλική Λίστα', values: { τύπ: 2 } },
+      { label: 'Από Κεφαλή προς Ουρά (→)', values: { φορά: 1 } },
+      { label: 'Από Ουρά προς Κεφαλή (←)', values: { φορά: 2 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Ειδικές_Λίστες',
-      'ΑΡΧΗ',
-      '  ! 1: Διπλή (προηγ <-> επόμ)',
-      '  ! 2: Κυκλική (τελευτ^.επόμ <- head)',
-      '  p <- head',
-      '  p <- p^.επόμ',
-      '  ΓΡΑΨΕ p^.δεδ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'τύπ', out: 'p^.δεδ' },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Σταθμοί', out: 'Διπλή Σύνδεση' },
     buildSteps(values) {
-      const mode = Math.trunc(values.τύπ ?? 1) === 2 ? 2 : 1;
-      const isDoubly = mode === 1;
-      const isCircular = mode === 2;
-      const vals = [11, 22, 33, 44];
+      const backward = values.φορά === 2;
+      const stations = ['Ακρόπολη', 'Σύνταγμα', 'Πανεπιστήμιο', 'Ομόνοια'];
+      const order = backward ? [3, 2, 1, 0] : [0, 1, 2, 3];
 
-      return [
-        makeListStep({
-          lineIndex: 4,
-          condLabel: isDoubly ? 'Διπλά Συνδεδεμένη' : 'Κυκλική Λίστα',
-          vars: { p: 11 },
-          outputs: [],
-          explanation: isDoubly
-            ? 'Στη διπλά συνδεδεμένη λίστα κάθε κόμβος έχει 2 δείκτες: προηγούμενος (<-) και επόμενος (->).'
-            : 'Στην κυκλική λίστα δεν υπάρχει NIL στο τέλος: ο τελευταίος κόμβος (44) δείχνει ξανά στον head (11)!',
-          subtitle: isDoubly ? 'Διπλά Συνδεδεμένη Λίστα' : 'Κυκλική Λίστα (χωρίς NIL)',
-          listNodes: vals.map((v, idx) => ({
-            id: idx,
-            value: v,
-            status: idx === 0 ? 'active' : 'default',
+      return order.map((idx, stepNo) => {
+        const station = stations[idx];
+        const pointers: DSListPointer[] = [
+          { label: 'Κεφαλή', nodeIndex: 0, tone: 'emerald' },
+          { label: 'Ουρά', nodeIndex: stations.length - 1, tone: 'amber' },
+        ];
+        if (idx !== 0 && idx !== stations.length - 1) {
+          pointers.push({ label: 'Τρέχων', nodeIndex: idx, tone: 'sky' });
+        }
+
+        return makeListStep({
+          condLabel: backward
+            ? `Αντίστροφη πορεία: ${station}`
+            : `Εμπρόσθια πορεία: ${station}`,
+          vars: {
+            Σταθμός: station,
+            Προηγούμενος: idx > 0 ? stations[idx - 1] : '● (NULL)',
+            Επόμενος: idx < stations.length - 1 ? stations[idx + 1] : '● (NULL)',
+          },
+          explanation:
+            stepNo === 0
+              ? backward
+                ? `Χάρη στον δείκτη «Ουρά» και τους διπλούς δεσμούς, μπορούμε να ξεκινήσουμε από το τέλος («${station}») και να κινηθούμε προς τα πίσω!`
+                : `Κάθε κόμβος έχει 2 δείκτες: [ ← | Δεδομένα | → ]. Ξεκινάμε από την «Κεφαλή» («${station}») και κινούμαστε προς τα εμπρός.`
+              : backward
+                ? `Ακολουθούμε τον δείκτη προς τον προηγούμενο σταθμό και φτάνουμε στο «${station}».`
+                : `Ακολουθούμε τον δείκτη προς τον επόμενο σταθμό και φτάνουμε στο «${station}».`,
+          subtitle: 'Διπλά Συνδεδεμένη Λίστα (Σχ. 1.3.8)',
+          diagramCaption: 'Κάθε κόμβος: [ Δείκτης Προηγούμενου | Σταθμός | Δείκτης Επόμενου ]',
+          isDoubly: true,
+          listNodes: stations.map((name, i) => ({
+            id: i,
+            value: name,
+            status: i === idx ? 'active' : order.slice(0, stepNo).includes(i) ? 'highlight' : 'default',
           })),
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'p', nodeIndex: 0, tone: 'sky' },
+          listPointers: pointers,
+          highlights: [
+            { label: 'Πλεονέκτημα', text: 'Διάσχιση & προς τις 2 κατευθύνσεις, από οποιονδήποτε κόμβο' },
+            { label: 'Κόστος', text: 'Περισσότερη μνήμη & προσοχή στη διαχείριση 2 δεικτών' },
           ],
-          isDoubly,
-          isCircular,
-        }),
-        makeListStep({
-          lineIndex: 5,
-          stateKind: 'true',
-          condLabel: isDoubly ? 'Πρόσβαση Εμπρός & Πίσω' : 'Κυκλική Περιήγηση',
-          vars: { p: 22 },
-          outputs: [],
-          explanation: isDoubly
-            ? 'Με p <- p^.επόμ πάμε στο 22, ενώ με p^.προηγ επιστρέφουμε άμεσα στο 11!'
-            : 'Μετάβαση στον 2ο κόμβο (22). Αν φτάσουμε στο 44 και κάνουμε p <- p^.επόμ, επιστρέφουμε στον 11!',
-          subtitle: isDoubly ? 'Διπλά Συνδεδεμένη Λίστα' : 'Κυκλική Λίστα (χωρίς NIL)',
-          listNodes: vals.map((v, idx) => ({
-            id: idx,
-            value: v,
-            status: idx === 1 ? 'active' : 'default',
-          })),
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'p', nodeIndex: 1, tone: 'sky' },
-          ],
-          isDoubly,
-          isCircular,
-        }),
-        makeListStep({
-          lineIndex: 6,
-          stateKind: 'true',
-          condLabel: isDoubly ? 'Έξοδος: 22' : 'Κύκλος p = 44 -> 11',
-          vars: { p: isDoubly ? 22 : 44 },
-          outputs: [isDoubly ? '22 (εμπρός/πίσω)' : '44 -> head (11)'],
-          explanation: isDoubly
-            ? 'Διπλή σύνδεση επιτρέπει εύκολη διαγραφή/εισαγωγή χωρίς ξεχωριστό δείκτη prev.'
-            : 'Στην κυκλική λίστα η συνθήκη τερματισμού διάσχισης είναι p^.επόμ <> head (όχι <> NIL)!',
-          subtitle: isDoubly ? 'Διπλά Συνδεδεμένη Λίστα' : 'Κυκλική Λίστα (χωρίς NIL)',
-          listNodes: vals.map((v, idx) => ({
-            id: idx,
-            value: v,
-            status: isDoubly ? (idx === 1 ? 'highlight' : 'default') : idx === 3 ? 'highlight' : 'default',
-          })),
-          listPointers: [
-            { label: 'head', nodeIndex: 0, tone: 'emerald' },
-            { label: 'p', nodeIndex: isDoubly ? 1 : 3, tone: 'sky' },
-          ],
-          isDoubly,
-          isCircular,
-        }),
-      ];
+          statusText: backward
+            ? `Πορεία Ουρά → Κεφαλή (${stepNo + 1}/${stations.length})`
+            : `Πορεία Κεφαλή → Ουρά (${stepNo + 1}/${stations.length})`,
+        });
+      });
     },
   },
 ];
@@ -782,65 +411,85 @@ export const DS_LISTS_UNIT: UnitContent = {
   shortTitle: 'Λίστες',
   title: 'Δομές Δεδομένων: Συνδεδεμένες Λίστες',
   subtitle:
-    'Δυναμική οργάνωση κόμβων στη μνήμη (Δεδομένα + Δείκτης Επόμενου), διάσχιση, αναζήτηση, εισαγωγή/διαγραφή στην αρχή ή ενδιάμεσα, διπλές και κυκλικές λίστες.',
-  syntaxTitle: '1. Δομή Κόμβου & Βασικές Πράξεις σε Συνδεδεμένη Λίστα',
-  syntaxCode: `p <- head                   ! Δεν μετακινούμε τον head!
-ΟΣΟ p <> NIL ΕΠΑΝΑΛΑΒΕ
-  ΓΡΑΨΕ p^.δεδ              ! Προσπέλαση δεδομένων κόμβου
-  p <- p^.επόμ              ! Μετάβαση στον επόμενο κόμβο
-ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+    'Δυναμική γραμμική δομή δεδομένων: κόμβοι σε διάσπαρτες θέσεις μνήμης, απλά και διπλά συνδεδεμένες λίστες (χωρίς κώδικα, σε αφαιρετικό επίπεδο).',
+  syntaxTitle: '1. Βασικές Έννοιες Συνδεδεμένων Λιστών (Ύλη Γ΄ Λυκείου)',
+  syntaxCode: `• Δυναμική δομή: Το μέγεθός της αυξομειώνεται ελεύθερα κατά την εκτέλεση.
+• Διάσπαρτη μνήμη: Οι κόμβοι δεν χρειάζεται να είναι σε συνεχόμενες θέσεις.
+• Κόμβος απλής λίστας: [ Δεδομένα | Δείκτης στον επόμενο ]
+• Κεφαλή (Head): Δείχνει στον 1ο κόμβο (NULL / ● αν η λίστα είναι κενή).
+• Διπλά συνδεδεμένη λίστα: [ Προηγούμενος | Δεδομένα | Επόμενος ] με Κεφαλή & Ουρά.`,
   syntaxDescription:
-    'Σε αντίθεση με τους πίνακες (συνεχής δέσμευση μνήμης), η συνδεδεμένη λίστα αποτελείται από κόμβους που βρίσκονται σε τυχαίες θέσεις μνήμης και συνδέονται μέσω δεικτών. Κάθε κόμβος έχει το πεδίο δεδομένων (δεδ) και τον δείκτη προς τον επόμενο (επόμ), ενώ ο τελευταίος δείχνει στο NIL.',
+    'Σύμφωνα με το σχολικό εγχειρίδιο (Γ΄ Λυκείου), οι συνδεδεμένες λίστες εξετάζονται σε αφαιρετικό και διαγραμματικό επίπεδο (χωρίς υλοποίηση σε κώδικα και χωρίς κυκλικές λίστες). Επιλύουν το πρόβλημα του στατικού μεγέθους και της συνεχόμενης μνήμης των πινάκων: επιτρέπουν δυναμική αυξομείωση και ταχύτατη εισαγωγή ή διαγραφή κόμβων (με ενημέρωση δεικτών) σε εφαρμογές όπως διαχείριση μνήμης, ουρές εκτύπωσης και ιστορικό πλοήγησης.',
   secondaryTheory: {
-    title: '2. Σύγκριση Πίνακα vs Συνδεδεμένης Λίστας',
-    headers: ['Κριτήριο', 'Μονοδιάστατος Πίνακας', 'Συνδεδεμένη Λίστα'],
+    title: '2. Σύγκριση Πίνακα vs Απλά & Διπλά Συνδεδεμένης Λίστας',
+    headers: ['Χαρακτηριστικό', 'Μονοδιάστατος Πίνακας', 'Απλά Συνδεδεμένη Λίστα', 'Διπλά Συνδεδεμένη Λίστα'],
     rows: [
       {
-        cells: ['Μέγεθος στη Μνήμη', 'Στατικό (ορίζεται εκ των προτέρων)', 'Δυναμικό (αυξομειώνεται ελεύθερα)'],
+        cells: ['Μέγεθος', 'Στατικό (προκαθορισμένο)', 'Δυναμικό (ελεύθερη αυξομείωση)', 'Δυναμικό (ελεύθερη αυξομείωση)'],
       },
       {
-        cells: ['Απευθείας Πρόσβαση', 'Άμεση σε O(1) μέσω δείκτη Α[i]', 'Σειριακή σε O(n) από τον head'],
+        cells: ['Θέσεις στη Μνήμη', 'Συνεχόμενες', 'Διάσπαρτες (με δείκτη Επόμενος)', 'Διάσπαρτες (Προηγούμενος & Επόμενος)'],
       },
       {
-        cells: ['Εισαγωγή / Διαγραφή στην Αρχή', 'Αργή O(n) (απαιτεί μετατοπίσεις)', 'Ταχύτατη O(1) (αλλαγή δεικτών)'],
+        cells: ['Προσπέλαση', 'Άμεση / Τυχαία (μέσω δείκτη)', 'Σειριακή (μόνο από Κεφαλή →)', 'Σειριακή (Κεφαλή ↔ Ουρά, αμφίδρομη)'],
       },
       {
-        cells: ['Επιπλέον Μνήμη', 'Καμία (μόνο τα δεδομένα)', 'Απαιτεί χώρο για τους δείκτες'],
+        cells: ['Εισαγωγή / Διαγραφή', 'Αργή (απαιτεί μετατοπίσεις στοιχείων)', 'Γρήγορη (αλλαγή 1–2 δεικτών)', 'Γρήγορη (αλλά ενημέρωση 2–4 δεικτών)'],
       },
       {
-        cells: ['Ειδικές Μορφές', '—', 'Διπλά συνδεδεμένη & Κυκλική'],
+        cells: ['Κατάσταση Κενής Δομής', 'Όλες οι θέσεις αχρησιμοποίητες (π.χ. Ν=0)', 'Κεφαλή = NULL (●)', 'Κεφαλή = NULL (●) και Ουρά = NULL (●)'],
+      },
+      {
+        cells: ['Δυαδική Αναζήτηση', 'Ναι (όταν είναι ταξινομημένος)', 'Όχι (αδύνατη η άμεση πρόσβαση στο μέσο)', 'Όχι'],
       },
     ],
   },
   examples: LIST_EXAMPLES,
   traps: [
     {
-      title: 'Παγίδα 1: Μετακίνηση του head αντί βοηθητικού δείκτη p',
+      title: '1. Δεν υπάρχει τυχαία πρόσβαση στη λίστα',
       description:
-        'Αν κατά τη διάσχιση γράψουμε head <- head^.επόμ, χάνουμε οριστικά την αρχή της λίστας! Χρησιμοποιούμε πάντα βοηθητικό δείκτη p <- head.',
-      badCode: `ΟΣΟ head <> NIL ΕΠΑΝΑΛΑΒΕ\n  head <- head^.επόμ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
-      goodCode: `p <- head\nΟΣΟ p <> NIL ΕΠΑΝΑΛΑΒΕ\n  p <- p^.επόμ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+        'Σε αντίθεση με τους πίνακες, σε μια συνδεδεμένη λίστα δεν μπορούμε να πάμε απευθείας στο 5ο στοιχείο, ούτε να εφαρμόσουμε δυαδική αναζήτηση.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Μπορούμε να πηδήξουμε κατευθείαν στον 4ο κόμβο ή να κάνουμε δυαδική αναζήτηση.',
+      goodCode: 'Η προσπέλαση ξεκινά από την Κεφαλή (ή και την Ουρά στη διπλή) ακολουθώντας διαδοχικά τους δείκτες.',
     },
     {
-      title: 'Παγίδα 2: Λάθος σειρά δεικτών στην Εισαγωγή',
+      title: '2. Η εισαγωγή & διαγραφή δεν μετακινεί δεδομένα',
       description:
-        'Αν γράψουμε πρώτα prev^.επόμ <- νέος, χάνουμε τον δείκτη προς το υπόλοιπο της λίστας! Πρώτα συνδέουμε τον νέο κόμβο (νέος^.επόμ <- prev^.επόμ).',
-      badCode: `prev^.επόμ <- νέος\nνέος^.επόμ <- prev^.επόμ  ! Δείχνει στον εαυτό του!`,
-      goodCode: `νέος^.επόμ <- prev^.επόμ\nprev^.επόμ <- νέος`,
+        'Όταν εισάγουμε ή διαγράφουμε έναν κόμβο σε λίστα, τα υπόλοιπα στοιχεία μένουν ακίνητα στη μνήμη — αλλάζουν μόνο τα βέλη (δείκτες).',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Πρέπει να σπρώξουμε όλους τους επόμενους κόμβους μία θέση δεξιά.',
+      goodCode: 'Αρκεί η ενημέρωση των δεικτών των γειτονικών κόμβων!',
     },
     {
-      title: 'Παγίδα 3: Προσπέλαση δείκτη σε NIL',
+      title: '3. Τι σημαίνει το σύμβολο ● (NULL)',
       description:
-        'Πριν ελέγξουμε p^.δεδ, πρέπει πάντα να έχουμε διασφαλίσει ότι p <> NIL (προηγείται ο έλεγχος p <> NIL).',
-      badCode: `ΑΝ p^.δεδ = x ΚΑΙ p <> NIL ΤΟΤΕ`,
-      goodCode: `ΑΝ p <> NIL ΤΟΤΕ\n  ΑΝ p^.δεδ = x ΤΟΤΕ ...`,
+        'Το σύμβολο ● (NULL) δείχνει απουσία επόμενου (ή προηγούμενου) κόμβου: εμφανίζεται στον τελευταίο κόμβο, στον πρώτο κόμβο της διπλής λίστας και στην Κεφαλή όταν η λίστα είναι άδεια.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Ο τελευταίος κόμβος δείχνει πίσω στον πρώτο ή έχει τιμή 0.',
+      goodCode: 'Ο δείκτης του τελευταίου κόμβου είναι NULL (●), που σημαίνει τέλος της λίστας.',
     },
     {
-      title: 'Παγίδα 4: Λήθη απελευθέρωσης μνήμης στη Διαγραφή',
+      title: '4. Απλή vs Διπλά Συνδεδεμένη Λίστα',
       description:
-        'Όταν διαγράφουμε έναν κόμβο από τη λίστα, κρατάμε δείκτη (temp) προς αυτόν και καλούμε ΑΠΕΛΕΥΘΕΡΩΣΕ(temp) αφού ενημερώσουμε τους δείκτες.',
-      badCode: `head <- head^.επόμ  ! Διαρροή μνήμης`,
-      goodCode: `temp <- head\nhead <- head^.επόμ\nΑΠΕΛΕΥΘΕΡΩΣΕ(temp)`,
+        'Η διπλά συνδεδεμένη λίστα δίνει ευελιξία κίνησης και προς τις δύο κατευθύνσεις, αλλά απαιτεί περισσότερη μνήμη και πιο προσεκτική ενημέρωση δεικτών.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Η διπλά συνδεδεμένη λίστα είναι πάντα καλύτερη σε όλα από την απλή.',
+      goodCode: 'Κερδίζουμε αμφίδρομη διάσχιση (Κεφαλή & Ουρά), με κόστος επιπλέον μνήμης και πολυπλοκότητας.',
+    },
+    {
+      title: '5. Ενημέρωση Κεφαλής & Σειρά Αλλαγής Δεικτών',
+      description:
+        'Όταν εισάγουμε ή διαγράφουμε κόμβο στην αρχή της λίστας, πρέπει να ενημερωθεί ο δείκτης Κεφαλή! Επίσης, κατά την εισαγωγή ενδιάμεσα συνδέουμε ΠΡΩΤΑ τον νέο κόμβο με τον επόμενο, ώστε να μη χαθεί η συνέχεια της λίστας.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Αλλάζουμε πρώτα τον δείκτη του προηγούμενου να δείχνει στον νέο κόμβο (χάνοντας το υπόλοιπο της λίστας).',
+      goodCode: 'Πρώτα: Νέος -> Επόμενος. Έπειτα: Προηγούμενος -> Νέος (ή Κεφαλή -> Νέος στην αρχή).',
     },
   ],
 };

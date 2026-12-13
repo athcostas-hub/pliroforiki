@@ -10,6 +10,11 @@ const THEME_STORAGE_KEY = 'aepp_theme_v1';
 const QUIZ_STORAGE_KEY = 'aepp_quiz_answers_v1';
 const ACTIVE_UNIT_STORAGE_KEY = 'aepp_active_unit_v1';
 
+const BTN_NEUTRAL =
+  'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800';
+const BTN_ACTIVE =
+  'bg-sky-200 text-slate-950 border-sky-400 dark:bg-sky-400 dark:text-slate-950 dark:border-sky-300 font-semibold';
+
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window === 'undefined') return 'dark';
@@ -75,16 +80,27 @@ export default function App() {
 
   useEffect(() => {
     const updateStickyOffsets = () => {
-      const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 78;
-      const unitStickyHeight = unitStickyRef.current?.getBoundingClientRect().height ?? 116;
-      document.documentElement.style.setProperty(
-        '--unit-sticky-top',
-        `${Math.round(headerHeight)}px`
-      );
-      document.documentElement.style.setProperty(
-        '--controls-sticky-top',
-        `${Math.round(headerHeight + unitStickyHeight)}px`
-      );
+      const isDesktop = window.innerWidth >= 640;
+      const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 68;
+      const unitStickyHeight = unitStickyRef.current?.getBoundingClientRect().height ?? 104;
+
+      if (isDesktop) {
+        // On sm+ viewports, <main> is the scroll container so unitStickyRef pins at top-0
+        document.documentElement.style.setProperty('--unit-sticky-top', '0px');
+        document.documentElement.style.setProperty(
+          '--controls-sticky-top',
+          `${Math.round(unitStickyHeight)}px`
+        );
+      } else {
+        document.documentElement.style.setProperty(
+          '--unit-sticky-top',
+          `${Math.round(headerHeight)}px`
+        );
+        document.documentElement.style.setProperty(
+          '--controls-sticky-top',
+          `${Math.round(headerHeight + unitStickyHeight)}px`
+        );
+      }
     };
 
     updateStickyOffsets();
@@ -147,36 +163,57 @@ export default function App() {
   const activeUnit = UNITS_MAP[activeUnitId];
 
   const navItems: Array<{ id: ViewTab; label: string }> = [
-    { id: 'sim', label: 'Προσομοιωτής' },
+    {
+      id: 'sim',
+      label: activeUnitId.startsWith('ds-') ? 'Παραδείγματα & Σχήματα' : 'Προσομοιωτής',
+    },
     { id: 'theory', label: 'Θεωρία & Παγίδες' },
     { id: 'quiz', label: 'Τεστ Πληροφορικής' },
   ];
 
+  const subtitleChars = Array.from('ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ');
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      {/* Sticky Framed Header matching site card style */}
+    <div className="min-h-screen sm:h-screen sm:overflow-hidden flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      {/* Locked Framed Header */}
       <header
         ref={headerRef}
-        className="sticky top-0 z-30 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm pt-3 sm:pt-4 pb-1.5"
+        className="sticky top-0 sm:static shrink-0 z-30 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm pt-1.5 sm:pt-2 pb-1"
       >
         <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 sm:px-5 h-13 sm:h-14 flex items-center justify-between gap-3 sm:gap-4">
+          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-4 sm:px-6 min-h-[68px] sm:min-h-[76px] py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => {
                 setActiveUnitId('sequence');
                 setActiveTab('sim');
               }}
-              className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 text-left cursor-pointer"
+              className="flex items-center gap-3 sm:gap-4 min-w-0 text-left cursor-pointer"
             >
-              <span className="font-display text-xs sm:text-sm font-extrabold tracking-[0.06em] text-slate-950 dark:text-white whitespace-nowrap shrink-0">
-                ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
+              <span className="inline-flex flex-col items-stretch shrink-0">
+                <span className="font-display text-[13px] sm:text-[15px] font-extrabold tracking-[0.06em] leading-none text-slate-950 dark:text-white whitespace-nowrap">
+                  ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
+                </span>
+                <span
+                  className="w-full flex justify-between items-center text-[8px] sm:text-[9px] font-normal leading-none mt-1.5 text-slate-800 dark:text-white select-none"
+                  aria-label="ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ"
+                >
+                  {subtitleChars.map((ch, i) =>
+                    ch === ' ' ? (
+                      <span key={i} className="w-1" aria-hidden="true" />
+                    ) : (
+                      <span key={i} aria-hidden="true">
+                        {ch}
+                      </span>
+                    )
+                  )}
+                </span>
               </span>
               <span
-                className="h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0"
+                className="h-7 sm:h-8 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-display text-xs sm:text-base font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap truncate">
+              <span className="font-display text-xs sm:text-[17px] font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap truncate">
                 Πληροφορική Γ&apos; Λυκείου
               </span>
             </button>
@@ -184,7 +221,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              className="min-h-[34px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-sky-500 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className={`min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${BTN_NEUTRAL}`}
               aria-label="Εναλλαγή φωτεινού ή σκούρου θέματος"
             >
               {theme === 'dark' ? (
@@ -203,11 +240,11 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Workspace with Left Module Sidebar */}
-      <div className="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row gap-3 md:gap-3.5 lg:gap-4 items-start">
-        {/* Left Sidebar Navigation */}
+      {/* Main Workspace with Stationary Left Sidebar + Independent Scrolling Right Page */}
+      <div className="flex-1 min-h-0 max-w-[1520px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-0.5 pb-1.5 sm:pb-2 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch">
+        {/* Locked Left Sidebar Navigation */}
         <aside
-          className="hidden sm:flex flex-col w-56 md:w-60 lg:w-64 shrink-0 sticky top-[var(--unit-sticky-top,78px)] rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-3 max-h-[calc(100vh-var(--unit-sticky-top,78px)-16px)] overflow-y-auto"
+          className="hidden sm:flex flex-col w-56 md:w-60 lg:w-64 shrink-0 h-full overflow-y-auto rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-2.5"
           aria-label="Ενότητες Γ' Λυκείου"
         >
           <nav className="flex flex-col gap-1.5" aria-label="Επιλογή ενότητας">
@@ -229,19 +266,17 @@ export default function App() {
                 isTransitionToUpcoming;
 
               return (
-                <div key={mod.id} className={hasExtraGap ? 'mt-2.5' : undefined}>
+                <div key={mod.id} className={hasExtraGap ? 'mt-2' : undefined}>
                   <button
                     type="button"
                     onClick={() => handleSelectModule(mod)}
                     aria-expanded={hasChildren ? isGroupOpen : undefined}
-                    className={`w-full min-h-[38px] px-3 py-2 rounded-lg border text-left text-[13px] md:text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    className={`w-full min-h-[36px] px-3 py-1.5 rounded-lg border text-left text-[13px] md:text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500 font-semibold'
-                        : isChildActive || isGroupOpen
-                          ? 'border-sky-500/50 bg-sky-50/80 dark:bg-sky-950/35 text-sky-800 dark:text-sky-200 font-semibold'
-                          : mod.ready
-                            ? 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500 hover:bg-white dark:hover:bg-slate-800/90 font-medium'
-                            : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 font-normal'
+                        ? BTN_ACTIVE
+                        : mod.ready
+                          ? `${BTN_NEUTRAL} ${isChildActive || isGroupOpen ? 'font-semibold' : 'font-medium'}`
+                          : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 font-normal'
                     }`}
                   >
                     <span className="truncate">{mod.title}</span>
@@ -265,7 +300,7 @@ export default function App() {
                   </button>
 
                   {hasChildren && isGroupOpen && (
-                    <div className="mt-1.5 ml-2.5 pl-2.5 border-l-2 border-sky-500/35 dark:border-sky-400/30 flex flex-col gap-1">
+                    <div className="mt-1.5 ml-2.5 pl-2.5 border-l-2 border-slate-200 dark:border-slate-800 flex flex-col gap-1">
                       {mod.children!.map((child) => {
                         const childActive = child.ready && child.unitId === activeUnitId;
                         return (
@@ -274,9 +309,7 @@ export default function App() {
                             type="button"
                             onClick={() => handleSelectModule(child)}
                             className={`w-full min-h-[34px] px-2.5 py-1.5 rounded-lg border text-left text-xs md:text-[13px] flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
-                              childActive
-                                ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500 font-semibold'
-                                : 'border-slate-200/90 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:border-sky-500 hover:bg-white dark:hover:bg-slate-800 font-medium'
+                              childActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
                             }`}
                           >
                             <span className="truncate">{child.title}</span>
@@ -296,8 +329,8 @@ export default function App() {
           </nav>
         </aside>
 
-        {/* Right Unit Page Stage */}
-        <main className="flex-1 min-w-0 w-full space-y-3">
+        {/* Scrollable Right Unit Page Stage */}
+        <main className="flex-1 min-w-0 w-full sm:h-full sm:overflow-y-auto space-y-2.5 sm:pr-0.5">
           {/* Mobile Module Selector (Phones < 640px) */}
           <div className="sm:hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
             <button
@@ -333,19 +366,17 @@ export default function App() {
                     mod.unitId === 'ds-lists' ||
                     isTransitionToUpcoming;
                   return (
-                    <div key={mod.id} className={hasExtraGap ? 'mt-2.5' : undefined}>
+                    <div key={mod.id} className={hasExtraGap ? 'mt-2' : undefined}>
                       <button
                         type="button"
                         onClick={() => handleSelectModule(mod)}
                         aria-expanded={hasChildren ? isGroupOpen : undefined}
                         className={`w-full min-h-[38px] px-3 py-2 rounded-lg border text-left text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                           isActive
-                            ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500 font-semibold'
-                            : isChildActive || isGroupOpen
-                              ? 'border-sky-500/50 bg-sky-50/80 dark:bg-sky-950/35 text-sky-800 dark:text-sky-200 font-semibold'
-                              : mod.ready
-                                ? 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500 hover:bg-white dark:hover:bg-slate-800/90 font-medium'
-                                : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500'
+                            ? BTN_ACTIVE
+                            : mod.ready
+                              ? `${BTN_NEUTRAL} ${isChildActive || isGroupOpen ? 'font-semibold' : 'font-medium'}`
+                              : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500'
                         }`}
                       >
                         <span className="truncate">{mod.title}</span>
@@ -363,7 +394,7 @@ export default function App() {
                       </button>
 
                       {hasChildren && isGroupOpen && (
-                        <div className="mt-1.5 ml-3 pl-2.5 border-l-2 border-sky-500/35 dark:border-sky-400/30 grid grid-cols-1 gap-1">
+                        <div className="mt-1.5 ml-3 pl-2.5 border-l-2 border-slate-200 dark:border-slate-800 grid grid-cols-1 gap-1">
                           {mod.children!.map((child) => {
                             const childActive = child.ready && child.unitId === activeUnitId;
                             return (
@@ -372,9 +403,7 @@ export default function App() {
                                 type="button"
                                 onClick={() => handleSelectModule(child)}
                                 className={`min-h-[34px] px-3 py-1.5 rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                                  childActive
-                                    ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500 font-semibold'
-                                    : 'border-slate-200/90 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:border-sky-500 font-medium'
+                                  childActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
                                 }`}
                               >
                                 <span className="truncate">{child.title}</span>
@@ -394,11 +423,11 @@ export default function App() {
           {/* Sticky Lesson Header + Unit Navigation Tabs in Unified Frame */}
           <div
             ref={unitStickyRef}
-            className="sticky top-[var(--unit-sticky-top,78px)] z-20 -mx-1 px-1 pt-0.5 pb-2 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm"
+            className="sticky top-[var(--unit-sticky-top,78px)] sm:top-0 z-20 -mx-1 px-1 pt-0 pb-1.5 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm"
           >
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               {/* Lesson Header */}
-              <section className="px-3.5 pt-3 pb-2.5 sm:px-4 sm:pt-3.5 sm:pb-3 border-b border-slate-100 dark:border-slate-800">
+              <section className="px-3.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5 border-b border-slate-100 dark:border-slate-800">
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
                   {activeUnit.title}
                 </h1>
@@ -406,7 +435,7 @@ export default function App() {
 
               {/* Unit Navigation Tabs below subtle divider */}
               <nav
-                className="p-2.5 sm:p-3 flex flex-wrap md:grid md:grid-cols-3 gap-2"
+                className="p-2 sm:p-2.5 flex flex-wrap md:grid md:grid-cols-3 gap-2"
                 aria-label={`Καρτέλες ενότητας ${activeUnit.shortTitle}`}
               >
                 {navItems.map((item) => {
@@ -417,9 +446,7 @@ export default function App() {
                       type="button"
                       onClick={() => setActiveTab(item.id)}
                       className={`flex-1 basis-[130px] md:w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs border transition-colors text-center cursor-pointer ${
-                        isActive
-                          ? 'bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500 font-semibold'
-                          : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500 hover:bg-white dark:hover:bg-slate-800/90 font-medium'
+                        isActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
                       }`}
                     >
                       {item.label}
@@ -443,6 +470,14 @@ export default function App() {
               onResetQuiz={handleResetQuiz}
             />
           )}
+
+          {/* Clean Quiet Footer inside scrollable stage */}
+          <footer className="border-t border-slate-200 dark:border-slate-800 py-3.5 mt-4">
+            <div className="text-center text-xs text-slate-500 dark:text-slate-400">
+              ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ <span aria-hidden="true">·</span> {activeUnit.shortTitle}{' '}
+              <span aria-hidden="true">·</span> Πληροφορική Γ&apos; Λυκείου
+            </div>
+          </footer>
         </main>
       </div>
 
@@ -456,14 +491,6 @@ export default function App() {
           {toastMessage}
         </div>
       )}
-
-      {/* Clean Quiet Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-5 mt-8">
-        <div className="max-w-[1520px] mx-auto px-4 sm:px-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ <span aria-hidden="true">·</span> {activeUnit.shortTitle}{' '}
-          <span aria-hidden="true">·</span> Πληροφορική Γ&apos; Λυκείου
-        </div>
-      </footer>
     </div>
   );
 }

@@ -917,20 +917,20 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         <text x="150" y="18" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10.5px] font-semibold">
           Συνδεδεμένη Λίστα (Κόμβος = Δεδομένα | Δείκτης)
         </text>
-        <text x="48" y="48" textAnchor="middle" className="fill-sky-600 dark:fill-sky-400 text-[10px] font-mono font-bold">
-          head ↓
+        <text x="48" y="48" textAnchor="middle" className="fill-sky-600 dark:fill-sky-400 text-[10px] font-bold">
+          Κεφαλή ↓
         </text>
-        {[12, 25, 38].map((val, idx) => {
+        {[45, 8, 67].map((val, idx) => {
           const x = 18 + idx * 84;
           return (
             <g key={val}>
               <rect x={x} y="58" width="60" height="36" rx="6" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-[1.8]" />
               <line x1={x + 38} y1="58" x2={x + 38} y2="94" className="stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-              <text x={x + 19} y="76" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-mono font-bold">
+              <text x={x + 19} y="76" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-bold">
                 {val}
               </text>
-              <text x={x + 49} y="76" textAnchor="middle" dominantBaseline="middle" className="fill-slate-400 text-[9px] font-mono">
-                {idx === 2 ? 'NIL' : '•'}
+              <text x={x + 49} y="76" textAnchor="middle" dominantBaseline="middle" className="fill-slate-400 text-[10px] font-bold">
+                {idx === 2 ? '●' : '•'}
               </text>
               {idx < 2 && (
                 <line x1={x + 60} y1="76" x2={x + 82} y2="76" className="stroke-sky-500 stroke-2" markerEnd="url(#th-arrow-list)" />
@@ -938,15 +938,15 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
             </g>
           );
         })}
-        <text x="278" y="76" textAnchor="middle" dominantBaseline="middle" className="fill-slate-400 text-[9.5px] font-mono font-bold">
-          → NIL
+        <text x="276" y="76" textAnchor="middle" dominantBaseline="middle" className="fill-slate-400 text-[9.5px] font-semibold">
+          Τέλος
         </text>
-        <rect x="20" y="128" width="260" height="62" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800 stroke-[1.5]" />
-        <text x="150" y="150" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-mono font-semibold">
-          p ← head · ΟΣΟ p &lt;&gt; NIL ΕΠΑΝΑΛΑΒΕ
+        <rect x="20" y="126" width="260" height="66" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800 stroke-[1.5]" />
+        <text x="150" y="148" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-semibold">
+          Διάσπαρτοι κόμβοι στη μνήμη συνδεδεμένοι με δείκτες
         </text>
-        <text x="150" y="171" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[10px] font-mono">
-          ΓΡΑΨΕ p^.δεδομένα · p ← p^.επόμενος
+        <text x="150" y="170" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[10px] font-semibold">
+          Διπλή Λίστα: Κεφαλή ↔ Κόμβοι ↔ Ουρά
         </text>
       </svg>
     );
@@ -958,10 +958,10 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         viewBox="0 0 300 220"
         className="w-full max-w-[290px] h-auto block mx-auto"
         role="img"
-        aria-label="Σχηματική αναπαράσταση δυαδικού δέντρου"
+        aria-label="Σχηματική αναπαράσταση δυαδικού δένδρου"
       >
         <text x="150" y="16" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10.5px] font-semibold">
-          Δυαδικό Δέντρο (Ρίζα · Κόμβοι · Φύλλα)
+          Δυαδικό Δένδρο (Ρίζα · Κόμβοι · Φύλλα)
         </text>
         <line x1="150" y1="48" x2="92" y2="92" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
         <line x1="150" y1="48" x2="208" y2="92" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
@@ -990,7 +990,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
                     : 'fill-white dark:fill-slate-900 stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]'
               }
             />
-            <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-mono font-bold">
+            <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-bold">
               {n.lbl}
             </text>
           </g>
@@ -998,9 +998,12 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         <text x="195" y="48" className="fill-sky-600 dark:fill-sky-400 text-[9.5px] font-bold">
           ← Ρίζα
         </text>
+        <text x="20" y="140" className="fill-emerald-600 dark:fill-emerald-400 text-[9px] font-semibold">
+          Φύλλα
+        </text>
         <rect x="20" y="168" width="260" height="42" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800 stroke-[1.5]" />
-        <text x="150" y="189" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-mono font-semibold">
-          Preorder (Ρ-Α-Δ) · Inorder (Α-Ρ-Δ) · Postorder
+        <text x="150" y="189" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-semibold">
+          1 γονέας ανά κόμβο · ΔΔΑ: Αριστερά &lt; Ρίζα &lt; Δεξιά
         </text>
       </svg>
     );
@@ -1014,40 +1017,61 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         role="img"
         aria-label="Σχηματική αναπαράσταση γράφου"
       >
+        <defs>
+          <marker id="th-arrow-gr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" className="fill-sky-500" />
+          </marker>
+        </defs>
         <text x="150" y="16" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10.5px] font-semibold">
-          Γράφος G = (V, E) · Κορυφές &amp; Ακμές
+          Γράφος: Κορυφές &amp; Ακμές (Χωρίς Ρίζα)
         </text>
-        <line x1="85" y1="56" x2="215" y2="56" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
-        <line x1="85" y1="56" x2="85" y2="128" className="stroke-sky-500 stroke-2" />
-        <line x1="85" y1="56" x2="215" y2="128" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
-        <line x1="215" y1="56" x2="215" y2="128" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
-        <line x1="85" y1="128" x2="215" y2="128" className="stroke-emerald-500 stroke-2" />
 
+        {/* Left: Undirected (Facebook) */}
+        <text x="76" y="34" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9px] font-bold">
+          Μη Κατευθυνόμενος
+        </text>
+        <line x1="46" y1="68" x2="106" y2="68" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
+        <line x1="46" y1="68" x2="76" y2="124" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
+        <line x1="106" y1="68" x2="76" y2="124" className="stroke-emerald-500 stroke-2" />
         {[
-          { x: 85, y: 56, lbl: 'A', active: true },
-          { x: 215, y: 56, lbl: 'B' },
-          { x: 85, y: 128, lbl: 'Γ' },
-          { x: 215, y: 128, lbl: 'Δ' },
+          { x: 46, y: 68, lbl: 'A' },
+          { x: 106, y: 68, lbl: 'B' },
+          { x: 76, y: 124, lbl: 'Γ' },
         ].map((n) => (
-          <g key={n.lbl}>
-            <circle
-              cx={n.x}
-              cy={n.y}
-              r="17"
-              className={
-                n.active
-                  ? 'fill-sky-50 dark:fill-sky-950/60 stroke-sky-600 dark:stroke-sky-400 stroke-2'
-                  : 'fill-white dark:fill-slate-900 stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]'
-              }
-            />
-            <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-mono font-bold">
+          <g key={`u-${n.lbl}`}>
+            <circle cx={n.x} cy={n.y} r="14" className="fill-white dark:fill-slate-900 stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
+            <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-bold">
               {n.lbl}
             </text>
           </g>
         ))}
-        <rect x="20" y="164" width="260" height="44" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800 stroke-[1.5]" />
-        <text x="150" y="186" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-mono font-semibold">
-          Πίνακας / Λίστα Γειτνίασης · BFS &amp; DFS
+
+        {/* Divider */}
+        <line x1="150" y1="36" x2="150" y2="144" className="stroke-slate-200 dark:stroke-slate-800 stroke-1" strokeDasharray="3 3" />
+
+        {/* Right: Directed (Twitter / WWW) */}
+        <text x="224" y="34" textAnchor="middle" className="fill-sky-600 dark:fill-sky-400 text-[9px] font-bold">
+          Κατευθυνόμενος
+        </text>
+        <line x1="208" y1="68" x2="239" y2="68" className="stroke-sky-500 stroke-[1.8]" markerEnd="url(#th-arrow-gr)" />
+        <line x1="247" y1="81" x2="231" y2="110" className="stroke-sky-500 stroke-[1.8]" markerEnd="url(#th-arrow-gr)" />
+        <line x1="217" y1="110" x2="201" y2="81" className="stroke-sky-500 stroke-[1.8]" markerEnd="url(#th-arrow-gr)" />
+        {[
+          { x: 194, y: 68, lbl: 'R' },
+          { x: 254, y: 68, lbl: 'Q' },
+          { x: 224, y: 124, lbl: 'Z' },
+        ].map((n) => (
+          <g key={`d-${n.lbl}`}>
+            <circle cx={n.x} cy={n.y} r="14" className="fill-sky-50 dark:fill-sky-950/50 stroke-sky-500 stroke-[1.8]" />
+            <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-bold">
+              {n.lbl}
+            </text>
+          </g>
+        ))}
+
+        <rect x="18" y="164" width="264" height="44" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800 stroke-[1.5]" />
+        <text x="150" y="186" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-semibold">
+          Facebook (Αμφίδρομο) · Twitter &amp; WWW (Μονόδρομο →)
         </text>
       </svg>
     );
@@ -1115,23 +1139,46 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
 };
 
 export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
+  const isDsUnit = unit.id.startsWith('ds-');
+
   return (
     <div className="space-y-3.5">
-      {/* Section 1: General Syntax + Schematic Flowchart Side-by-Side */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+      {/* Section 1: General Syntax / Core Concepts + Schematic Side-by-Side */}
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
           {unit.syntaxTitle}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
           <div className="md:col-span-7 space-y-3">
-            <GlossaCodeViewer lines={unit.syntaxCode.split('\n')} />
+            {isDsUnit ? (
+              <ul className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-4 space-y-2.5">
+                {unit.syntaxCode
+                  .split('\n')
+                  .map((line) => line.trim())
+                  .filter(Boolean)
+                  .map((point, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200"
+                    >
+                      <span
+                        className="mt-2 w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+              </ul>
+            ) : (
+              <GlossaCodeViewer lines={unit.syntaxCode.split('\n')} />
+            )}
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {unit.syntaxDescription}
             </p>
           </div>
           <div className="md:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-4">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center mb-2">
-              {unit.id.startsWith('ds-')
+              {isDsUnit
                 ? 'Σχηματική Αναπαράσταση Δομής'
                 : unit.id.startsWith('sub-')
                   ? 'Σχηματική Αναπαράσταση Κλήσης'
@@ -1145,7 +1192,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
       </section>
 
       {/* Section 2: Unit-specific Reference Table */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
           {unit.secondaryTheory.title}
         </h2>
@@ -1191,13 +1238,17 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
       </section>
 
       {/* Panhellenic Exam Traps */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-            3. Οι 4 Κλασικές Παγίδες Πανελλαδικών Εξετάσεων
+            {isDsUnit
+              ? '3. Συχνές Παρανοήσεις & Κρίσιμα Σημεία'
+              : `3. Οι ${unit.traps.length} Κλασικές Παγίδες Πανελλαδικών Εξετάσεων`}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Συχνά συντακτικά και λογικά λάθη που κοστίζουν μονάδες στη ΓΛΩΣΣΑ.
+            {isDsUnit
+              ? 'Βασικά σημεία προσοχής και συνήθεις παρανοήσεις από το σχολικό βιβλίο.'
+              : 'Συχνά συντακτικά και λογικά λάθη που κοστίζουν μονάδες στη ΓΛΩΣΣΑ.'}
           </p>
         </div>
 
@@ -1218,21 +1269,33 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
                 <div className="rounded-lg border border-rose-300 dark:border-rose-800/70 bg-rose-50/80 dark:bg-rose-950/30 p-3">
                   <div className="inline-flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300 mb-1.5">
                     <X className="w-3.5 h-3.5" />
-                    Λάθος
+                    {trap.badLabel ?? 'Λάθος'}
                   </div>
-                  <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
-                    {trap.badCode}
-                  </pre>
+                  {isDsUnit ? (
+                    <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+                      {trap.badCode}
+                    </p>
+                  ) : (
+                    <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                      {trap.badCode}
+                    </pre>
+                  )}
                 </div>
 
                 <div className="rounded-lg border border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/30 p-3">
                   <div className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-1.5">
                     <Check className="w-3.5 h-3.5" />
-                    Σωστό
+                    {trap.goodLabel ?? 'Σωστό'}
                   </div>
-                  <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
-                    {trap.goodCode}
-                  </pre>
+                  {isDsUnit ? (
+                    <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+                      {trap.goodCode}
+                    </p>
+                  ) : (
+                    <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                      {trap.goodCode}
+                    </pre>
+                  )}
                 </div>
               </div>
             </article>

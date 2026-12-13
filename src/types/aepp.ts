@@ -168,13 +168,26 @@ export interface DSListNode {
   id: string | number;
   value: number | string;
   nextLabel?: string;
+  prevLabel?: string;
   status?: 'default' | 'active' | 'highlight' | 'insert' | 'delete' | 'discarded';
 }
 
 export interface DSListPointer {
   label: string;
-  nodeIndex: number; // 0-based index into listNodes (-1 for NIL)
+  nodeIndex: number; // 0-based index into listNodes (-1 for NULL)
   tone?: 'sky' | 'emerald' | 'amber' | 'rose';
+}
+
+export interface DSMemoryCompare {
+  arrayTitle?: string;
+  arrayCells: Array<{ addr: string; val: string | number; status?: 'default' | 'active' }>;
+  listTitle?: string;
+  listCells: Array<{
+    addr: string;
+    val: string | number;
+    nextAddr: string;
+    status?: 'default' | 'active' | 'highlight';
+  }>;
 }
 
 export interface DSTreeNode {
@@ -182,17 +195,21 @@ export interface DSTreeNode {
   label: string | number;
   x: number;
   y: number;
+  role?: string;
   status?: 'default' | 'active' | 'visited' | 'compare' | 'found' | 'discarded';
 }
 
 export interface DSTreeEdge {
   from: number;
   to: number;
+  label?: string;
   active?: boolean;
 }
 
 export interface DSGraphNode {
   id: string;
+  label?: string;
+  subLabel?: string;
   x: number;
   y: number;
   status?: 'default' | 'active' | 'visited' | 'queue' | 'found';
@@ -202,21 +219,26 @@ export interface DSGraphEdge {
   from: string;
   to: string;
   weight?: number | string;
+  label?: string;
   directed?: boolean;
+  curveOffset?: number;
   status?: 'default' | 'active' | 'visited';
 }
 
 export interface DataStructureVisState {
   mode: 'list' | 'tree' | 'graph';
   subtitle?: string;
+  diagramCaption?: string;
   // List state
   listNodes?: DSListNode[];
   listPointers?: DSListPointer[];
   isDoubly?: boolean;
-  isCircular?: boolean;
+  hasTailPointer?: boolean;
+  memoryCompare?: DSMemoryCompare;
   // Tree state
   treeNodes?: DSTreeNode[];
   treeEdges?: DSTreeEdge[];
+  treeBanner?: string;
   traversalOrder?: Array<string | number>;
   traversalLabel?: string;
   // Graph state
@@ -224,9 +246,8 @@ export interface DataStructureVisState {
   graphEdges?: DSGraphEdge[];
   auxLabel?: string;
   auxItems?: Array<string | number>;
-  adjacencyMatrix?: { labels: string[]; rows: Array<Array<number | string>> };
-  adjacencyList?: Array<{ node: string; neighbors: string[] }>;
   stats?: Array<{ label: string; value: string | number }>;
+  highlights?: Array<{ label: string; text: string }>;
   statusText?: string;
 }
 
@@ -323,6 +344,8 @@ export interface TheoryTrap {
   description: string;
   badCode: string;
   goodCode: string;
+  badLabel?: string;
+  goodLabel?: string;
 }
 
 export interface TheoryTable {

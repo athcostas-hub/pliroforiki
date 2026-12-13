@@ -7,637 +7,429 @@ import type {
 } from '../../types/aepp';
 
 function makeTreeStep(params: {
-  lineIndex: number;
-  stateKind?: SimStep['stateKind'];
   condLabel: string;
   vars: Record<string, string | number>;
-  outputs: string[];
   explanation: string;
   subtitle?: string;
+  treeBanner?: string;
   treeNodes: DSTreeNode[];
   treeEdges: DSTreeEdge[];
   traversalOrder?: Array<string | number>;
   traversalLabel?: string;
+  highlights?: Array<{ label: string; text: string }>;
   stats?: Array<{ label: string; value: string | number }>;
   statusText?: string;
 }): SimStep {
   return {
-    lineIndex: params.lineIndex,
-    stateKind: params.stateKind ?? 'neutral',
+    lineIndex: -1,
+    stateKind: 'neutral',
     activeNodeId: 'node-tree',
     condLabel: params.condLabel,
     path: [],
     vars: params.vars,
-    outputs: params.outputs,
+    outputs: [],
     explanation: params.explanation,
     dsState: {
       mode: 'tree',
       subtitle: params.subtitle,
+      treeBanner: params.treeBanner,
       treeNodes: params.treeNodes,
       treeEdges: params.treeEdges,
       traversalOrder: params.traversalOrder,
       traversalLabel: params.traversalLabel,
+      highlights: params.highlights,
       stats: params.stats,
       statusText: params.statusText,
     },
   };
 }
 
-interface BaseTreeSpec {
-  id: number;
-  label: string | number;
-  x: number;
-  y: number;
-  parent?: number;
-}
-
-const STD_TREE_7: BaseTreeSpec[] = [
-  { id: 1, label: 50, x: 280, y: 42 },
-  { id: 2, label: 30, x: 150, y: 120, parent: 1 },
-  { id: 3, label: 70, x: 410, y: 120, parent: 1 },
-  { id: 4, label: 20, x: 85, y: 210, parent: 2 },
-  { id: 5, label: 40, x: 215, y: 210, parent: 2 },
-  { id: 6, label: 60, x: 345, y: 210, parent: 3 },
-  { id: 7, label: 80, x: 475, y: 210, parent: 3 },
-];
-
-function buildTreeNodes(
-  specs: BaseTreeSpec[],
-  statusMap: Record<number, DSTreeNode['status']>
-): DSTreeNode[] {
-  return specs.map((s) => ({
-    id: s.id,
-    label: s.label,
-    x: s.x,
-    y: s.y,
-    status: statusMap[s.id] ?? 'default',
-  }));
-}
-
-function buildTreeEdges(
-  specs: BaseTreeSpec[],
-  activePairs: Array<[number, number]> = []
-): DSTreeEdge[] {
-  return specs
-    .filter((s) => s.parent !== undefined)
-    .map((s) => ({
-      from: s.parent!,
-      to: s.id,
-      active: activePairs.some(([a, b]) => a === s.parent && b === s.id),
-    }));
-}
-
 const TREE_EXAMPLES: CodeExample[] = [
   {
-    id: 'tree-basics',
-    title: 'Ρίζα, Επίπεδα & Φύλλα',
+    id: 'tree-family-terminology',
+    title: 'Ορολογία & Γενεαλογικό Δένδρο',
     summary:
-      'Αναγνώριση ρίζας, εσωτερικών κόμβων, φύλλων (κόμβων χωρίς παιδιά) και ύψους δυαδικού δέντρου.',
-    inputsSpec: [{ name: 'ρίζα', min: 10, max: 90, step: 5 }],
+      'Αναγνώριση Ρίζας, Γονέων, Παιδιών, Αδελφιών, Φύλλων και Υποδένδρων πάνω στο γενεαλογικό δένδρο του σχολικού βιβλίου (Σχ. 1.3.10–1.3.12).',
+    inputsSpec: [],
     presets: [
-      { label: 'Ρίζα 50 (7 κόμβοι)', values: { ρίζα: 50 } },
-      { label: 'Ρίζα 30', values: { ρίζα: 30 } },
-      { label: 'Ρίζα 80', values: { ρίζα: 80 } },
+      { label: 'Γενεαλογικό Δένδρο (Ειρήνη)', values: { σενάριο: 1 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Δομή_Δέντρου',
-      'ΑΡΧΗ',
-      '  ! Επίπεδο 0: Ρίζα p',
-      '  ! Επίπεδο 1: Αριστερό & Δεξί παιδί',
-      '  ! Επίπεδο 2: Φύλλα (αρ = NIL, δεξ = NIL)',
-      '  ύψος <- 3',
-      '  φύλλα <- 4',
-      '  ΓΡΑΨΕ ύψος, φύλλα',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'ρίζα', out: 'ΓΡΑΨΕ ύψος, φύλλα' },
-    buildSteps(values) {
-      const r = Math.trunc(values.ρίζα ?? 50);
-      const specs: BaseTreeSpec[] = [
-        { id: 1, label: r, x: 280, y: 42 },
-        { id: 2, label: r - 20, x: 150, y: 120, parent: 1 },
-        { id: 3, label: r + 20, x: 410, y: 120, parent: 1 },
-        { id: 4, label: r - 30, x: 85, y: 210, parent: 2 },
-        { id: 5, label: r - 10, x: 215, y: 210, parent: 2 },
-        { id: 6, label: r + 10, x: 345, y: 210, parent: 3 },
-        { id: 7, label: r + 30, x: 475, y: 210, parent: 3 },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Δένδρο', out: 'Ιεραρχία' },
+    buildSteps() {
+      const baseNodes: Array<{ id: number; label: string; x: number; y: number }> = [
+        { id: 1, label: 'Ειρήνη', x: 280, y: 38 },
+        { id: 2, label: 'Κώστας', x: 115, y: 122 },
+        { id: 3, label: 'Μαρία', x: 280, y: 122 },
+        { id: 4, label: 'Τάσος', x: 445, y: 122 },
+        { id: 5, label: 'Νίκος', x: 65, y: 215 },
+        { id: 6, label: 'Άννα', x: 165, y: 215 },
+        { id: 7, label: 'Γιάννης', x: 395, y: 215 },
+        { id: 8, label: 'Ελένη', x: 495, y: 215 },
       ];
+      const edges: Array<[number, number]> = [
+        [1, 2],
+        [1, 3],
+        [1, 4],
+        [2, 5],
+        [2, 6],
+        [4, 7],
+        [4, 8],
+      ];
+
+      const mapNodes = (
+        statusMap: Record<number, DSTreeNode['status']>,
+        roles: Record<number, string> = {}
+      ): DSTreeNode[] =>
+        baseNodes.map((n) => ({
+          ...n,
+          status: statusMap[n.id] ?? 'default',
+          role: roles[n.id],
+        }));
+
+      const mapEdges = (activePairs: Array<[number, number]> = []): DSTreeEdge[] =>
+        edges.map(([from, to]) => ({
+          from,
+          to,
+          active: activePairs.some(([a, b]) => a === from && b === to),
+        }));
 
       return [
         makeTreeStep({
-          lineIndex: 2,
-          stateKind: 'true',
-          condLabel: 'Επίπεδο 0: Ρίζα',
-          vars: { επίπεδο: 0, ρίζα: r },
-          outputs: [],
-          explanation: `Ο κόμβος ${r} είναι η ρίζα του δέντρου (δεν έχει γονέα) και βρίσκεται στο επίπεδο 0.`,
-          subtitle: 'Ιεραρχία Δυαδικού Δέντρου',
-          treeNodes: buildTreeNodes(specs, { 1: 'active' }),
-          treeEdges: buildTreeEdges(specs),
-          stats: [{ label: 'Ρίζα', value: r }, { label: 'Επίπεδο', value: 0 }],
+          condLabel: 'Ρίζα του Δένδρου',
+          vars: { Ρίζα: 'Ειρήνη', Επίπεδο: 0 },
+          explanation:
+            'Στην Πληροφορική τα δένδρα σχεδιάζονται ανεστραμμένα: η «Ρίζα» (Ειρήνη) βρίσκεται στην κορυφή και είναι ο μοναδικός κόμβος που δεν έχει γονέα.',
+          subtitle: 'Γενεαλογικό Δένδρο (Σχ. 1.3.12)',
+          treeNodes: mapNodes({ 1: 'active' }, { 1: 'Ρίζα' }),
+          treeEdges: mapEdges(),
+          highlights: [
+            { label: 'Μοναδική Ρίζα', text: 'Κάθε μη κενό δένδρο έχει ακριβώς μία ρίζα' },
+            { label: 'Ακμές', text: '8 κόμβοι συνδέονται με 7 ακμές (ν - 1)' },
+          ],
+          statusText: 'Επίπεδο 0: Η ρίζα «Ειρήνη»',
         }),
         makeTreeStep({
-          lineIndex: 3,
-          stateKind: 'true',
-          condLabel: 'Επίπεδο 1: Εσωτερικοί',
-          vars: { επίπεδο: 1, αριστερό: r - 20, δεξί: r + 20 },
-          outputs: [],
-          explanation: `Οι κόμβοι ${r - 20} και ${r + 20} είναι παιδιά της ρίζας και έχουν δικά τους παιδιά (εσωτερικοί κόμβοι).`,
-          subtitle: 'Ιεραρχία Δυαδικού Δέντρου',
-          treeNodes: buildTreeNodes(specs, { 1: 'visited', 2: 'active', 3: 'active' }),
-          treeEdges: buildTreeEdges(specs, [
+          condLabel: 'Γονέας, Παιδιά & Αδέλφια',
+          vars: { Γονέας: 'Ειρήνη', Παιδιά: 'Κώστας, Μαρία, Τάσος' },
+          explanation:
+            'Η Ειρήνη είναι γονέας των κόμβων Κώστας, Μαρία και Τάσος. Επειδή οι τρεις τους έχουν τον ίδιο γονέα, ονομάζονται «Αδέλφια».',
+          subtitle: 'Ιεραρχικές Σχέσεις',
+          treeNodes: mapNodes(
+            { 1: 'visited', 2: 'active', 3: 'active', 4: 'active' },
+            { 1: 'Γονέας', 2: 'Αδελφός', 3: 'Αδελφή', 4: 'Αδελφός' }
+          ),
+          treeEdges: mapEdges([
             [1, 2],
             [1, 3],
+            [1, 4],
           ]),
-          stats: [{ label: 'Επίπεδο', value: 1 }, { label: 'Εσωτερικοί', value: 3 }],
+          statusText: 'Επίπεδο 1: Τα 3 παιδιά της ρίζας',
         }),
         makeTreeStep({
-          lineIndex: 4,
-          stateKind: 'true',
-          condLabel: 'Επίπεδο 2: Φύλλα',
-          vars: { επίπεδο: 2, φύλλα: 4 },
-          outputs: [],
-          explanation: `Οι κόμβοι ${r - 30}, ${r - 10}, ${r + 10}, ${r + 30} δεν έχουν παιδιά (δείκτες NIL): ονομάζονται φύλλα.`,
-          subtitle: 'Ιεραρχία Δυαδικού Δέντρου',
-          treeNodes: buildTreeNodes(specs, {
-            1: 'visited',
-            2: 'visited',
-            3: 'visited',
-            4: 'found',
-            5: 'found',
-            6: 'found',
-            7: 'found',
-          }),
-          treeEdges: buildTreeEdges(specs, [
-            [2, 4],
+          condLabel: 'Φύλλα (Χωρίς Παιδιά)',
+          vars: { Φύλλα: 'Νίκος, Άννα, Μαρία, Γιάννης, Ελένη', 'Πλήθος Φύλλων': 5 },
+          explanation:
+            'Οι κόμβοι που δεν έχουν κανένα παιδί ονομάζονται «Φύλλα» (εδώ: Νίκος, Άννα, Μαρία, Γιάννης, Ελένη). Πρόσεξε ότι και η Μαρία είναι φύλλο!',
+          subtitle: 'Εντοπισμός Φύλλων',
+          treeNodes: mapNodes(
+            { 1: 'visited', 2: 'visited', 4: 'visited', 3: 'found', 5: 'found', 6: 'found', 7: 'found', 8: 'found' },
+            { 3: 'Φύλλο', 5: 'Φύλλο', 6: 'Φύλλο', 7: 'Φύλλο', 8: 'Φύλλο' }
+          ),
+          treeEdges: mapEdges(),
+          traversalOrder: ['Νίκος', 'Άννα', 'Μαρία', 'Γιάννης', 'Ελένη'],
+          traversalLabel: 'Φύλλα του Δένδρου',
+          statusText: 'Κάθε κόμβος χωρίς παιδιά είναι φύλλο, ανεξάρτητα από το επίπεδό του',
+        }),
+        makeTreeStep({
+          condLabel: 'Υποδένδρο Κώστα',
+          vars: { 'Ρίζα Υποδένδρου': 'Κώστας', Μέλη: 'Κώστας, Νίκος, Άννα' },
+          explanation:
+            'Κάθε κόμβος μαζί με όλους τους απογόνους του σχηματίζει ένα «Υποδένδρο» (αριστερό, μεσαίο ή δεξί υποδένδρο).',
+          subtitle: 'Έννοια Υποδένδρου (Σχ. 1.3.14)',
+          treeNodes: mapNodes(
+            { 1: 'default', 2: 'active', 5: 'visited', 6: 'visited', 3: 'discarded', 4: 'discarded', 7: 'discarded', 8: 'discarded' },
+            { 2: 'Υποδένδρο' }
+          ),
+          treeEdges: mapEdges([
             [2, 5],
-            [3, 6],
-            [3, 7],
+            [2, 6],
           ]),
-          traversalOrder: [r - 30, r - 10, r + 10, r + 30],
-          traversalLabel: 'Φύλλα Δέντρου',
-          stats: [{ label: 'Φύλλα', value: 4 }, { label: 'Επίπεδα', value: '0, 1, 2' }],
+          statusText: 'Ο Κώστας με τα παιδιά του Νίκο και Άννα αποτελεί αυτοτελές υποδένδρο',
         }),
-        makeTreeStep({
-          lineIndex: 7,
-          stateKind: 'neutral',
-          condLabel: 'Σύνοψη',
-          vars: { κόμβοι: 7, ύψος: 3, φύλλα: 4 },
-          outputs: ['Ύψος: 3, Φύλλα: 4'],
-          explanation: 'Το δέντρο έχει 7 κόμβους, 6 ακμές (ν - 1), μέγιστο πλήθος επιπέδων 3 (ύψος 3) και 4 φύλλα.',
-          subtitle: 'Ιεραρχία Δυαδικού Δέντρου',
-          treeNodes: buildTreeNodes(specs, {
-            1: 'visited',
-            2: 'visited',
-            3: 'visited',
-            4: 'visited',
-            5: 'visited',
-            6: 'visited',
-            7: 'visited',
+      ];
+    },
+  },
+  {
+    id: 'tree-vs-non-tree',
+    title: 'Δένδρο vs Μη-Δένδρο',
+    summary:
+      'Πότε ένα σχήμα ΔΕΝ είναι δένδρο (Σχ. 1.3.13 βιβλίου): όταν υπάρχει κόμβος με δύο γονείς / κύκλος ή περισσότερες από μία ρίζες.',
+    inputsSpec: [],
+    presets: [
+      { label: '1. Έγκυρο Δένδρο', values: { τύπος: 1 } },
+      { label: '2. Κόμβος με 2 γονείς (Κύκλος)', values: { τύπος: 2 } },
+      { label: '3. Δύο ξεχωριστές Ρίζες', values: { τύπος: 3 } },
+    ],
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Κανόνες', out: 'Έλεγχος' },
+    buildSteps(values) {
+      const kind = values.τύπος === 2 ? 2 : values.τύπος === 3 ? 3 : 1;
+
+      if (kind === 1) {
+        const nodes: DSTreeNode[] = [
+          { id: 1, label: 'Α', x: 280, y: 45, status: 'found', role: '1 Ρίζα' },
+          { id: 2, label: 'Β', x: 165, y: 135, status: 'visited' },
+          { id: 3, label: 'Γ', x: 395, y: 135, status: 'visited' },
+          { id: 4, label: 'Δ', x: 105, y: 225, status: 'visited' },
+          { id: 5, label: 'Ε', x: 225, y: 225, status: 'visited' },
+        ];
+        return [
+          makeTreeStep({
+            condLabel: 'Έγκυρο Δένδρο ✓',
+            vars: { Ρίζες: 1, Κόμβοι: 5, Ακμές: 4 },
+            explanation:
+              'Η δομή είναι έγκυρο δένδρο: υπάρχει μία μοναδική ρίζα (Α), κάθε άλλος κόμβος έχει ακριβώς έναν γονέα και δεν σχηματίζεται κανένας κύκλος.',
+            subtitle: 'Ικανοποιούνται όλοι οι κανόνες Δένδρου',
+            treeNodes: nodes,
+            treeEdges: [
+              { from: 1, to: 2, active: true },
+              { from: 1, to: 3, active: true },
+              { from: 2, to: 4, active: true },
+              { from: 2, to: 5, active: true },
+            ],
+            statusText: 'Έγκυρο δένδρο (5 κόμβοι, 4 ακμές)',
           }),
-          treeEdges: buildTreeEdges(specs),
-          stats: [{ label: 'Κόμβοι (ν)', value: 7 }, { label: 'Ακμές (ν-1)', value: 6 }],
+        ];
+      }
+
+      if (kind === 2) {
+        const nodes: DSTreeNode[] = [
+          { id: 1, label: 'Α', x: 280, y: 45, status: 'default' },
+          { id: 2, label: 'Β', x: 165, y: 135, status: 'compare', role: 'Γονέας 1' },
+          { id: 3, label: 'Γ', x: 395, y: 135, status: 'compare', role: 'Γονέας 2' },
+          { id: 4, label: 'Δ', x: 280, y: 225, status: 'active', role: '2 γονείς!' },
+        ];
+        return [
+          makeTreeStep({
+            condLabel: 'Μη-Δένδρο (Κύκλος / 2 Γονείς)',
+            vars: { Πρόβλημα: 'Ο κόμβος Δ έχει 2 γονείς (Β & Γ)' },
+            explanation:
+              'Σε ένα δένδρο κάθε κόμβος (εκτός της ρίζας) έχει αυστηρά έναν γονέα. Εδώ ο κόμβος Δ συνδέεται και με τον Β και με τον Γ, δημιουργώντας κλειστό βρόχο (Α-Β-Δ-Γ-Α)!',
+            subtitle: 'Σχ. 1.3.13 — Παραβίαση Κανόνα Δένδρου',
+            treeBanner: '✕ Δεν είναι Δένδρο: Ο κόμβος Δ έχει 2 γονείς (δημιουργείται κύκλος)',
+            treeNodes: nodes,
+            treeEdges: [
+              { from: 1, to: 2 },
+              { from: 1, to: 3 },
+              { from: 2, to: 4, active: true },
+              { from: 3, to: 4, active: true },
+            ],
+            statusText: 'Πρόκειται για Γράφο, ΟΧΙ για Δένδρο',
+          }),
+        ];
+      }
+
+      const nodes: DSTreeNode[] = [
+        { id: 1, label: 'Α', x: 170, y: 55, status: 'active', role: 'Ρίζα 1' },
+        { id: 2, label: 'Β', x: 390, y: 55, status: 'active', role: 'Ρίζα 2' },
+        { id: 3, label: 'Γ', x: 170, y: 170, status: 'default' },
+        { id: 4, label: 'Δ', x: 330, y: 170, status: 'default' },
+        { id: 5, label: 'Ε', x: 450, y: 170, status: 'default' },
+      ];
+      return [
+        makeTreeStep({
+          condLabel: 'Μη-Δένδρο (2 Ρίζες / Αποσυνδεδεμένο)',
+          vars: { Πρόβλημα: 'Υπάρχουν 2 κορυφές χωρίς γονέα (Α & Β)' },
+          explanation:
+            'Ένα δένδρο πρέπει να είναι ενιαίο και να έχει μία μόνο ρίζα. Εδώ υπάρχουν δύο ασύνδετα τμήματα (δάσος), άρα δεν είναι ένα δένδρο.',
+          subtitle: 'Σχ. 1.3.13 — Δύο Ρίζες',
+          treeBanner: '✕ Δεν είναι Δένδρο: Ένα δένδρο δεν μπορεί να έχει 2 ξεχωριστές ρίζες',
+          treeNodes: nodes,
+          treeEdges: [
+            { from: 1, to: 3 },
+            { from: 2, to: 4 },
+            { from: 2, to: 5 },
+          ],
+          statusText: 'Απαιτείται ενιαία ιεραρχία με μία μοναδική ρίζα',
         }),
       ];
     },
   },
   {
-    id: 'tree-preorder',
-    title: 'Προδιατεταγμένη Διάσχιση (Ρ-Α-Δ)',
+    id: 'tree-applications',
+    title: 'Εφαρμογές: Αρχεία, Έκφραση & Απόφαση',
     summary:
-      'Αναδρομική επίσκεψη Ρίζα -> Αριστερό υποδέντρο -> Δεξί υποδέντρο (Preorder).',
-    inputsSpec: [{ name: 'μετατόπιση', min: 0, max: 20, step: 5 }],
+      'Πραγματικές εφαρμογές από το σχολικό βιβλίο: σύστημα αρχείων (/users/student), δένδρο αριθμητικής έκφρασης και δένδρο απόφασης (Σχ. 1.3.16, 1.3.20, 1.3.34).',
+    inputsSpec: [],
     presets: [
-      { label: 'Τιμές +0', values: { μετατόπιση: 0 } },
-      { label: 'Τιμές +10', values: { μετατόπιση: 10 } },
-      { label: 'Τιμές +5', values: { μετατόπιση: 5 } },
+      { label: 'Σύστημα Αρχείων', values: { εφαρμογή: 1 } },
+      { label: 'Δένδρο Έκφρασης (a+b)*c', values: { εφαρμογή: 2 } },
+      { label: 'Δένδρο Απόφασης Φρούτων', values: { εφαρμογή: 3 } },
     ],
-    lines: [
-      'ΔΙΑΔΙΚΑΣΙΑ Προδιατεταγμένη(p)',
-      'ΑΡΧΗ',
-      '  ΑΝ p <> NIL ΤΟΤΕ',
-      '    ΓΡΑΨΕ p^.δεδ',
-      '    ΚΑΛΕΣΕ Προδιατεταγμένη(p^.αρ)',
-      '    ΚΑΛΕΣΕ Προδιατεταγμένη(p^.δεξ)',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'ρίζα', out: 'Προδιατεταγμένη' },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Εφαρμογή', out: 'Αποτέλεσμα' },
     buildSteps(values) {
-      const off = Math.trunc(values.μετατόπιση ?? 0);
-      const specs = STD_TREE_7.map((s) => ({ ...s, label: Number(s.label) + off }));
-      const orderIds = [1, 2, 4, 5, 3, 6, 7];
-      const visited: number[] = [];
-      const orderVals: number[] = [];
-      const steps: SimStep[] = [];
+      const app = values.εφαρμογή === 2 ? 2 : values.εφαρμογή === 3 ? 3 : 1;
 
-      orderIds.forEach((id) => {
-        const node = specs.find((s) => s.id === id)!;
-        const parentEdge: Array<[number, number]> = node.parent ? [[node.parent, node.id]] : [];
-        const statusMap: Record<number, DSTreeNode['status']> = {};
-        visited.forEach((v) => {
-          statusMap[v] = 'visited';
-        });
-        statusMap[id] = 'active';
-        orderVals.push(Number(node.label));
-        visited.push(id);
-
-        steps.push(
+      if (app === 1) {
+        const nodes: DSTreeNode[] = [
+          { id: 1, label: '/', x: 280, y: 40, status: 'visited', role: 'Ρίζα' },
+          { id: 2, label: 'etc', x: 150, y: 125, status: 'default' },
+          { id: 3, label: 'users', x: 375, y: 125, status: 'visited' },
+          { id: 4, label: 'georgiou', x: 240, y: 220, status: 'default' },
+          { id: 5, label: 'others', x: 375, y: 220, status: 'default' },
+          { id: 6, label: 'student', x: 495, y: 220, status: 'found', role: 'Φάκελος' },
+        ];
+        return [
           makeTreeStep({
-            lineIndex: 3,
-            stateKind: 'true',
-            condLabel: `Ρ-Α-Δ: ${node.label}`,
-            vars: { p: node.label, βήμα: visited.length },
-            outputs: [orderVals.join(', ')],
-            explanation: `ΓΡΑΨΕ p^.δεδ (${node.label}) πριν από τα παιδιά του. Έπειτα καλείται πρώτα το αριστερό υποδέντρο και μετά το δεξί.`,
-            subtitle: 'Ρίζα -> Αριστερό -> Δεξί',
-            treeNodes: buildTreeNodes(specs, statusMap),
-            treeEdges: buildTreeEdges(specs, parentEdge),
-            traversalOrder: [...orderVals],
-            traversalLabel: 'Προδιατεταγμένη',
-            stats: [{ label: 'Επισκέψεις', value: `${visited.length}/7` }],
-          })
-        );
-      });
+            condLabel: 'Διαδρομή: /users/student',
+            vars: { Ρίζα: '/', Φάκελος: 'student' },
+            explanation:
+              'Το σύστημα φακέλων και αρχείων ενός υπολογιστή οργανώνεται ιεραρχικά ως δένδρο. Η διαδρομή /users/student ξεκινά από τη ρίζα «/», περνά από τον φάκελο «users» και καταλήγει στον φάκελο «student».',
+            subtitle: 'Ιεραρχία Φακέλων (Σχ. 1.3.16)',
+            treeNodes: nodes,
+            treeEdges: [
+              { from: 1, to: 2 },
+              { from: 1, to: 3, active: true },
+              { from: 3, to: 4 },
+              { from: 3, to: 5 },
+              { from: 3, to: 6, active: true },
+            ],
+            traversalOrder: ['/', 'users', 'student'],
+            traversalLabel: 'Μονοπάτι από τη Ρίζα',
+            statusText: 'Κάθε διαδρομή αρχείου είναι ένα μοναδικό μονοπάτι από τη ρίζα',
+          }),
+        ];
+      }
 
-      const finalMap: Record<number, DSTreeNode['status']> = {};
-      orderIds.forEach((id) => {
-        finalMap[id] = 'found';
-      });
-      steps.push(
+      if (app === 2) {
+        const nodes: DSTreeNode[] = [
+          { id: 1, label: '*', x: 280, y: 42, status: 'active', role: 'Πράξη 2' },
+          { id: 2, label: '+', x: 175, y: 125, status: 'compare', role: 'Πράξη 1' },
+          { id: 3, label: 'c', x: 385, y: 125, status: 'found', role: 'Φύλλο' },
+          { id: 4, label: 'a', x: 110, y: 215, status: 'found', role: 'Φύλλο' },
+          { id: 5, label: 'b', x: 240, y: 215, status: 'found', role: 'Φύλλο' },
+        ];
+        return [
+          makeTreeStep({
+            condLabel: 'Έκφραση: (a + b) * c',
+            vars: { 'Εσωτερικοί Κόμβοι': '+, * (Τελεστές)', Φύλλα: 'a, b, c (Τελεστέοι)' },
+            explanation:
+              'Στα δένδρα εκφράσεων (Σχ. 1.3.20), οι αριθμοί/μεταβλητές (a, b, c) τοποθετούνται στα φύλλα και οι πράξεις (+, *) στους εσωτερικούς κόμβους. Πρώτα υπολογίζεται το κάτω υποδένδρο (a + b) και μετά πολλαπλασιάζεται με το c.',
+            subtitle: 'Δένδρο Αριθμητικής Έκφρασης (Σχ. 1.3.20)',
+            treeNodes: nodes,
+            treeEdges: [
+              { from: 1, to: 2, active: true },
+              { from: 1, to: 3, active: true },
+              { from: 2, to: 4, active: true },
+              { from: 2, to: 5, active: true },
+            ],
+            traversalOrder: ['a + b', '→', '(a + b) * c'],
+            traversalLabel: 'Αποτίμηση από τα Φύλλα προς τη Ρίζα',
+            statusText: 'Δεν χρειάζονται παρενθέσεις στο δένδρο: η ιεραρχία δείχνει τη σειρά πράξεων',
+          }),
+        ];
+      }
+
+      const nodes: DSTreeNode[] = [
+        { id: 1, label: 'Χρώμα;', x: 280, y: 40, status: 'active', role: 'Ερώτηση 1' },
+        { id: 2, label: 'Μέγεθος;', x: 165, y: 128, status: 'compare', role: 'Ερώτηση 2' },
+        { id: 3, label: 'Ακτινίδιο / Μήλο', x: 405, y: 128, status: 'visited', role: 'Απόφαση' },
+        { id: 4, label: 'Κεράσι', x: 95, y: 222, status: 'found', role: 'Φύλλο' },
+        { id: 5, label: 'Φράουλα', x: 245, y: 222, status: 'found', role: 'Φύλλο' },
+      ];
+      return [
         makeTreeStep({
-          lineIndex: 7,
-          stateKind: 'neutral',
-          condLabel: 'Ολοκλήρωση',
-          vars: { σειρά: orderVals.join(' -> ') },
-          outputs: [orderVals.join(', ')],
-          explanation: `Ολοκληρώθηκε η Προδιατεταγμένη διάσχιση (Ρ-Α-Δ): ${orderVals.join(' -> ')}.`,
-          subtitle: 'Ρίζα -> Αριστερό -> Δεξί',
-          treeNodes: buildTreeNodes(specs, finalMap),
-          treeEdges: buildTreeEdges(specs),
-          traversalOrder: orderVals,
-          traversalLabel: 'Τελική Σειρά',
-          stats: [{ label: 'Αλγόριθμος', value: 'Preorder (Ρ-Α-Δ)' }],
-        })
-      );
-      return steps;
-    },
-  },
-  {
-    id: 'tree-inorder',
-    title: 'Ενδοδιατεταγμένη Διάσχιση (Α-Ρ-Δ)',
-    summary:
-      'Επίσκεψη Αριστερό -> Ρίζα -> Δεξί (Inorder): σε Δέντρο Αναζήτησης (BST) δίνει τα στοιχεία ταξινομημένα!',
-    inputsSpec: [{ name: 'μετατόπιση', min: 0, max: 20, step: 5 }],
-    presets: [
-      { label: 'Τιμές +0 (BST)', values: { μετατόπιση: 0 } },
-      { label: 'Τιμές +10 (BST)', values: { μετατόπιση: 10 } },
-      { label: 'Τιμές +5 (BST)', values: { μετατόπιση: 5 } },
-    ],
-    lines: [
-      'ΔΙΑΔΙΚΑΣΙΑ Ενδοδιατεταγμένη(p)',
-      'ΑΡΧΗ',
-      '  ΑΝ p <> NIL ΤΟΤΕ',
-      '    ΚΑΛΕΣΕ Ενδοδιατεταγμένη(p^.αρ)',
-      '    ΓΡΑΨΕ p^.δεδ',
-      '    ΚΑΛΕΣΕ Ενδοδιατεταγμένη(p^.δεξ)',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'ρίζα', out: 'Ενδοδιατεταγμένη' },
-    buildSteps(values) {
-      const off = Math.trunc(values.μετατόπιση ?? 0);
-      const specs = STD_TREE_7.map((s) => ({ ...s, label: Number(s.label) + off }));
-      const orderIds = [4, 2, 5, 1, 6, 3, 7];
-      const visited: number[] = [];
-      const orderVals: number[] = [];
-      const steps: SimStep[] = [
-        makeTreeStep({
-          lineIndex: 3,
-          stateKind: 'neutral',
-          condLabel: 'Κάθοδος αριστερά',
-          vars: { p: specs[0].label },
-          outputs: [],
-          explanation: 'Πριν εκτυπωθεί η ρίζα, κατεβαίνουμε τέρμα αριστερά στο αριστερό υποδέντρο.',
-          subtitle: 'Αριστερό -> Ρίζα -> Δεξί',
-          treeNodes: buildTreeNodes(specs, { 1: 'compare', 2: 'compare', 4: 'active' }),
-          treeEdges: buildTreeEdges(specs, [
-            [1, 2],
-            [2, 4],
-          ]),
-          traversalOrder: [],
-          traversalLabel: 'Ενδοδιατεταγμένη',
-          stats: [{ label: 'Επισκέψεις', value: '0/7' }],
+          condLabel: 'Δένδρο Απόφασης: Ταξινόμηση Φρούτου',
+          vars: { Κριτήριο: 'Χρώμα -> Μέγεθος', Αποτέλεσμα: 'Τελική κατηγορία στο φύλλο' },
+          explanation:
+            'Ένα Δένδρο Απόφασης (Σχ. 1.3.19 / 1.3.34) βοηθά στην επιλογή μέσα από διαδοχικές ερωτήσεις (εσωτερικοί κόμβοι). Οι απαντήσεις οδηγούν στις ακμές, μέχρι να φτάσουμε στο τελικό συμπέρασμα (φύλλο).',
+          subtitle: 'Δένδρο Απόφασης',
+          treeNodes: nodes,
+          treeEdges: [
+            { from: 1, to: 2, label: 'Κόκκινο', active: true },
+            { from: 1, to: 3, label: 'Πράσινο' },
+            { from: 2, to: 4, label: 'Μικρό', active: true },
+            { from: 2, to: 5, label: 'Μεσαίο' },
+          ],
+          traversalOrder: ['Χρώμα: Κόκκινο', 'Μέγεθος: Μικρό', 'Κεράσι'],
+          traversalLabel: 'Μονοπάτι Απόφασης',
+          statusText: 'Κάθε εσωτερικός κόμβος θέτει ένα κριτήριο και κάθε φύλλο δίνει την απόφαση',
         }),
       ];
-
-      orderIds.forEach((id) => {
-        const node = specs.find((s) => s.id === id)!;
-        const statusMap: Record<number, DSTreeNode['status']> = {};
-        visited.forEach((v) => {
-          statusMap[v] = 'visited';
-        });
-        statusMap[id] = 'active';
-        orderVals.push(Number(node.label));
-        visited.push(id);
-
-        steps.push(
-          makeTreeStep({
-            lineIndex: 4,
-            stateKind: 'true',
-            condLabel: `Α-Ρ-Δ: ${node.label}`,
-            vars: { p: node.label, βήμα: visited.length },
-            outputs: [orderVals.join(', ')],
-            explanation: `Μετά το αριστερό υποδέντρο, ΓΡΑΨΕ p^.δεδ (${node.label}) και έπειτα επίσκεψη στο δεξί υποδέντρο.`,
-            subtitle: 'Αριστερό -> Ρίζα -> Δεξί',
-            treeNodes: buildTreeNodes(specs, statusMap),
-            treeEdges: buildTreeEdges(specs, node.parent ? [[node.parent, node.id]] : []),
-            traversalOrder: [...orderVals],
-            traversalLabel: 'Ενδοδιατεταγμένη',
-            stats: [{ label: 'Επισκέψεις', value: `${visited.length}/7` }],
-          })
-        );
-      });
-
-      const finalMap: Record<number, DSTreeNode['status']> = {};
-      orderIds.forEach((id) => {
-        finalMap[id] = 'found';
-      });
-      steps.push(
-        makeTreeStep({
-          lineIndex: 7,
-          stateKind: 'true',
-          condLabel: 'Ταξινομημένη Έξοδος!',
-          vars: { σειρά: orderVals.join(' -> ') },
-          outputs: [orderVals.join(', ')],
-          explanation: `Επειδή το δέντρο είναι BST, η Ενδοδιατεταγμένη διάσχιση (Α-Ρ-Δ) έδωσε ταξινομημένη ακολουθία: ${orderVals.join(' < ')}.`,
-          subtitle: 'Αριστερό -> Ρίζα -> Δεξί',
-          treeNodes: buildTreeNodes(specs, finalMap),
-          treeEdges: buildTreeEdges(specs),
-          traversalOrder: orderVals,
-          traversalLabel: 'Τελική Σειρά (Αύξουσα)',
-          stats: [{ label: 'Αλγόριθμος', value: 'Inorder (Α-Ρ-Δ)' }],
-        })
-      );
-      return steps;
-    },
-  },
-  {
-    id: 'tree-postorder',
-    title: 'Μεταδιατεταγμένη Διάσχιση (Α-Δ-Ρ)',
-    summary:
-      'Επίσκεψη Αριστερό -> Δεξί -> Ρίζα (Postorder): η ρίζα κάθε υποδέντρου επεξεργάζεται τελευταία (κατάλληλη για διαγραφή).',
-    inputsSpec: [{ name: 'μετατόπιση', min: 0, max: 20, step: 5 }],
-    presets: [
-      { label: 'Τιμές +0', values: { μετατόπιση: 0 } },
-      { label: 'Τιμές +10', values: { μετατόπιση: 10 } },
-      { label: 'Τιμές +5', values: { μετατόπιση: 5 } },
-    ],
-    lines: [
-      'ΔΙΑΔΙΚΑΣΙΑ Μεταδιατεταγμένη(p)',
-      'ΑΡΧΗ',
-      '  ΑΝ p <> NIL ΤΟΤΕ',
-      '    ΚΑΛΕΣΕ Μεταδιατεταγμένη(p^.αρ)',
-      '    ΚΑΛΕΣΕ Μεταδιατεταγμένη(p^.δεξ)',
-      '    ΓΡΑΨΕ p^.δεδ',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'ρίζα', out: 'Μεταδιατεταγμένη' },
-    buildSteps(values) {
-      const off = Math.trunc(values.μετατόπιση ?? 0);
-      const specs = STD_TREE_7.map((s) => ({ ...s, label: Number(s.label) + off }));
-      const orderIds = [4, 5, 2, 6, 7, 3, 1];
-      const visited: number[] = [];
-      const orderVals: number[] = [];
-      const steps: SimStep[] = [];
-
-      orderIds.forEach((id) => {
-        const node = specs.find((s) => s.id === id)!;
-        const statusMap: Record<number, DSTreeNode['status']> = {};
-        visited.forEach((v) => {
-          statusMap[v] = 'visited';
-        });
-        statusMap[id] = 'active';
-        orderVals.push(Number(node.label));
-        visited.push(id);
-
-        steps.push(
-          makeTreeStep({
-            lineIndex: 5,
-            stateKind: 'true',
-            condLabel: `Α-Δ-Ρ: ${node.label}`,
-            vars: { p: node.label, βήμα: visited.length },
-            outputs: [orderVals.join(', ')],
-            explanation: `Αφού ολοκληρωθούν και τα δύο υποδέντρα, εκτελείται ΓΡΑΨΕ p^.δεδ (${node.label}).`,
-            subtitle: 'Αριστερό -> Δεξί -> Ρίζα',
-            treeNodes: buildTreeNodes(specs, statusMap),
-            treeEdges: buildTreeEdges(specs, node.parent ? [[node.parent, node.id]] : []),
-            traversalOrder: [...orderVals],
-            traversalLabel: 'Μεταδιατεταγμένη',
-            stats: [{ label: 'Επισκέψεις', value: `${visited.length}/7` }],
-          })
-        );
-      });
-
-      const finalMap: Record<number, DSTreeNode['status']> = {};
-      orderIds.forEach((id) => {
-        finalMap[id] = 'found';
-      });
-      steps.push(
-        makeTreeStep({
-          lineIndex: 7,
-          stateKind: 'neutral',
-          condLabel: 'Τελευταία η Ρίζα',
-          vars: { σειρά: orderVals.join(' -> ') },
-          outputs: [orderVals.join(', ')],
-          explanation: `Στη Μεταδιατεταγμένη (Α-Δ-Ρ), η κύρια ρίζα (${specs[0].label}) εμφανίζεται πάντα τελευταία!`,
-          subtitle: 'Αριστερό -> Δεξί -> Ρίζα',
-          treeNodes: buildTreeNodes(specs, finalMap),
-          treeEdges: buildTreeEdges(specs),
-          traversalOrder: orderVals,
-          traversalLabel: 'Τελική Σειρά',
-          stats: [{ label: 'Αλγόριθμος', value: 'Postorder (Α-Δ-Ρ)' }],
-        })
-      );
-      return steps;
-    },
-  },
-  {
-    id: 'tree-level-order',
-    title: 'Διάσχιση κατά Επίπεδα (BFS)',
-    summary:
-      'Επίσκεψη των κόμβων ανά επίπεδο (από πάνω προς τα κάτω και αριστερά προς δεξιά) με χρήση Ουράς.',
-    inputsSpec: [{ name: 'μετατόπιση', min: 0, max: 20, step: 5 }],
-    presets: [
-      { label: 'Τιμές +0', values: { μετατόπιση: 0 } },
-      { label: 'Τιμές +10', values: { μετατόπιση: 10 } },
-      { label: 'Τιμές +5', values: { μετατόπιση: 5 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Διάσχιση_Επιπέδων',
-      'ΑΡΧΗ',
-      '  ΑΡΧΙΚΟΠΟΙΗΣΗ Ουρά Q',
-      '  ΕΙΣΑΓΩΓΗ(Q, ρίζα)',
-      '  ΟΣΟ ΟΧΙ ΚΕΝΗ(Q) ΕΠΑΝΑΛΑΒΕ',
-      '    ΕΞΑΓΩΓΗ(Q, p)',
-      '    ΓΡΑΨΕ p^.δεδ',
-      '    ΑΝ p^.αρ <> NIL ΤΟΤΕ ΕΙΣΑΓΩΓΗ(Q, p^.αρ)',
-      '    ΑΝ p^.δεξ <> NIL ΤΟΤΕ ΕΙΣΑΓΩΓΗ(Q, p^.δεξ)',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'ρίζα', out: 'Κατά Επίπεδα' },
-    buildSteps(values) {
-      const off = Math.trunc(values.μετατόπιση ?? 0);
-      const specs = STD_TREE_7.map((s) => ({ ...s, label: Number(s.label) + off }));
-      const orderIds = [1, 2, 3, 4, 5, 6, 7];
-      const visited: number[] = [];
-      const orderVals: number[] = [];
-      const steps: SimStep[] = [];
-
-      const queueAfterStep: Record<number, number[]> = {
-        1: [2, 3],
-        2: [3, 4, 5],
-        3: [4, 5, 6, 7],
-        4: [5, 6, 7],
-        5: [6, 7],
-        6: [7],
-        7: [],
-      };
-
-      orderIds.forEach((id) => {
-        const node = specs.find((s) => s.id === id)!;
-        const statusMap: Record<number, DSTreeNode['status']> = {};
-        visited.forEach((v) => {
-          statusMap[v] = 'visited';
-        });
-        (queueAfterStep[id] ?? []).forEach((qid) => {
-          if (!visited.includes(qid)) statusMap[qid] = 'compare';
-        });
-        statusMap[id] = 'active';
-        orderVals.push(Number(node.label));
-        visited.push(id);
-        const qLabels = (queueAfterStep[id] ?? []).map((qid) => specs.find((s) => s.id === qid)!.label);
-
-        steps.push(
-          makeTreeStep({
-            lineIndex: 6,
-            stateKind: 'true',
-            condLabel: `Εξαγωγή: ${node.label}`,
-            vars: { p: node.label, ουρά: qLabels.length > 0 ? `[${qLabels.join(', ')}]` : 'Κενή' },
-            outputs: [orderVals.join(', ')],
-            explanation: `Εξάγεται ο ${node.label} από την ουρά, εκτυπώνεται, και τα παιδιά του (αν υπάρχουν) μπαίνουν στο τέλος της ουράς.`,
-            subtitle: 'BFS Δέντρου με Ουρά (FIFO)',
-            treeNodes: buildTreeNodes(specs, statusMap),
-            treeEdges: buildTreeEdges(specs, node.parent ? [[node.parent, node.id]] : []),
-            traversalOrder: [...orderVals],
-            traversalLabel: 'Διάσχιση κατά Επίπεδα',
-            stats: [{ label: 'Ουρά Q', value: qLabels.length > 0 ? qLabels.join(', ') : 'Κενή' }],
-          })
-        );
-      });
-
-      const finalMap: Record<number, DSTreeNode['status']> = {};
-      orderIds.forEach((id) => {
-        finalMap[id] = 'found';
-      });
-      steps.push(
-        makeTreeStep({
-          lineIndex: 10,
-          stateKind: 'neutral',
-          condLabel: 'Ουρά Κενή',
-          vars: { σειρά: orderVals.join(' -> ') },
-          outputs: [orderVals.join(', ')],
-          explanation: `Ολοκληρώθηκε η διάσχιση κατά επίπεδα: ${orderVals.join(' -> ')}.`,
-          subtitle: 'BFS Δέντρου με Ουρά (FIFO)',
-          treeNodes: buildTreeNodes(specs, finalMap),
-          treeEdges: buildTreeEdges(specs),
-          traversalOrder: orderVals,
-          traversalLabel: 'Τελική Σειρά (Επίπεδα)',
-          stats: [{ label: 'Επίπεδα', value: '0 -> 1 -> 2' }],
-        })
-      );
-      return steps;
     },
   },
   {
     id: 'tree-bst-search',
-    title: 'Αναζήτηση σε Δέντρο BST',
+    title: 'Δυαδικό Δένδρο Αναζήτησης (ΔΔΑ)',
     summary:
-      'Αναζήτηση τιμής key σε Δυαδικό Δέντρο Αναζήτησης (αριστερά < ρίζα < δεξιά) απορρίπτοντας το μισό δέντρο σε κάθε βήμα.',
-    inputsSpec: [{ name: 'key', min: 10, max: 90, step: 10 }],
+      'Παράδειγμα βιβλίου (Σχ. 1.3.22–1.3.24): Στο ΔΔΑ, αριστερά βρίσκονται μικρότερες τιμές και δεξιά μεγαλύτερες — αναζητώντας το 5 απορρίπτουμε το μισό δένδρο σε κάθε βήμα!',
+    inputsSpec: [],
     presets: [
-      { label: 'Βρέθηκε (key = 40)', values: { key: 40 } },
-      { label: 'Βρέθηκε (key = 60)', values: { key: 60 } },
-      { label: 'Δεν υπάρχει (key = 55)', values: { key: 55 } },
+      { label: 'Αναζήτηση: 5 (βρίσκεται)', values: { key: 5 } },
+      { label: 'Αναζήτηση: 3 (βρίσκεται)', values: { key: 3 } },
+      { label: 'Αναζήτηση: 7 (λείπει)', values: { key: 7 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Αναζήτηση_BST',
-      'ΑΡΧΗ',
-      '  p <- ρίζα',
-      '  βρέθηκε <- ΨΕΥΔΗΣ',
-      '  ΟΣΟ p <> NIL ΚΑΙ ΟΧΙ βρέθηκε ΕΠΑΝΑΛΑΒΕ',
-      '    ΑΝ p^.δεδ = key ΤΟΤΕ',
-      '      βρέθηκε <- ΑΛΗΘΗΣ',
-      '    ΑΛΛΙΩΣ_ΑΝ key < p^.δεδ ΤΟΤΕ',
-      '      p <- p^.αρ',
-      '    ΑΛΛΙΩΣ',
-      '      p <- p^.δεξ',
-      '    ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ βρέθηκε',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'key', out: 'ΓΡΑΨΕ βρέθηκε' },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'ΔΔΑ', out: 'Αναζήτηση' },
     buildSteps(values) {
-      const key = Math.trunc(values.key ?? 40);
-      const specs = STD_TREE_7;
+      const key = values.key === 3 ? 3 : values.key === 7 ? 7 : 5;
+      const specs: Array<{ id: number; label: number; x: number; y: number; parent?: number }> = [
+        { id: 1, label: 4, x: 280, y: 36 },
+        { id: 2, label: 2, x: 150, y: 105, parent: 1 },
+        { id: 3, label: 8, x: 410, y: 105, parent: 1 },
+        { id: 4, label: 1, x: 85, y: 180, parent: 2 },
+        { id: 5, label: 3, x: 215, y: 180, parent: 2 },
+        { id: 6, label: 6, x: 345, y: 180, parent: 3 },
+        { id: 7, label: 9, x: 475, y: 180, parent: 3 },
+        { id: 8, label: 5, x: 300, y: 248, parent: 6 },
+      ];
       const childrenMap: Record<number, { left?: number; right?: number }> = {
         1: { left: 2, right: 3 },
         2: { left: 4, right: 5 },
         3: { left: 6, right: 7 },
+        6: { left: 8 },
       };
 
       const steps: SimStep[] = [];
       let curr: number | undefined = 1;
       const discarded = new Set<number>();
-      const pathTrace: Array<string | number> = [];
+      const trace: number[] = [];
 
-      const markSubtreeDiscarded = (rootId?: number) => {
-        if (!rootId) return;
-        discarded.add(rootId);
-        markSubtreeDiscarded(childrenMap[rootId]?.left);
-        markSubtreeDiscarded(childrenMap[rootId]?.right);
+      const discardSubtree = (id?: number) => {
+        if (!id) return;
+        discarded.add(id);
+        discardSubtree(childrenMap[id]?.left);
+        discardSubtree(childrenMap[id]?.right);
       };
 
       while (curr !== undefined) {
         const node = specs.find((s) => s.id === curr)!;
-        const val = Number(node.label);
-        pathTrace.push(val);
-
-        const statusMap: Record<number, DSTreeNode['status']> = {};
-        discarded.forEach((d) => {
-          statusMap[d] = 'discarded';
-        });
-        statusMap[curr] = 'active';
+        const val = node.label;
+        trace.push(val);
 
         if (val === key) {
-          statusMap[curr] = 'found';
           steps.push(
             makeTreeStep({
-              lineIndex: 6,
-              stateKind: 'true',
               condLabel: `Βρέθηκε το ${key}!`,
-              vars: { p: val, key, βρέθηκε: 'ΑΛΗΘΗΣ' },
-              outputs: ['ΑΛΗΘΗΣ'],
-              explanation: `p^.δεδ = ${key}: Ο κόμβος βρέθηκε! Δεν χρειάζεται να ελεγχθεί κανένας άλλος κόμβος.`,
-              subtitle: 'Αναζήτηση σε Δυαδικό Δέντρο Αναζήτησης (BST)',
-              treeNodes: buildTreeNodes(specs, statusMap),
-              treeEdges: buildTreeEdges(specs, node.parent ? [[node.parent, node.id]] : []),
-              traversalOrder: [...pathTrace],
-              traversalLabel: 'Διαδρομή Αναζήτησης',
-              stats: [{ label: 'Συγκρίσεις', value: pathTrace.length }],
+              vars: { Στόχος: key, Συγκρίσεις: trace.length, Αποτέλεσμα: 'Βρέθηκε' },
+              explanation: `Συγκρίνοντας με τον κόμβο ${val}, βρήκαμε ακριβώς τον στόχο (${key}) σε μόλις ${trace.length} συγκρίσεις!`,
+              subtitle: 'Αναζήτηση σε ΔΔΑ (Σχ. 1.3.24)',
+              treeNodes: specs.map((s) => ({
+                ...s,
+                status: s.id === curr ? 'found' : discarded.has(s.id) ? 'discarded' : 'visited',
+              })),
+              treeEdges: specs
+                .filter((s) => s.parent !== undefined)
+                .map((s) => ({
+                  from: s.parent!,
+                  to: s.id,
+                  active: trace.includes(s.label) && trace.includes(specs.find((p) => p.id === s.parent)!.label),
+                })),
+              traversalOrder: [...trace],
+              traversalLabel: 'Συγκρίσεις από τη Ρίζα',
+              statusText: `Επιτυχής εντοπισμός της τιμής ${key}`,
             })
           );
           return steps;
@@ -647,296 +439,129 @@ const TREE_EXAMPLES: CodeExample[] = [
         const nextId: number | undefined = goLeft
           ? childrenMap[curr]?.left
           : childrenMap[curr]?.right;
-        markSubtreeDiscarded(goLeft ? childrenMap[curr]?.right : childrenMap[curr]?.left);
+        discardSubtree(goLeft ? childrenMap[curr]?.right : childrenMap[curr]?.left);
 
         steps.push(
           makeTreeStep({
-            lineIndex: goLeft ? 8 : 10,
-            stateKind: 'false',
-            condLabel: `${key} ${goLeft ? '<' : '>'} ${val}`,
-            vars: { p: val, key, βρέθηκε: 'ΨΕΥΔΗΣ' },
-            outputs: [],
+            condLabel: `${key} ${goLeft ? '<' : '>'} ${val} → ${goLeft ? 'Αριστερά' : 'Δεξιά'}`,
+            vars: { Στόχος: key, 'Τρέχων Κόμβος': val, Κατεύθυνση: goLeft ? 'Αριστερό υποδένδρο' : 'Δεξί υποδένδρο' },
             explanation: goLeft
-              ? `${key} < ${val}: Κατευθυνόμαστε στο αριστερό παιδί (απορρίπτεται όλο το δεξί υποδέντρο).`
-              : `${key} > ${val}: Κατευθυνόμαστε στο δεξί παιδί (απορρίπτεται όλο το αριστερό υποδέντρο).`,
-            subtitle: 'Αναζήτηση σε Δυαδικό Δέντρο Αναζήτησης (BST)',
-            treeNodes: buildTreeNodes(specs, statusMap),
-            treeEdges: buildTreeEdges(specs, nextId ? [[curr, nextId]] : []),
-            traversalOrder: [...pathTrace],
-            traversalLabel: 'Διαδρομή Αναζήτησης',
-            stats: [{ label: 'Συγκρίσεις', value: pathTrace.length }],
+              ? `Επειδή ${key} < ${val}, αγνοούμε όλο το δεξί υποδένδρο και συνεχίζουμε αριστερά.`
+              : `Επειδή ${key} > ${val}, αγνοούμε όλο το αριστερό υποδένδρο και συνεχίζουμε δεξιά.`,
+            subtitle: 'Αναζήτηση σε ΔΔΑ (Σχ. 1.3.24)',
+            treeNodes: specs.map((s) => ({
+              ...s,
+              status: s.id === curr ? 'active' : discarded.has(s.id) ? 'discarded' : 'default',
+            })),
+            treeEdges: specs
+              .filter((s) => s.parent !== undefined)
+              .map((s) => ({
+                from: s.parent!,
+                to: s.id,
+                active: nextId !== undefined && s.parent === curr && s.id === nextId,
+              })),
+            traversalOrder: [...trace],
+            traversalLabel: 'Μέχρι τώρα συγκρίσεις',
+            statusText: `Σύγκριση με ${val} · Αποκλείεται το μισό υποδένδρο`,
           })
         );
         curr = nextId;
       }
 
-      const finalMap: Record<number, DSTreeNode['status']> = {};
-      specs.forEach((s) => {
-        if (discarded.has(s.id)) finalMap[s.id] = 'discarded';
-      });
       steps.push(
         makeTreeStep({
-          lineIndex: 13,
-          stateKind: 'false',
-          condLabel: 'p = NIL (Αποτυχία)',
-          vars: { p: 'NIL', key, βρέθηκε: 'ΨΕΥΔΗΣ' },
-          outputs: ['ΨΕΥΔΗΣ'],
-          explanation: `Ο δείκτης p έγινε NIL: Η τιμή ${key} δεν υπάρχει στο δέντρο BST.`,
-          subtitle: 'Αναζήτηση σε Δυαδικό Δέντρο Αναζήτησης (BST)',
-          treeNodes: buildTreeNodes(specs, finalMap),
-          treeEdges: buildTreeEdges(specs),
-          traversalOrder: [...pathTrace, 'NIL'],
-          traversalLabel: 'Διαδρομή Αναζήτησης',
-          stats: [{ label: 'Συγκρίσεις', value: pathTrace.length }],
+          condLabel: `Το ${key} δεν υπάρχει`,
+          vars: { Στόχος: key, Συγκρίσεις: trace.length, Αποτέλεσμα: 'Δεν βρέθηκε' },
+          explanation: `Δεν υπάρχει άλλο παιδί για έλεγχο στην κατεύθυνση που ψάχνουμε. Η τιμή ${key} δεν βρίσκεται στο ΔΔΑ!`,
+          subtitle: 'Τερματισμός Αναζήτησης ΔΔΑ',
+          treeNodes: specs.map((s) => ({
+            ...s,
+            status: discarded.has(s.id) ? 'discarded' : 'visited',
+          })),
+          treeEdges: specs
+            .filter((s) => s.parent !== undefined)
+            .map((s) => ({ from: s.parent!, to: s.id })),
+          traversalOrder: [...trace, 'Κενό'],
+          traversalLabel: 'Διαδρομή Ελέγχου',
+          statusText: `Η αναζήτηση ολοκληρώθηκε σε ${trace.length} συγκρίσεις`,
         })
       );
       return steps;
     },
   },
   {
-    id: 'tree-bst-insert',
-    title: 'Εισαγωγή Νέου Κόμβου σε BST',
+    id: 'tree-balanced-countries',
+    title: 'Ισορροπημένο vs Μη Ισορροπημένο ΔΔΑ',
     summary:
-      'Εύρεση της κατάλληλης κενής θέσης φύλλου (NIL) ώστε να διατηρηθεί η ιδιότητα του BST.',
-    inputsSpec: [{ name: 'νέος', min: 15, max: 85, step: 10 }],
+      'Παράδειγμα χωρών του βιβλίου (Σχ. 1.3.25 & 1.3.26): Πώς η σωστή επιλογή ρίζας (Ιταλία) μειώνει το ύψος σε 3 επίπεδα, ενώ η κακή σειρά φτιάχνει αργή «αλυσίδα».',
+    inputsSpec: [],
     presets: [
-      { label: 'Εισαγωγή 35', values: { νέος: 35 } },
-      { label: 'Εισαγωγή 65', values: { νέος: 65 } },
-      { label: 'Εισαγωγή 85', values: { νέος: 85 } },
+      { label: 'Ισορροπημένο (Ρίζα: Ιταλία)', values: { μορφή: 1 } },
+      { label: 'Μη Ισορροπημένο (Αλυσίδα)', values: { μορφή: 2 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Εισαγωγή_BST',
-      'ΑΡΧΗ',
-      '  p <- ρίζα',
-      '  ΟΣΟ p <> NIL ΕΠΑΝΑΛΑΒΕ',
-      '    πατ <- p',
-      '    ΑΝ x < p^.δεδ ΤΟΤΕ',
-      '      p <- p^.αρ',
-      '    ΑΛΛΙΩΣ',
-      '      p <- p^.δεξ',
-      '    ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΔΗΜΙΟΥΡΓΙΑ_ΚΟΜΒΟΥ(νέος, x)',
-      '  ΑΝ x < πατ^.δεδ ΤΟΤΕ πατ^.αρ <- νέος',
-      '  ΑΛΛΙΩΣ πατ^.δεξ <- νέος',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'x', out: 'Νέο BST' },
+    lines: [],
+    labels: { kind: 'ds-stage', input: 'Χώρες', out: 'Ταχύτητα' },
     buildSteps(values) {
-      const x = Math.trunc(values.νέος ?? 35);
-      const specs: BaseTreeSpec[] = [
-        { id: 1, label: 50, x: 280, y: 38 },
-        { id: 2, label: 30, x: 155, y: 105, parent: 1 },
-        { id: 3, label: 70, x: 405, y: 105, parent: 1 },
-        { id: 4, label: 20, x: 90, y: 178, parent: 2 },
-        { id: 5, label: 40, x: 220, y: 178, parent: 2 },
-        { id: 6, label: 60, x: 340, y: 178, parent: 3 },
-        { id: 7, label: 80, x: 470, y: 178, parent: 3 },
-      ];
-      const childrenMap: Record<number, { left?: number; right?: number }> = {
-        1: { left: 2, right: 3 },
-        2: { left: 4, right: 5 },
-        3: { left: 6, right: 7 },
-      };
+      const skewed = values.μορφή === 2;
 
-      const steps: SimStep[] = [];
-      let curr: number | undefined = 1;
-      let parentId = 1;
-      const visited: number[] = [];
-
-      while (curr !== undefined) {
-        const node = specs.find((s) => s.id === curr)!;
-        const val = Number(node.label);
-        const goLeft = x < val;
-        const nextId: number | undefined = goLeft
-          ? childrenMap[curr]?.left
-          : childrenMap[curr]?.right;
-        const statusMap: Record<number, DSTreeNode['status']> = {};
-        visited.forEach((v) => {
-          statusMap[v] = 'visited';
-        });
-        statusMap[curr] = 'active';
-        visited.push(curr);
-
-        steps.push(
+      if (!skewed) {
+        const nodes: DSTreeNode[] = [
+          { id: 1, label: 'Ιταλία', x: 280, y: 40, status: 'active', role: 'Ρίζα' },
+          { id: 2, label: 'Ινδονησία', x: 145, y: 125, status: 'visited' },
+          { id: 3, label: 'Κίνα', x: 415, y: 125, status: 'visited' },
+          { id: 4, label: 'Ινδία', x: 75, y: 215, status: 'found' },
+          { id: 5, label: 'Ισπανία', x: 210, y: 215, status: 'found' },
+          { id: 6, label: 'Καναδάς', x: 350, y: 215, status: 'found' },
+          { id: 7, label: 'Λετονία', x: 485, y: 215, status: 'found' },
+        ];
+        return [
           makeTreeStep({
-            lineIndex: goLeft ? 6 : 8,
-            stateKind: 'true',
-            condLabel: `${x} ${goLeft ? '<' : '>='} ${val}`,
-            vars: { πατ: val, x },
-            outputs: [],
-            explanation: `πατ <- ${val}. Επειδή ${x} ${goLeft ? '<' : '>='} ${val}, κατεβαίνουμε ${goLeft ? 'αριστερά' : 'δεξιά'}.`,
-            subtitle: 'Εισαγωγή Νέου Κόμβου ως Φύλλο',
-            treeNodes: buildTreeNodes(specs, statusMap),
-            treeEdges: buildTreeEdges(specs, nextId ? [[curr, nextId]] : []),
-            traversalOrder: visited.map((id) => specs.find((s) => s.id === id)!.label),
-            traversalLabel: 'Μονοπάτι Καθόδου',
-          })
-        );
-
-        parentId = curr;
-        curr = nextId;
+            condLabel: 'Ισορροπημένο ΔΔΑ (Ύψος 3)',
+            vars: { 'Στοιχεία': 7, 'Μέγιστες Συγκρίσεις': 3, Αλφαβητικά: 'Αριστερά < Ρίζα < Δεξιά' },
+            explanation:
+              'Όπως στον ταξινομημένο πίνακα [Ινδία, Ινδονησία, Ισπανία, Ιταλία, Καναδάς, Κίνα, Λετονία], επιλέγοντας τη μεσαία χώρα «Ιταλία» ως ρίζα, κάθε υποδένδρο έχει ίσο βάρος και οποιαδήποτε χώρα βρίσκεται σε το πολύ 3 βήματα!',
+            subtitle: 'Ισορροπημένο Δένδρο Αναζήτησης (Σχ. 1.3.26)',
+            treeNodes: nodes,
+            treeEdges: [
+              { from: 1, to: 2, active: true },
+              { from: 1, to: 3, active: true },
+              { from: 2, to: 4 },
+              { from: 2, to: 5 },
+              { from: 3, to: 6 },
+              { from: 3, to: 7 },
+            ],
+            highlights: [
+              { label: 'Αναλογία Δυαδικής Αναζήτησης', text: 'Η ρίζα «Ιταλία» αντιστοιχεί στο μεσαίο στοιχείο' },
+              { label: 'Υψηλή Ταχύτητα', text: 'Μόλις 3 συγκρίσεις στη χειρότερη περίπτωση' },
+            ],
+            statusText: 'Ιδανική ισορροπία: ίδιας έκτασης αριστερό και δεξί υποδένδρο',
+          }),
+        ];
       }
 
-      const parentSpec = specs.find((s) => s.id === parentId)!;
-      const isLeftChild = x < Number(parentSpec.label);
-      const newX = isLeftChild ? parentSpec.x - 42 : parentSpec.x + 42;
-      const newNode: BaseTreeSpec = {
-        id: 8,
-        label: x,
-        x: Math.max(45, Math.min(515, newX)),
-        y: 248,
-        parent: parentId,
-      };
-      const withInserted = [...specs, newNode];
-      const finalMap: Record<number, DSTreeNode['status']> = {};
-      visited.forEach((v) => {
-        finalMap[v] = 'visited';
-      });
-      finalMap[8] = 'found';
-
-      steps.push(
-        makeTreeStep({
-          lineIndex: isLeftChild ? 12 : 13,
-          stateKind: 'true',
-          condLabel: `Σύνδεση ${x} στο ${parentSpec.label}`,
-          vars: { πατ: parentSpec.label, νέος: x },
-          outputs: [`Εισήχθη ο ${x} ${isLeftChild ? 'αριστερά' : 'δεξιά'} του ${parentSpec.label}`],
-          explanation: `Δημιουργείται ο κόμβος ${x} και συνδέεται ως ${isLeftChild ? 'αριστερό' : 'δεξί'} παιδί του ${parentSpec.label}.`,
-          subtitle: 'Εισαγωγή Νέου Κόμβου ως Φύλλο',
-          treeNodes: buildTreeNodes(withInserted, finalMap),
-          treeEdges: buildTreeEdges(withInserted, [[parentId, 8]]),
-          traversalOrder: [...visited.map((id) => specs.find((s) => s.id === id)!.label), x],
-          traversalLabel: 'Τελική Θέση BST',
-          stats: [{ label: 'Νέος Κόμβος', value: x }, { label: 'Σύνολο', value: 8 }],
-        })
-      );
-      return steps;
-    },
-  },
-  {
-    id: 'tree-expression',
-    title: 'Δέντρο Έκφρασης & Αποτίμηση',
-    summary:
-      'Αναπαράσταση της έκφρασης (α + β) * (γ - δ) σε δυαδικό δέντρο: φύλλα οι τελεστέοι και εσωτερικοί κόμβοι οι τελεστές.',
-    inputsSpec: [
-      { name: 'α', min: 1, max: 15, step: 1 },
-      { name: 'δ', min: 1, max: 6, step: 1 },
-    ],
-    presets: [
-      { label: '(3 + 5) * (9 - 2)', values: { α: 3, δ: 2 } },
-      { label: '(6 + 5) * (9 - 4)', values: { α: 6, δ: 4 } },
-      { label: '(2 + 5) * (9 - 6)', values: { α: 2, δ: 6 } },
-    ],
-    lines: [
-      'ΣΥΝΑΡΤΗΣΗ Αποτίμηση(p): ΑΚΕΡΑΙΑ',
-      'ΑΡΧΗ',
-      '  ΑΝ p^.αρ = NIL ΚΑΙ p^.δεξ = NIL ΤΟΤΕ',
-      '    Αποτίμηση <- Αριθμός(p^.δεδ)',
-      '  ΑΛΛΙΩΣ',
-      '    αριστ <- Αποτίμηση(p^.αρ)',
-      '    δεξι <- Αποτίμηση(p^.δεξ)',
-      '    Αποτίμηση <- Εφαρμογή(p^.δεδ, αριστ, δεξι)',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'α, δ', out: 'Αποτίμηση' },
-    buildSteps(values) {
-      const a = Math.trunc(values.α ?? 3);
-      const b = 5;
-      const g = 9;
-      const d = Math.trunc(values.δ ?? 2);
-      const leftVal = a + b;
-      const rightVal = g - d;
-      const total = leftVal * rightVal;
-
-      const specs: BaseTreeSpec[] = [
-        { id: 1, label: '*', x: 280, y: 42 },
-        { id: 2, label: '+', x: 150, y: 120, parent: 1 },
-        { id: 3, label: '-', x: 410, y: 120, parent: 1 },
-        { id: 4, label: a, x: 85, y: 210, parent: 2 },
-        { id: 5, label: b, x: 215, y: 210, parent: 2 },
-        { id: 6, label: g, x: 345, y: 210, parent: 3 },
-        { id: 7, label: d, x: 475, y: 210, parent: 3 },
+      const nodes: DSTreeNode[] = [
+        { id: 1, label: 'Ινδία', x: 105, y: 38, status: 'active', role: 'Ρίζα' },
+        { id: 2, label: 'Ινδονησία', x: 185, y: 92, status: 'compare' },
+        { id: 3, label: 'Ισπανία', x: 265, y: 146, status: 'compare' },
+        { id: 4, label: 'Ιταλία', x: 345, y: 200, status: 'compare' },
+        { id: 5, label: 'Καναδάς', x: 445, y: 248, status: 'found', role: 'Βαθύ φύλλο' },
       ];
-
       return [
         makeTreeStep({
-          lineIndex: 2,
-          stateKind: 'neutral',
-          condLabel: 'Φύλλα = Τελεστέοι',
-          vars: { α: a, β: b, γ: g, δ: d },
-          outputs: [],
-          explanation: `Τα φύλλα (${a}, ${b}, ${g}, ${d}) περιέχουν τους αριθμούς και οι εσωτερικοί κόμβοι (+, -, *) τους τελεστές.`,
-          subtitle: `Έκφραση: (${a} + ${b}) * (${g} - ${d})`,
-          treeNodes: buildTreeNodes(specs, { 4: 'active', 5: 'active', 6: 'active', 7: 'active' }),
-          treeEdges: buildTreeEdges(specs),
-          traversalOrder: [`(${a} + ${b}) * (${g} - ${d})`],
-          traversalLabel: 'Ενδοδιατεταγμένη Έκφραση',
-        }),
-        makeTreeStep({
-          lineIndex: 7,
-          stateKind: 'true',
-          condLabel: `Αριστερό: ${a} + ${b} = ${leftVal}`,
-          vars: { αριστ: leftVal },
-          outputs: [],
-          explanation: `Μεταδιατεταγμένη αποτίμηση (Α-Δ-Ρ) του αριστερού υποδέντρου: ${a} + ${b} = ${leftVal}.`,
-          subtitle: `Έκφραση: (${a} + ${b}) * (${g} - ${d})`,
-          treeNodes: buildTreeNodes(specs, { 4: 'visited', 5: 'visited', 2: 'found' }),
-          treeEdges: buildTreeEdges(specs, [
-            [2, 4],
-            [2, 5],
-          ]),
-          traversalOrder: [a, b, '+', '=>', leftVal],
-          traversalLabel: 'Μεταδιατεταγμένη Αποτίμηση',
-        }),
-        makeTreeStep({
-          lineIndex: 7,
-          stateKind: 'true',
-          condLabel: `Δεξί: ${g} - ${d} = ${rightVal}`,
-          vars: { αριστ: leftVal, δεξι: rightVal },
-          outputs: [],
-          explanation: `Αποτίμηση του δεξιού υποδέντρου: ${g} - ${d} = ${rightVal}.`,
-          subtitle: `Έκφραση: (${a} + ${b}) * (${g} - ${d})`,
-          treeNodes: buildTreeNodes(specs, {
-            4: 'visited',
-            5: 'visited',
-            2: 'visited',
-            6: 'visited',
-            7: 'visited',
-            3: 'found',
-          }),
-          treeEdges: buildTreeEdges(specs, [
-            [3, 6],
-            [3, 7],
-          ]),
-          traversalOrder: [a, b, '+', g, d, '-', '=>', `${leftVal}, ${rightVal}`],
-          traversalLabel: 'Μεταδιατεταγμένη Αποτίμηση',
-        }),
-        makeTreeStep({
-          lineIndex: 9,
-          stateKind: 'true',
-          condLabel: `Αποτέλεσμα: ${total}`,
-          vars: { αριστ: leftVal, δεξι: rightVal, αποτέλεσμα: total },
-          outputs: [String(total)],
-          explanation: `Στη ρίζα εκτελείται ${leftVal} * ${rightVal} = ${total}. Η Μεταδιατεταγμένη (Α-Δ-Ρ) αντιστοιχεί στη Μεταθεματική γραφή!`,
-          subtitle: `Έκφραση: (${a} + ${b}) * (${g} - ${d}) = ${total}`,
-          treeNodes: buildTreeNodes(specs, {
-            1: 'found',
-            2: 'visited',
-            3: 'visited',
-            4: 'visited',
-            5: 'visited',
-            6: 'visited',
-            7: 'visited',
-          }),
-          treeEdges: buildTreeEdges(specs, [
-            [1, 2],
-            [1, 3],
-          ]),
-          traversalOrder: [a, b, '+', g, d, '-', '*', '=', total],
-          traversalLabel: 'Μεταθεματική (Postorder)',
-          stats: [{ label: 'Τελική Τιμή', value: total }],
+          condLabel: 'Μη Ισορροπημένο ΔΔΑ (Αλυσίδα)',
+          vars: { 'Μορφή': 'Μονόπλευρη αλυσίδα', Ταχύτητα: 'Ίδια με σειριακή αναζήτηση' },
+          explanation:
+            'Αν οι χώρες μπουν με αλφαβητική σειρά ξεκινώντας από το μικρότερο («Ινδία»), το δένδρο εκφυλίζεται σε ευθεία γραμμή! Χάνει το πλεονέκτημα της γρήγορης αναζήτησης.',
+          subtitle: 'Μη Ισορροπημένο ΔΔΑ (Σχ. 1.3.25)',
+          treeBanner: 'Προσοχή: Όταν το ΔΔΑ γέρνει μόνο από τη μία πλευρά, η αναζήτηση γίνεται αργή σαν απλή λίστα!',
+          treeNodes: nodes,
+          treeEdges: [
+            { from: 1, to: 2, active: true },
+            { from: 2, to: 3, active: true },
+            { from: 3, to: 4, active: true },
+            { from: 4, to: 5, active: true },
+          ],
+          statusText: 'Το δένδρο εκφυλίστηκε σε αλυσίδα χωρίς αριστερά παιδιά',
         }),
       ];
     },
@@ -946,70 +571,84 @@ const TREE_EXAMPLES: CodeExample[] = [
 export const DS_TREES_UNIT: UnitContent = {
   id: 'ds-trees',
   shortTitle: 'Δέντρα',
-  title: 'Δέντρα & Δυαδικά Δέντρα Αναζήτησης',
+  title: 'Δομές Δεδομένων: Δένδρα & Δυαδικά Δένδρα Αναζήτησης',
   subtitle:
-    'Ρίζα, φύλλα, ύψος, αναδρομικές διασχίσεις (Ρ-Α-Δ, Α-Ρ-Δ, Α-Δ-Ρ), διάσχιση κατά επίπεδα και Δυαδικά Δέντρα Αναζήτησης (BST).',
-  syntaxTitle: '1. Ορισμός Δέντρου & Ιδιότητα Δυαδικού Δέντρου Αναζήτησης (BST)',
-  syntaxCode: `! Κάθε κόμβος δυαδικού δέντρου έχει 3 πεδία:
-! [ αριστερό (αρ) | δεδομένα (δεδ) | δεξί (δεξ) ]
-
-! Ιδιότητα Δυαδικού Δέντρου Αναζήτησης (BST):
-! Για κάθε κόμβο x:
-!   Όλοι οι κόμβοι στο x^.αρ  <  x^.δεδ
-!   Όλοι οι κόμβοι στο x^.δεξ >= x^.δεδ`,
+    'Μη γραμμική ιεραρχική δομή δεδομένων: Ρίζα, Κόμβοι, Ακμές, Φύλλα, Εφαρμογές και Δυαδικά Δένδρα Αναζήτησης (χωρίς κώδικα).',
+  syntaxTitle: '1. Βασικές Έννοιες & Κανόνες Δένδρων (Ύλη Γ΄ Λυκείου)',
+  syntaxCode: `• Ιεραρχική δομή (ανεστραμμένη): Η Ρίζα στην κορυφή, τα Φύλλα στο κάτω μέρος.
+• Κανόνες: Ακριβώς 1 Ρίζα (χωρίς γονέα), κάθε άλλος κόμβος έχει 1 γονέα, ΚΑΝΕΝΑΣ κύκλος.
+• Φύλλα: Οι κόμβοι που δεν έχουν κανένα παιδί.
+• Δυαδικό Δένδρο: Κάθε κόμβος έχει το πολύ 2 παιδιά (αριστερό και δεξί).
+• Δυαδικό Δένδρο Αναζήτησης (ΔΔΑ): Αριστερό υποδένδρο < Κόμβος < Δεξί υποδένδρο.`,
   syntaxDescription:
-    'Ένα δέντρο με ν κόμβους είναι μια ιεραρχική, συνδεδεμένη, άκυκλη δομή δεδομένων με ακριβώς ν - 1 ακμές. Κάθε κόμβος (εκτός από τη ρίζα) έχει ακριβώς έναν γονέα, ενώ οι κόμβοι χωρίς παιδιά ονομάζονται φύλλα.',
+    'Στο σχολικό εγχειρίδιο (Γ΄ Λυκείου) τα δένδρα μελετώνται διαγραμματικά και αφαιρετικά (χωρίς κώδικα). Κάθε δένδρο με N κόμβους έχει ακριβώς N - 1 ακμές, ενώ χρησιμοποιείται σε συστήματα αρχείων, γενεαλογικά δένδρα, δένδρα απόφασης, δένδρα εκφράσεων και ταχύτατες αναζητήσεις (ΔΔΑ).',
   secondaryTheory: {
-    title: '2. Διασχίσεις Δυαδικών Δέντρων & Χρήσεις',
-    headers: ['Διάσχιση', 'Σειρά Επίσκεψης', 'Βασική Εφαρμογή'],
+    title: '2. Ορολογία, Ιδιότητες & Είδη Δένδρων',
+    headers: ['Όρος / Ιδιότητα', 'Σημασία / Κανόνας', 'Παράδειγμα / Εξέταση'],
     rows: [
       {
-        cells: ['Προδιατεταγμένη (Preorder)', 'Ρίζα -> Αριστερό -> Δεξί (Ρ-Α-Δ)', 'Αντιγραφή δέντρου, προθεματική έκφραση'],
-        monoColumns: [1],
+        cells: ['Ρίζα (Root)', 'Ο μοναδικός κόμβος στην κορυφή χωρίς γονέα (Επίπεδο 0)', 'Ο φάκελος «/» ή ο αρχικός κόμβος απόφασης'],
       },
       {
-        cells: ['Ενδοδιατεταγμένη (Inorder)', 'Αριστερό -> Ρίζα -> Δεξί (Α-Ρ-Δ)', 'Ταξινομημένη εκτύπωση σε BST!'],
-        monoColumns: [1],
+        cells: ['Φύλλα (Τερματικοί)', 'Οι κόμβοι που δεν έχουν κανένα παιδί', 'Οι αριθμοί (τελεστέοι) σε δένδρο έκφρασης'],
       },
       {
-        cells: ['Μεταδιατεταγμένη (Postorder)', 'Αριστερό -> Δεξί -> Ρίζα (Α-Δ-Ρ)', 'Αποτίμηση έκφρασης, ασφαλής διαγραφή δέντρου'],
-        monoColumns: [1],
+        cells: ['Σχέση Κόμβων - Ακμών', 'Σε κάθε δένδρο με N κόμβους: Ακμές = N - 1', 'Π.χ. δένδρο με 8 κόμβους έχει ακριβώς 7 ακμές'],
       },
       {
-        cells: ['Κατά Επίπεδα (BFS)', 'Επίπεδο 0 -> 1 -> 2 ... (με Ουρά)', 'Επίσκεψη ανά όροφο / ελάχιστο βάθος'],
-        monoColumns: [1],
+        cells: ['Δυαδικό Δένδρο', 'Διατεταγμένο δένδρο με το πολύ 2 παιδιά ανά κόμβο', 'Δένδρο έκφρασης (a + b) * c (όχι ΔΔΑ)'],
+      },
+      {
+        cells: ['ΔΔΑ (BST) & Ισορροπία', 'Αριστερά < Κόμβος < Δεξιά (αναδρομικά σε υποδένδρα)', 'Ισορροπημένο: ~log2(N) συγκρίσεις · Εκφυλισμένο: N'],
       },
     ],
   },
   examples: TREE_EXAMPLES,
   traps: [
     {
-      title: 'Παγίδα 1: Πλήθος ακμών σε δέντρο με ν κόμβους',
+      title: '1. Κόμβος με δύο γονείς δεν είναι Δένδρο',
       description:
-        'Ένα δέντρο με ν κορυφές έχει πάντα ακριβώς ν - 1 ακμές. Αν προσθέσουμε έστω και 1 ακμή δημιουργείται κύκλος, ενώ αν αφαιρέσουμε 1 αποσυνδέεται.',
-      badCode: `! Δέντρο 7 κόμβων -> 7 ακμές (Λάθος)`,
-      goodCode: `! Δέντρο 7 κόμβων -> 6 ακμές (ν - 1)`,
+        'Αν έστω και ένας κόμβος έχει δύο γονείς, δημιουργείται κλειστός κύκλος: η δομή είναι πλέον γράφος και όχι δένδρο.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Ένα παιδί σε δένδρο μπορεί να συνδέεται με δύο διαφορετικούς γονείς.',
+      goodCode: 'Κάθε κόμβος (εκτός της ρίζας) έχει αυστηρά έναν μόνο γονέα.',
     },
     {
-      title: 'Παγίδα 2: Σύγχυση των τριών διασχίσεων (Ρ-Α-Δ, Α-Ρ-Δ, Α-Δ-Ρ)',
+      title: '2. Τα φύλλα δεν βρίσκονται πάντα στο τελευταίο επίπεδο',
       description:
-        'Το όνομα της διάσχισης δείχνει ΠΟΤΕ επισκεπτόμαστε τη Ρίζα: Προ- (πρώτη), Ενδο- (στη μέση), Μετα- (τελευταία). Το Αριστερό προηγείται πάντα του Δεξιού.',
-      badCode: `! Μεταδιατεταγμένη: Ρίζα -> Αριστ -> Δεξί (Λάθος)`,
-      goodCode: `! Μεταδιατεταγμένη: Αριστ -> Δεξί -> Ρίζα`,
+        'Φύλλο είναι οποιοσδήποτε κόμβος δεν έχει παιδιά, ακόμα κι αν βρίσκεται ψηλότερα από άλλους κλάδους του δένδρου.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Φύλλα είναι μόνο οι κόμβοι της πιο κάτω γραμμής.',
+      goodCode: 'Φύλλο = κάθε κόμβος χωρίς παιδιά (ανεξάρτητα από το βάθος του).',
     },
     {
-      title: 'Παγίδα 3: Έλεγχος BST μόνο με τα άμεσα παιδιά',
+      title: '3. Ιδιότητα ΔΔΑ σε ολόκληρο το υποδένδρο',
       description:
-        'Δεν αρκεί το αριστερό παιδί να είναι μικρότερο από τη ρίζα — ΟΛΟΚΛΗΡΟ το αριστερό υποδέντρο πρέπει να είναι μικρότερο από τη ρίζα.',
-      badCode: `50 -> (αρ: 30 -> (δεξ: 60)) ! Το 60 > 50: ΟΧΙ BST`,
-      goodCode: `50 -> (αρ: 30 -> (δεξ: 40)) ! Όλα < 50: BST`,
+        'Σε ένα Δυαδικό Δένδρο Αναζήτησης δεν αρκεί μόνο το άμεσο αριστερό παιδί να είναι μικρότερο από τη ρίζα — ΟΛΟΚΛΗΡΟ το αριστερό υποδένδρο πρέπει να έχει τιμές μικρότερες από τη ρίζα.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Αρκεί το αριστερό παιδί < ρίζα και το δεξί παιδί > ρίζα.',
+      goodCode: 'Κάθε τιμή του αριστερού υποδένδρου είναι μικρότερη από τη ρίζα και κάθε τιμή του δεξιού μεγαλύτερη.',
     },
     {
-      title: 'Παγίδα 4: Παράλειψη συνθήκης τερματισμού p <> NIL',
+      title: '4. Διάκριση Δυαδικού Δένδρου από ΔΔΑ',
       description:
-        'Οι αναδρομικές διασχίσεις δέντρων πρέπει να ξεκινούν πάντα με έλεγχο ΑΝ p <> NIL ΤΟΤΕ, αλλιώς προσπαθούν να διαβάσουν p^.δεδ από NIL.',
-      badCode: `ΓΡΑΨΕ p^.δεδ\nΚΑΛΕΣΕ Διάσχιση(p^.αρ)`,
-      goodCode: `ΑΝ p <> NIL ΤΟΤΕ\n  ΓΡΑΨΕ p^.δεδ\n  ΚΑΛΕΣΕ Διάσχιση(p^.αρ)\nΤΕΛΟΣ_ΑΝ`,
+        'Κάθε Δυαδικό Δένδρο Αναζήτησης είναι δυαδικό δένδρο, αλλά δεν ισχύει το αντίστροφο (π.χ. ένα δένδρο έκφρασης είναι δυαδικό, αλλά όχι ΔΔΑ).',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Όλα τα δυαδικά δένδρα έχουν διάταξη μικρότερο-αριστερά, μεγαλύτερο-δεξιά.',
+      goodCode: 'Μόνο τα Δυαδικά Δένδρα Αναζήτησης (ΔΔΑ) ακολουθούν τον κανόνα διάταξης τιμών.',
+    },
+    {
+      title: '5. Σχέση Ακμών = N - 1 & Εκφυλισμένο ΔΔΑ',
+      description:
+        'Επειδή κάθε κόμβος (εκτός της ρίζας) έχει έναν μοναδικό γονέα, ένα δένδρο με N κόμβους έχει ΠΑΝΤΑ N - 1 ακμές. Επίσης, αν τα στοιχεία μπουν ταξινομημένα σε ΔΔΑ, το δένδρο εκφυλίζεται σε γραμμική αλυσίδα ύψους N.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Κάθε ΔΔΑ εξασφαλίζει πάντα ταχύτατη αναζήτηση (σαν δυαδική).',
+      goodCode: 'Ισχύει μόνο σε ισορροπημένο ΔΔΑ — αν εισάγουμε ταξινομημένα στοιχεία, εκφυλίζεται (N βήματα)!',
     },
   ],
 };

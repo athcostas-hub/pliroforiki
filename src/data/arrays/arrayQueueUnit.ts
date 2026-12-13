@@ -985,6 +985,7 @@ export const ARRAY_QUEUE_UNIT: UnitContent = {
       { cells: ['Εξαγωγή τελευταίου στοιχείου', 'ΑΝ front = rear ΤΟΤΕ front <- 0 ; rear <- 0', 'Η ουρά αδειάζει ξανά'], monoColumns: [1] },
       { cells: ['Φαινόμενη υπερχείλιση', 'rear = Ν ΚΑΙ front > 1', 'Κενές θέσεις μπροστά αλλά rear = Ν'], monoColumns: [1] },
       { cells: ['Κυκλική ουρά (επόμενη θέση)', '(δείκτης MOD Ν) + 1', 'Επαναχρησιμοποιεί τις θέσεις 1..front-1'], monoColumns: [1] },
+      { cells: ['Σύμβαση σχολικού βιβλίου', '(front <= rear) ΚΑΙ (front <> 0)', 'Χρονική πολυπλοκότητα O(1) (ολίσθηση O(n))'], monoColumns: [1] },
     ],
   },
   examples: QUEUE_EXAMPLES,
@@ -1016,6 +1017,13 @@ export const ARRAY_QUEUE_UNIT: UnitContent = {
         'Στην ουρά ΠΟΤΕ δεν εξάγουμε από το rear: το enqueue αυξάνει το rear, ενώ το dequeue διαβάζει από το front και αυξάνει το front.',
       badCode: `! Λάθος εξαγωγή (αυτό είναι Στοίβα!):\nεξ <- ΟΥ[rear] ; rear <- rear - 1`,
       goodCode: `! Σωστή FIFO εξαγωγή:\nεξ <- ΟΥ[front]`,
+    },
+    {
+      title: 'Παγίδα 5: Παγίδα σχολικού βιβλίου — Έλεγχος ΑΝ front <= rear χωρίς front <> 0',
+      description:
+        'Στη σύμβαση του σχολικού βιβλίου (front=rear=0 για άδεια), αν γράψουμε μόνο ΑΝ front <= rear ΤΟΤΕ, για 0 <= 0 είναι ΑΛΗΘΗΣ και προσπαθεί να διαβάσει ΟΥ[0]!',
+      badCode: `ΑΝ front <= rear ΤΟΤΕ\n  εξ <- ΟΥ[front]  ! Όταν 0<=0 διαβάζει ΟΥ[0]!`,
+      goodCode: `ΑΝ (front <= rear) ΚΑΙ (front <> 0) ΤΟΤΕ\n  εξ <- ΟΥ[front]\n  ...`,
     },
   ],
 };

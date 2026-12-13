@@ -7,1060 +7,723 @@ import type {
 } from '../../types/aepp';
 
 function makeGraphStep(params: {
-  lineIndex: number;
-  stateKind?: SimStep['stateKind'];
   condLabel: string;
   vars: Record<string, string | number>;
-  outputs: string[];
   explanation: string;
   subtitle?: string;
+  diagramCaption?: string;
   graphNodes: DSGraphNode[];
   graphEdges: DSGraphEdge[];
   auxLabel?: string;
   auxItems?: Array<string | number>;
   traversalOrder?: Array<string | number>;
   traversalLabel?: string;
-  adjacencyMatrix?: { labels: string[]; rows: Array<Array<number | string>> };
-  adjacencyList?: Array<{ node: string; neighbors: string[] }>;
+  highlights?: Array<{ label: string; text: string }>;
   stats?: Array<{ label: string; value: string | number }>;
   statusText?: string;
 }): SimStep {
   return {
-    lineIndex: params.lineIndex,
-    stateKind: params.stateKind ?? 'neutral',
+    lineIndex: -1,
+    stateKind: 'neutral',
     activeNodeId: 'node-graph',
     condLabel: params.condLabel,
     path: [],
     vars: params.vars,
-    outputs: params.outputs,
+    outputs: [],
     explanation: params.explanation,
     dsState: {
       mode: 'graph',
       subtitle: params.subtitle,
+      diagramCaption: params.diagramCaption,
       graphNodes: params.graphNodes,
       graphEdges: params.graphEdges,
       auxLabel: params.auxLabel,
       auxItems: params.auxItems,
       traversalOrder: params.traversalOrder,
       traversalLabel: params.traversalLabel,
-      adjacencyMatrix: params.adjacencyMatrix,
-      adjacencyList: params.adjacencyList,
+      highlights: params.highlights,
       stats: params.stats,
       statusText: params.statusText,
     },
   };
 }
 
-const LAYOUT_5: Array<{ id: string; x: number; y: number }> = [
-  { id: 'A', x: 115, y: 65 },
-  { id: 'B', x: 280, y: 48 },
-  { id: 'C', x: 445, y: 65 },
-  { id: 'D', x: 155, y: 210 },
-  { id: 'E', x: 405, y: 210 },
-];
-
-const LAYOUT_6: Array<{ id: string; x: number; y: number }> = [
-  { id: 'A', x: 105, y: 65 },
-  { id: 'B', x: 280, y: 48 },
-  { id: 'C', x: 455, y: 65 },
-  { id: 'D', x: 105, y: 210 },
-  { id: 'E', x: 280, y: 225 },
-  { id: 'F', x: 455, y: 210 },
-];
-
-function nodesWithStatus(
-  base: Array<{ id: string; x: number; y: number }>,
-  statusMap: Record<string, DSGraphNode['status']>
-): DSGraphNode[] {
-  return base.map((n) => ({
-    ...n,
-    status: statusMap[n.id] ?? 'default',
-  }));
-}
-
 const GRAPH_EXAMPLES: CodeExample[] = [
   {
-    id: 'graph-undirected-degree',
-    title: 'Μη Κατευθυνόμενος & Βαθμός',
+    id: 'graph-vs-tree',
+    title: 'Από Δένδρο σε Γράφο',
     summary:
-      'Υπολογισμός βαθμού deg(v) (πλήθος προσκείμενων ακμών) και επαλήθευση του Θεωρήματος Χειραψίας: Σ deg(v) = 2 * |E|.',
-    inputsSpec: [{ name: 'κορυφή', min: 1, max: 5, step: 1 }],
+      'Σύγκριση Δένδρου και Γράφου (Σχ. 1.3.27): κάθε δένδρο είναι γράφος, αλλά ένας γράφος επιτρέπει κύκλους, πολλαπλές συνδέσεις και απουσία ρίζας.',
+    inputsSpec: [],
     presets: [
-      { label: 'Κορυφή B (2)', values: { κορυφή: 2 } },
-      { label: 'Κορυφή D (4)', values: { κορυφή: 4 } },
-      { label: 'Κορυφή A (1)', values: { κορυφή: 1 } },
+      { label: 'Δένδρο (Ιεραρχία)', values: { mode: 0 } },
+      { label: 'Γράφος (Κύκλοι & Δεσμοί)', values: { mode: 1 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Βαθμός_Κορυφής',
-      'ΑΡΧΗ',
-      '  βαθμός <- 0',
-      '  ΓΙΑ v ΑΠΟ 1 ΜΕΧΡΙ 5',
-      '    ΑΝ A[κ, v] = 1 ΤΟΤΕ',
-      '      βαθμός <- βαθμός + 1',
-      '    ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ βαθμός',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'κορυφή', out: 'ΓΡΑΨΕ βαθμός' },
-    buildSteps(values) {
-      const targetIdx = Math.max(1, Math.min(5, Math.trunc(values.κορυφή ?? 2))) - 1;
-      const labels = ['A', 'B', 'C', 'D', 'E'];
-      const targetName = labels[targetIdx];
-      const edges: Array<[string, string]> = [
-        ['A', 'B'],
-        ['A', 'D'],
-        ['B', 'C'],
-        ['B', 'D'],
-        ['B', 'E'],
-        ['C', 'E'],
-        ['D', 'E'],
-      ];
-
-      const neighbors = edges
-        .filter(([u, v]) => u === targetName || v === targetName)
-        .map(([u, v]) => (u === targetName ? v : u));
-
-      const steps: SimStep[] = [
-        makeGraphStep({
-          lineIndex: 2,
-          condLabel: `Επιλογή κορυφής ${targetName}`,
-          vars: { κ: targetName, βαθμός: 0 },
-          outputs: [],
-          explanation: `Αρχικοποιούμε βαθμός <- 0 για να μετρήσουμε πόσες ακμές συνδέονται με την κορυφή ${targetName}.`,
-          subtitle: 'Μη Κατευθυνόμενος Γράφος (5 κορυφές, 7 ακμές)',
-          graphNodes: nodesWithStatus(LAYOUT_5, { [targetName]: 'active' }),
-          graphEdges: edges.map(([from, to]) => ({ from, to, status: 'default' })),
-          stats: [{ label: '|V|', value: 5 }, { label: '|E|', value: 7 }],
-        }),
-      ];
-
-      let deg = 0;
-      const foundNeighbors: string[] = [];
-      neighbors.forEach((nb) => {
-        deg += 1;
-        foundNeighbors.push(nb);
-        const st: Record<string, DSGraphNode['status']> = { [targetName]: 'active' };
-        foundNeighbors.forEach((fn) => {
-          st[fn] = 'visited';
-        });
-
-        steps.push(
-          makeGraphStep({
-            lineIndex: 5,
-            stateKind: 'true',
-            condLabel: `Γείτονας: ${nb}`,
-            vars: { κ: targetName, v: nb, βαθμός: deg },
-            outputs: [],
-            explanation: `A[${targetName}, ${nb}] = 1 (υπάρχει ακμή {${targetName}, ${nb}}): βαθμός <- ${deg}.`,
-            subtitle: 'Μη Κατευθυνόμενος Γράφος (5 κορυφές, 7 ακμές)',
-            graphNodes: nodesWithStatus(LAYOUT_5, st),
-            graphEdges: edges.map(([from, to]) => {
-              const hit =
-                (from === targetName && foundNeighbors.includes(to)) ||
-                (to === targetName && foundNeighbors.includes(from));
-              return { from, to, status: hit ? 'active' : 'default' };
-            }),
-            traversalOrder: [...foundNeighbors],
-            traversalLabel: `Γείτονες της ${targetName}`,
-            stats: [{ label: `deg(${targetName})`, value: deg }],
-          })
-        );
-      });
-
-      const finalSt: Record<string, DSGraphNode['status']> = { [targetName]: 'found' };
-      foundNeighbors.forEach((fn) => {
-        finalSt[fn] = 'visited';
-      });
-      steps.push(
-        makeGraphStep({
-          lineIndex: 8,
-          stateKind: 'true',
-          condLabel: `deg(${targetName}) = ${deg}`,
-          vars: { κ: targetName, βαθμός: deg },
-          outputs: [`deg(${targetName}) = ${deg}`],
-          explanation: `Ο βαθμός της ${targetName} είναι ${deg}. Άθροισμα βαθμών όλων των κορυφών = 2+4+2+3+3 = 14 = 2 * |E|.`,
-          subtitle: 'Μη Κατευθυνόμενος Γράφος (5 κορυφές, 7 ακμές)',
-          graphNodes: nodesWithStatus(LAYOUT_5, finalSt),
-          graphEdges: edges.map(([from, to]) => {
-            const hit = from === targetName || to === targetName;
-            return { from, to, status: hit ? 'visited' : 'default' };
-          }),
-          traversalOrder: foundNeighbors,
-          traversalLabel: `Γείτονες της ${targetName}`,
-          stats: [{ label: `deg(${targetName})`, value: deg }, { label: 'Σ deg(v)', value: '14 = 2*|E|' }],
-        })
-      );
-      return steps;
+    lines: [],
+    labels: {
+      kind: 'ds-stage',
+      input: '',
+      out: '',
     },
-  },
-  {
-    id: 'graph-directed-inout',
-    title: 'Κατευθυνόμενος (Είσοδος / Έξοδος)',
-    summary:
-      'Διάκριση βαθμού εισόδου (εισερχόμενα βέλη) και βαθμού εξόδου (εξερχόμενα βέλη) σε κατευθυνόμενο γράφο.',
-    inputsSpec: [{ name: 'κορυφή', min: 1, max: 5, step: 1 }],
-    presets: [
-      { label: 'Κορυφή B (2)', values: { κορυφή: 2 } },
-      { label: 'Κορυφή E (5)', values: { κορυφή: 5 } },
-      { label: 'Κορυφή A (1)', values: { κορυφή: 1 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Είσοδος_Έξοδος',
-      'ΑΡΧΗ',
-      '  είσ <- 0; έξ <- 0',
-      '  ΓΙΑ v ΑΠΟ 1 ΜΕΧΡΙ 5',
-      '    ΑΝ A[v, κ] = 1 ΤΟΤΕ είσ <- είσ + 1',
-      '    ΑΝ A[κ, v] = 1 ΤΟΤΕ έξ <- έξ + 1',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ είσ, έξ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'κορυφή', out: 'ΓΡΑΨΕ είσ, έξ' },
-    buildSteps(values) {
-      const targetIdx = Math.max(1, Math.min(5, Math.trunc(values.κορυφή ?? 2))) - 1;
-      const labels = ['A', 'B', 'C', 'D', 'E'];
-      const target = labels[targetIdx];
-      const edges: Array<[string, string]> = [
-        ['A', 'B'],
-        ['A', 'D'],
-        ['B', 'C'],
-        ['B', 'E'],
-        ['D', 'B'],
-        ['C', 'E'],
-        ['E', 'D'],
-      ];
+    buildSteps: (values) => {
+      const mode = values.mode ?? 0;
 
-      const inNodes = edges.filter(([, to]) => to === target).map(([from]) => from);
-      const outNodes = edges.filter(([from]) => from === target).map(([, to]) => to);
+      if (mode === 0) {
+        const baseNodes: DSGraphNode[] = [
+          { id: 'A', label: 'A (Ρίζα)', x: 280, y: 46 },
+          { id: 'B', label: 'B', x: 165, y: 128 },
+          { id: 'Γ', label: 'Γ', x: 395, y: 128 },
+          { id: 'Δ', label: 'Δ', x: 105, y: 215 },
+          { id: 'E', label: 'E', x: 225, y: 215 },
+          { id: 'Z', label: 'Z', x: 395, y: 215 },
+        ];
+        const baseEdges: DSGraphEdge[] = [
+          { from: 'A', to: 'B', directed: true },
+          { from: 'A', to: 'Γ', directed: true },
+          { from: 'B', to: 'Δ', directed: true },
+          { from: 'B', to: 'E', directed: true },
+          { from: 'Γ', to: 'Z', directed: true },
+        ];
+
+        return [
+          makeGraphStep({
+            condLabel: 'Ιδιότητα 1: Μοναδική Ρίζα',
+            subtitle: 'Δένδρο (Ειδική περίπτωση Γράφου)',
+            diagramCaption: 'Στο δένδρο υπάρχει 1 ρίζα (Α) από την οποία ξεκινούν όλα τα μονοπάτια',
+            graphNodes: baseNodes.map((n) => (n.id === 'A' ? { ...n, status: 'active' } : n)),
+            graphEdges: baseEdges,
+            stats: [
+              { label: 'Κορυφές', value: 6 },
+              { label: 'Ακμές', value: 5 },
+              { label: 'Κύκλοι', value: '0 (Απαγορεύονται)' },
+            ],
+            highlights: [
+              { label: 'Κορυφή A', text: 'Είναι η ρίζα: δεν έχει κανέναν γονέα.' },
+              { label: 'Σχέση', text: 'Κάθε δένδρο αποτελεί μια ειδική, περιορισμένη μορφή γράφου.' },
+            ],
+            vars: {
+              'Τύπος Δομής': 'Δένδρο (και Γράφος)',
+              'Ρίζα': 'Α (μοναδική)',
+              'Κύκλοι': 'Όχι',
+              'Πορεία': '1 κατεύθυνση (πάνω → κάτω)',
+            },
+            explanation:
+              'Ένα δένδρο έχει μια ξεχωριστή κορυφή στην κορυφή (ρίζα Α) και αυστηρή ιεραρχία από πάνω προς τα κάτω.',
+          }),
+          makeGraphStep({
+            condLabel: 'Ιδιότητα 2: Ακριβώς 1 γονέας',
+            subtitle: 'Δένδρο (Ειδική περίπτωση Γράφου)',
+            diagramCaption: 'Κάθε κόμβος εκτός της ρίζας έχει ακριβώς έναν γονέα και κανέναν κύκλο',
+            graphNodes: baseNodes.map((n) =>
+              n.id === 'B' || n.id === 'Δ' || n.id === 'E' ? { ...n, status: 'visited' } : n
+            ),
+            graphEdges: baseEdges.map((e) =>
+              e.from === 'B' || e.to === 'B' ? { ...e, status: 'visited' } : e
+            ),
+            stats: [
+              { label: 'Κορυφές', value: 6 },
+              { label: 'Ακμές', value: 5 },
+              { label: 'Μοναδικό Μονοπάτι', value: 'Ναι' },
+            ],
+            highlights: [
+              { label: 'Έλεγχος', text: 'Από τη ρίζα Α υπάρχει ένα και μοναδικό μονοπάτι προς κάθε κόμβο.' },
+              { label: 'Συμπέρασμα', text: 'Αν προσθέσουμε σύνδεση Δ ↔ Ε ή Δ → Α, η δομή παύει να είναι δένδρο.' },
+            ],
+            vars: {
+              'Τύπος Δομής': 'Δένδρο',
+              'Γονείς ανά κόμβο': 'Ακριβώς 1 (εκτός ρίζας)',
+              'Κύκλοι': '0',
+              'Αντίστροφο': 'Όχι (δεν γυρίζει πίσω)',
+            },
+            explanation:
+              'Επειδή δεν υπάρχουν κύκλοι ούτε δεύτεροι γονείς, η διαδρομή από τη ρίζα σε κάθε κόμβο είναι μοναδική.',
+          }),
+        ];
+      }
+
+      // Mode 1: General Graph
+      const nodes: DSGraphNode[] = [
+        { id: 'A', label: 'A', x: 160, y: 68 },
+        { id: 'B', label: 'B', x: 390, y: 68 },
+        { id: 'Γ', label: 'Γ', x: 115, y: 205 },
+        { id: 'Δ', label: 'Δ', x: 280, y: 152 },
+        { id: 'E', label: 'E', x: 435, y: 205 },
+      ];
+      const edges: DSGraphEdge[] = [
+        { from: 'A', to: 'B' },
+        { from: 'A', to: 'Γ' },
+        { from: 'A', to: 'Δ' },
+        { from: 'B', to: 'Δ' },
+        { from: 'B', to: 'E' },
+        { from: 'Γ', to: 'Δ' },
+        { from: 'Δ', to: 'E' },
+      ];
 
       return [
         makeGraphStep({
-          lineIndex: 2,
-          condLabel: `Στόχος: ${target}`,
-          vars: { κ: target, είσ: 0, έξ: 0 },
-          outputs: [],
-          explanation: `Στον κατευθυνόμενο γράφο, κάθε τόξο (u -> v) έχει κατεύθυνση από u προς v.`,
-          subtitle: 'Κατευθυνόμενος Γράφος (Διπλοί Βαθμοί)',
-          graphNodes: nodesWithStatus(LAYOUT_5, { [target]: 'active' }),
-          graphEdges: edges.map(([from, to]) => ({ from, to, directed: true, status: 'default' })),
-          stats: [{ label: '|V|', value: 5 }, { label: 'Τόξα |E|', value: 7 }],
-        }),
-        makeGraphStep({
-          lineIndex: 4,
-          stateKind: 'true',
-          condLabel: `Είσοδος(${target}) = ${inNodes.length}`,
-          vars: { κ: target, είσ: inNodes.length, έξ: 0 },
-          outputs: [],
-          explanation: `Εισερχόμενα τόξα (στήλη ${target} στον πίνακα A[v, κ]): ${inNodes.length > 0 ? inNodes.map((u) => `${u}->${target}`).join(', ') : 'Κανένα'}.`,
-          subtitle: 'Κατευθυνόμενος Γράφος (Διπλοί Βαθμοί)',
-          graphNodes: nodesWithStatus(
-            LAYOUT_5,
-            Object.fromEntries([
-              [target, 'active'],
-              ...inNodes.map((n) => [n, 'queue']),
-            ])
+          condLabel: 'Χωρίς Ρίζα & Χωρίς Ιεραρχία',
+          subtitle: 'Γενικός Γράφος (Σχ. 1.3.27)',
+          diagramCaption: 'Κάθε κορυφή μπορεί να συνδέεται ελεύθερα με όσες άλλες κορυφές θέλει',
+          graphNodes: nodes.map((n) => (n.id === 'Δ' ? { ...n, status: 'active' } : n)),
+          graphEdges: edges.map((e) =>
+            e.from === 'Δ' || e.to === 'Δ' ? { ...e, status: 'active' } : e
           ),
-          graphEdges: edges.map(([from, to]) => ({
-            from,
-            to,
-            directed: true,
-            status: to === target ? 'active' : 'default',
-          })),
-          auxLabel: `Εισερχόμενες στη ${target}`,
-          auxItems: inNodes,
-          stats: [{ label: `deg_in(${target})`, value: inNodes.length }],
-        }),
-        makeGraphStep({
-          lineIndex: 5,
-          stateKind: 'true',
-          condLabel: `Έξοδος(${target}) = ${outNodes.length}`,
-          vars: { κ: target, είσ: inNodes.length, έξ: outNodes.length },
-          outputs: [],
-          explanation: `Εξερχόμενα τόξα (γραμμή ${target} στον πίνακα A[κ, v]): ${outNodes.length > 0 ? outNodes.map((v) => `${target}->${v}`).join(', ') : 'Κανένα'}.`,
-          subtitle: 'Κατευθυνόμενος Γράφος (Διπλοί Βαθμοί)',
-          graphNodes: nodesWithStatus(
-            LAYOUT_5,
-            Object.fromEntries([
-              [target, 'active'],
-              ...outNodes.map((n) => [n, 'visited']),
-            ])
-          ),
-          graphEdges: edges.map(([from, to]) => ({
-            from,
-            to,
-            directed: true,
-            status: from === target ? 'visited' : 'default',
-          })),
-          auxLabel: `Εξερχόμενες από ${target}`,
-          auxItems: outNodes,
-          stats: [{ label: `deg_out(${target})`, value: outNodes.length }],
-        }),
-        makeGraphStep({
-          lineIndex: 7,
-          stateKind: 'neutral',
-          condLabel: `Είσ=${inNodes.length}, Έξ=${outNodes.length}`,
-          vars: { κ: target, είσ: inNodes.length, έξ: outNodes.length },
-          outputs: [`Είσοδος: ${inNodes.length}, Έξοδος: ${outNodes.length}`],
-          explanation: `Σύνολο: Σ deg_in = Σ deg_out = |E| (7).`,
-          subtitle: 'Κατευθυνόμενος Γράφος (Διπλοί Βαθμοί)',
-          graphNodes: nodesWithStatus(LAYOUT_5, { [target]: 'found' }),
-          graphEdges: edges.map(([from, to]) => ({
-            from,
-            to,
-            directed: true,
-            status: from === target ? 'visited' : to === target ? 'active' : 'default',
-          })),
+          auxLabel: 'Γείτονες της κορυφής Δ',
+          auxItems: ['A', 'B', 'Γ', 'E'],
           stats: [
-            { label: `deg_in(${target})`, value: inNodes.length },
-            { label: `deg_out(${target})`, value: outNodes.length },
+            { label: 'Κορυφές', value: 5 },
+            { label: 'Ακμές', value: 7 },
+            { label: 'Ρίζα', value: 'Καμία' },
           ],
+          highlights: [
+            { label: 'Απουσία Ρίζας', text: 'Καμία κορυφή δεν έχει προνομιακή θέση στην κορυφή.' },
+            { label: 'Πολλαπλοί Δεσμοί', text: 'Η κορυφή Δ συνδέεται ταυτόχρονα με 4 άλλες κορυφές.' },
+          ],
+          vars: {
+            'Τύπος Δομής': 'Γενικός Γράφος',
+            'Ρίζα': 'Δεν υπάρχει',
+            'Συνδέσεις του Δ': 4,
+            'Είναι Δένδρο;': 'Όχι',
+          },
+          explanation:
+            'Στον γράφο καταργείται η έννοια της ρίζας και του "γονέα": οι κορυφές συνδέονται ελεύθερα μεταξύ τους.',
         }),
-      ];
-    },
-  },
-  {
-    id: 'graph-adj-matrix',
-    title: 'Πίνακας Γειτνίασης',
-    summary:
-      'Αναπαράσταση γράφου με δισδιάστατο πίνακα A[ν, ν]: το A[i, j] = 1 δείχνει ύπαρξη ακμής (συμμετρικός στους μη κατευθυνόμενους).',
-    inputsSpec: [{ name: 'γραμμή', min: 1, max: 4, step: 1 }],
-    presets: [
-      { label: 'Γραμμή A (1)', values: { γραμμή: 1 } },
-      { label: 'Γραμμή B (2)', values: { γραμμή: 2 } },
-      { label: 'Γραμμή C (3)', values: { γραμμή: 3 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Πίνακας_Γειτνίασης',
-      'ΑΡΧΗ',
-      '  ! A[i, j] = 1 αν υπάρχει ακμή (i, j)',
-      '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    ΑΝ A[i, j] = 1 ΤΟΤΕ',
-      '      ΓΡΑΨΕ j',
-      '    ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'γραμμή', out: 'Γείτονες' },
-    buildSteps(values) {
-      const rIdx = Math.max(1, Math.min(4, Math.trunc(values.γραμμή ?? 1))) - 1;
-      const labels = ['A', 'B', 'C', 'D'];
-      const matrix = [
-        [0, 1, 1, 0],
-        [1, 0, 1, 1],
-        [1, 1, 0, 1],
-        [0, 1, 1, 0],
-      ];
-      const layout4 = [
-        { id: 'A', x: 155, y: 65 },
-        { id: 'B', x: 405, y: 65 },
-        { id: 'C', x: 155, y: 205 },
-        { id: 'D', x: 405, y: 205 },
-      ];
-      const edges: Array<[string, string]> = [
-        ['A', 'B'],
-        ['A', 'C'],
-        ['B', 'C'],
-        ['B', 'D'],
-        ['C', 'D'],
-      ];
-
-      const rowName = labels[rIdx];
-      const found: string[] = [];
-      const steps: SimStep[] = [
         makeGraphStep({
-          lineIndex: 2,
-          condLabel: `Συμμετρικός Πίνακας A`,
-          vars: { i: rowName },
-          outputs: [],
-          explanation: `Σε μη κατευθυνόμενο γράφο χωρίς βρόχους, η κύρια διαγώνιος έχει 0 και A[i, j] = A[j, i].`,
-          subtitle: 'Πίνακας Γειτνίασης 4x4',
-          graphNodes: nodesWithStatus(layout4, { [rowName]: 'active' }),
-          graphEdges: edges.map(([from, to]) => ({ from, to, status: 'default' })),
-          adjacencyMatrix: { labels, rows: matrix },
-        }),
-      ];
-
-      matrix[rIdx].forEach((val, j) => {
-        const colName = labels[j];
-        if (val === 1) found.push(colName);
-        const st: Record<string, DSGraphNode['status']> = { [rowName]: 'active' };
-        found.forEach((f) => {
-          st[f] = 'visited';
-        });
-        if (val === 0 && colName !== rowName) st[colName] = 'default';
-
-        steps.push(
-          makeGraphStep({
-            lineIndex: val === 1 ? 5 : 4,
-            stateKind: val === 1 ? 'true' : 'false',
-            condLabel: `A[${rowName}, ${colName}] = ${val}`,
-            vars: { i: rowName, j: colName, 'A[i,j]': val },
-            outputs: [...found],
-            explanation:
-              val === 1
-                ? `A[${rowName}, ${colName}] = 1: Η ${colName} είναι γείτονας της ${rowName} (έλεγχος σε O(1)!).`
-                : `A[${rowName}, ${colName}] = 0: Δεν υπάρχει ακμή μεταξύ ${rowName} και ${colName}.`,
-            subtitle: 'Πίνακας Γειτνίασης 4x4',
-            graphNodes: nodesWithStatus(layout4, st),
-            graphEdges: edges.map(([from, to]) => {
-              const hit =
-                (from === rowName && found.includes(to)) ||
-                (to === rowName && found.includes(from));
-              return { from, to, status: hit ? 'active' : 'default' };
-            }),
-            adjacencyMatrix: { labels, rows: matrix },
-            traversalOrder: [...found],
-            traversalLabel: `Γείτονες γραμμής ${rowName}`,
-          })
-        );
-      });
-
-      return steps;
-    },
-  },
-  {
-    id: 'graph-adj-list',
-    title: 'Λίστες Γειτνίασης',
-    summary:
-      'Αναπαράσταση αραιού γράφου: κάθε κορυφή διατηρεί συνδεδεμένη λίστα μόνο με τους πραγματικούς της γείτονες (μνήμη V + E).',
-    inputsSpec: [{ name: 'κορυφή', min: 1, max: 4, step: 1 }],
-    presets: [
-      { label: 'Λίστα A (1)', values: { κορυφή: 1 } },
-      { label: 'Λίστα B (2)', values: { κορυφή: 2 } },
-      { label: 'Λίστα D (4)', values: { κορυφή: 4 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Λίστα_Γειτνίασης',
-      'ΑΡΧΗ',
-      '  p <- Κεφαλή[κ]',
-      '  ΟΣΟ p <> NIL ΕΠΑΝΑΛΑΒΕ',
-      '    ΓΡΑΨΕ p^.κορυφή',
-      '    p <- p^.επόμ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'κορυφή', out: 'ΓΡΑΨΕ p^.κορυφή' },
-    buildSteps(values) {
-      const kIdx = Math.max(1, Math.min(4, Math.trunc(values.κορυφή ?? 1))) - 1;
-      const labels = ['A', 'B', 'C', 'D'];
-      const adjList = [
-        { node: 'A', neighbors: ['B', 'C'] },
-        { node: 'B', neighbors: ['A', 'C', 'D'] },
-        { node: 'C', neighbors: ['A', 'B'] },
-        { node: 'D', neighbors: ['B'] },
-      ];
-      const layout4 = [
-        { id: 'A', x: 155, y: 65 },
-        { id: 'B', x: 405, y: 65 },
-        { id: 'C', x: 155, y: 205 },
-        { id: 'D', x: 405, y: 205 },
-      ];
-      const edges: Array<[string, string]> = [
-        ['A', 'B'],
-        ['A', 'C'],
-        ['B', 'C'],
-        ['B', 'D'],
-      ];
-
-      const kName = adjList[kIdx].node;
-      const nbs = adjList[kIdx].neighbors;
-      const visited: string[] = [];
-
-      const steps: SimStep[] = [
-        makeGraphStep({
-          lineIndex: 2,
-          condLabel: `p <- Κεφαλή[${kName}]`,
-          vars: { κ: kName, p: nbs[0] },
-          outputs: [],
-          explanation: `Δεν σαρώνουμε μηδενικά όπως στον πίνακα! Ο δείκτης p ξεκινά από την αρχή της λίστας γειτνίασης της ${kName}.`,
-          subtitle: 'Λίστες Γειτνίασης (Οικονομία Μνήμης)',
-          graphNodes: nodesWithStatus(layout4, { [kName]: 'active' }),
-          graphEdges: edges.map(([from, to]) => ({ from, to, status: 'default' })),
-          adjacencyList: adjList,
-          stats: [{ label: 'Μνήμη', value: 'O(|V| + |E|)' }],
-        }),
-      ];
-
-      nbs.forEach((nb) => {
-        visited.push(nb);
-        const st: Record<string, DSGraphNode['status']> = { [kName]: 'active' };
-        visited.forEach((v) => {
-          st[v] = 'visited';
-        });
-        steps.push(
-          makeGraphStep({
-            lineIndex: 4,
-            stateKind: 'true',
-            condLabel: `Επίσκεψη ${nb}`,
-            vars: { κ: kName, p: nb },
-            outputs: [...visited],
-            explanation: `p <> NIL: ΓΡΑΨΕ ${nb}, έπειτα p <- p^.επόμ.`,
-            subtitle: 'Λίστες Γειτνίασης (Οικονομία Μνήμης)',
-            graphNodes: nodesWithStatus(layout4, st),
-            graphEdges: edges.map(([from, to]) => ({
-              from,
-              to,
-              status:
-                (from === kName && visited.includes(to)) || (to === kName && visited.includes(from))
-                  ? 'active'
-                  : 'default',
-            })),
-            adjacencyList: adjList,
-            traversalOrder: [...visited],
-            traversalLabel: `Λίστα ${labels[kIdx]}`,
-          })
-        );
-      });
-
-      steps.push(
-        makeGraphStep({
-          lineIndex: 6,
-          stateKind: 'neutral',
-          condLabel: 'p = NIL (Τέλος)',
-          vars: { κ: kName, p: 'NIL' },
-          outputs: [...visited],
-          explanation: `Η λίστα γειτνίασης της ${kName} έφτασε στο NIL: επισκεφθήκαμε μόνο τους ${visited.length} πραγματικούς γείτονες.`,
-          subtitle: 'Λίστες Γειτνίασης (Οικονομία Μνήμης)',
-          graphNodes: nodesWithStatus(layout4, {
-            [kName]: 'found',
-            ...Object.fromEntries(visited.map((v) => [v, 'visited'])),
-          }),
-          graphEdges: edges.map(([from, to]) => ({
-            from,
-            to,
-            status: from === kName || to === kName ? 'visited' : 'default',
-          })),
-          adjacencyList: adjList,
-          traversalOrder: visited,
-          traversalLabel: `Τελική Λίστα ${kName}`,
-        })
-      );
-
-      return steps;
-    },
-  },
-  {
-    id: 'graph-bfs',
-    title: 'Διάσχιση κατά Πλάτος (BFS)',
-    summary:
-      'Επίσκεψη κορυφών ανά επίπεδο απόστασης από την αφετηρία s με χρήση Ουράς (FIFO).',
-    inputsSpec: [{ name: 'αφετηρία', min: 1, max: 3, step: 1 }],
-    presets: [
-      { label: 'Αφετηρία A (1)', values: { αφετηρία: 1 } },
-      { label: 'Αφετηρία B (2)', values: { αφετηρία: 2 } },
-      { label: 'Αφετηρία C (3)', values: { αφετηρία: 3 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Διάσχιση_BFS',
-      'ΑΡΧΗ',
-      '  επισκ[s] <- ΑΛΗΘΗΣ; ΕΙΣΑΓΩΓΗ(Q, s)',
-      '  ΟΣΟ ΟΧΙ ΚΕΝΗ(Q) ΕΠΑΝΑΛΑΒΕ',
-      '    ΕΞΑΓΩΓΗ(Q, u)',
-      '    ΓΡΑΨΕ u',
-      '    ΓΙΑ κάθε γείτονα v του u',
-      '      ΑΝ ΟΧΙ επισκ[v] ΤΟΤΕ',
-      '        επισκ[v] <- ΑΛΗΘΗΣ; ΕΙΣΑΓΩΓΗ(Q, v)',
-      '      ΤΕΛΟΣ_ΑΝ',
-      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'αφετηρία', out: 'BFS' },
-    buildSteps(values) {
-      const startIdx = Math.max(1, Math.min(3, Math.trunc(values.αφετηρία ?? 1))) - 1;
-      const startNode = ['A', 'B', 'C'][startIdx];
-      const adj: Record<string, string[]> = {
-        A: ['B', 'D'],
-        B: ['A', 'C', 'E'],
-        C: ['B', 'F'],
-        D: ['A', 'E'],
-        E: ['B', 'D', 'F'],
-        F: ['C', 'E'],
-      };
-      const edges: Array<[string, string]> = [
-        ['A', 'B'],
-        ['A', 'D'],
-        ['B', 'C'],
-        ['B', 'E'],
-        ['C', 'F'],
-        ['D', 'E'],
-        ['E', 'F'],
-      ];
-
-      const visited = new Set<string>([startNode]);
-      const queue: string[] = [startNode];
-      const printed: string[] = [];
-      const steps: SimStep[] = [
-        makeGraphStep({
-          lineIndex: 2,
-          stateKind: 'true',
-          condLabel: `Αρχή από ${startNode}`,
-          vars: { s: startNode, ουρά: `[${startNode}]` },
-          outputs: [],
-          explanation: `Σημειώνουμε επισκ[${startNode}] <- ΑΛΗΘΗΣ και εισάγουμε τη ${startNode} στην Ουρά Q.`,
-          subtitle: 'BFS — Αναζήτηση κατά Πλάτος (Ουρά FIFO)',
-          graphNodes: nodesWithStatus(LAYOUT_6, { [startNode]: 'queue' }),
-          graphEdges: edges.map(([from, to]) => ({ from, to, status: 'default' })),
-          auxLabel: 'Ουρά Q (FIFO)',
-          auxItems: [...queue],
-          traversalOrder: [],
-          traversalLabel: 'Σειρά BFS',
-        }),
-      ];
-
-      while (queue.length > 0) {
-        const u = queue.shift()!;
-        printed.push(u);
-        const newEnqueued: string[] = [];
-        for (const v of adj[u]) {
-          if (!visited.has(v)) {
-            visited.add(v);
-            queue.push(v);
-            newEnqueued.push(v);
-          }
-        }
-
-        const st: Record<string, DSGraphNode['status']> = {};
-        printed.forEach((p) => {
-          st[p] = 'visited';
-        });
-        queue.forEach((q) => {
-          st[q] = 'queue';
-        });
-        st[u] = 'active';
-
-        steps.push(
-          makeGraphStep({
-            lineIndex: 5,
-            stateKind: 'true',
-            condLabel: `Εξαγωγή: ${u}`,
-            vars: { u, ουρά: queue.length > 0 ? `[${queue.join(', ')}]` : 'Κενή' },
-            outputs: [printed.join(' -> ')],
-            explanation:
-              newEnqueued.length > 0
-                ? `Εξάγεται η ${u} και εκτυπώνεται. Οι ανεπισκέπτοι γείτονές της (${newEnqueued.join(', ')}) μπαίνουν στο τέλος της Ουράς.`
-                : `Εξάγεται η ${u} και εκτυπώνεται. Όλοι οι γείτονές της έχουν ήδη μπει στην ουρά/επισκεφθεί.`,
-            subtitle: 'BFS — Αναζήτηση κατά Πλάτος (Ουρά FIFO)',
-            graphNodes: nodesWithStatus(LAYOUT_6, st),
-            graphEdges: edges.map(([from, to]) => ({
-              from,
-              to,
-              status:
-                (from === u && newEnqueued.includes(to)) || (to === u && newEnqueued.includes(from))
-                  ? 'active'
-                  : printed.includes(from) && printed.includes(to)
-                    ? 'visited'
-                    : 'default',
-            })),
-            auxLabel: 'Ουρά Q (FIFO)',
-            auxItems: [...queue],
-            traversalOrder: [...printed],
-            traversalLabel: 'Σειρά BFS',
-            stats: [{ label: 'Επισκέψεις', value: `${printed.length}/6` }],
-          })
-        );
-      }
-
-      steps.push(
-        makeGraphStep({
-          lineIndex: 12,
-          stateKind: 'neutral',
-          condLabel: 'Ουρά Κενή (Τέλος BFS)',
-          vars: { σειρά: printed.join(' -> ') },
-          outputs: [printed.join(' -> ')],
-          explanation: `Η Ουρά άδειασε! Τελική σειρά BFS: ${printed.join(' -> ')}.`,
-          subtitle: 'BFS — Αναζήτηση κατά Πλάτος (Ουρά FIFO)',
-          graphNodes: nodesWithStatus(
-            LAYOUT_6,
-            Object.fromEntries(printed.map((p) => [p, 'found']))
+          condLabel: 'Παρουσία Κύκλου (A - B - Δ - A)',
+          subtitle: 'Γενικός Γράφος (Σχ. 1.3.27)',
+          diagramCaption: 'Σε έναν γράφο μπορούμε να ξεκινήσουμε από μια κορυφή και να επιστρέψουμε σε αυτήν (κύκλος)',
+          graphNodes: nodes.map((n) =>
+            n.id === 'A' || n.id === 'B' || n.id === 'Δ' ? { ...n, status: 'found' } : n
           ),
-          graphEdges: edges.map(([from, to]) => ({ from, to, status: 'visited' })),
-          auxLabel: 'Ουρά Q (FIFO)',
-          auxItems: [],
-          traversalOrder: printed,
-          traversalLabel: 'Τελική Σειρά BFS',
-        })
-      );
-
-      return steps;
-    },
-  },
-  {
-    id: 'graph-dfs',
-    title: 'Διάσχιση κατά Βάθος (DFS)',
-    summary:
-      'Εξερεύνηση όσο πιο βαθιά γίνεται σε κάθε μονοπάτι πριν την επιστροφή (Backtracking) με χρήση Στοίβας (LIFO) ή Αναδρομής.',
-    inputsSpec: [{ name: 'αφετηρία', min: 1, max: 3, step: 1 }],
-    presets: [
-      { label: 'Αφετηρία A (1)', values: { αφετηρία: 1 } },
-      { label: 'Αφετηρία B (2)', values: { αφετηρία: 2 } },
-      { label: 'Αφετηρία D (3)', values: { αφετηρία: 3 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Διάσχιση_DFS',
-      'ΑΡΧΗ',
-      '  ΩΘΗΣΗ(S, s)',
-      '  ΟΣΟ ΟΧΙ ΚΕΝΗ(S) ΕΠΑΝΑΛΑΒΕ',
-      '    ΑΠΩΘΗΣΗ(S, u)',
-      '    ΑΝ ΟΧΙ επισκ[u] ΤΟΤΕ',
-      '      επισκ[u] <- ΑΛΗΘΗΣ; ΓΡΑΨΕ u',
-      '      ΓΙΑ κάθε γείτονα v του u (αντίστροφα)',
-      '        ΑΝ ΟΧΙ επισκ[v] ΤΟΤΕ ΩΘΗΣΗ(S, v)',
-      '      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'αφετηρία', out: 'DFS' },
-    buildSteps(values) {
-      const startIdx = Math.max(1, Math.min(3, Math.trunc(values.αφετηρία ?? 1))) - 1;
-      const startNode = ['A', 'B', 'D'][startIdx];
-      const adj: Record<string, string[]> = {
-        A: ['B', 'D'],
-        B: ['A', 'C', 'E'],
-        C: ['B', 'F'],
-        D: ['A', 'E'],
-        E: ['B', 'D', 'F'],
-        F: ['C', 'E'],
-      };
-      const edges: Array<[string, string]> = [
-        ['A', 'B'],
-        ['A', 'D'],
-        ['B', 'C'],
-        ['B', 'E'],
-        ['C', 'F'],
-        ['D', 'E'],
-        ['E', 'F'],
-      ];
-
-      const visited = new Set<string>();
-      const stack: string[] = [startNode];
-      const printed: string[] = [];
-      const steps: SimStep[] = [
-        makeGraphStep({
-          lineIndex: 2,
-          stateKind: 'true',
-          condLabel: `ΩΘΗΣΗ(${startNode})`,
-          vars: { s: startNode, στοίβα: `[${startNode}]` },
-          outputs: [],
-          explanation: `Ωθούμε την αφετηρία ${startNode} στη Στοίβα S (LIFO).`,
-          subtitle: 'DFS — Αναζήτηση κατά Βάθος (Στοίβα LIFO)',
-          graphNodes: nodesWithStatus(LAYOUT_6, { [startNode]: 'queue' }),
-          graphEdges: edges.map(([from, to]) => ({ from, to, status: 'default' })),
-          auxLabel: 'Στοίβα S (LIFO, κορυφή δεξιά)',
-          auxItems: [...stack],
-          traversalOrder: [],
-          traversalLabel: 'Σειρά DFS',
+          graphEdges: edges.map((e) =>
+            (e.from === 'A' && e.to === 'B') ||
+            (e.from === 'B' && e.to === 'Δ') ||
+            (e.from === 'A' && e.to === 'Δ')
+              ? { ...e, status: 'visited' }
+              : e
+          ),
+          traversalLabel: 'Κλειστό μονοπάτι (Κύκλος)',
+          traversalOrder: ['A', 'B', 'Δ', 'A'],
+          stats: [
+            { label: 'Κύκλος', value: 'A → B → Δ → A' },
+            { label: 'Είναι Δένδρο;', value: 'Όχι' },
+          ],
+          highlights: [
+            { label: 'Βασικός Κανόνας', text: 'Επειδή περιέχει κύκλο, αυτός ο γράφος ΔΕΝ μπορεί να είναι δένδρο.' },
+            { label: 'Χρήση', text: 'Ιδανικός για δρόμους, δίκτυα υπολογιστών και κοινωνικά δίκτυα.' },
+          ],
+          vars: {
+            'Κύκλος': 'A - B - Δ - A',
+            'Περιορισμός': 'Επιτρέπονται κύκλοι',
+            'Κανόνας': 'Κάθε δένδρο είναι γράφος, όχι το αντίστροφο',
+          },
+          explanation:
+            'Η διαδρομή A → B → Δ → A σχηματίζει κύκλο. Ένα δένδρο δεν επιτρέπει ποτέ κύκλους, ενώ ένας γράφος τούς επιτρέπει.',
         }),
       ];
-
-      while (stack.length > 0) {
-        const u = stack.pop()!;
-        if (visited.has(u)) continue;
-        visited.add(u);
-        printed.push(u);
-
-        const toPush = [...adj[u]].reverse().filter((v) => !visited.has(v));
-        toPush.forEach((v) => stack.push(v));
-
-        const st: Record<string, DSGraphNode['status']> = {};
-        printed.forEach((p) => {
-          st[p] = 'visited';
-        });
-        stack.forEach((s) => {
-          if (!visited.has(s)) st[s] = 'queue';
-        });
-        st[u] = 'active';
-
-        steps.push(
-          makeGraphStep({
-            lineIndex: 6,
-            stateKind: 'true',
-            condLabel: `Απώθηση & Επίσκεψη: ${u}`,
-            vars: { u, στοίβα: stack.length > 0 ? `[${stack.join(', ')}]` : 'Κενή' },
-            outputs: [printed.join(' -> ')],
-            explanation: `Επισκεπτόμαστε τη ${u} και ωθούμε στη Στοίβα τους ανεπισκέπτους γείτονες (${toPush.length > 0 ? toPush.join(', ') : 'κανέναν'}).`,
-            subtitle: 'DFS — Αναζήτηση κατά Βάθος (Στοίβα LIFO)',
-            graphNodes: nodesWithStatus(LAYOUT_6, st),
-            graphEdges: edges.map(([from, to]) => ({
-              from,
-              to,
-              status:
-                from === u && toPush.includes(to)
-                  ? 'active'
-                  : to === u && toPush.includes(from)
-                    ? 'active'
-                    : printed.includes(from) && printed.includes(to)
-                      ? 'visited'
-                      : 'default',
-            })),
-            auxLabel: 'Στοίβα S (LIFO, κορυφή δεξιά)',
-            auxItems: [...stack],
-            traversalOrder: [...printed],
-            traversalLabel: 'Σειρά DFS',
-            stats: [{ label: 'Επισκέψεις', value: `${printed.length}/6` }],
-          })
-        );
-      }
-
-      steps.push(
-        makeGraphStep({
-          lineIndex: 12,
-          stateKind: 'neutral',
-          condLabel: 'Στοίβα Κενή (Τέλος DFS)',
-          vars: { σειρά: printed.join(' -> ') },
-          outputs: [printed.join(' -> ')],
-          explanation: `Η Στοίβα άδειασε! Τελική σειρά DFS: ${printed.join(' -> ')}.`,
-          subtitle: 'DFS — Αναζήτηση κατά Βάθος (Στοίβα LIFO)',
-          graphNodes: nodesWithStatus(
-            LAYOUT_6,
-            Object.fromEntries(printed.map((p) => [p, 'found']))
-          ),
-          graphEdges: edges.map(([from, to]) => ({ from, to, status: 'visited' })),
-          auxLabel: 'Στοίβα S (LIFO)',
-          auxItems: [],
-          traversalOrder: printed,
-          traversalLabel: 'Τελική Σειρά DFS',
-        })
-      );
-
-      return steps;
     },
   },
   {
-    id: 'graph-weighted-path',
-    title: 'Βεβαρημένος Γράφος & Κόστος',
+    id: 'graph-undirected-facebook',
+    title: 'Μη Κατευθυνόμενος (Facebook)',
     summary:
-      'Σύγκριση κόστους δύο διαδρομών από την A στην F σε γράφο με βάρη ακμών (αποστάσεις/κόστος).',
-    inputsSpec: [{ name: 'βάρος_BD', min: 1, max: 12, step: 1 }],
-    presets: [
-      { label: 'Κάτω διαδρομή φθηνότερη (BD=8)', values: { βάρος_BD: 8 } },
-      { label: 'Άνω διαδρομή φθηνότερη (BD=2)', values: { βάρος_BD: 2 } },
-      { label: 'Ίσο κόστος (BD=5)', values: { βάρος_BD: 5 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Κόστος_Διαδρομής',
-      'ΑΡΧΗ',
-      '  ! Διαδρομή 1: A -> B -> D -> F',
-      '  κόστος1 <- W[A,B] + W[B,D] + W[D,F]',
-      '  ! Διαδρομή 2: A -> C -> E -> F',
-      '  κόστος2 <- W[A,C] + W[C,E] + W[E,F]',
-      '  ΑΝ κόστος1 <= κόστος2 ΤΟΤΕ ΓΡΑΨΕ κόστος1',
-      '  ΑΛΛΙΩΣ ΓΡΑΨΕ κόστος2',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'βάρος_BD', out: 'Ελάχιστο Κόστος' },
-    buildSteps(values) {
-      const wBD = Math.trunc(values.βάρος_BD ?? 8);
-      const layoutW = [
-        { id: 'A', x: 85, y: 138 },
-        { id: 'B', x: 220, y: 55 },
-        { id: 'D', x: 365, y: 55 },
-        { id: 'C', x: 220, y: 220 },
-        { id: 'E', x: 365, y: 220 },
-        { id: 'F', x: 485, y: 138 },
+      'Αμφίδρομες συνδέσεις φιλίας στο Facebook: αν ο Πέτρος είναι φίλος με τη Μαρία, τότε και η Μαρία είναι φίλη με τον Πέτρο.',
+    inputsSpec: [],
+    presets: [{ label: 'Κοινωνικό Δίκτυο (Φιλίες)', values: { p: 0 } }],
+    lines: [],
+    labels: {
+      kind: 'ds-stage',
+      input: '',
+      out: '',
+    },
+    buildSteps: () => {
+      const nodes: DSGraphNode[] = [
+        { id: 'Μαρία', label: 'Μαρία', x: 135, y: 78 },
+        { id: 'Πέτρος', label: 'Πέτρος', x: 285, y: 140 },
+        { id: 'Ελένη', label: 'Ελένη', x: 135, y: 205 },
+        { id: 'Νίκος', label: 'Νίκος', x: 435, y: 78 },
+        { id: 'Άννα', label: 'Άννα', x: 435, y: 205 },
       ];
-      const edges: Array<{ from: string; to: string; weight: number }> = [
-        { from: 'A', to: 'B', weight: 3 },
-        { from: 'B', to: 'D', weight: wBD },
-        { from: 'D', to: 'F', weight: 2 },
-        { from: 'A', to: 'C', weight: 4 },
-        { from: 'C', to: 'E', weight: 3 },
-        { from: 'E', to: 'F', weight: 3 },
-        { from: 'B', to: 'C', weight: 6 },
+      const edges: DSGraphEdge[] = [
+        { from: 'Μαρία', to: 'Πέτρος', directed: false },
+        { from: 'Μαρία', to: 'Ελένη', directed: false },
+        { from: 'Πέτρος', to: 'Ελένη', directed: false },
+        { from: 'Πέτρος', to: 'Νίκος', directed: false },
+        { from: 'Νίκος', to: 'Άννα', directed: false },
+        { from: 'Πέτρος', to: 'Άννα', directed: false },
       ];
-
-      const cost1 = 3 + wBD + 2;
-      const cost2 = 4 + 3 + 3; // 10
-      const bestIs1 = cost1 <= cost2;
 
       return [
         makeGraphStep({
-          lineIndex: 3,
-          stateKind: 'true',
-          condLabel: `Διαδρομή 1: ${cost1}`,
-          vars: { W_BD: wBD, κόστος1: cost1 },
-          outputs: [],
-          explanation: `Υπολογισμός άνω διαδρομής A -> B -> D -> F: 3 + ${wBD} + 2 = ${cost1}.`,
-          subtitle: 'Βεβαρημένος Γράφος (Κόστος Ακμών)',
-          graphNodes: nodesWithStatus(layoutW, { A: 'active', B: 'active', D: 'active', F: 'active' }),
-          graphEdges: edges.map((e) => ({
-            ...e,
-            status:
-              (e.from === 'A' && e.to === 'B') ||
-              (e.from === 'B' && e.to === 'D') ||
-              (e.from === 'D' && e.to === 'F')
-                ? 'active'
-                : 'default',
-          })),
-          traversalOrder: ['A', 'B', 'D', 'F'],
-          traversalLabel: 'Διαδρομή 1',
-          stats: [{ label: 'Κόστος 1', value: cost1 }],
+          condLabel: 'Ορισμός Μη Κατευθυνόμενου Γράφου',
+          subtitle: 'Ακμές χωρίς βέλη (Αμφίδρομη σχέση)',
+          diagramCaption: 'Οι κορυφές είναι τα προφίλ χρηστών και οι ακμές οι αμοιβαίες φιλίες',
+          graphNodes: nodes,
+          graphEdges: edges,
+          stats: [
+            { label: 'Χρήστες (Κορυφές)', value: 5 },
+            { label: 'Φιλίες (Ακμές)', value: 6 },
+            { label: 'Είδος Ακμής', value: 'Μη κατευθυνόμενη' },
+          ],
+          highlights: [
+            { label: 'Συμμετρία', text: 'Οι γραμμές δεν έχουν βέλη γιατί η φιλία ισχύει και προς τις δύο κατευθύνσεις.' },
+            { label: 'Παράδειγμα', text: 'Ο σύνδεσμος Μαρία — Πέτρος σημαίνει ότι βλέπει ο ένας το προφίλ του άλλου.' },
+          ],
+          vars: {
+            'Πλατφόρμα': 'Facebook',
+            'Σχέση': 'Αμφίδρομη φιλία',
+            'Ακμές': 'Απλές γραμμές (χωρίς βέλη)',
+          },
+          explanation:
+            'Στο Facebook η σχέση «είναι φίλος με» είναι αμφίδρομη: αρκεί μια απλή γραμμή χωρίς κατεύθυνση ανάμεσα σε δύο χρήστες.',
         }),
         makeGraphStep({
-          lineIndex: 5,
-          stateKind: 'true',
-          condLabel: `Διαδρομή 2: ${cost2}`,
-          vars: { κόστος1: cost1, κόστος2: cost2 },
-          outputs: [],
-          explanation: `Υπολογισμός κάτω διαδρομής A -> C -> E -> F: 4 + 3 + 3 = ${cost2}.`,
-          subtitle: 'Βεβαρημένος Γράφος (Κόστος Ακμών)',
-          graphNodes: nodesWithStatus(layoutW, { A: 'active', C: 'active', E: 'active', F: 'active' }),
-          graphEdges: edges.map((e) => ({
-            ...e,
-            status:
-              (e.from === 'A' && e.to === 'C') ||
-              (e.from === 'C' && e.to === 'E') ||
-              (e.from === 'E' && e.to === 'F')
-                ? 'active'
-                : 'default',
-          })),
-          traversalOrder: ['A', 'C', 'E', 'F'],
-          traversalLabel: 'Διαδρομή 2',
-          stats: [{ label: 'Κόστος 1', value: cost1 }, { label: 'Κόστος 2', value: cost2 }],
-        }),
-        makeGraphStep({
-          lineIndex: bestIs1 ? 6 : 7,
-          stateKind: 'true',
-          condLabel: `Βέλτιστο: ${Math.min(cost1, cost2)}`,
-          vars: { κόστος1: cost1, κόστος2: cost2, ελάχιστο: Math.min(cost1, cost2) },
-          outputs: [String(Math.min(cost1, cost2))],
-          explanation: bestIs1
-            ? `κόστος1 (${cost1}) <= κόστος2 (${cost2}): Προτιμάται η διαδρομή A -> B -> D -> F με συνολικό βάρος ${cost1}.`
-            : `κόστος2 (${cost2}) < κόστος1 (${cost1}): Προτιμάται η διαδρομή A -> C -> E -> F με συνολικό βάρος ${cost2}.`,
-          subtitle: 'Βεβαρημένος Γράφος (Εύρεση Ελάχιστης Διαδρομής)',
-          graphNodes: nodesWithStatus(
-            layoutW,
-            bestIs1
-              ? { A: 'found', B: 'found', D: 'found', F: 'found' }
-              : { A: 'found', C: 'found', E: 'found', F: 'found' }
+          condLabel: 'Αμφίδρομη Επικοινωνία: Πέτρος',
+          subtitle: 'Καταμέτρηση φίλων κορυφής',
+          diagramCaption: 'Η κορυφή Πέτρος συνδέεται άμεσα με 4 φίλους (Μαρία, Ελένη, Νίκος, Άννα)',
+          graphNodes: nodes.map((n) =>
+            n.id === 'Πέτρος' ? { ...n, status: 'active' } : { ...n, status: 'visited' }
           ),
-          graphEdges: edges.map((e) => {
-            const onPath = bestIs1
-              ? (e.from === 'A' && e.to === 'B') ||
-                (e.from === 'B' && e.to === 'D') ||
-                (e.from === 'D' && e.to === 'F')
-              : (e.from === 'A' && e.to === 'C') ||
-                (e.from === 'C' && e.to === 'E') ||
-                (e.from === 'E' && e.to === 'F');
-            return { ...e, status: onPath ? 'visited' : 'default' };
-          }),
-          traversalOrder: bestIs1 ? ['A', 'B', 'D', 'F'] : ['A', 'C', 'E', 'F'],
-          traversalLabel: 'Βέλτιστη Διαδρομή',
-          stats: [{ label: 'Ελάχιστο Κόστος', value: Math.min(cost1, cost2) }],
+          graphEdges: edges.map((e) =>
+            e.from === 'Πέτρος' || e.to === 'Πέτρος' ? { ...e, status: 'active' } : e
+          ),
+          auxLabel: 'Κύκλος φίλων του Πέτρου',
+          auxItems: ['Μαρία', 'Ελένη', 'Νίκος', 'Άννα'],
+          stats: [
+            { label: 'Φίλοι Πέτρου', value: 4 },
+            { label: 'Κατεύθυνση', value: 'Αμφίδρομη (↔)' },
+          ],
+          highlights: [
+            { label: 'Ακμή Πέτρος — Νίκος', text: 'Δεν ξεχωρίζουμε αρχή και τέλος: (Πέτρος, Νίκος) = (Νίκος, Πέτρος).' },
+          ],
+          vars: {
+            'Επιλεγμένος Χρήστης': 'Πέτρος',
+            'Συνδεδεμένοι Φίλοι': 4,
+            'Ιδιότητα': 'Αμοιβαία σύνδεση',
+          },
+          explanation:
+            'Όταν επιλέγουμε τον Πέτρο, βλέπουμε όλες τις αμφίδρομες φιλίες του. Κάθε σύνδεση μετράει το ίδιο και για τα δύο πρόσωπα.',
+        }),
+        makeGraphStep({
+          condLabel: 'Κοινή Παρέα (Κύκλος Φιλίας)',
+          subtitle: 'Κλειστό τρίγωνο φιλίας',
+          diagramCaption: 'Η Μαρία, ο Πέτρος και η Ελένη είναι όλοι φίλοι μεταξύ τους σχηματίζοντας τρίγωνο',
+          graphNodes: nodes.map((n) =>
+            n.id === 'Μαρία' || n.id === 'Πέτρος' || n.id === 'Ελένη'
+              ? { ...n, status: 'found' }
+              : n
+          ),
+          graphEdges: edges.map((e) =>
+            (e.from === 'Μαρία' && (e.to === 'Πέτρος' || e.to === 'Ελένη')) ||
+            (e.from === 'Πέτρος' && e.to === 'Ελένη')
+              ? { ...e, status: 'visited' }
+              : e
+          ),
+          traversalLabel: 'Τρίγωνο φιλίας',
+          traversalOrder: ['Μαρία', 'Πέτρος', 'Ελένη', 'Μαρία'],
+          stats: [
+            { label: 'Νίκος', value: '2 φίλοι (Πέτρος, Άννα)' },
+            { label: 'Μαρία', value: '2 φίλοι (Πέτρος, Ελένη)' },
+          ],
+          highlights: [
+            { label: 'Συμπέρασμα', text: 'Σε μη κατευθυνόμενο γράφο η σειρά των δύο κορυφών σε μια ακμή δεν έχει σημασία.' },
+          ],
+          vars: {
+            'Εντοπισμένη Ομάδα': 'Μαρία, Πέτρος, Ελένη',
+            'Τύπος Γράφου': 'Μη κατευθυνόμενος',
+          },
+          explanation:
+            'Μέσα σε ένα κοινωνικό δίκτυο οι αμοιβαίες φιλίες σχηματίζουν ομάδες (τρίγωνα και κύκλους) που αναγνωρίζουμε εύκολα στο σχήμα.',
         }),
       ];
     },
   },
   {
-    id: 'graph-connected-cycle',
-    title: 'Συνεκτικότητα & Ανίχνευση Κύκλου',
+    id: 'graph-directed-web-twitter',
+    title: 'Κατευθυνόμενος (Twitter & WWW)',
     summary:
-      'Έλεγχος αν όλες οι κορυφές είναι προσβάσιμες (συνεκτικός γράφος) και αν η συνάντηση ήδη επισκεπτόμενου γείτονα σχηματίζει κύκλο.',
-    inputsSpec: [{ name: 'γέφυρα_DE', min: 0, max: 1, step: 1 }],
+      'Παραδείγματα από το βιβλίο (Σχ. 1.3.28–1.3.29): στο Twitter και στις ιστοσελίδες (WWW) οι σύνδεσμοι έχουν κατεύθυνση (προέλευση → προορισμός).',
+    inputsSpec: [],
     presets: [
-      { label: 'Με κύκλο B-E-D (DE=1)', values: { γέφυρα_DE: 1 } },
-      { label: 'Άκυκλος / Δέντρο (DE=0)', values: { γέφυρα_DE: 0 } },
-      { label: 'Συνεκτικός με κύκλο', values: { γέφυρα_DE: 1 } },
+      { label: 'Twitter (Follow)', values: { scene: 0 } },
+      { label: 'Παγκόσμιος Ιστός (WWW)', values: { scene: 1 } },
     ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Κύκλου',
-      'ΑΡΧΗ',
-      '  ! Κατά το DFS από την A:',
-      '  ΑΝ v <> γονέας[u] ΚΑΙ επισκ[v] ΤΟΤΕ',
-      '    κύκλος <- ΑΛΗΘΗΣ',
-      '  ΤΕΛΟΣ_ΑΝ',
-      '  ΑΝ πλήθος_επισκέψεων = |V| ΤΟΤΕ',
-      '    ΓΡΑΨΕ "Συνεκτικός"',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'ds-stage', input: 'γέφυρα_DE', out: 'Συνεκτικότητα' },
-    buildSteps(values) {
-      const hasDE = Math.trunc(values.γέφυρα_DE ?? 1) === 1;
-      const baseEdges: Array<[string, string]> = [
-        ['A', 'B'],
-        ['B', 'C'],
-        ['A', 'D'],
-        ['B', 'E'],
-      ];
-      if (hasDE) baseEdges.push(['D', 'E']);
+    lines: [],
+    labels: {
+      kind: 'ds-stage',
+      input: '',
+      out: '',
+    },
+    buildSteps: (values) => {
+      const scene = values.scene ?? 0;
 
-      const steps: SimStep[] = [
-        makeGraphStep({
-          lineIndex: 2,
-          condLabel: 'Εκκίνηση DFS από A',
-          vars: { u: 'A', κύκλος: 'ΨΕΥΔΗΣ' },
-          outputs: [],
-          explanation: 'Ξεκινάμε εξερεύνηση από την A: A -> B -> E.',
-          subtitle: hasDE ? 'Γράφος με Κύκλο (A-B-E-D-A)' : 'Συνεκτικός Άκυκλος Γράφος (Δέντρο)',
-          graphNodes: nodesWithStatus(LAYOUT_5, { A: 'visited', B: 'visited', E: 'active' }),
-          graphEdges: baseEdges.map(([from, to]) => ({
-            from,
-            to,
-            status:
-              (from === 'A' && to === 'B') || (from === 'B' && to === 'E') ? 'visited' : 'default',
-          })),
-          traversalOrder: ['A', 'B', 'E'],
-          traversalLabel: 'Μονοπάτι DFS',
-        }),
-        makeGraphStep({
-          lineIndex: hasDE ? 4 : 5,
-          stateKind: hasDE ? 'true' : 'false',
-          condLabel: hasDE ? 'Εντοπίστηκε Κύκλος!' : 'Κανένας Κύκλος',
-          vars: { u: 'E', v: 'D', κύκλος: hasDE ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-          outputs: [],
-          explanation: hasDE
-            ? 'Από την E μέσω της ακμής (E, D) φτάνουμε στην D, η οποία οδηγεί πίσω στην ήδη επισκεπτόμενη A: εντοπίστηκε κύκλος A-B-E-D-A!'
-            : 'Δεν υπάρχει η ακμή (D, E). Κανένας κόμβος δεν ξανασυναντά επισκεπτόμενο πρόγονο: ο γράφος είναι άκυκλος (Δέντρο)!',
-          subtitle: hasDE ? 'Γράφος με Κύκλο (A-B-E-D-A)' : 'Συνεκτικός Άκυκλος Γράφος (Δέντρο)',
-          graphNodes: nodesWithStatus(LAYOUT_5, {
-            A: hasDE ? 'active' : 'visited',
-            B: 'visited',
-            C: 'visited',
-            D: hasDE ? 'active' : 'visited',
-            E: 'active',
+      if (scene === 0) {
+        const nodes: DSGraphNode[] = [
+          { id: 'Ελένη', label: 'Ελένη', x: 145, y: 78 },
+          { id: 'Κώστας', label: 'Κώστας', x: 415, y: 78 },
+          { id: 'Άρης', label: 'Άρης', x: 145, y: 205 },
+          { id: 'Σοφία', label: 'Σοφία', x: 415, y: 205 },
+        ];
+        const edgesBase: DSGraphEdge[] = [
+          { from: 'Ελένη', to: 'Κώστας', directed: true },
+          { from: 'Άρης', to: 'Κώστας', directed: true },
+          { from: 'Σοφία', to: 'Ελένη', directed: true, curveOffset: -18 },
+          { from: 'Ελένη', to: 'Σοφία', directed: true, curveOffset: -18 },
+        ];
+
+        return [
+          makeGraphStep({
+            condLabel: 'Μονόδρομο Follow (Α → Β)',
+            subtitle: 'Κατευθυνόμενος Γράφος (Twitter)',
+            diagramCaption: 'Η Ελένη και ο Άρης ακολουθούν τον Κώστα, χωρίς ο Κώστας να τους ακολουθεί πίσω',
+            graphNodes: nodes.map((n) =>
+              n.id === 'Κώστας' ? { ...n, status: 'active' } : n
+            ),
+            graphEdges: edgesBase.map((e) =>
+              e.to === 'Κώστας' ? { ...e, status: 'active' } : e
+            ),
+            auxLabel: 'Ακολουθούν τον Κώστα (Εισερχόμενα βέλη)',
+            auxItems: ['Ελένη → Κώστας', 'Άρης → Κώστας'],
+            stats: [
+              { label: 'Ακόλουθοι Κώστα', value: 2 },
+              { label: 'Ακολουθεί ο Κώστας', value: 0 },
+            ],
+            highlights: [
+              { label: 'Προέλευση → Προορισμός', text: 'Το βέλος δείχνει ποιος ακολουθεί ποιον. Η σχέση ΔΕΝ είναι υποχρεωτικά αμοιβαία.' },
+            ],
+            vars: {
+              'Τύπος Γράφου': 'Κατευθυνόμενος',
+              'Σύνδεση': 'Ελένη → Κώστας (μονόδρομος)',
+              'Ερώτηση Βιβλίου': 'Τι γίνεται αν ακολουθήσει πίσω;',
+            },
+            explanation:
+              'Στο Twitter η σχέση «ακολουθώ (follow)» είναι μονόδρομη. Τα βέλη φεύγουν από τον ακόλουθο και δείχνουν προς τον λογαριασμό που παρακολουθεί.',
           }),
-          graphEdges: baseEdges.map(([from, to]) => ({
-            from,
-            to,
-            status:
-              hasDE &&
-              ((from === 'A' && to === 'B') ||
-                (from === 'B' && to === 'E') ||
-                (from === 'D' && to === 'E') ||
-                (from === 'A' && to === 'D'))
-                ? 'active'
-                : 'visited',
-          })),
-          traversalOrder: hasDE ? ['A', 'B', 'E', 'D', 'A'] : ['A', 'B', 'E', 'C', 'D'],
-          traversalLabel: hasDE ? 'Κύκλος' : 'Επίσκεψη Δέντρου',
-        }),
-        makeGraphStep({
-          lineIndex: 7,
-          stateKind: 'true',
-          condLabel: 'Συνεκτικός (5/5 κορυφές)',
-          vars: { επισκέψεις: 5, '|V|': 5, κύκλος: hasDE ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-          outputs: [hasDE ? 'Συνεκτικός με Κύκλο' : 'Συνεκτικός Άκυκλος (Δέντρο)'],
-          explanation: `Και στις δύο περιπτώσεις επισκεφθήκαμε και τις 5 κορυφές από την A: ο γράφος είναι συνεκτικός.`,
-          subtitle: hasDE ? 'Συνεκτικός με Κύκλο' : 'Συνεκτικός Άκυκλος (Δέντρο)',
-          graphNodes: nodesWithStatus(LAYOUT_5, {
-            A: 'found',
-            B: 'found',
-            C: 'found',
-            D: 'found',
-            E: 'found',
+          makeGraphStep({
+            condLabel: 'Αμοιβαίο Follow (Ελένη ↔ Σοφία)',
+            subtitle: 'Δύο αντίθετα βέλη μεταξύ ίδιων κορυφών',
+            diagramCaption: 'Όταν δύο χρήστες ακολουθούν ο ένας τον άλλον, υπάρχουν δύο αντίθετα τόξα',
+            graphNodes: nodes.map((n) =>
+              n.id === 'Ελένη' || n.id === 'Σοφία' ? { ...n, status: 'found' } : n
+            ),
+            graphEdges: edgesBase.map((e) =>
+              (e.from === 'Ελένη' && e.to === 'Σοφία') ||
+              (e.from === 'Σοφία' && e.to === 'Ελένη')
+                ? { ...e, status: 'visited' }
+                : e
+            ),
+            auxLabel: 'Αμφίδρομη σχέση με 2 τόξα',
+            auxItems: ['Ελένη → Σοφία', 'Σοφία → Ελένη'],
+            stats: [
+              { label: 'Μονόδρομο Follow', value: '1 βέλος' },
+              { label: 'Αμοιβαίο Follow', value: '2 αντίθετα βέλη' },
+            ],
+            highlights: [
+              { label: 'Ερώτηση (β) Βιβλίου', text: 'Αν ο Κώστας ακολουθήσει πίσω την Ελένη, προσθέτουμε νέο βέλος Κώστας → Ελένη.' },
+            ],
+            vars: {
+              'Σύνδεση': 'Ελένη → Σοφία & Σοφία → Ελένη',
+              'Καινοτομία': 'Κατεύθυνση (προσανατολισμός)',
+            },
+            explanation:
+              'Αν και οι δύο ακολουθούν ο ένας τον άλλον (Ελένη και Σοφία), στον κατευθυνόμενο γράφο αυτό φαίνεται με δύο αντίθετα βέλη.',
           }),
-          graphEdges: baseEdges.map(([from, to]) => ({ from, to, status: 'visited' })),
+        ];
+      }
+
+      // Scene 1: WWW (Fig 1.3.29)
+      const webNodes: DSGraphNode[] = [
+        { id: 'R', label: 'Σελίδα R', x: 110, y: 78 },
+        { id: 'Q', label: 'Σελίδα Q', x: 280, y: 66 },
+        { id: 'C', label: 'Σελίδα C', x: 445, y: 112 },
+        { id: 'Z', label: 'Σελίδα Z', x: 280, y: 205 },
+        { id: 'H', label: 'Σελίδα H', x: 110, y: 205 },
+      ];
+      const webEdges: DSGraphEdge[] = [
+        { from: 'R', to: 'Q', directed: true },
+        { from: 'Q', to: 'C', directed: true },
+        { from: 'R', to: 'H', directed: true },
+        { from: 'H', to: 'Z', directed: true },
+        { from: 'C', to: 'Z', directed: true, curveOffset: -20 },
+        { from: 'Z', to: 'C', directed: true, curveOffset: -20 },
+      ];
+
+      return [
+        makeGraphStep({
+          condLabel: 'Μονόδρομοι Υπερσύνδεσμοι (Links)',
+          subtitle: 'Παγκόσμιος Ιστός — WWW (Σχ. 1.3.29)',
+          diagramCaption: 'Κάθε ιστοσελίδα είναι κορυφή και κάθε υπερσύνδεσμος (link) είναι ένα κατευθυνόμενο τόξο',
+          graphNodes: webNodes.map((n) =>
+            n.id === 'R' || n.id === 'Q' ? { ...n, status: 'active' } : n
+          ),
+          graphEdges: webEdges.map((e) =>
+            e.from === 'R' && e.to === 'Q' ? { ...e, status: 'active' } : e
+          ),
+          traversalLabel: 'Πλοήγηση από R',
+          traversalOrder: ['Σελίδα R', 'Σελίδα Q', 'Σελίδα C'],
           stats: [
-            { label: 'Συνεκτικός', value: 'ΝΑΙ (5/5)' },
-            { label: 'Κύκλος', value: hasDE ? 'ΝΑΙ' : 'ΟΧΙ' },
+            { label: 'Ιστοσελίδες', value: 5 },
+            { label: 'Υπερσύνδεσμοι', value: 6 },
           ],
+          highlights: [
+            { label: 'Μονόδρομος R → Q', text: 'Η σελίδα R έχει link προς την Q, αλλά η Q δεν έχει link επιστροφής προς την R.' },
+          ],
+          vars: {
+            'Παράδειγμα Βιβλίου': 'Σχ. 1.3.29 (WWW)',
+            'Ενεργός Σύνδεσμος': 'Σελίδα R → Σελίδα Q',
+            'Επιστροφή Q → R': 'Δεν υπάρχει',
+          },
+          explanation:
+            'Στο Διαδίκτυο οι υπερσύνδεσμοι είναι μονόδρομοι: το ότι η σελίδα R σε οδηγεί στη σελίδα Q δεν σημαίνει ότι η Q περιέχει σύνδεσμο προς την R.',
+        }),
+        makeGraphStep({
+          condLabel: 'Αμφίδρομοι Σύνδεσμοι (C ↔ Z)',
+          subtitle: 'Παγκόσμιος Ιστός — WWW (Σχ. 1.3.29)',
+          diagramCaption: 'Οι σελίδες C και Z συνδέονται αμοιβαία με δύο αντίθετα βέλη (C → Z και Z → C)',
+          graphNodes: webNodes.map((n) =>
+            n.id === 'C' || n.id === 'Z' ? { ...n, status: 'found' } : n
+          ),
+          graphEdges: webEdges.map((e) =>
+            (e.from === 'C' && e.to === 'Z') || (e.from === 'Z' && e.to === 'C')
+              ? { ...e, status: 'visited' }
+              : e
+          ),
+          auxLabel: 'Αμοιβαίοι σύνδεσμοι',
+          auxItems: ['Σελίδα C → Σελίδα Z', 'Σελίδα Z → Σελίδα C'],
+          stats: [
+            { label: 'Τύπος Γράφου', value: 'Κατευθυνόμενος' },
+            { label: 'Μεταξύ C & Z', value: '2 αντίθετοι σύνδεσμοι' },
+          ],
+          highlights: [
+            { label: 'Συμπέρασμα', text: 'Ο Παγκόσμιος Ιστός είναι ένας τεράστιος κατευθυνόμενος γράφος.' },
+          ],
+          vars: {
+            'Μονόδρομα links': 'R→Q, Q→C, R→H, H→Z',
+            'Αμφίδρομα links': 'C→Z και Z→C',
+          },
+          explanation:
+            'Όταν δύο ιστοσελίδες παραπέμπουν η μία στην άλλη (όπως οι C και Z), σχηματίζουν δύο αντίθετα κατευθυνόμενα τόξα.',
         }),
       ];
+    },
+  },
+  {
+    id: 'graph-weighted-taxi',
+    title: 'Βεβαρημένος Γράφος (Κέντρο Ταξί)',
+    summary:
+      'Άσκηση Ε.13 του σχολικού βιβλίου: οι ακμές έχουν βάρη (αποστάσεις σε χιλιόμετρα) για να βρεθεί το πιο κοντινό ταξί στον επιβάτη.',
+    inputsSpec: [],
+    presets: [{ label: 'Κλήση Ταξί (Αποστάσεις σε km)', values: { t: 0 } }],
+    lines: [],
+    labels: {
+      kind: 'ds-stage',
+      input: '',
+      out: '',
+    },
+    buildSteps: () => {
+      const nodes: DSGraphNode[] = [
+        { id: 'P', label: 'Επιβάτης', x: 280, y: 140 },
+        { id: 'A', label: 'Ταξί Α', x: 115, y: 58 },
+        { id: 'B', label: 'Ταξί Β', x: 280, y: 42 },
+        { id: 'Γ', label: 'Ταξί Γ', x: 445, y: 58 },
+        { id: 'Δ', label: 'Ταξί Δ', x: 115, y: 222 },
+        { id: 'E', label: 'Ταξί Ε', x: 280, y: 238 },
+        { id: 'ΣΤ', label: 'Ταξί ΣΤ', x: 445, y: 222 },
+      ];
+      const edges: DSGraphEdge[] = [
+        { from: 'P', to: 'A', weight: '12 km' },
+        { from: 'P', to: 'B', weight: '5 km' },
+        { from: 'P', to: 'Γ', weight: '10 km' },
+        { from: 'P', to: 'Δ', weight: '7 km' },
+        { from: 'P', to: 'E', weight: '13 km' },
+        { from: 'P', to: 'ΣΤ', weight: '20 km' },
+      ];
 
-      return steps;
+      return [
+        makeGraphStep({
+          condLabel: 'Μοντελοποίηση ως Βεβαρημένος Γράφος',
+          subtitle: 'Άσκηση Ε.13 Βιβλίου (Τηλεφωνικό Κέντρο Ταξί)',
+          diagramCaption: 'Κάθε ακμή έχει ένα βάρος (αριθμό): την απόσταση του κάθε ταξί από τον επιβάτη',
+          graphNodes: nodes.map((n) => (n.id === 'P' ? { ...n, status: 'active' } : n)),
+          graphEdges: edges,
+          auxLabel: 'Αποστάσεις διαθέσιμων ταξί',
+          auxItems: ['Α: 12 km', 'Β: 5 km', 'Γ: 10 km', 'Δ: 7 km', 'Ε: 13 km', 'ΣΤ: 20 km'],
+          stats: [
+            { label: 'Διαθέσιμα Ταξί', value: 6 },
+            { label: 'Μέτρο Βάρους', value: 'Απόσταση (km)' },
+          ],
+          highlights: [
+            { label: 'Βεβαρημένος Γράφος', text: 'Ονομάζεται ο γράφος στον οποίο κάθε ακμή συνοδεύεται από μια αριθμητική τιμή (βάρος).' },
+          ],
+          vars: {
+            'Αφετηρία': 'Επιβάτης',
+            'Επιλογές': '6 ταξί (Α έως ΣΤ)',
+            'Κριτήριο': 'Ελάχιστη απόσταση (km)',
+          },
+          explanation:
+            'Ένα τηλεφωνικό κέντρο ταξί βλέπει τον επιβάτη και τα 6 διαθέσιμα οχήματα ως κορυφές, ενώ οι αποστάσεις τους σημειώνονται ως βάρη πάνω στις ακμές.',
+        }),
+        makeGraphStep({
+          condLabel: 'Σύγκριση Βαρών (5 km < 7 km < 10 km...)',
+          subtitle: 'Αναζήτηση μικρότερης διαδρομής',
+          diagramCaption: 'Συγκρίνουμε τα βάρη των ακμών για να εντοπίσουμε το πιο κοντινό όχημα',
+          graphNodes: nodes.map((n) =>
+            n.id === 'P'
+              ? { ...n, status: 'active' }
+              : n.id === 'B' || n.id === 'Δ'
+                ? { ...n, status: 'queue' }
+                : n
+          ),
+          graphEdges: edges.map((e) =>
+            e.to === 'B' || e.to === 'Δ' ? { ...e, status: 'active' } : e
+          ),
+          stats: [
+            { label: 'Ταξί Β', value: '5 km (Υποψήφιο)' },
+            { label: 'Ταξί Δ', value: '7 km' },
+            { label: 'Μακρύτερο (ΣΤ)', value: '20 km' },
+          ],
+          highlights: [
+            { label: 'Γιατί μετράει το βάρος', text: 'Δεν αρκεί να ξέρουμε ποιοι συνδέονται, αλλά πόσο "κοστίζει" κάθε σύνδεση.' },
+          ],
+          vars: {
+            'Υποψήφιο 1': 'Ταξί Δ (7 km)',
+            'Υποψήφιο 2': 'Ταξί Β (5 km)',
+            'Καλύτερο έως τώρα': 'Ταξί Β (5 km)',
+          },
+          explanation:
+            'Από τις έξι ακμές ξεχωρίζουν οι μικρότερες αποστάσεις: το Ταξί Δ στα 7 km και το Ταξί Β στα 5 km.',
+        }),
+        makeGraphStep({
+          condLabel: 'Επιλογή Βέλτιστης Διαδρομής: Ταξί Β',
+          subtitle: 'Συμπέρασμα Άσκησης Ε.13',
+          diagramCaption: 'Το κέντρο στέλνει το Ταξί Β, διότι έχει το μικρότερο βάρος ακμής (5 km)',
+          graphNodes: nodes.map((n) =>
+            n.id === 'P' || n.id === 'B' ? { ...n, status: 'found' } : n
+          ),
+          graphEdges: edges.map((e) => (e.to === 'B' ? { ...e, status: 'visited' } : e)),
+          traversalLabel: 'Επιλεγμένο όχημα',
+          traversalOrder: ['Ταξί Β', '5 km', 'Επιβάτης'],
+          stats: [
+            { label: 'Βέλτιστη Επιλογή', value: 'Ταξί Β' },
+            { label: 'Ελάχιστο Βάρος', value: '5 km' },
+          ],
+          highlights: [
+            { label: 'Εφαρμογή', text: 'Ίδια λογική χρησιμοποιούν τα GPS και οι χάρτες πλοήγησης για την πιο σύντομη διαδρομή.' },
+          ],
+          vars: {
+            'Αποτέλεσμα': 'Αποστολή Ταξί Β',
+            'Ελάχιστη Απόσταση': '5 km',
+            'Είδος Δομής': 'Βεβαρημένος Γράφος',
+          },
+          explanation:
+            'Επιλέγεται το Ταξί Β με απόσταση 5 km. Τα βάρη επιτρέπουν στους γράφους να βρίσκουν τη συντομότερη ή οικονομικότερη λύση.',
+        }),
+      ];
+    },
+  },
+  {
+    id: 'graph-konigsberg',
+    title: 'Οι 7 Γέφυρες του Königsberg',
+    summary:
+      'Το ιστορικό πρόβλημα του Euler (1736) από το βιβλίο (Σχ. 1.3.30): μπορούμε να περάσουμε από κάθε μία από τις 7 γέφυρες ακριβώς μία φορά;',
+    inputsSpec: [],
+    presets: [{ label: 'Πρόβλημα 7 Γεφυρών (Euler)', values: { k: 0 } }],
+    lines: [],
+    labels: {
+      kind: 'ds-stage',
+      input: '',
+      out: '',
+    },
+    buildSteps: () => {
+      // Classic Euler representation:
+      // 4 landmasses: A (top), B (center island), C (bottom), D (right bank)
+      // 7 bridges: 2 between A-B, 2 between B-C, 1 between A-D, 1 between B-D, 1 between C-D
+      // Degrees: A=3, B=5, C=3, D=3 -> All 4 odd!
+      const nodes: DSGraphNode[] = [
+        { id: 'A', label: 'Περιοχή A', subLabel: '3 γέφυρες', x: 185, y: 46 },
+        { id: 'B', label: 'Νησί B', subLabel: '5 γέφυρες', x: 185, y: 140 },
+        { id: 'C', label: 'Περιοχή C', subLabel: '3 γέφυρες', x: 185, y: 234 },
+        { id: 'D', label: 'Περιοχή D', subLabel: '3 γέφυρες', x: 430, y: 140 },
+      ];
+      const edges: DSGraphEdge[] = [
+        { from: 'A', to: 'B', label: '1', curveOffset: -24 },
+        { from: 'A', to: 'B', label: '2', curveOffset: 24 },
+        { from: 'B', to: 'C', label: '3', curveOffset: -24 },
+        { from: 'B', to: 'C', label: '4', curveOffset: 24 },
+        { from: 'A', to: 'D', label: '5' },
+        { from: 'B', to: 'D', label: '6' },
+        { from: 'C', to: 'D', label: '7' },
+      ];
+
+      return [
+        makeGraphStep({
+          condLabel: 'Μετατροπή Χάρτη σε Γράφο (Euler)',
+          subtitle: 'Ιστορικό Παράδειγμα Βιβλίου (Σχ. 1.3.30)',
+          diagramCaption: 'Οι 4 περιοχές ξηράς (A, B, C, D) γίνονται κορυφές και οι 7 γέφυρες γίνονται ακμές',
+          graphNodes: nodes,
+          graphEdges: edges,
+          stats: [
+            { label: 'Περιοχές (Κορυφές)', value: 4 },
+            { label: 'Γέφυρες (Ακμές)', value: 7 },
+          ],
+          highlights: [
+            { label: 'Η Ιδέα του Euler', text: 'Αντικατέστησε τα κτίρια και τα σχήματα του χάρτη μόνο με σημεία (κορυφές) και συνδέσεις (ακμές).' },
+          ],
+          vars: {
+            'Πόλη': 'Königsberg (1736)',
+            'Κορυφές': 'A, B, C, D',
+            'Ακμές': '7 γέφυρες',
+          },
+          explanation:
+            'Ο μαθηματικός Leonhard Euler έλυσε το διάσημο γρίφο μετατρέποντας τον χάρτη της πόλης σε γράφο: οι 4 όχθες/νησιά έγιναν κορυφές και οι 7 γέφυρες ακμές.',
+        }),
+        makeGraphStep({
+          condLabel: 'Μέτρηση Γεφυρών ανά Περιοχή',
+          subtitle: 'Όλες οι κορυφές έχουν περιττό πλήθος ακμών',
+          diagramCaption: 'Κοιτάξτε τις γέφυρες κάθε περιοχής: A→3, B→5, C→3, D→3 (όλοι περιττοί αριθμοί!)',
+          graphNodes: nodes.map((n) => ({ ...n, status: 'active' })),
+          graphEdges: edges.map((e) =>
+            e.from === 'B' || e.to === 'B' ? { ...e, status: 'active' } : e
+          ),
+          auxLabel: 'Πλήθος γεφυρών ανά κορυφή',
+          auxItems: ['A: 3 (περιττός)', 'B: 5 (περιττός)', 'C: 3 (περιττός)', 'D: 3 (περιττός)'],
+          stats: [
+            { label: 'Κορυφές με περιττό πλήθος', value: '4 / 4' },
+            { label: 'Απαιτείται για πέρασμα', value: '0 ή 2 περιττές' },
+          ],
+          highlights: [
+            { label: 'Γιατί μετράει το πλήθος;', text: 'Κάθε φορά που μπαίνεις σε μια περιοχή και βγαίνεις από αυτήν, χρησιμοποιείς 2 γέφυρες (ζευγάρι).' },
+          ],
+          vars: {
+            'Γέφυρες Α': 3,
+            'Γέφυρες Β': 5,
+            'Γέφυρες C': 3,
+            'Γέφυρες D': 3,
+          },
+          explanation:
+            'Σε κάθε ενδιάμεση περιοχή, όσες φορές μπαίνεις πρέπει να μπορείς και να βγεις (ζυγός αριθμός). Μόνο η αρχή και το τέλος της βόλτας επιτρέπεται να έχουν περιττό πλήθος γεφυρών.',
+        }),
+        makeGraphStep({
+          condLabel: 'Συμπέρασμα: Αδύνατος Περίπατος!',
+          subtitle: 'Γέννηση της Θεωρίας Γράφων',
+          diagramCaption: 'Επειδή και οι 4 κορυφές έχουν περιττό πλήθος γεφυρών, ΔΕΝ γίνεται να περάσουμε από τις 7 γέφυρες από μία φορά',
+          graphNodes: nodes.map((n) => ({ ...n, status: 'found' })),
+          graphEdges: edges.map((e) => ({ ...e, status: 'visited' })),
+          stats: [
+            { label: 'Απάντηση', value: 'ΑΔΥΝΑΤΟ' },
+            { label: 'Κληρονομιά', value: 'Αρχή της Θεωρίας Γράφων' },
+          ],
+          highlights: [
+            { label: 'Βασικό Αποτέλεσμα', text: 'Ένα τόσο δύσκολο πρόβλημα λύθηκε αμέσως μόλις το αναπαραστήσαμε ως γράφο!' },
+          ],
+          vars: {
+            'Λύση': 'Αδύνατο με 4 περιττές κορυφές',
+            'Κανόνας Euler': 'Έως 2 περιττές κορυφές',
+          },
+          explanation:
+            'Με 4 κορυφές να έχουν περιττό αριθμό γεφυρών (3, 5, 3, 3), ο περίπατος είναι αδύνατος. Έτσι γεννήθηκε η Θεωρία Γράφων!',
+        }),
+      ];
     },
   },
 ];
@@ -1068,68 +731,91 @@ const GRAPH_EXAMPLES: CodeExample[] = [
 export const DS_GRAPHS_UNIT: UnitContent = {
   id: 'ds-graphs',
   shortTitle: 'Γράφοι',
-  title: 'Γράφοι, Αναπαραστάσεις & Διασχίσεις (BFS / DFS)',
+  title: 'Δομές Δεδομένων: Γράφοι',
   subtitle:
-    'Κορυφές, ακμές, κατευθυνόμενοι και βεβαρημένοι γράφοι, πίνακας & λίστες γειτνίασης, BFS (Ουρά) και DFS (Στοίβα).',
-  syntaxTitle: '1. Ορισμός Γράφου G = (V, E) & Βασικές Ιδιότητες',
-  syntaxCode: `! V: σύνολο κορυφών (κόμβων),  E: σύνολο ακμών
-! Μη κατευθυνόμενος γράφος:
-!   Σ άθροισμα βαθμών όλων των κορυφών = 2 * |E|
-!   Μέγιστο πλήθος ακμών (απλός): |V| * (|V| - 1) / 2
-! Κατευθυνόμενος γράφος:
-!   Σ deg_in(v) = Σ deg_out(v) = |E|`,
+    'Κορυφές, ακμές, κατευθυνόμενοι και μη κατευθυνόμενοι γράφοι, βάρη και παραδείγματα από το βιβλίο (WWW, Facebook, Twitter, Königsberg).',
+  syntaxTitle: '1. Τι είναι ο Γράφος & Πού Χρησιμοποιείται',
+  syntaxCode:
+    'Σύνολο κορυφών (κόμβων) και ακμών (τόξων) που συνδέουν ζεύγη κορυφών.\n' +
+    'Γενικότερη δομή από το δένδρο: δεν υπάρχει ρίζα και επιτρέπονται κύκλοι.\n' +
+    'Μη κατευθυνόμενος γράφος: αμφίδρομες συνδέσεις (χωρίς βέλη, π.χ. φιλίες Facebook).\n' +
+    'Κατευθυνόμενος γράφος: μονόδρομες συνδέσεις με βέλος προέλευση → προορισμός (π.χ. WWW, Twitter).\n' +
+    'Βεβαρημένος γράφος: οι ακμές φέρουν αριθμητικό βάρος (π.χ. αποστάσεις, χρόνος, κόστος).',
   syntaxDescription:
-    'Ο γράφος γενικεύει τα δέντρα επιτρέποντας κύκλους, μη συνεκτικά τμήματα και πολλές διαδρομές μεταξύ κορυφών. Αναπαρίσταται κυρίως με Πίνακα Γειτνίασης (ιδανικός για πυκνούς γράφους) ή Λίστες Γειτνίασης (ιδανικές για αραιούς γράφους).',
+    'Ένας γράφος αποτελείται από ένα σύνολο κορυφών (n) και ένα σύνολο ακμών (m) που συνδέουν ζεύγη κορυφών. Κάθε δένδρο είναι ειδική περίπτωση συνεκτικού γράφου χωρίς κύκλους (m = n - 1), ενώ στους γράφους επιτρέπονται κύκλοι, ελεύθερες συνδέσεις και βάρη. Στο σχολικό βιβλίο μελετώνται χωρίς κώδικα, με έμφαση στη μοντελοποίηση δικτύων και στις διαδρομές Euler (7 Γέφυρες Königsberg).',
   secondaryTheory: {
-    title: '2. Σύγκριση Πίνακα Γειτνίασης vs Λιστών Γειτνίασης',
-    headers: ['Κριτήριο', 'Πίνακας Γειτνίασης', 'Λίστες Γειτνίασης'],
+    title: '2. Σύγκριση & Ιδιότητες: Δένδρα, Μη Κατευθυνόμενοι & Κατευθυνόμενοι Γράφοι',
+    headers: ['Χαρακτηριστικό', 'Δένδρο', 'Μη Κατευθυνόμενος Γράφος', 'Κατευθυνόμενος Γράφος'],
     rows: [
       {
-        cells: ['Απαιτούμενη Μνήμη', 'O(|V|^2) — ανεξάρτητη από |E|', 'O(|V| + |E|) — ιδανική για αραιούς'],
-        monoColumns: [1, 2],
+        cells: ['Υπάρχει Ρίζα;', 'Ναι, μοναδική κορυφή στην κορυφή', 'Όχι', 'Όχι'],
       },
       {
-        cells: ['Έλεγχος ακμής (u, v)', 'O(1) — άμεση πρόσβαση A[u, v]', 'O(deg(u)) — αναζήτηση στη λίστα'],
-        monoColumns: [1, 2],
+        cells: ['Επιτρέπονται Κύκλοι;', 'Όχι (απαγορεύονται αυστηρά)', 'Ναι', 'Ναι'],
       },
       {
-        cells: ['Εύρεση όλων των γειτόνων', 'O(|V|) — έλεγχος όλης της γραμμής', 'O(deg(u)) — μόνο οι πραγματικοί γείτονες'],
-        monoColumns: [1, 2],
+        cells: ['Κατεύθυνση Ακμών', 'Ιεραρχική (γονέας → παιδί)', 'Αμφίδρομη (χωρίς βέλη)', 'Μονόδρομη (με βέλος →)'],
       },
       {
-        cells: ['Βασικοί αλγόριθμοι διάσχισης', 'BFS (με Ουρά FIFO), DFS (με Στοίβα LIFO / Αναδρομή)', 'BFS (με Ουρά FIFO), DFS (με Στοίβα LIFO / Αναδρομή)'],
+        cells: ['Πλήθος Ακμών (m)', 'Πάντα m = n - 1 (συνεκτικό)', 'Έως n * (n - 1) / 2 (απλός)', 'Έως n * (n - 1) (με αντίθετα βέλη)'],
+      },
+      {
+        cells: ['Βαθμός Κορυφής & Euler', 'Κάθε κόμβος έχει 1 γονέα (εκτός ρίζας)', 'Άθροισμα βαθμών = 2 * m · Euler: 0 ή 2 περιττές', 'Διάκριση εσωτερικού & εξωτερικού βαθμού'],
+      },
+      {
+        cells: ['Παράδειγμα από το Βιβλίο', 'Δένδρο φακέλων, Αποφάσεων, ΔΔΑ', 'Φιλίες Facebook, 7 Γέφυρες Euler', 'Παγκόσμιος Ιστός (WWW), Twitter'],
+      },
+      {
+        cells: ['Με Βάρη στις Ακμές', 'Σπάνια (συνήθως σε γράφους)', 'Βεβαρημένος (π.χ. αποστάσεις χάρτη)', 'Βεβαρημένος (π.χ. μονόδρομοι πόλης)'],
       },
     ],
   },
   examples: GRAPH_EXAMPLES,
   traps: [
     {
-      title: 'Παγίδα 1: Σύγχυση BFS (Ουρά) και DFS (Στοίβα)',
+      title: '«Κάθε γράφος είναι δένδρο»',
       description:
-        'Η διάσχιση κατά πλάτος (BFS) επισκέπτεται πρώτα όλους τους κοντινούς γείτονες χρησιμοποιώντας Ουρά (FIFO), ενώ η κατά βάθος (DFS) χρησιμοποιεί Στοίβα (LIFO) ή αναδρομή.',
-      badCode: `! BFS με Στοίβα (Λάθος δομή)`,
-      goodCode: `! BFS -> Ουρά (FIFO) | DFS -> Στοίβα (LIFO)`,
+        'Προσοχή στη φορά της πρότασης! Τα δένδρα είναι υποσύνολο των γράφων, όχι το αντίστροφο.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Κάθε γράφος είναι και δένδρο, αφού αποτελείται από κόμβους και ακμές.',
+      goodCode: 'Κάθε δένδρο είναι γράφος, αλλά ένας γράφος με κύκλους ή χωρίς ρίζα ΔΕΝ είναι δένδρο.',
     },
     {
-      title: 'Παγίδα 2: Παράλειψη πίνακα επισκ[] σε κυκλικό γράφο',
+      title: 'Σύγχυση Facebook (Αμφίδρομο) vs Twitter (Μονόδρομο)',
       description:
-        'Σε αντίθεση με τα δέντρα, οι γράφοι μπορεί να έχουν κύκλους! Αν δεν σημειώνουμε ποιες κορυφές επισκεφθήκαμε (επισκ[v] <- ΑΛΗΘΗΣ), οι BFS/DFS μπαίνουν σε άπειρο βρόχο.',
-      badCode: `ΕΙΣΑΓΩΓΗ(Q, v) ! Χωρίς έλεγχο επισκ[v]`,
-      goodCode: `ΑΝ ΟΧΙ επισκ[v] ΤΟΤΕ\n  επισκ[v] <- ΑΛΗΘΗΣ\n  ΕΙΣΑΓΩΓΗ(Q, v)\nΤΕΛΟΣ_ΑΝ`,
+        'Στο Facebook η φιλία ισχύει υποχρεωτικά και για τους δύο, ενώ στο Twitter (και στο WWW) η σύνδεση έχει κατεύθυνση.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Τόσο το Facebook όσο και το Twitter είναι μη κατευθυνόμενοι γράφοι.',
+      goodCode: 'Facebook → Μη κατευθυνόμενος (αμφίδρομος) · Twitter & WWW → Κατευθυνόμενοι (με βέλη).',
     },
     {
-      title: 'Παγίδα 3: Σειρά δεικτών σε κατευθυνόμενο πίνακα γειτνίασης',
+      title: '«Αμφίδρομη σύνδεση» σε Κατευθυνόμενο Γράφο',
       description:
-        'Σε κατευθυνόμενο γράφο η ακμή u -> v αποθηκεύεται στο A[u, v] = 1 (γραμμή u = προέλευση, στήλη v = προορισμός), όχι στο A[v, u]!',
-      badCode: `! Βαθμός εξόδου κορυφής κ από στήλη κ (Λάθος)`,
-      goodCode: `! Γραμμή κ -> Έξοδος A[κ, v] | Στήλη κ -> Είσοδος A[v, κ]`,
+        'Σε έναν κατευθυνόμενο γράφο (π.χ. WWW ή Twitter), δύο κόμβοι μπορούν να συνδέονται αμοιβαία μόνο με δύο αντίθετα βέλη.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Αν μια ιστοσελίδα C δείχνει στη Z, τότε αυτόματα και η Z δείχνει στη C.',
+      goodCode: 'Αν η C δείχνει στη Z και η Z δείχνει στην C, σχεδιάζουμε δύο ξεχωριστά αντίθετα τόξα (C → Z και Z → C).',
     },
     {
-      title: 'Παγίδα 4: Πίνακας γειτνίασης σε αραιό γράφο με χιλιάδες κορυφές',
+      title: 'Μοντελοποίηση των 7 Γεφυρών του Königsberg',
       description:
-        'Για 10.000 κορυφές και λίγες ακμές, ο πίνακας γειτνίασης δεσμεύει 100.000.000 κελιά γεμάτα μηδενικά. Επιλέγουμε Λίστες Γειτνίασης.',
-      badCode: `A[10000, 10000] ! Σπατάλη μνήμης O(|V|^2)`,
-      goodCode: `! Λίστες Γειτνίασης -> O(|V| + |E|)`,
+        'Οι μαθητές συχνά μπερδεύουν τι αναπαριστούν οι κορυφές και τι οι ακμές στο πρόβλημα του Euler.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Οι γέφυρες είναι οι κορυφές του γράφου και τα ποτάμια οι ακμές.',
+      goodCode: 'Οι 4 περιοχές ξηράς είναι οι κορυφές (A, B, C, D) και οι 7 γέφυρες είναι οι ακμές μεταξύ τους.',
+    },
+    {
+      title: 'Κριτήριο Διαδρομής Euler & Άθροισμα Βαθμών = 2 * m',
+      description:
+        'Σε κάθε μη κατευθυνόμενο γράφο, το άθροισμα των βαθμών όλων των κορυφών είναι ίσο με 2 * m (πάντα άρτιος). Για να διασχίσουμε κάθε ακμή ακριβώς 1 φορά: αν θέλουμε να επιστρέψουμε στην αφετηρία, ΟΛΕΣ οι κορυφές πρέπει να έχουν άρτιο βαθμό (0 περιττές)· αν τερματίσουμε σε άλλη κορυφή, ακριβώς 2 κορυφές έχουν περιττό βαθμό.',
+      badLabel: 'Συχνή Παρανόηση',
+      goodLabel: 'Σωστή Ιδέα',
+      badCode: 'Αν ένας γράφος έχει 2 κορυφές περιττού βαθμού, μπορώ να περάσω κάθε ακμή μία φορά και να γυρίσω στην αρχή.',
+      goodCode: '0 περιττές → κλειστή διαδρομή (επιστροφή στην αφετηρία). 2 περιττές → ανοικτή διαδρομή (αρχή ≠ τέλος).',
     },
   ],
 };
