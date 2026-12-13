@@ -421,7 +421,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
           path: ANIM_DUMMY_PATH,
           vars: { κλειδί: target, i: 1 },
           outputs: [],
-          explanation: `Α[1..12] είναι ταξινομημένος αύξων. Ψάχνουμε ${target} όσο Α[i] < ${target}.`,
+          explanation: `Α[12] είναι ταξινομημένος αύξων. Ψάχνουμε ${target} όσο Α[i] < ${target}.`,
           arrayState: {
             arrayName: 'Α',
             mode: 'seq-search',

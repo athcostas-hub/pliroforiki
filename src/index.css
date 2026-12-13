@@ -1,11 +1,70 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * SAVED PREVIOUS COLOR PALETTE (Tailwind Default Slate + Sky — keep for instant revert if needed):
+ * --prev-slate-50:  #f8fafc;  --prev-slate-100: #f1f5f9;  --prev-slate-200: #e2e8f0;
+ * --prev-slate-300: #cbd5e1;  --prev-slate-400: #94a3b8;  --prev-slate-500: #64748b;
+ * --prev-slate-600: #475569;  --prev-slate-700: #334155;  --prev-slate-800: #1e293b;
+ * --prev-slate-900: #0f172a;  --prev-slate-950: #020617;
+ * --prev-sky-50:    #f0f9ff;  --prev-sky-100:   #e0f2fe;  --prev-sky-200:   #bae6fd;
+ * --prev-sky-300:   #7dd3fc;  --prev-sky-400:   #38bdf8;  --prev-sky-500:   #0ea5e9;
+ * --prev-sky-600:   #0284c7;  --prev-sky-700:   #0369a1;  --prev-sky-800:   #075985;
+ * --prev-sky-900:   #0c4a6e;  --prev-sky-950:   #082f49;
+ */
+
+/* Material Theme: Seed #607D8B · Variant: tonal_spot · Contrast: standard */
+@theme {
+  --color-slate-50: #f5f8fa;
+  --color-slate-100: #eaeff3;
+  --color-slate-200: #d5dde3;
+  --color-slate-300: #bcc6ce;
+  --color-slate-400: #899298;
+  --color-slate-500: #667077;
+  --color-slate-600: #4c565d;
+  --color-slate-700: #3d474e;
+  --color-slate-800: #252c31;
+  --color-slate-900: #181e22;
+  --color-slate-950: #0f1417;
+
+  --color-sky-50: #ebf5fb;
+  --color-sky-100: #d6ebf8;
+  --color-sky-200: #cbe6fa;
+  --color-sky-300: #93ccf0;
+  --color-sky-400: #87c4eb;
+  --color-sky-500: #488eb2;
+  --color-sky-600: #256480;
+  --color-sky-700: #1b5068;
+  --color-sky-800: #113b4e;
+  --color-sky-900: #0a4966;
+  --color-sky-950: #072939;
+}
+
 @layer base {
   :root {
     --font-display: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    /* Material 3 Light Tokens (seed #607D8B, tonal_spot) */
+    --md-sys-color-primary: #256480;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #cbe6fa;
+    --md-sys-color-on-primary-container: #001e2c;
+    --md-sys-color-surface: #f5f8fa;
+    --md-sys-color-surface-container: #eaeff3;
+    --md-sys-color-outline-variant: #c0c8ce;
+  }
+
+  .dark {
+    /* Material 3 Dark Tokens (seed #607D8B, tonal_spot) */
+    --md-sys-color-primary: #93ccf0;
+    --md-sys-color-on-primary: #00344a;
+    --md-sys-color-primary-container: #0a4966;
+    --md-sys-color-on-primary-container: #cbe6fa;
+    --md-sys-color-surface: #0f1417;
+    --md-sys-color-surface-container: #252c31;
+    --md-sys-color-outline-variant: #3d474e;
   }
 
   body {

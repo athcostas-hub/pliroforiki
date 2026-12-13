@@ -5,9 +5,8 @@ import {
   LOOP_COND_ENTRY_PATH,
   LOOP_END_PATH,
   LOOP_EXIT_PATH,
-  LOOP_INPUT_PATH,
-  LOOP_PREP_PATH,
   LOOP_START_PATH,
+  LOOP_START_TO_PREP_PATH,
   LOOP_STEP_PATH,
   makeTraversalState,
 } from './arrayHelpers';
@@ -74,22 +73,11 @@ function makeStdMaxEx(cfg: {
           arrayState: makeTraversalState({ arrayName: arrName, values: arr, secondaryArrayName: secName, secondaryValues: secArr }),
         },
         {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: `Δεδομένα ${arrName}`,
-          path: LOOP_INPUT_PATH,
-          vars: { μεγ: '?', θεσ: '?', i: '?' },
-          outputs: [],
-          explanation: `Δεδομένα ${arrName} = [${arr.join(', ')}].`,
-          arrayState: makeTraversalState({ arrayName: arrName, values: arr, secondaryArrayName: secName, secondaryValues: secArr }),
-        },
-        {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: `μεγ <- ${arrName}[1] (${maxVal})`,
-          path: LOOP_PREP_PATH,
+          path: LOOP_START_TO_PREP_PATH,
           vars: buildVars(2),
           outputs: [],
           explanation: `Αρχικοποίηση με το 1ο στοιχείο: μεγ = ${maxVal} (θέση 1).`,
@@ -317,7 +305,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'μεγ<-Α[1], i<-2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]>μεγ: μεγ<-Α[i]',
@@ -351,7 +338,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'θεσ <- 1, i <- 2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]>Α[θεσ]: θεσ<-i',
@@ -385,7 +371,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω αρνητικοί',
       prepBox: 'μεγ<-Α[1], i<-2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]>μεγ: μεγ<-Α[i]',
@@ -419,7 +404,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Παράλληλοι Κ, Β',
       prepBox: 'θεσ <- 1, i <- 2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Β[i]>Β[θεσ]: θεσ<-i',
@@ -459,7 +443,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'θεσ <- 1, i <- 2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]>=Α[θεσ]: θεσ<-i',
@@ -493,7 +476,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'μεγ<-Α[1], πλ<-1',
       cond1: 'i <= 5',
       bodyBox: 'Έλεγχος > ή = μεγ',
@@ -527,7 +509,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'μεγ1<-Α[1], i<-2',
       cond1: 'i <= 5',
       bodyBox: 'Ενημέρωση μεγ1, μεγ2',
@@ -562,7 +543,6 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'βρέθηκε <- ΨΕΥΔΗΣ',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ άρτιος & > μεγ',
@@ -589,22 +569,11 @@ const MAX_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: 'Δεδομένα',
-          path: LOOP_INPUT_PATH,
-          vars: { βρέθηκε: '?', μεγ: '?', i: '?' },
-          outputs: [],
-          explanation: `Α = [${arr.join(', ')}] (προσοχή: το Α[1]=19 είναι περιττό!).`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
-        },
-        {
           lineIndex: 6,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'βρέθηκε <- ΨΕΥΔΗΣ',
-          path: LOOP_PREP_PATH,
+          path: LOOP_START_TO_PREP_PATH,
           vars: { βρέθηκε: 'ΨΕΥΔΗΣ', μεγ: '?', i: 1 },
           outputs: [],
           explanation: 'Αρχικοποίηση σημαίας βρέθηκε <- ΨΕΥΔΗΣ.',

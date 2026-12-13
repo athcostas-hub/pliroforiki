@@ -9,6 +9,7 @@ import {
   LOOP_INPUT_PATH,
   LOOP_PREP_PATH,
   LOOP_START_PATH,
+  LOOP_START_TO_PREP_PATH,
   LOOP_STEP_PATH,
   makeTraversalState,
 } from './arrayHelpers';
@@ -40,6 +41,7 @@ function makeForInputEx(cfg: {
     buildSteps(values) {
       const { n, arrayName, initArr, stepValues, outText } = cfg.run(values);
       const arr = [...initArr];
+      const hasInputNode = Boolean(cfg.labels.input && cfg.labels.input.trim());
       const steps: SimStep[] = [
         {
           lineIndex: 3,
@@ -47,29 +49,33 @@ function makeForInputEx(cfg: {
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
           path: LOOP_START_PATH,
-          vars: { ν: '?', i: '?' },
+          vars: { ...(hasInputNode ? { ν: '?' } : {}), i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ: Εκκίνηση καταχώρησης στον πίνακα.',
           arrayState: makeTraversalState({ arrayName, values: [...arr] }),
         },
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: `ν = ${n}`,
-          path: LOOP_INPUT_PATH,
-          vars: { ν: n, i: '?' },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ ν: Θα συμπληρωθούν ${n} θέσεις του πίνακα.`,
-          arrayState: makeTraversalState({ arrayName, values: [...arr] }),
-        },
+        ...(hasInputNode
+          ? [
+              {
+                lineIndex: 4,
+                stateKind: 'neutral' as const,
+                activeNodeId: 'node-input',
+                condLabel: `ν = ${n}`,
+                path: LOOP_INPUT_PATH,
+                vars: { ν: n, i: '?' },
+                outputs: [],
+                explanation: `ΔΙΑΒΑΣΕ ν: Θα συμπληρωθούν ${n} θέσεις του πίνακα.`,
+                arrayState: makeTraversalState({ arrayName, values: [...arr] }),
+              },
+            ]
+          : []),
         {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'i <- 1',
-          path: LOOP_PREP_PATH,
-          vars: { ν: n, i: 1 },
+          path: hasInputNode ? LOOP_PREP_PATH : LOOP_START_TO_PREP_PATH,
+          vars: { ...(hasInputNode ? { ν: n } : {}), i: 1 },
           outputs: [],
           explanation: 'Αρχικοποίηση δείκτη i <- 1.',
           arrayState: makeTraversalState({ arrayName, values: [...arr], activeIndex: 1 }),
@@ -172,7 +178,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   makeForInputEx({
     id: 'inp-read-seq',
     title: 'Σειριακή είσοδος ΔΙΑΒΑΣΕ',
-    summary: 'Κλασική ανάγνωση ν στοιχείων από το πληκτρολόγιο στις θέσεις Α[1..ν].',
+    summary: 'Κλασική ανάγνωση ν στοιχείων από το πληκτρολόγιο στις θέσεις του πίνακα Α[ν].',
     inputsSpec: [{ name: 'ν', min: 3, max: 5, step: 1 }],
     presets: [
       { label: 'ν = 5', values: { ν: 5 } },
@@ -329,7 +335,6 @@ const INPUT_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Είσοδος Β[1..4]',
       prepBox: 'i <- 1',
       cond1: 'i <= 4',
       bodyBox: 'Έλεγχος [0..20] Β[i]',
@@ -356,22 +361,11 @@ const INPUT_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Β', values: [...arr] }),
         },
         {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: 'Όριο [0..20]',
-          path: LOOP_INPUT_PATH,
-          vars: { i: '?' },
-          outputs: [],
-          explanation: 'Αποδεκτοί μόνο βαθμοί από 0 έως 20.',
-          arrayState: makeTraversalState({ arrayName: 'Β', values: [...arr] }),
-        },
-        {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'i <- 1',
-          path: LOOP_PREP_PATH,
+          path: LOOP_START_TO_PREP_PATH,
           vars: { i: 1 },
           outputs: [],
           explanation: 'i <- 1.',
@@ -687,7 +681,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   {
     id: 'inp-sentinel-while',
     title: 'Εισαγωγή έως φρουρό (0)',
-    summary: 'Μερική συμπλήρωση πίνακα Α[1..5] με ΟΣΟ όσο ο χρήστης δεν δίνει 0.',
+    summary: 'Μερική συμπλήρωση πίνακα Α[5] με ΟΣΟ όσο ο χρήστης δεν δίνει 0.',
     inputsSpec: [{ name: 'πληθος', min: 2, max: 5, step: 1 }],
     presets: [
       { label: '3 τιμές + 0', values: { πληθος: 3 } },
@@ -1067,7 +1061,6 @@ const INPUT_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: '5 είσοδοι χ',
       prepBox: 'i <- 1',
       cond1: 'i <= 5',
       bodyBox: 'Α[i] <- max(χ, 0)',
@@ -1104,7 +1097,7 @@ export const ARRAY_INPUT_UNIT: UnitContent = {
   title: 'Καταχώρηση Τιμών σε Πίνακα',
   subtitle:
     'Ανάγνωση δεδομένων (ΔΙΑΒΑΣΕ Α[i]), αρχικοποίηση με σταθερή τιμή ή τύπο, έλεγχος εγκυρότητας εισόδου και μερική συμπλήρωση με φρουρό.',
-  syntaxTitle: '1. Καταχώρηση Στοιχείων σε Πίνακα Α[1..Ν]',
+  syntaxTitle: '1. Καταχώρηση Στοιχείων σε Πίνακα Α[Ν]',
   syntaxCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν
   ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ
     ΔΙΑΒΑΣΕ Α[i]

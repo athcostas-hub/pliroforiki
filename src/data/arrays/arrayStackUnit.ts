@@ -111,7 +111,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 4,
           stateKind: 'neutral',
           vars: { top: 0, χ: x, εξ: '-' },
-          explanation: 'Αρχικοποίηση: top <- 0. Η στοίβα ΣΤ[1..6] είναι κενή.',
+          explanation: 'Αρχικοποίηση: top <- 0. Η στοίβα ΣΤ[6] είναι κενή.',
           slots: [...slots],
           top,
           statusText: 'Άδεια στοίβα (top = 0)',
@@ -474,7 +474,7 @@ const STACK_EXAMPLES: CodeExample[] = [
     id: 'stack-reverse',
     title: 'Αντιστροφή ακολουθίας (LIFO)',
     summary:
-      'Κλασική εφαρμογή στοίβας: ωθούμε τα στοιχεία Α[1..5] στη στοίβα και με Pop τα γράφουμε στον Β σε αντίστροφη σειρά.',
+      'Κλασική εφαρμογή στοίβας: ωθούμε τα στοιχεία του πίνακα Α[5] στη στοίβα και με Pop τα γράφουμε στον Β σε αντίστροφη σειρά.',
     inputsSpec: [{ name: 'βάση', min: 1, max: 5, step: 1 }],
     presets: [
       { label: 'βάση = 1 ([1..5])', values: { βάση: 1 } },

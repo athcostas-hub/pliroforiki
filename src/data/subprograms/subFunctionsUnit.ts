@@ -1493,7 +1493,7 @@ const FN_EXAMPLES: CodeExample[] = [
     id: 'fn-array-count-above',
     title: 'Συνάρτηση με Όρισμα Πίνακα',
     summary:
-      'Πέρασμα μονοδιάστατου πίνακα Α[1..5] σε ΣΥΝΑΡΤΗΣΗ που μετρά πόσα στοιχεία είναι >= όριο.',
+      'Πέρασμα μονοδιάστατου πίνακα Α[5] σε ΣΥΝΑΡΤΗΣΗ που μετρά πόσα στοιχεία είναι >= όριο.',
     inputsSpec: [{ name: 'όριο', min: 5, max: 20, step: 1 }],
     presets: [
       { label: 'όριο = 12', values: { όριο: 12 } },
@@ -1531,13 +1531,13 @@ const FN_EXAMPLES: CodeExample[] = [
       const callerName = 'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Βάσης';
       const subName = 'Πλήθος(Πιν, Ν, όρ): ΑΚΕΡΑΙΑ';
       const bindings: SubprogramBinding[] = [
-        { actualName: 'Α[1..5]', actualValue: '[12..15]', formalName: 'Πιν[1..5]', formalValue: '[12..15]', mode: 'in' },
+        { actualName: 'Α[5]', actualValue: '[12..15]', formalName: 'Πιν[5]', formalValue: '[12..15]', mode: 'in' },
         { actualName: '5', actualValue: 5, formalName: 'Ν', formalValue: 5, mode: 'in' },
         { actualName: 'όριο', actualValue: limit, formalName: 'όρ', formalValue: limit, mode: 'in' },
       ];
 
       const makeArrPreview = (activeIdx?: number) => ({
-        name: 'Α / Πιν[1..5]',
+        name: 'Α / Πιν[5]',
         items: arr.map((v, idx) => ({
           index: idx + 1,
           value: v,
@@ -1551,7 +1551,7 @@ const FN_EXAMPLES: CodeExample[] = [
           condLabel: 'Είσοδος',
           vars: { όριο: limit, πλ: '?' },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ όριο: Διαβάζεται όριο = ${limit}. Ο πίνακας Α[1..5] έχει τιμές [12, 8, 17, 10, 15].`,
+          explanation: `ΔΙΑΒΑΣΕ όριο: Διαβάζεται όριο = ${limit}. Ο πίνακας Α[5] έχει τιμές [12, 8, 17, 10, 15].`,
           phase: 'caller',
           callerName,
           subName,

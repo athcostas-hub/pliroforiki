@@ -30,6 +30,8 @@ export type UnitId =
   | 'array-seq-search'
   | 'array-bin-search'
   | 'array-bubble-sort'
+  | 'array-bubble-vs-quick'
+  | 'array-seq-vs-bin'
   | 'array-stack'
   | 'array-queue'
   | 'matrix-traversal'
@@ -276,7 +278,7 @@ export interface SimStep {
 
 export interface FlowchartLabels {
   kind: FlowchartKind;
-  input: string;
+  input?: string;
   proc1?: string;
   proc1Shape?: BoxShape;
   proc2?: string;
@@ -368,6 +370,7 @@ export interface UnitContent {
   secondaryTheory: TheoryTable;
   examples: CodeExample[];
   traps: TheoryTrap[];
+  embedHtmlPath?: string;
 }
 
 export interface QuizQuestion {

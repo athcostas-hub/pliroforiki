@@ -9,6 +9,7 @@ import {
   LOOP_INPUT_PATH,
   LOOP_PREP_PATH,
   LOOP_START_PATH,
+  LOOP_START_TO_PREP_PATH,
   LOOP_STEP_PATH,
   makeTraversalState,
 } from './arrayHelpers';
@@ -17,7 +18,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
   {
     id: 'trav-print-all',
     title: 'Εκτύπωση όλων των στοιχείων',
-    summary: 'Βασική σειριακή προσπέλαση πίνακα Α[1..5] με βρόχο ΓΙΑ από την αρχή έως το τέλος.',
+    summary: 'Βασική σειριακή προσπέλαση πίνακα Α[5] με βρόχο ΓΙΑ από την αρχή έως το τέλος.',
     inputsSpec: [{ name: 'Α1', min: 1, max: 99, step: 1 }],
     presets: [
       { label: 'Α1 = 10', values: { Α1: 10 } },
@@ -29,7 +30,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], i',
       'ΑΡΧΗ',
-      '  ! Έστω Α = [10, 20, 30, 40, 50]',
+      '  ! Έστω Α = [Α1, 20, 30, 40, 50]',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΓΡΑΨΕ Α[i]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -37,7 +38,6 @@ const TRAV_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'i <- 1',
       cond1: 'i <= 5',
       bodyBox: 'ΓΡΑΨΕ Α[i]',
@@ -58,25 +58,14 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { 'Α[1]': a1, i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ: Εκκίνηση αλγορίθμου προσπέλασης πίνακα 5 θέσεων.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusText: 'Αρχική κατάσταση Α[1..5]' }),
-        },
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: 'Δεδομένα',
-          path: LOOP_INPUT_PATH,
-          vars: { 'Α[1]': a1, i: '?' },
-          outputs: [],
-          explanation: `Δεδομένα πίνακα Α = [${arr.join(', ')}].`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusText: 'Ο πίνακας Α έχει 5 θέσεις (1..5)' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusText: 'Αρχική κατάσταση Α[5]' }),
         },
         {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'Αρχικοποίηση i',
-          path: LOOP_PREP_PATH,
+          path: LOOP_START_TO_PREP_PATH,
           vars: { 'Α[1]': a1, i: 1 },
           outputs: [],
           explanation: 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5: Ο δείκτης i παίρνει την τιμή 1.',
@@ -226,7 +215,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ ν: Ενεργές θέσεις 1..${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusText: `Πίνακας Α[1..${n}]` }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusText: `Πίνακας Α[${n}]` }),
         },
         {
           lineIndex: 5,
@@ -1122,7 +1111,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           path: LOOP_INPUT_PATH,
           vars: { ν: n, i: '?' },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ ν: Υπολογισμός Β[1..${n}].`,
+          explanation: `ΔΙΑΒΑΣΕ ν: Υπολογισμός Β[${n}].`,
           arrayState: makeTraversalState({ arrayName: 'Α', values: a, secondaryArrayName: 'Β', secondaryValues: [...b] }),
         },
         {
@@ -1259,7 +1248,6 @@ const TRAV_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'while-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'i <- 1',
       cond1: 'i<=5 ΚΑΙ Α[i]<>0',
       bodyBox: 'ΓΡΑΨΕ Α[i]',
@@ -1283,22 +1271,11 @@ const TRAV_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: 'Δεδομένα',
-          path: LOOP_INPUT_PATH,
-          vars: { 'Α[4]': p4, i: '?' },
-          outputs: [],
-          explanation: `Δεδομένα Α = [${arr.join(', ')}].`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
-        },
-        {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'i <- 1',
-          path: LOOP_PREP_PATH,
+          path: LOOP_START_TO_PREP_PATH,
           vars: { 'Α[4]': p4, i: 1 },
           outputs: [],
           explanation: 'Αρχικοποίηση δείκτη i <- 1.',
@@ -1421,7 +1398,7 @@ export const ARRAY_TRAVERSAL_UNIT: UnitContent = {
   syntaxDescription:
     'Στη ΓΛΩΣΣΑ οι θέσεις ενός μονοδιάστατου πίνακα Α[Ν] αριθμούνται υποχρεωτικά από το 1 έως το Ν. Ο δείκτης i πρέπει να είναι ακέραια έκφραση εντός των ορίων [1, Ν].',
   secondaryTheory: {
-    title: '2. Μορφές Προσπέλασης Πίνακα Α[1..Ν]',
+    title: '2. Μορφές Προσπέλασης Πίνακα Α[Ν]',
     headers: ['Τύπος Προσπέλασης', 'Εντολή Βρόχου', 'Εφαρμογή'],
     rows: [
       { cells: ['Πλήρης σειριακή', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν', 'Εκτύπωση, έλεγχος όλων των στοιχείων'], monoColumns: [1] },

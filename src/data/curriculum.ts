@@ -85,6 +85,18 @@ export const MODULES_NAV: ModuleNavItem[] = [
       { id: 'arr-seq-search', title: 'Σειριακή αναζήτηση', unitId: 'array-seq-search', ready: true },
       { id: 'arr-bin-search', title: 'Δυαδική αναζήτηση', unitId: 'array-bin-search', ready: true },
       { id: 'arr-bubble-sort', title: 'Ταξινόμηση φυσαλίδας', unitId: 'array-bubble-sort', ready: true },
+      {
+        id: 'arr-bubble-vs-quick',
+        title: '3D Φυσσαλίδα vs QuickSort',
+        unitId: 'array-bubble-vs-quick',
+        ready: true,
+      },
+      {
+        id: 'arr-seq-vs-bin',
+        title: '3D Σειριακή vs Δυαδική',
+        unitId: 'array-seq-vs-bin',
+        ready: true,
+      },
       { id: 'arr-stack', title: 'Στοίβα (LIFO)', unitId: 'array-stack', ready: true },
       { id: 'arr-queue', title: 'Ουρά (FIFO)', unitId: 'array-queue', ready: true },
     ],
@@ -5430,6 +5442,34 @@ const FOR_LOOP_UNIT: UnitContent = {
   ],
 };
 
+const ARRAY_BUBBLE_VS_QUICK_UNIT: UnitContent = {
+  id: 'array-bubble-vs-quick',
+  shortTitle: '3D Φυσσαλίδα vs QuickSort',
+  title: '3D Φυσσαλίδα vs QuickSort',
+  subtitle: 'Ζωντανή 3D σύγκριση ταχύτητας και συγκρίσεων Bubble Sort vs QuickSort.',
+  syntaxTitle: '',
+  syntaxCode: '',
+  syntaxDescription: '',
+  secondaryTheory: { title: '', headers: [], rows: [] },
+  examples: [],
+  traps: [],
+  embedHtmlPath: 'simulations/bubble-vs-quicksort.html',
+};
+
+const ARRAY_SEQ_VS_BIN_UNIT: UnitContent = {
+  id: 'array-seq-vs-bin',
+  shortTitle: '3D Σειριακή vs Δυαδική',
+  title: '3D Σειριακή vs Δυαδική',
+  subtitle: 'Ζωντανή 3D σύγκριση Σειριακής και Δυαδικής Αναζήτησης σε ταξινομημένο πίνακα.',
+  syntaxTitle: '',
+  syntaxCode: '',
+  syntaxDescription: '',
+  secondaryTheory: { title: '', headers: [], rows: [] },
+  examples: [],
+  traps: [],
+  embedHtmlPath: 'simulations/linear-vs-binary-search.html',
+};
+
 export const UNITS_MAP: Record<UnitId, UnitContent> = {
   sequence: SEQUENCE_UNIT,
   'simple-if': SIMPLE_IF_UNIT,
@@ -5448,6 +5488,8 @@ export const UNITS_MAP: Record<UnitId, UnitContent> = {
   'array-seq-search': ARRAY_SEQ_SEARCH_UNIT,
   'array-bin-search': ARRAY_BIN_SEARCH_UNIT,
   'array-bubble-sort': ARRAY_BUBBLE_SORT_UNIT,
+  'array-bubble-vs-quick': ARRAY_BUBBLE_VS_QUICK_UNIT,
+  'array-seq-vs-bin': ARRAY_SEQ_VS_BIN_UNIT,
   'array-stack': ARRAY_STACK_UNIT,
   'array-queue': ARRAY_QUEUE_UNIT,
   'matrix-traversal': MATRIX_TRAVERSAL_UNIT,

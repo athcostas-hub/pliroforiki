@@ -322,7 +322,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                 ΑΡΧΗ
               </text>
 
-              {renderActionBox('node-input', 200, 92, 210, 48, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+              {renderActionBox('node-input', 200, 92, 210, 48, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               {renderActionBox('node-proc1', 200, 160, 228, 48, labels.proc1Shape ?? 'rect', labels.proc1 ?? '', getNodeClasses('node-proc1', step.activeNodeId, step.stateKind))}
 
@@ -372,7 +372,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                 ΑΡΧΗ
               </text>
 
-              {renderActionBox('node-input', 215, 96, 186, 48, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+              {renderActionBox('node-input', 215, 96, 186, 48, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               <polygon id="node-cond" points="215,144 290,190 215,236 140,190" className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
               <text x="215" y="190" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
@@ -414,7 +414,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                 ΑΡΧΗ
               </text>
 
-              {renderActionBox('node-input', 230, 91, 192, 48, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+              {renderActionBox('node-input', 230, 91, 192, 48, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               <polygon id="node-cond" points="230,136 306,182 230,228 154,182" className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
               <text x="230" y="182" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
@@ -479,7 +479,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                 ΑΡΧΗ
               </text>
 
-              {renderActionBox('node-input', 148, 90, 186, 46, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+              {renderActionBox('node-input', 148, 90, 186, 46, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               <polygon id="node-cond1" points="148,134 222,176 148,218 74,176" className={getNodeClasses('node-cond1', step.activeNodeId, step.stateKind)} />
               <text x="148" y="176" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
@@ -546,7 +546,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                 ΑΡΧΗ
               </text>
 
-              {renderActionBox('node-input', 122, 86, 178, 40, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+              {renderActionBox('node-input', 122, 86, 178, 40, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               <polygon id="node-cond" points="122,122 194,160 122,198 50,160" className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
               <text x="122" y="160" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
@@ -569,8 +569,14 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
 
           {(labels.kind === 'while-loop' || labels.kind === 'for-loop') && (
             <>
-              <line x1="225" y1="40" x2="225" y2="56" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
-              <line x1="225" y1="98" x2="225" y2="112" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              {labels.input && labels.input.trim() ? (
+                <>
+                  <line x1="225" y1="40" x2="225" y2="56" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                  <line x1="225" y1="98" x2="225" y2="112" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                </>
+              ) : (
+                <line x1="225" y1="40" x2="225" y2="112" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              )}
               <line x1="225" y1="154" x2="225" y2="174" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
 
               {/* Cond True -> Body -> Step */}
@@ -598,7 +604,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                 ΑΡΧΗ
               </text>
 
-              {renderActionBox('node-input', 225, 78, 188, 40, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+              {labels.input && labels.input.trim() && renderActionBox('node-input', 225, 78, 188, 40, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               {renderActionBox('node-prep', 225, 134, 214, 40, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
 
@@ -622,8 +628,14 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
 
           {labels.kind === 'repeat-loop' && (
             <>
-              <line x1="225" y1="40" x2="225" y2="56" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
-              <line x1="225" y1="98" x2="225" y2="112" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              {labels.input && labels.input.trim() ? (
+                <>
+                  <line x1="225" y1="40" x2="225" y2="56" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                  <line x1="225" y1="98" x2="225" y2="112" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                </>
+              ) : (
+                <line x1="225" y1="40" x2="225" y2="112" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              )}
               <line x1="225" y1="154" x2="225" y2="191" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
 
               {/* Body -> Step -> Cond */}
@@ -651,7 +663,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                 ΑΡΧΗ
               </text>
 
-              {renderActionBox('node-input', 225, 78, 188, 40, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+              {labels.input && labels.input.trim() && renderActionBox('node-input', 225, 78, 188, 40, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               {renderActionBox('node-prep', 225, 134, 214, 40, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
 

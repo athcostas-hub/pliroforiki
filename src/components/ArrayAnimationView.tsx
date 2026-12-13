@@ -164,7 +164,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
       <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Μονοδιάστατος Πίνακας {arrayName}[1..{count}]
+            Μονοδιάστατος Πίνακας {arrayName}[{count}]
           </span>
           {statusText && (
             <span className="text-xs font-mono text-sky-700 dark:text-sky-300">
@@ -256,7 +256,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
         </h2>
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
           <span>
-            {arrayName}[1..{count}]
+            {arrayName}[{count}]
           </span>
           {target !== undefined && (
             <>
@@ -355,7 +355,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
                 Κανόνας LIFO (Last-In, First-Out)
               </div>
               <p className="leading-relaxed">
-                Όλες οι προσθήκες (Push) και εξαγωγές (Pop) εκτελούνται μόνο στην κορυφή <span className="font-mono font-semibold text-sky-600 dark:text-sky-400">top</span> του πίνακα <span className="font-mono">{arrayName}[1..{count}]</span>.
+                Όλες οι προσθήκες (Push) και εξαγωγές (Pop) εκτελούνται μόνο στην κορυφή <span className="font-mono font-semibold text-sky-600 dark:text-sky-400">top</span> του πίνακα <span className="font-mono">{arrayName}[{count}]</span>.
               </p>
             </div>
           </div>

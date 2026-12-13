@@ -5,9 +5,8 @@ import {
   LOOP_COND_ENTRY_PATH,
   LOOP_END_PATH,
   LOOP_EXIT_PATH,
-  LOOP_INPUT_PATH,
-  LOOP_PREP_PATH,
   LOOP_START_PATH,
+  LOOP_START_TO_PREP_PATH,
   LOOP_STEP_PATH,
   makeTraversalState,
 } from './arrayHelpers';
@@ -66,22 +65,11 @@ function makeStdMinEx(cfg: {
           arrayState: makeTraversalState({ arrayName: arrName, values: arr, secondaryArrayName: secName, secondaryValues: secArr }),
         },
         {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: `Δεδομένα ${arrName}`,
-          path: LOOP_INPUT_PATH,
-          vars: { μικ: '?', θεσ: '?', i: '?' },
-          outputs: [],
-          explanation: `Δεδομένα ${arrName} = [${arr.join(', ')}].`,
-          arrayState: makeTraversalState({ arrayName: arrName, values: arr, secondaryArrayName: secName, secondaryValues: secArr }),
-        },
-        {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: `μικ <- ${arrName}[1] (${minVal})`,
-          path: LOOP_PREP_PATH,
+          path: LOOP_START_TO_PREP_PATH,
           vars: buildVars(2),
           outputs: [],
           explanation: `Αρχικοποίηση με το 1ο στοιχείο: μικ = ${minVal} (θέση 1).`,
@@ -308,7 +296,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'μικ<-Α[1], i<-2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]<μικ: μικ<-Α[i]',
@@ -342,7 +329,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'θεσ <- 1, i <- 2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]<Α[θεσ]: θεσ<-i',
@@ -376,7 +362,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Τιμές > 100',
       prepBox: 'μικ<-Α[1], i<-2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]<μικ: μικ<-Α[i]',
@@ -410,7 +395,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Παράλληλοι Κ, Τ',
       prepBox: 'θεσ <- 1, i <- 2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Τ[i]<Τ[θεσ]: θεσ<-i',
@@ -450,7 +434,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'θεσ <- 1, i <- 2',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]<=Α[θεσ]: θεσ<-i',
@@ -484,7 +467,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'μικ<-Α[1], μεγ<-Α[1]',
       cond1: 'i <= 5',
       bodyBox: 'Έλεγχος μικ & μεγ',
@@ -518,7 +500,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'μικ1<-Α[1], i<-2',
       cond1: 'i <= 5',
       bodyBox: 'Ενημέρωση μικ1, μικ2',
@@ -553,7 +534,6 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'βρέθηκε <- ΨΕΥΔΗΣ',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]>0 & < μικ',
@@ -580,22 +560,11 @@ const MIN_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: 'Δεδομένα',
-          path: LOOP_INPUT_PATH,
-          vars: { βρέθηκε: '?', μικ: '?', i: '?' },
-          outputs: [],
-          explanation: `Α = [${arr.join(', ')}].`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
-        },
-        {
           lineIndex: 6,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'βρέθηκε <- ΨΕΥΔΗΣ',
-          path: LOOP_PREP_PATH,
+          path: LOOP_START_TO_PREP_PATH,
           vars: { βρέθηκε: 'ΨΕΥΔΗΣ', μικ: '?', i: 1 },
           outputs: [],
           explanation: 'βρέθηκε <- ΨΕΥΔΗΣ (το Α[1]=-8 είναι αρνητικό!).',

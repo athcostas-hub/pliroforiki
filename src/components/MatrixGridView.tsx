@@ -365,7 +365,7 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
             {secondary1DItems && secondary1DName && (
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
                 <div className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
-                  Παράλληλος πίνακας {secondary1DName}[1..{secondary1DItems.length}]
+                  Παράλληλος πίνακας {secondary1DName}[{secondary1DItems.length}]
                 </div>
                 <div className="grid grid-flow-col auto-cols-fr gap-2">
                   {secondary1DItems.map((it, idx) => {

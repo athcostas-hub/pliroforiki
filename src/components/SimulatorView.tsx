@@ -548,7 +548,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
                 mode={columnsStageMode}
                 arrayState={currentStep.arrayState}
                 matrixState={currentStep.matrixState}
-                title={`2D Προσομοίωση (Πλάνο από Μπροστά) — ${unit.shortTitle}`}
+                title={`2D Προσομοίωση — ${unit.shortTitle}`}
               />
             ) : activeExample.labels.kind === 'subprogram-stage' ? (
               <SubprogramStageView

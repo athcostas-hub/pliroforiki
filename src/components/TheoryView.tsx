@@ -375,7 +375,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         aria-label="Σχηματική αναπαράσταση δυαδικής αναζήτησης"
       >
         <text x="150" y="20" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10.5px] font-semibold">
-          Ταξινομημένος πίνακας Α[1..7]
+          Ταξινομημένος πίνακας Α[7]
         </text>
         {[5, 12, 19, 27, 34, 48, 60].map((val, idx) => {
           const x = 18 + idx * 38;
@@ -542,7 +542,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         aria-label="Σχηματική αναπαράσταση στοίβας LIFO"
       >
         <text x="150" y="18" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10.5px] font-semibold">
-          Στοίβα ΣΤ[1..5] (LIFO: Last-In, First-Out)
+          Στοίβα ΣΤ[5] (LIFO: Last-In, First-Out)
         </text>
         <text x="90" y="37" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[10px] font-bold">
           ↓ Push (Ώθηση)
@@ -606,7 +606,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         aria-label="Σχηματική αναπαράσταση ουράς FIFO"
       >
         <text x="150" y="18" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10.5px] font-semibold">
-          Ουρά ΟΥ[1..5] (FIFO: First-In, First-Out)
+          Ουρά ΟΥ[5] (FIFO: First-In, First-Out)
         </text>
         <text x="64" y="42" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9.5px] font-bold">
           ← Dequeue
@@ -1099,7 +1099,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
       aria-label="Σχηματικό διάγραμμα μονοδιάστατου πίνακα"
     >
       <text x="150" y="20" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10.5px] font-semibold">
-        Μονοδιάστατος Πίνακας Α[1..5]
+        Μονοδιάστατος Πίνακας Α[5]
       </text>
       {[12, 28, 7, 35, 19].map((val, idx) => {
         const x = 32 + idx * 48;

@@ -9,6 +9,10 @@ export const LOOP_PREP_PATH: [number, number][] = [
   [225, 78],
   [225, 134],
 ];
+export const LOOP_START_TO_PREP_PATH: [number, number][] = [
+  [225, 24],
+  [225, 134],
+];
 export const LOOP_PREP_STAY: [number, number][] = [[225, 134]];
 export const LOOP_COND_ENTRY_PATH: [number, number][] = [
   [225, 134],

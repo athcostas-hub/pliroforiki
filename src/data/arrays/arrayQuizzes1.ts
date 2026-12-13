@@ -224,7 +224,7 @@ export const ARRAY_QUIZZES_PART1: QuizQuestion[] = [
   {
     id: 'arr-inp-q8',
     unitId: 'array-input',
-    question: '8. Τι θα περιέχει ο Α[1..4] μετά τον κώδικα;',
+    question: '8. Τι θα περιέχει ο πίνακας Α[4] μετά τον κώδικα;',
     code: 'ΓΙΑ i ΑΠΟ 4 ΜΕΧΡΙ 1 ΜΕ_ΒΗΜΑ -1\n  Α[i] <- 5 - i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
     options: ['[4, 3, 2, 1]', '[1, 2, 3, 4]', '[4, 4, 4, 4]', '[3, 2, 1, 0]'],
     correctIndex: 0,

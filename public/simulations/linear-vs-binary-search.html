@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Σειριακή vs Δυαδική</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #060913;
+            color: #ffffff;
+            overflow: hidden;
+            user-select: none;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .panel {
+            background: rgba(11, 18, 34, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 12px;
+            padding: 10px 13px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Επάνω Αριστερά: Τίτλος & Κώδικας ΓΛΩΣΣΑΣ */
+        .hud-left {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: clamp(250px, 34vw, 370px);
+            max-width: calc(50vw - 18px);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .hud-left > .panel { pointer-events: auto; }
+
+        .hud-left h1 {
+            font-size: 1.04rem;
+            background: linear-gradient(90deg, #38bdf8, #4ade80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2px;
+        }
+        .subtitle {
+            font-size: 0.71rem;
+            color: #94a3b8;
+        }
+
+        .glossa-box {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.72rem;
+            line-height: 1.42;
+            overflow-x: auto;
+        }
+        .glossa-title {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .code-line {
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: #cbd5e1;
+            transition: background 0.15s, color 0.15s;
+            white-space: pre;
+        }
+        .code-line.active {
+            background: rgba(250, 204, 21, 0.22);
+            color: #fef08a;
+            font-weight: 700;
+            border-left: 3px solid #facc15;
+        }
+
+        /* Επάνω Δεξιά: Σκορ & Πίνακας Ιχνηλάτησης */
+        .hud-right {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: clamp(235px, 31vw, 335px);
+            max-width: calc(48vw - 18px);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .score-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+        .score-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 9px;
+            padding: 7px 9px;
+            border-top: 3px solid #38bdf8;
+        }
+        .score-card.linear { border-top-color: #fb7185; }
+        .score-card.binary { border-top-color: #4ade80; }
+        .score-name {
+            font-size: 0.77rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .score-stat {
+            font-size: 0.73rem;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+        }
+        .score-badge {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.67rem;
+            padding: 2px 7px;
+            border-radius: 99px;
+            background: rgba(255,255,255,0.1);
+            color: #cbd5e1;
+        }
+        .score-badge.found    { background: rgba(34, 197, 94, 0.25); color: #4ade80; font-weight: 700; }
+        .score-badge.notfound { background: rgba(244, 63, 94, 0.25); color: #fb7185; font-weight: 700; }
+        .score-badge.running  { background: rgba(250, 204, 21, 0.22); color: #facc15; }
+
+        /* Πίνακας Ιχνηλάτησης */
+        .trace-wrap {
+            max-height: 175px;
+            overflow-y: auto;
+        }
+        table.trace {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: monospace;
+            font-size: 0.73rem;
+            text-align: center;
+        }
+        table.trace th {
+            color: #38bdf8;
+            font-size: 0.66rem;
+            padding: 3px 2px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            position: sticky;
+            top: 0;
+            background: #0b1222;
+        }
+        table.trace td {
+            padding: 3px 2px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            color: #e2e8f0;
+        }
+        table.trace tr:last-child td {
+            background: rgba(56, 189, 248, 0.12);
+            font-weight: 700;
+        }
+
+        /* Κάτω Μπάρα Χειρισμού */
+        .hud-bottom {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(11, 18, 34, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 14px;
+            padding: 9px 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: max-content;
+            max-width: calc(100vw - 24px);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.6);
+        }
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 7px 11px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            white-space: nowrap;
+            transition: transform 0.12s, opacity 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-play  { background: linear-gradient(135deg, #22c55e, #16a34a); }
+        .btn-step  { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+        .btn-new   { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .btn-mini  {
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 4px 7px;
+            font-size: 0.72rem;
+            border-radius: 6px;
+        }
+        .btn-mini:hover { background: rgba(56, 189, 248, 0.22); }
+
+        .target-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.06);
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+        }
+        .target-box input {
+            width: 50px;
+            background: #0f172a;
+            border: 1px solid #38bdf8;
+            color: #facc15;
+            font-weight: 700;
+            font-size: 0.86rem;
+            border-radius: 6px;
+            padding: 2px 5px;
+            text-align: center;
+        }
+
+        .slider-wrap {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            min-width: 88px;
+        }
+        input[type="range"] { accent-color: #38bdf8; cursor: pointer; }
+
+        #error-msg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #060913;
+            color: #f87171;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        @media (max-width: 960px) {
+            .glossa-box { font-size: 0.65rem; padding: 8px 10px; }
+            .panel { padding: 8px 10px; }
+            .trace-wrap { max-height: 130px; }
+        }
+        @media (max-width: 640px) {
+            .hud-left { width: calc(100vw - 24px); max-width: none; }
+            .glossa-box { display: none; }
+            .hud-right { top: auto; bottom: 105px; right: 12px; left: 12px; width: auto; max-width: none; }
+            .trace-wrap { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="error-msg">
+        Δεν ήταν δυνατή η φόρτωση της 3D βιβλιοθήκης (Three.js).<br>
+        Βεβαιώσου ότι έχεις σύνδεση στο Internet και κάνε ανανέωση.
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Αριστερά: Τίτλος + Κώδικας ΓΛΩΣΣΑΣ -->
+    <div class="hud-left">
+        <div class="panel">
+            <h1>3D Σειριακή vs Δυαδική</h1>
+            <p class="subtitle">Περιστροφή: Ποντίκι • Zoom: Ροδέλα • <b>Κλικ</b> σε στήλη = Επιλογή Χ</p>
+        </div>
+
+        <div class="panel glossa-box">
+            <div class="glossa-title">
+                <span>Κώδικας ΓΛΩΣΣΑΣ (Δυαδική)</span>
+                <span id="step-explain" style="color:#facc15; text-transform:none;">Έτοιμο</span>
+            </div>
+            <div class="code-line" id="cl-1">ΑΡΧΗ &lt;- 1 ; ΤΕΛΟΣ &lt;- Ν ; ΒΡΕΘΗΚΕ &lt;- ΨΕΥΔΗΣ</div>
+            <div class="code-line" id="cl-2">ΟΣΟ ΑΡΧΗ &lt;= ΤΕΛΟΣ ΚΑΙ ΒΡΕΘΗΚΕ = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ</div>
+            <div class="code-line" id="cl-3">  ΜΕΣΟ &lt;- (ΑΡΧΗ + ΤΕΛΟΣ) DIV 2</div>
+            <div class="code-line" id="cl-4">  ΑΝ Π[ΜΕΣΟ] = Χ ΤΟΤΕ ΒΡΕΘΗΚΕ &lt;- ΑΛΗΘΗΣ</div>
+            <div class="code-line" id="cl-5">  ΑΛΛΙΩΣ_ΑΝ Π[ΜΕΣΟ] &lt; Χ ΤΟΤΕ ΑΡΧΗ &lt;- ΜΕΣΟ + 1</div>
+            <div class="code-line" id="cl-6">  ΑΛΛΙΩΣ ΤΕΛΟΣ &lt;- ΜΕΣΟ - 1</div>
+            <div class="code-line" id="cl-7">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</div>
+        </div>
+    </div>
+
+    <!-- Δεξιά: Σκορ & Πίνακας Ιχνηλάτησης -->
+    <div class="hud-right">
+        <div class="panel">
+            <div class="score-grid">
+                <div class="score-card linear">
+                    <div class="score-name" style="color:#fb7185;">Σειριακή</div>
+                    <div class="score-stat"><span>Συγκρίσεις:</span> <b id="lin-steps">0</b></div>
+                    <div class="score-stat"><span>Δείκτης i:</span> <b id="lin-idx">-</b></div>
+                    <span class="score-badge" id="lin-badge">Αναμονή</span>
+                </div>
+                <div class="score-card binary">
+                    <div class="score-name" style="color:#4ade80;">Δυαδική</div>
+                    <div class="score-stat"><span>Συγκρίσεις:</span> <b id="bin-steps">0</b></div>
+                    <div class="score-stat"><span>ΜΕΣΟ:</span> <b id="bin-mid">-</b></div>
+                    <span class="score-badge" id="bin-badge">Αναμονή</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="glossa-title">
+                <span>Πίνακας Ιχνηλάτησης (Δυαδική)</span>
+                <span id="trace-target" style="color:#facc15;">Χ = -</span>
+            </div>
+            <div class="trace-wrap">
+                <table class="trace">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ΑΡΧΗ</th>
+                            <th>ΤΕΛΟΣ</th>
+                            <th>ΜΕΣΟ</th>
+                            <th>Π[ΜΕΣΟ]</th>
+                            <th>ΒΡΕΘ.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trace-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Κάτω Μπάρα -->
+    <div class="hud-bottom">
+        <button class="btn btn-play" id="btn-play">▶ Αυτόματα</button>
+        <button class="btn btn-step" id="btn-step">⏭ Επόμενο Βήμα</button>
+        <button class="btn btn-new"  id="btn-new">🔀 Νέος Πίνακας</button>
+
+        <div class="target-box">
+            <span>Στόχος <b>Χ</b>:</span>
+            <input type="number" id="input-target" value="0">
+            <button class="btn btn-mini" id="preset-rand" title="Τυχαίο στοιχείο του πίνακα">🎯 Τυχαίο</button>
+            <button class="btn btn-mini" id="preset-worst" title="Τελευταίο στοιχείο (χειρότερο για σειριακή)">🔥 Τελευταίο</button>
+            <button class="btn btn-mini" id="preset-miss" title="Αριθμός που δεν υπάρχει">❌ Άφαντο</button>
+        </div>
+
+        <div class="slider-wrap">
+            <span>Πλήθος (Ν): <b id="val-count" style="color:#38bdf8;">21</b></span>
+            <input type="range" id="slider-count" min="11" max="29" step="2" value="21">
+        </div>
+
+        <div class="slider-wrap">
+            <span>Ταχύτητα: <b id="val-speed" style="color:#38bdf8;">60%</b></span>
+            <input type="range" id="slider-speed" min="10" max="100" value="60">
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.getElementById('error-msg').style.display = 'flex';
+            throw new Error('Three.js failed to load');
+        }
+
+        // --- Στοιχεία DOM ---
+        const container = document.getElementById('canvas-container');
+        const btnPlay = document.getElementById('btn-play');
+        const btnStep = document.getElementById('btn-step');
+        const btnNew = document.getElementById('btn-new');
+        const inputTarget = document.getElementById('input-target');
+        const sliderCount = document.getElementById('slider-count');
+        const sliderSpeed = document.getElementById('slider-speed');
+
+        // --- Σκηνή Three.js ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x060913);
+        scene.fog = new THREE.FogExp2(0x060913, 0.013);
+
+        const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 180);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // Φωτισμός
+        scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        dirLight.position.set(12, 28, 18);
+        scene.add(dirLight);
+
+        const p1 = new THREE.PointLight(0x38bdf8, 1.0, 45);
+        p1.position.set(-10, 12, 6);
+        scene.add(p1);
+        const p2 = new THREE.PointLight(0x4ade80, 0.9, 45);
+        p2.position.set(10, 12, -6);
+        scene.add(p2);
+
+        // Δάπεδο
+        const grid = new THREE.GridHelper(60, 60, 0x1e3a5f, 0x0e192d);
+        scene.add(grid);
+
+        // --- Κάμερα 360° & Raycast ---
+        const orbit = {
+            radius: window.innerWidth < 960 ? 31 : 25,
+            theta: 0.15,
+            phi: 1.02,
+            isDragging: false,
+            prevX: 0,
+            prevY: 0,
+            moved: 0
+        };
+        function updateCamera() {
+            camera.position.x = orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta);
+            camera.position.y = orbit.radius * Math.cos(orbit.phi);
+            camera.position.z = orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta);
+            camera.lookAt(0, 2.5, 0);
+        }
+        updateCamera();
+
+        let clickableBars = [];
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        container.addEventListener('mousedown', e => {
+            orbit.isDragging = true;
+            orbit.prevX = e.clientX;
+            orbit.prevY = e.clientY;
+            orbit.moved = 0;
+        });
+        window.addEventListener('mousemove', e => {
+            if (!orbit.isDragging) return;
+            const dx = e.clientX - orbit.prevX;
+            const dy = e.clientY - orbit.prevY;
+            orbit.moved += Math.abs(dx) + Math.abs(dy);
+            orbit.theta -= dx * 0.007;
+            orbit.phi = Math.max(0.18, Math.min(Math.PI / 2 - 0.04, orbit.phi - dy * 0.007));
+            orbit.prevX = e.clientX;
+            orbit.prevY = e.clientY;
+            updateCamera();
+        });
+        window.addEventListener('mouseup', e => {
+            if (orbit.isDragging && orbit.moved < 6) {
+                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera);
+                const hits = raycaster.intersectObjects(clickableBars);
+                if (hits.length > 0) {
+                    inputTarget.value = hits[0].object.userData.value;
+                    resetSearchState();
+                }
+            }
+            orbit.isDragging = false;
+        });
+
+        container.addEventListener('touchstart', e => {
+            if (e.touches.length === 1) {
+                orbit.isDragging = true;
+                orbit.prevX = e.touches[0].clientX;
+                orbit.prevY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+        window.addEventListener('touchmove', e => {
+            if (!orbit.isDragging || e.touches.length !== 1) return;
+            const dx = e.touches[0].clientX - orbit.prevX;
+            const dy = e.touches[0].clientY - orbit.prevY;
+            orbit.theta -= dx * 0.007;
+            orbit.phi = Math.max(0.18, Math.min(Math.PI / 2 - 0.04, orbit.phi - dy * 0.007));
+            orbit.prevX = e.touches[0].clientX;
+            orbit.prevY = e.touches[0].clientY;
+            updateCamera();
+        }, { passive: true });
+        window.addEventListener('touchend', () => { orbit.isDragging = false; });
+
+        container.addEventListener('wheel', e => {
+            e.preventDefault();
+            orbit.radius = Math.max(12, Math.min(48, orbit.radius + e.deltaY * 0.02));
+            updateCamera();
+        }, { passive: false });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- Ετικέτες Δαπέδου ---
+        function createFloorBanner(text, borderColor, zPos) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 720;
+            canvas.height = 110;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(11, 18, 34, 0.85)';
+            ctx.fillRect(6, 6, 708, 98);
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 5;
+            ctx.strokeRect(6, 6, 708, 98);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 42px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 360, 56);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const mesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(10.5, 1.6),
+                new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+            );
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.set(0, 0.02, zPos);
+            scene.add(mesh);
+        }
+
+        createFloorBanner('ΣΕΙΡΙΑΚΗ ΑΝΑΖΗΤΗΣΗ  O(n)', '#fb7185', -6.3);
+        createFloorBanner('ΔΥΑΔΙΚΗ ΑΝΑΖΗΤΗΣΗ  O(log n)', '#4ade80', 6.5);
+
+        // --- Sprites για Αριθμούς & Δείκτες ---
+        function makeTextSprite(text, bgColor, borderColor, scaleW = 1.25, scaleH = 0.65) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 84;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(4, 4, 152, 76);
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 5;
+            ctx.strokeRect(4, 4, 152, 76);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 42px Consolas, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 80, 44);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(scaleW, scaleH, 1);
+            return sprite;
+        }
+
+        function makeIndexTile(idx, x, z) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 96;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.fillRect(2, 2, 92, 60);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 34px Consolas, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`[${idx}]`, 48, 33);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+            const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.62), mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.set(x, 0.02, z);
+            scene.add(mesh);
+            return { mesh, tex, mat };
+        }
+
+        // --- 3D Δείκτες ΑΡΧΗ / ΜΕΣΟ / ΤΕΛΟΣ ---
+        function createPointerBeacon(label, colorHex, cssColor, zOffset) {
+            const group = new THREE.Group();
+            const pillar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.07, 0.07, 9.2, 10),
+                new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.75 })
+            );
+            pillar.position.y = 4.6;
+            group.add(pillar);
+
+            const tag = makeTextSprite(label, 'rgba(10,16,30,0.95)', cssColor, 1.9, 0.85);
+            tag.position.set(0, 9.5, 0);
+            group.add(tag);
+
+            group.position.set(0, 0, zOffset);
+            group.userData.targetX = 0;
+            scene.add(group);
+            return group;
+        }
+
+        const markerLow  = createPointerBeacon('ΑΡΧΗ',  0x38bdf8, '#38bdf8', 2.6);
+        const markerHigh = createPointerBeacon('ΤΕΛΟΣ', 0xf97316, '#f97316', 2.6);
+        const markerMid  = createPointerBeacon('ΜΕΣΟ',  0xfacc15, '#facc15', 5.2);
+        const markerLin  = createPointerBeacon('i',     0xfb7185, '#fb7185', -2.7);
+
+        // --- Δεδομένα Πίνακα & Στήλες ---
+        const unitGeo = new THREE.BoxGeometry(1, 1, 1);
+        unitGeo.translate(0, 0.5, 0);
+
+        const COLORS = {
+            default:   { c: 0x0ea5e9, e: 0x0369a1 },
+            compare:   { c: 0xfacc15, e: 0xa16207 },
+            mid:       { c: 0xc084fc, e: 0x7e22ce },
+            found:     { c: 0x22c55e, e: 0x15803d },
+            discarded: { c: 0x1e293b, e: 0x090d16 }
+        };
+
+        let sortedValues = []; // 1-based: indices 1..N
+        let N = 21;
+        let lanes = { linear: [], binary: [] };
+        let floorTiles = [];
+
+        function clearSceneData() {
+            ['linear', 'binary'].forEach(key => {
+                lanes[key].forEach(b => {
+                    scene.remove(b.mesh);
+                    scene.remove(b.sprite);
+                    b.mesh.material.dispose();
+                    b.sprite.material.map.dispose();
+                    b.sprite.material.dispose();
+                });
+                lanes[key] = [];
+            });
+            floorTiles.forEach(t => {
+                scene.remove(t.mesh);
+                t.tex.dispose();
+                t.mat.dispose();
+            });
+            floorTiles = [];
+            clickableBars = [];
+        }
+
+        function generateNewArray() {
+            clearSceneData();
+            N = parseInt(sliderCount.value, 10);
+            sortedValues = [0]; // placeholder at index 0
+            let val = 3 + Math.floor(Math.random() * 5);
+            for (let i = 1; i <= N; i++) {
+                sortedValues.push(val);
+                val += 2 + Math.floor(Math.random() * 6);
+            }
+            const maxVal = sortedValues[N];
+
+            const totalWidth = Math.min(26, N * 1.15);
+            const spacing = totalWidth / N;
+            const barWidth = spacing * 0.68;
+
+            const zMap = { linear: -4.0, binary: 3.9 };
+
+            ['linear', 'binary'].forEach(key => {
+                const z = zMap[key];
+                for (let i = 1; i <= N; i++) {
+                    const x = (i - (N + 1) / 2) * spacing;
+                    const height = 1.2 + (sortedValues[i] / maxVal) * 7.2;
+
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: COLORS.default.c,
+                        emissive: COLORS.default.e,
+                        emissiveIntensity: 0.45,
+                        roughness: 0.25,
+                        metalness: 0.35
+                    });
+                    const mesh = new THREE.Mesh(unitGeo, mat);
+                    mesh.scale.set(barWidth, height, barWidth);
+                    mesh.position.set(x, 0, z);
+                    mesh.userData.value = sortedValues[i];
+                    clickableBars.push(mesh);
+                    scene.add(mesh);
+
+                    const sprite = makeTextSprite(String(sortedValues[i]), 'rgba(10,16,30,0.85)', '#38bdf8', spacing * 0.95, 0.55);
+                    sprite.position.set(x, height + 0.45, z);
+                    scene.add(sprite);
+
+                    floorTiles.push(makeIndexTile(i, x, z + 1.05));
+
+                    lanes[key].push({
+                        idx: i,
+                        value: sortedValues[i],
+                        height,
+                        x,
+                        targetY: 0,
+                        discarded: false,
+                        mesh,
+                        sprite
+                    });
+                }
+            });
+
+            // Προεπιλογή τυχαίου στόχου
+            pickRandomTarget();
+        }
+
+        function setBarStyle(bar, state) {
+            const s = COLORS[state] || COLORS.default;
+            bar.mesh.material.color.setHex(s.c);
+            bar.mesh.material.emissive.setHex(s.e);
+            bar.sprite.material.opacity = (state === 'discarded') ? 0.22 : 1.0;
+        }
+
+        function getBar(laneKey, idx1Based) {
+            return lanes[laneKey][idx1Based - 1];
+        }
+
+        // --- Κατάσταση Αναζήτησης ---
+        let lState = {};
+        let bState = {};
+        let targetX = 0;
+        let isAuto = false;
+        let autoTimer = null;
+
+        function highlightCode(lineNum, explanation) {
+            for (let k = 1; k <= 7; k++) {
+                document.getElementById(`cl-${k}`).classList.toggle('active', k === lineNum);
+            }
+            if (explanation) {
+                document.getElementById('step-explain').textContent = explanation;
+            }
+        }
+
+        function resetSearchState() {
+            stopAuto();
+            targetX = parseInt(inputTarget.value, 10) || 0;
+            document.getElementById('trace-target').textContent = `Χ = ${targetX}`;
+
+            ['linear', 'binary'].forEach(key => {
+                lanes[key].forEach(b => {
+                    b.targetY = 0;
+                    b.discarded = false;
+                    setBarStyle(b, 'default');
+                });
+            });
+
+            lState = { i: 1, steps: 0, found: false, finished: false };
+            bState = { low: 1, high: N, mid: null, steps: 0, phase: 'CALC_MID', found: false, finished: false };
+
+            // Θέσεις δεικτών
+            markerLow.visible = true;
+            markerHigh.visible = true;
+            markerMid.visible = false;
+            markerLin.visible = true;
+
+            markerLow.userData.targetX  = getBar('binary', 1).x;
+            markerHigh.userData.targetX = getBar('binary', N).x;
+            markerLin.userData.targetX  = getBar('linear', 1).x;
+
+            // Καθαρισμός UI
+            document.getElementById('trace-body').innerHTML = '';
+            document.getElementById('lin-steps').textContent = '0';
+            document.getElementById('lin-idx').textContent = '1';
+            document.getElementById('bin-steps').textContent = '0';
+            document.getElementById('bin-mid').textContent = '-';
+
+            const lb = document.getElementById('lin-badge');
+            lb.textContent = 'Αναμονή'; lb.className = 'score-badge';
+            const bb = document.getElementById('bin-badge');
+            bb.textContent = 'Αναμονή'; bb.className = 'score-badge';
+
+            btnPlay.disabled = false;
+            btnPlay.textContent = '▶ Αυτόματα';
+            btnStep.disabled = false;
+            highlightCode(1, 'Αρχικοποίηση δεικτών');
+        }
+
+        function addTraceRow(step, low, high, mid, val, foundText) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${step}</td>
+                <td>${low}</td>
+                <td>${high}</td>
+                <td style="color:#facc15;font-weight:bold;">${mid}</td>
+                <td>${val}</td>
+                <td style="color:${foundText === 'ΑΛΗΘΗΣ' ? '#4ade80' : '#94a3b8'};">${foundText}</td>
+            `;
+            const body = document.getElementById('trace-body');
+            body.appendChild(tr);
+            body.parentElement.parentElement.scrollTop = body.parentElement.parentElement.scrollHeight;
+        }
+
+        function stepLinear() {
+            if (lState.finished) return;
+
+            if (lState.i > 1) {
+                const prev = getBar('linear', lState.i - 1);
+                if (!lState.found) {
+                    prev.discarded = true;
+                    setBarStyle(prev, 'discarded');
+                }
+            }
+
+            if (lState.i > N) {
+                lState.finished = true;
+                lState.found = false;
+                markerLin.visible = false;
+                const lb = document.getElementById('lin-badge');
+                lb.textContent = 'Δεν βρέθηκε'; lb.className = 'score-badge notfound';
+                return;
+            }
+
+            const lb = document.getElementById('lin-badge');
+            lb.textContent = 'Τρέχει...'; lb.className = 'score-badge running';
+
+            const bar = getBar('linear', lState.i);
+            markerLin.userData.targetX = bar.x;
+            lState.steps++;
+            document.getElementById('lin-steps').textContent = lState.steps;
+            document.getElementById('lin-idx').textContent = lState.i;
+
+            if (bar.value === targetX) {
+                lState.found = true;
+                lState.finished = true;
+                bar.targetY = 0.55;
+                setBarStyle(bar, 'found');
+                lb.textContent = `Βρέθηκε (θέση ${lState.i})!`;
+                lb.className = 'score-badge found';
+            } else {
+                setBarStyle(bar, 'compare');
+                lState.i++;
+            }
+        }
+
+        function stepBinary() {
+            if (bState.finished) return;
+            const bb = document.getElementById('bin-badge');
+
+            if (bState.phase === 'CALC_MID') {
+                if (bState.low > bState.high) {
+                    bState.finished = true;
+                    bState.found = false;
+                    markerLow.visible = false;
+                    markerHigh.visible = false;
+                    markerMid.visible = false;
+                    bb.textContent = 'Δεν βρέθηκε'; bb.className = 'score-badge notfound';
+                    highlightCode(7, 'ΑΡΧΗ > ΤΕΛΟΣ (Τέλος)');
+                    return;
+                }
+
+                bb.textContent = 'Τρέχει...'; bb.className = 'score-badge running';
+                bState.steps++;
+                bState.mid = Math.floor((bState.low + bState.high) / 2);
+
+                const midBar = getBar('binary', bState.mid);
+                markerMid.visible = true;
+                markerMid.userData.targetX = midBar.x;
+                setBarStyle(midBar, 'mid');
+
+                document.getElementById('bin-steps').textContent = bState.steps;
+                document.getElementById('bin-mid').textContent = `${bState.mid} (Π=${midBar.value})`;
+
+                if (midBar.value === targetX) {
+                    bState.found = true;
+                    bState.finished = true;
+                    midBar.targetY = 0.65;
+                    setBarStyle(midBar, 'found');
+                    addTraceRow(bState.steps, bState.low, bState.high, bState.mid, midBar.value, 'ΑΛΗΘΗΣ');
+                    bb.textContent = `Βρέθηκε (θέση ${bState.mid})!`;
+                    bb.className = 'score-badge found';
+                    highlightCode(4, `Βρέθηκε! Π[${bState.mid}] = ${targetX}`);
+                } else {
+                    addTraceRow(bState.steps, bState.low, bState.high, bState.mid, midBar.value, 'ΨΕΥΔΗΣ');
+                    highlightCode(3, `Έλεγχος Π[${bState.mid}] = ${midBar.value} με Χ = ${targetX}`);
+                    bState.phase = 'NARROW';
+                }
+            } else if (bState.phase === 'NARROW') {
+                const midBar = getBar('binary', bState.mid);
+                if (midBar.value < targetX) {
+                    bState.low = bState.mid + 1;
+                    highlightCode(5, `${midBar.value} < ${targetX} ⇒ ΑΡΧΗ <- ${bState.low}`);
+                } else {
+                    bState.high = bState.mid - 1;
+                    highlightCode(6, `${midBar.value} > ${targetX} ⇒ ΤΕΛΟΣ <- ${bState.high}`);
+                }
+
+                // Βύθιση απορριφθέντων στηλών!
+                lanes.binary.forEach(b => {
+                    if (b.idx < bState.low || b.idx > bState.high) {
+                        b.discarded = true;
+                        b.targetY = -b.height * 0.82;
+                        setBarStyle(b, 'discarded');
+                    } else {
+                        setBarStyle(b, 'default');
+                    }
+                });
+
+                if (bState.low > bState.high) {
+                    bState.finished = true;
+                    bState.found = false;
+                    markerLow.visible = false;
+                    markerHigh.visible = false;
+                    markerMid.visible = false;
+                    bb.textContent = 'Δεν βρέθηκε'; bb.className = 'score-badge notfound';
+                    highlightCode(7, 'ΑΡΧΗ > ΤΕΛΟΣ ⇒ Δεν βρέθηκε!');
+                } else {
+                    markerLow.userData.targetX  = getBar('binary', bState.low).x;
+                    markerHigh.userData.targetX = getBar('binary', bState.high).x;
+                    markerMid.visible = false;
+                    bState.phase = 'CALC_MID';
+                }
+            }
+        }
+
+        function stepBoth() {
+            if (lState.finished && bState.finished) return;
+            stepLinear();
+            stepBinary();
+
+            if (lState.finished && bState.finished) {
+                stopAuto();
+                btnStep.disabled = true;
+                btnPlay.textContent = '▶ Ξανά';
+            }
+        }
+
+        function stopAuto() {
+            isAuto = false;
+            if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+            if (!(lState.finished && bState.finished)) {
+                btnPlay.textContent = '▶ Αυτόματα';
+            }
+        }
+
+        function runAutoLoop() {
+            if (!isAuto) return;
+            stepBoth();
+            if (lState.finished && bState.finished) return;
+
+            const speed = parseInt(sliderSpeed.value, 10);
+            const delay = Math.round(Math.pow((101 - speed) / 100, 1.8) * 900) + 70;
+            autoTimer = setTimeout(runAutoLoop, delay);
+        }
+
+        // --- Presets Στόχου Χ ---
+        function pickRandomTarget() {
+            const idx = 1 + Math.floor(Math.random() * N);
+            inputTarget.value = sortedValues[idx];
+            resetSearchState();
+        }
+        function pickWorstTarget() {
+            inputTarget.value = sortedValues[N];
+            resetSearchState();
+        }
+        function pickMissingTarget() {
+            let candidate = sortedValues[Math.ceil(N / 2)] + 1;
+            while (sortedValues.includes(candidate)) candidate++;
+            inputTarget.value = candidate;
+            resetSearchState();
+        }
+
+        // --- Event Listeners ---
+        btnPlay.addEventListener('click', () => {
+            if (lState.finished && bState.finished) {
+                resetSearchState();
+            }
+            if (isAuto) {
+                stopAuto();
+            } else {
+                isAuto = true;
+                btnPlay.textContent = '⏸ Παύση';
+                runAutoLoop();
+            }
+        });
+
+        btnStep.addEventListener('click', () => {
+            stopAuto();
+            stepBoth();
+        });
+
+        btnNew.addEventListener('click', generateNewArray);
+        inputTarget.addEventListener('change', resetSearchState);
+        document.getElementById('preset-rand').addEventListener('click', pickRandomTarget);
+        document.getElementById('preset-worst').addEventListener('click', pickWorstTarget);
+        document.getElementById('preset-miss').addEventListener('click', pickMissingTarget);
+
+        sliderCount.addEventListener('input', () => {
+            document.getElementById('val-count').textContent = sliderCount.value;
+            generateNewArray();
+        });
+        sliderSpeed.addEventListener('input', () => {
+            document.getElementById('val-speed').textContent = sliderSpeed.value + '%';
+        });
+
+        // --- Render Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            ['linear', 'binary'].forEach(key => {
+                lanes[key].forEach(bar => {
+                    bar.mesh.position.y += (bar.targetY - bar.mesh.position.y) * 0.14;
+                    bar.sprite.position.y = bar.mesh.position.y + bar.height + 0.45;
+                });
+            });
+
+            [markerLow, markerHigh, markerMid, markerLin].forEach(m => {
+                if (m.visible && m.userData.targetX !== undefined) {
+                    m.position.x += (m.userData.targetX - m.position.x) * 0.22;
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        generateNewArray();
+        animate();
+    </script>
+</body>
+</html>

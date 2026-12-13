@@ -46,7 +46,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: '?', j: '?', σ: '?' },
           outputs: [],
-          explanation: 'Υπολογισμός αθροίσματος κάθε γραμμής ξεχωριστά στον παράλληλο πίνακα ΣΓ[1..3].',
+          explanation: 'Υπολογισμός αθροίσματος κάθε γραμμής ξεχωριστά στον παράλληλο πίνακα ΣΓ[3].',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -189,7 +189,7 @@ const SUM_EXAMPLES: CodeExample[] = [
             mode: 'aggregate',
             colSummaries: [...colSums],
             colSummaryLabel: 'ΣΣ[j]',
-            statusText: 'Έτοιμος υπολογισμός ΣΣ[1..4] ανά στήλη',
+            statusText: 'Έτοιμος υπολογισμός ΣΣ[4] ανά στήλη',
           }),
         },
       ];
@@ -854,7 +854,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { ΣΓ: '0,0,0', ΣΣ: '0,0,0' },
           outputs: [],
-          explanation: 'Μηδενισμός όλων των ΣΓ[1..3] και ΣΣ[1..3] πριν τον διπλό βρόχο.',
+          explanation: 'Μηδενισμός όλων των ΣΓ[3] και ΣΣ[3] πριν τον διπλό βρόχο.',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,

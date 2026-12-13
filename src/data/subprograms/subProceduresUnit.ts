@@ -1043,7 +1043,7 @@ const PROC_EXAMPLES: CodeExample[] = [
     id: 'proc-array-max-min',
     title: 'Εύρεση Max & Min Πίνακα (ΔΙΑΔΙΚΑΣΙΑ)',
     summary:
-      'Η ΔΙΑΔΙΚΑΣΙΑ σαρώνει τον πίνακα Α[1..5] και επιστρέφει ταυτόχρονα το μέγιστο (μεγ) και το ελάχιστο (μικ).',
+      'Η ΔΙΑΔΙΚΑΣΙΑ σαρώνει τον πίνακα Α[5] και επιστρέφει ταυτόχρονα το μέγιστο (μεγ) και το ελάχιστο (μικ).',
     inputsSpec: [{ name: 'πρώτο', min: 1, max: 60, step: 1 }],
     presets: [
       { label: 'Α[1] = 14', values: { πρώτο: 14 } },
@@ -1078,7 +1078,7 @@ const PROC_EXAMPLES: CodeExample[] = [
       const callerName = 'ΠΡΟΓΡΑΜΜΑ Άκρα_Πίνακα';
       const subName = 'Εύρεση(Πιν, Ν, mx, mn)';
       const makePreview = (activeIdx?: number) => ({
-        name: 'Α / Πιν[1..5]',
+        name: 'Α / Πιν[5]',
         items: arr.map((v, idx) => ({
           index: idx + 1,
           value: v,
@@ -1112,7 +1112,7 @@ const PROC_EXAMPLES: CodeExample[] = [
             { name: 'i', value: '?', role: 'local' },
           ],
           bindings: [
-            { actualName: 'Α[1..5]', actualValue: `[${a1}..19]`, formalName: 'Πιν[1..5]', formalValue: `[${a1}..19]`, mode: 'in' },
+            { actualName: 'Α[5]', actualValue: `[${a1}..19]`, formalName: 'Πιν[5]', formalValue: `[${a1}..19]`, mode: 'in' },
             { actualName: 'μεγ', actualValue: '?', formalName: 'mx', formalValue: '?', mode: 'out' },
             { actualName: 'μικ', actualValue: '?', formalName: 'mn', formalValue: '?', mode: 'out' },
           ],
@@ -1221,7 +1221,7 @@ const PROC_EXAMPLES: CodeExample[] = [
     id: 'proc-array-reverse',
     title: 'Αντιστροφή Πίνακα με Αναφορά',
     summary:
-      'Η ΔΙΑΔΙΚΑΣΙΑ αντιστρέφει επιτόπου τα στοιχεία του πίνακα Α[1..5], τροποποιώντας τον πίνακα του κυρίου προγράμματος.',
+      'Η ΔΙΑΔΙΚΑΣΙΑ αντιστρέφει επιτόπου τα στοιχεία του πίνακα Α[5], τροποποιώντας τον πίνακα του κυρίου προγράμματος.',
     inputsSpec: [{ name: 'βάση', min: 1, max: 10, step: 1 }],
     presets: [
       { label: '[10..50]', values: { βάση: 10 } },
@@ -1233,7 +1233,7 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], i',
       'ΑΡΧΗ',
-      '  ! Α = [1*β, 2*β, 3*β, 4*β, 5*β]',
+      '  ! Α = [1*βάση, 2*βάση, 3*βάση, 4*βάση, 5*βάση]',
       '  ΚΑΛΕΣΕ Αντιστροφή(Α, 5)',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΓΡΑΨΕ Α[i]',
@@ -1259,7 +1259,7 @@ const PROC_EXAMPLES: CodeExample[] = [
       const subName = 'Αντιστροφή(Πιν, Ν)';
 
       const makePreview = (hi1?: number, hi2?: number) => ({
-        name: 'Α / Πιν[1..5]',
+        name: 'Α / Πιν[5]',
         items: arr.map((v, idx) => ({
           index: idx + 1,
           value: v,
@@ -1279,7 +1279,7 @@ const PROC_EXAMPLES: CodeExample[] = [
           callerName,
           subName,
           callExpression: 'ΚΑΛΕΣΕ Αντιστροφή(Α, 5)',
-          callerVars: [{ name: 'Α[1..5]', value: `[${arr.join(', ')}]` }],
+          callerVars: [{ name: 'Α[5]', value: `[${arr.join(', ')}]` }],
           subActive: true,
           subVars: [
             { name: 'Ν', value: 5, role: 'param' },
@@ -1287,7 +1287,7 @@ const PROC_EXAMPLES: CodeExample[] = [
             { name: 'τ', value: '?', role: 'local' },
           ],
           bindings: [
-            { actualName: 'Α[1..5]', actualValue: `[${arr.join(',')}]`, formalName: 'Πιν[1..5]', formalValue: `[${arr.join(',')}]`, mode: 'inout' },
+            { actualName: 'Α[5]', actualValue: `[${arr.join(',')}]`, formalName: 'Πιν[5]', formalValue: `[${arr.join(',')}]`, mode: 'inout' },
             { actualName: '5', actualValue: 5, formalName: 'Ν', formalValue: 5, mode: 'in' },
           ],
           arrayPreview: makePreview(),
@@ -1310,7 +1310,7 @@ const PROC_EXAMPLES: CodeExample[] = [
             phase: 'subprogram',
             callerName,
             subName,
-            callerVars: [{ name: 'Α[1..5]', value: `[${arr.join(', ')}]`, highlight: true }],
+            callerVars: [{ name: 'Α[5]', value: `[${arr.join(', ')}]`, highlight: true }],
             subActive: true,
             subVars: [
               { name: 'Ν', value: 5, role: 'param' },
@@ -1318,7 +1318,7 @@ const PROC_EXAMPLES: CodeExample[] = [
               { name: 'τ', value: t, role: 'local', highlight: true },
             ],
             bindings: [
-              { actualName: 'Α[1..5]', actualValue: `[${arr.join(',')}]`, formalName: 'Πιν[1..5]', formalValue: `[${arr.join(',')}]`, mode: 'inout', changed: true },
+              { actualName: 'Α[5]', actualValue: `[${arr.join(',')}]`, formalName: 'Πιν[5]', formalValue: `[${arr.join(',')}]`, mode: 'inout', changed: true },
             ],
             arrayPreview: makePreview(i, j),
           })
@@ -1336,11 +1336,11 @@ const PROC_EXAMPLES: CodeExample[] = [
           phase: 'return',
           callerName,
           subName,
-          callerVars: [{ name: 'Α[1..5]', value: `[${arr.join(', ')}]`, highlight: true }],
+          callerVars: [{ name: 'Α[5]', value: `[${arr.join(', ')}]`, highlight: true }],
           subActive: false,
           subVars: [],
           bindings: [
-            { actualName: 'Α[1..5]', actualValue: `[${arr.join(',')}]`, formalName: 'Πιν[1..5]', formalValue: `[${arr.join(',')}]`, mode: 'inout', changed: true },
+            { actualName: 'Α[5]', actualValue: `[${arr.join(',')}]`, formalName: 'Πιν[5]', formalValue: `[${arr.join(',')}]`, mode: 'inout', changed: true },
           ],
           arrayPreview: makePreview(),
         })

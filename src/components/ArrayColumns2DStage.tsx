@@ -130,7 +130,7 @@ export const ArrayColumns2DStage: React.FC<ArrayColumns2DStageProps> = ({
   mode,
   arrayState,
   matrixState,
-  title = '2D Προβολή (Πλάνο από Μπροστά)',
+  title = '2D Προβολή',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -679,7 +679,7 @@ export const ArrayColumns2DStage: React.FC<ArrayColumns2DStageProps> = ({
           ctx.fillText(`${slot}`, cx, baselineY + 8);
         }
 
-        // Secondary parallel array track (e.g., Τ[1..N] or Κ[1..N])
+        // Secondary parallel array track (e.g., Τ[N] or Κ[N])
         if (curArr.secondaryItems && curArr.secondaryArrayName) {
           const secY = baselineY + 34;
           ctx.fillStyle = '#64748b';
@@ -784,9 +784,9 @@ export const ArrayColumns2DStage: React.FC<ArrayColumns2DStageProps> = ({
         </div>
         <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
           {mode === '2d-bubble-sort' && matrixState
-            ? `${matrixState.arrayName}[1..${matrixState.rows}, 1..${matrixState.cols}]`
+            ? `${matrixState.arrayName}[${matrixState.rows}, ${matrixState.cols}]`
             : arrayState
-              ? `${arrayState.arrayName}[1..${arrayState.items.length}]`
+              ? `${arrayState.arrayName}[${arrayState.items.length}]`
               : ''}
         </span>
       </div>
@@ -816,13 +816,13 @@ export const ArrayColumns2DStage: React.FC<ArrayColumns2DStageProps> = ({
         <canvas
           ref={canvasRef}
           className="w-full h-full block"
-          aria-label="Δισδιάστατη αναπαράσταση στηλών με πλάνο από μπροστά"
+          aria-label="Δισδιάστατη αναπαράσταση στηλών"
         />
       </div>
 
       {/* Legend */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <span>2D Κάθετες στήλες (πλάνο από μπροστά) · Ομαλή κίνηση βήμα προς βήμα</span>
+        <span>2D Κάθετες στήλες · Ομαλή κίνηση βήμα προς βήμα</span>
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block" aria-hidden="true" />

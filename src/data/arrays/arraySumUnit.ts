@@ -8,6 +8,7 @@ import {
   LOOP_INPUT_PATH,
   LOOP_PREP_PATH,
   LOOP_START_PATH,
+  LOOP_START_TO_PREP_PATH,
   LOOP_STEP_PATH,
   makeTraversalState,
 } from './arrayHelpers';
@@ -59,6 +60,7 @@ function makeSumEx(cfg: {
       const baseVars = (): Record<string, string | number> =>
         extraVarName ? { [extraVarName]: extraVarVal ?? 0, σ: sum } : { σ: sum };
 
+      const hasInputNode = Boolean(cfg.labels.input && cfg.labels.input.trim());
       const steps: SimStep[] = [
         {
           lineIndex: 3,
@@ -76,30 +78,34 @@ function makeSumEx(cfg: {
             secondaryValues: secOutArr.length ? secOutArr : undefined,
           }),
         },
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: extraVarName ? `${extraVarName} = ${extraVarVal}` : `Πίνακας ${arrayName}`,
-          path: LOOP_INPUT_PATH,
-          vars: { ...(extraVarName ? { [extraVarName]: extraVarVal ?? 0 } : {}), σ: '?', i: '?' },
-          outputs: [],
-          explanation: extraVarName
-            ? `ΔΙΑΒΑΣΕ ${extraVarName}: Παράμετρος ${extraVarName} = ${extraVarVal}.`
-            : `Δεδομένα πίνακα ${arrayName} = [${arr.join(', ')}].`,
-          arrayState: makeTraversalState({
-            arrayName,
-            values: arr,
-            secondaryArrayName: secondaryName,
-            secondaryValues: secOutArr.length ? secOutArr : undefined,
-          }),
-        },
+        ...(hasInputNode
+          ? [
+              {
+                lineIndex: 4,
+                stateKind: 'neutral' as const,
+                activeNodeId: 'node-input',
+                condLabel: extraVarName ? `${extraVarName} = ${extraVarVal}` : `Πίνακας ${arrayName}`,
+                path: LOOP_INPUT_PATH,
+                vars: { ...(extraVarName ? { [extraVarName]: extraVarVal ?? 0 } : {}), σ: '?', i: '?' },
+                outputs: [],
+                explanation: extraVarName
+                  ? `ΔΙΑΒΑΣΕ ${extraVarName}: Παράμετρος ${extraVarName} = ${extraVarVal}.`
+                  : `Δεδομένα πίνακα ${arrayName} = [${arr.join(', ')}].`,
+                arrayState: makeTraversalState({
+                  arrayName,
+                  values: arr,
+                  secondaryArrayName: secondaryName,
+                  secondaryValues: secOutArr.length ? secOutArr : undefined,
+                }),
+              },
+            ]
+          : []),
         {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'σ <- 0, i <- 1',
-          path: LOOP_PREP_PATH,
+          path: hasInputNode ? LOOP_PREP_PATH : LOOP_START_TO_PREP_PATH,
           vars: { ...baseVars(), i: 1 },
           outputs: [],
           explanation: 'Αρχικοποίηση αθροιστή σ <- 0 και δείκτη i <- 1.',
@@ -323,7 +329,6 @@ const SUM_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'σ <- 0, i <- 1',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i] MOD 2 = 0: σ+Α[i]',
@@ -364,7 +369,6 @@ const SUM_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-loop',
-      input: 'Έστω Α[1..5]',
       prepBox: 'σ <- 0, i <- 1',
       cond1: 'i <= 5',
       bodyBox: 'ΑΝ Α[i]>0: σ <- σ+Α[i]',
@@ -519,7 +523,7 @@ const SUM_EXAMPLES: CodeExample[] = [
   makeSumEx({
     id: 'sum-prefix-array',
     title: 'Πίνακας μερικών αθροισμάτων',
-    summary: 'Κατασκευή πίνακα Σ όπου Σ[i] είναι το σωρευτικό άθροισμα των Α[1..i].',
+    summary: 'Κατασκευή πίνακα Σ όπου Σ[i] είναι το σωρευτικό άθροισμα των πρώτων i στοιχείων του Α.',
     inputsSpec: [{ name: 'ν', min: 3, max: 5, step: 1 }],
     presets: [
       { label: 'ν = 5', values: { ν: 5 } },

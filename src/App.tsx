@@ -181,26 +181,27 @@ export default function App() {
         className="sticky top-0 sm:static shrink-0 z-30 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm pt-1.5 sm:pt-2 pb-1"
       >
         <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6">
-          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-4 sm:px-6 min-h-[68px] sm:min-h-[76px] py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4">
+          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 sm:px-3.5 min-h-[72px] sm:min-h-[82px] py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => {
                 setActiveUnitId('sequence');
                 setActiveTab('sim');
               }}
-              className="flex items-center gap-3 sm:gap-4 min-w-0 text-left cursor-pointer"
+              className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left cursor-pointer"
             >
-              <span className="inline-flex flex-col items-stretch shrink-0">
-                <span className="font-display text-[13px] sm:text-[15px] font-extrabold tracking-[0.06em] leading-none text-slate-950 dark:text-white whitespace-nowrap">
-                  ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
+              <span className="inline-flex flex-col items-stretch shrink-0 w-[166px] sm:w-[202px] md:w-[218px] lg:w-[234px]">
+                <span className="w-full flex justify-between items-center font-display text-[13.5px] sm:text-[15.5px] md:text-[17px] lg:text-[18px] font-extrabold tracking-[0.02em] leading-none text-slate-950 dark:text-white whitespace-nowrap">
+                  <span>ΣΤΑΘΗΣ</span>
+                  <span>ΚΩΝΣΤΑΝΤΙΝΟΣ</span>
                 </span>
                 <span
-                  className="w-full flex justify-between items-center text-[8px] sm:text-[9px] font-normal leading-none mt-1.5 text-slate-800 dark:text-white select-none"
+                  className="w-full flex justify-between items-center text-[8px] sm:text-[9.5px] md:text-[10.5px] lg:text-[11px] font-normal leading-none mt-1.5 text-slate-700 dark:text-slate-100 select-none"
                   aria-label="ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ"
                 >
                   {subtitleChars.map((ch, i) =>
                     ch === ' ' ? (
-                      <span key={i} className="w-1" aria-hidden="true" />
+                      <span key={i} className="w-1.5" aria-hidden="true" />
                     ) : (
                       <span key={i} aria-hidden="true">
                         {ch}
@@ -210,10 +211,10 @@ export default function App() {
                 </span>
               </span>
               <span
-                className="h-7 sm:h-8 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
+                className="h-8 sm:h-10 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-display text-xs sm:text-[17px] font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap truncate">
+              <span className="font-display text-sm sm:text-[21px] md:text-[24px] lg:text-[26px] font-extrabold tracking-tight text-sky-600 dark:text-sky-400 whitespace-nowrap truncate sm:pl-1.5">
                 Πληροφορική Γ&apos; Λυκείου
               </span>
             </button>
@@ -427,48 +428,70 @@ export default function App() {
           >
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               {/* Lesson Header */}
-              <section className="px-3.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <section
+                className={`px-3.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5 ${
+                  activeUnit.embedHtmlPath
+                    ? ''
+                    : 'border-b border-slate-100 dark:border-slate-800'
+                }`}
+              >
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
                   {activeUnit.title}
                 </h1>
               </section>
 
               {/* Unit Navigation Tabs below subtle divider */}
-              <nav
-                className="p-2 sm:p-2.5 flex flex-wrap md:grid md:grid-cols-3 gap-2"
-                aria-label={`Καρτέλες ενότητας ${activeUnit.shortTitle}`}
-              >
-                {navItems.map((item) => {
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveTab(item.id)}
-                      className={`flex-1 basis-[130px] md:w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs border transition-colors text-center cursor-pointer ${
-                        isActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </nav>
+              {!activeUnit.embedHtmlPath && (
+                <nav
+                  className="p-2 sm:p-2.5 flex flex-wrap md:grid md:grid-cols-3 gap-2"
+                  aria-label={`Καρτέλες ενότητας ${activeUnit.shortTitle}`}
+                >
+                  {navItems.map((item) => {
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveTab(item.id)}
+                        className={`flex-1 basis-[130px] md:w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs border transition-colors text-center cursor-pointer ${
+                          isActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
             </div>
           </div>
 
           {/* Active View Content */}
-          {activeTab === 'sim' && <SimulatorView key={activeUnit.id} unit={activeUnit} />}
-          {activeTab === 'theory' && <TheoryView unit={activeUnit} />}
-          {activeTab === 'quiz' && (
-            <QuizView
-              unitId={activeUnit.id}
-              unitShortTitle={activeUnit.shortTitle}
-              questions={QUIZ_QUESTIONS}
-              answers={quizAnswers}
-              onSelectAnswer={handleSelectAnswer}
-              onResetQuiz={handleResetQuiz}
-            />
+          {activeUnit.embedHtmlPath ? (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#070b14] overflow-hidden shadow-sm">
+              <iframe
+                key={activeUnit.id}
+                title={activeUnit.title}
+                src={`${import.meta.env.BASE_URL}${activeUnit.embedHtmlPath}`}
+                className="w-full h-[76vh] min-h-[640px] max-h-[860px] border-0 block"
+                allowFullScreen
+              />
+            </div>
+          ) : (
+            <>
+              {activeTab === 'sim' && <SimulatorView key={activeUnit.id} unit={activeUnit} />}
+              {activeTab === 'theory' && <TheoryView unit={activeUnit} />}
+              {activeTab === 'quiz' && (
+                <QuizView
+                  unitId={activeUnit.id}
+                  unitShortTitle={activeUnit.shortTitle}
+                  questions={QUIZ_QUESTIONS}
+                  answers={quizAnswers}
+                  onSelectAnswer={handleSelectAnswer}
+                  onResetQuiz={handleResetQuiz}
+                />
+              )}
+            </>
           )}
 
           {/* Clean Quiet Footer inside scrollable stage */}
