@@ -179,17 +179,17 @@ export default function App() {
         className="sticky top-0 sm:static shrink-0 z-30 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm pt-1.5 sm:pt-2 pb-1"
       >
         <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6">
-          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 min-h-[64px] sm:min-h-[72px] py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 sm:pl-0 sm:pr-3 min-h-[64px] sm:min-h-[76px] py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => {
                 setActiveUnitId('sequence');
                 setActiveTab('sim');
               }}
-              className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
+              className="flex items-center gap-2 sm:gap-0 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
             >
-              <span className="inline-flex items-center justify-center shrink-0 sm:w-[208px] md:w-[224px] lg:w-[240px]">
-                <span className="inline-flex flex-col items-center">
+              <span className="inline-flex items-center justify-center shrink-0 sm:w-56 md:w-60 lg:w-64 sm:px-2">
+                <span className="inline-flex flex-col items-center text-center">
                   <span className="text-[12.5px] sm:text-[16.5px] md:text-[18px] lg:text-[19px] font-bold tracking-[0.01em] leading-tight text-slate-950 dark:text-white uppercase whitespace-nowrap">
                     ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
                   </span>
@@ -202,8 +202,8 @@ export default function App() {
                 className="h-8 sm:h-11 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
                 aria-hidden="true"
               />
-              <span className="min-w-0 flex-1 flex items-center justify-start sm:justify-center">
-                <span className="min-w-0 text-[13.5px] sm:text-[22px] md:text-[23px] lg:text-[28px] font-extrabold tracking-tight leading-tight text-slate-950 dark:text-white whitespace-nowrap truncate">
+              <span className="min-w-0 flex-1 flex items-center justify-start sm:justify-center sm:px-3">
+                <span className="min-w-0 text-[14px] sm:text-[22px] md:text-2xl lg:text-[32px] xl:text-[36px] font-extrabold tracking-tight leading-tight text-slate-950 dark:text-white whitespace-nowrap truncate">
                   Πληροφορική Γ&apos; Λυκείου
                 </span>
               </span>
