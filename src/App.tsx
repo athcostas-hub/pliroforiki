@@ -179,31 +179,32 @@ export default function App() {
         className="sticky top-0 sm:static shrink-0 z-30 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm pt-1.5 sm:pt-2 pb-1"
       >
         <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6">
-          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 sm:px-3.5 min-h-[70px] sm:min-h-[80px] py-2.5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 min-h-[64px] sm:min-h-[72px] py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => {
                 setActiveUnitId('sequence');
                 setActiveTab('sim');
               }}
-              className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
+              className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
             >
-              <span className="inline-flex flex-col items-start justify-center shrink-0 sm:min-w-[210px] md:min-w-[226px] lg:min-w-[242px]">
-                <span className="font-display text-[13.5px] sm:text-[15.5px] md:text-[16.5px] lg:text-[17.5px] font-extrabold tracking-[0.01em] leading-tight text-slate-950 dark:text-white whitespace-nowrap">
-                  ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
-                </span>
-                <span className="text-[10px] sm:text-[11px] md:text-[11.5px] font-semibold tracking-[0.02em] leading-tight mt-0.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                  Καθηγητής Πληροφορικής
+              <span className="inline-flex items-center justify-center shrink-0 sm:w-[208px] md:w-[224px] lg:w-[240px]">
+                <span className="inline-flex flex-col items-center">
+                  <span className="text-[12.5px] sm:text-[16.5px] md:text-[18px] lg:text-[19px] font-bold tracking-[0.01em] leading-tight text-slate-950 dark:text-white uppercase whitespace-nowrap">
+                    ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
+                  </span>
+                  <span className="text-[9.5px] sm:text-[12.5px] md:text-[13.5px] lg:text-[14.5px] font-normal tracking-[0.09em] leading-tight mt-0.5 text-slate-950 dark:text-white uppercase whitespace-nowrap">
+                    ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ
+                  </span>
                 </span>
               </span>
               <span
-                className="h-9 sm:h-11 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
+                className="h-8 sm:h-11 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
                 aria-hidden="true"
               />
-              <span className="min-w-0 flex flex-col justify-center sm:pl-2">
-                <span className="font-display text-[15px] sm:text-[22px] md:text-[25px] lg:text-[27px] font-extrabold tracking-[-0.02em] leading-none whitespace-nowrap truncate">
-                  <span className="text-slate-950 dark:text-white">Πληροφορική </span>
-                  <span className="text-sky-600 dark:text-sky-400">Γ&apos; Λυκείου</span>
+              <span className="min-w-0 flex-1 flex items-center justify-start sm:justify-center">
+                <span className="min-w-0 text-[13.5px] sm:text-[22px] md:text-[23px] lg:text-[28px] font-extrabold tracking-tight leading-tight text-slate-950 dark:text-white whitespace-nowrap truncate">
+                  Πληροφορική Γ&apos; Λυκείου
                 </span>
               </span>
             </button>
