@@ -56,7 +56,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         for (let c = 1; c <= 4; c++) {
           const val = mat[r - 1][c - 1];
           visited.add(`${r}-${c}`);
-          outputs.push(`Α[${r},${c}] = ${val}`);
+          outputs.push(String(val));
           steps.push({
             lineIndex: 6,
             stateKind: 'true',
@@ -64,7 +64,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
             condLabel: '',
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val },
-            outputs: outputs.slice(-4),
+            outputs: [...outputs],
             explanation: `Γραμμή i=${r}, Στήλη j=${c}: Εμφανίζεται το Α[${r}, ${c}] = ${val}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -86,7 +86,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { i: 3, j: 4, Σύνολο: 12 },
-        outputs: outputs.slice(-4),
+        outputs: [...outputs],
         explanation: 'Ολοκληρώθηκαν και τα 3 × 4 = 12 στοιχεία του πίνακα κατά γραμμές.',
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -152,7 +152,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         for (let r = 1; r <= 3; r++) {
           const val = mat[r - 1][c - 1];
           visited.add(`${r}-${c}`);
-          outs.push(`Α[${r},${c}]=${val}`);
+          outs.push(String(val));
           steps.push({
             lineIndex: 6,
             stateKind: 'true',
@@ -160,7 +160,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
             condLabel: '',
             path: MATRIX_DUMMY_PATH,
             vars: { j: c, i: r, 'Α[i,j]': val },
-            outputs: outs.slice(-3),
+            outputs: [...outs],
             explanation: `Στήλη j=${c}, Γραμμή i=${r}: ΓΡΑΨΕ Α[${r}, ${c}] → ${val}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -181,7 +181,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { j: 4, i: 3 },
-        outputs: outs.slice(-3),
+        outputs: [...outs],
         explanation: 'Ολοκληρώθηκε η προσπέλαση όλων των στηλών.',
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -243,7 +243,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
       ];
       for (let i = 1; i <= 4; i++) {
         const val = mat[i - 1][i - 1];
-        outs.push(`Α[${i},${i}] = ${val}`);
+        outs.push(String(val));
         steps.push({
           lineIndex: 5,
           stateKind: 'true',
@@ -337,7 +337,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
       for (let i = 1; i <= 4; i++) {
         const j = 4 - i + 1;
         const val = mat[i - 1][j - 1];
-        outs.push(`Α[${i},${j}] = ${val}`);
+        outs.push(String(val));
         steps.push({
           lineIndex: 6,
           stateKind: 'true',
@@ -441,7 +441,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         for (let c = r + 1; c <= 4; c++) {
           const val = mat[r - 1][c - 1];
           visited.add(`${r}-${c}`);
-          outs.push(`Α[${r},${c}]=${val}`);
+          outs.push(String(val));
           steps.push({
             lineIndex: 6,
             stateKind: 'true',
@@ -449,7 +449,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
             condLabel: '',
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val },
-            outputs: outs.slice(-3),
+            outputs: [...outs],
             explanation: `j=${c} > i=${r}: Στοιχείο Α[${r}, ${c}] = ${val}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -477,7 +477,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { i: 3, j: 4, Πλήθος: 6 },
-        outputs: outs.slice(-3),
+        outputs: [...outs],
         explanation: 'Εκτυπώθηκαν και τα 6 στοιχεία πάνω από την κύρια διαγώνιο.',
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -546,7 +546,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         for (let c = 1; c <= r - 1; c++) {
           const val = mat[r - 1][c - 1];
           visited.add(`${r}-${c}`);
-          outs.push(`Α[${r},${c}]=${val}`);
+          outs.push(String(val));
           steps.push({
             lineIndex: 6,
             stateKind: 'true',
@@ -554,7 +554,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
             condLabel: '',
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val },
-            outputs: outs.slice(-3),
+            outputs: [...outs],
             explanation: `i=${r} > j=${c}: Εμφανίζεται το Α[${r}, ${c}] = ${val}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -582,7 +582,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { i: 4, j: 3, Πλήθος: 6 },
-        outputs: outs.slice(-3),
+        outputs: [...outs],
         explanation: 'Ολοκληρώθηκαν και τα 6 στοιχεία κάτω από τη διαγώνιο.',
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -660,7 +660,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
           if (ok) {
             count++;
             matched.add(`${r}-${c}`);
-            outs.push(`(${r},${c})=${val}`);
+            outs.push(`${r} ${c} ${val}`);
           } else {
             rejected.add(`${r}-${c}`);
           }
@@ -671,7 +671,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
             condLabel: '',
             path: MATRIX_DUMMY_PATH,
             vars: { όριο: limit, i: r, j: c, 'Α[i,j]': val, πλ: count },
-            outputs: outs.slice(-3),
+            outputs: [...outs],
             explanation: ok
               ? `Α[${r}, ${c}] = ${val} >= ${limit} → ΑΛΗΘΗΣ! πλ <- ${count}.`
               : `Α[${r}, ${c}] = ${val} >= ${limit} → ΨΕΥΔΗΣ (παραλείπεται).`,
@@ -693,6 +693,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
           });
         }
       }
+      outs.push(String(count));
       steps.push({
         lineIndex: 14,
         stateKind: 'true',
@@ -700,7 +701,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { όριο: limit, πλ: count },
-        outputs: [`Πλήθος = ${count}`],
+        outputs: [...outs],
         explanation: `ΓΡΑΨΕ πλ: Βρέθηκαν συνολικά ${count} στοιχεία >= ${limit}.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -765,7 +766,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         for (let c = 1; c <= 3; c++) {
           const val = mat[r - 1][c - 1];
           visited.add(`${r}-${c}`);
-          outs.push(`Α[${r},${c}]=${val}`);
+          outs.push(String(val));
           steps.push({
             lineIndex: 6,
             stateKind: 'true',
@@ -773,7 +774,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
             condLabel: '',
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val },
-            outputs: outs.slice(-3),
+            outputs: [...outs],
             explanation: `Γραμμή i=${r}, στήλη j=${c} → ${val}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -794,7 +795,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { i: 1, j: 3 },
-        outputs: outs.slice(-3),
+        outputs: [...outs],
         explanation: 'Ολοκληρώθηκε η αντίστροφη εμφάνιση όλων των γραμμών.',
         matrixState: buildMatrixState({
           arrayName: 'Α',

@@ -55,9 +55,10 @@ function makeMatrixBubbleEx(cfg: {
       const rowSumsNow = () =>
         tokens.map((r) => r.reduce((acc, c) => acc + Number(c.value), 0));
 
+      const startLineIdx = Math.max(0, cfg.lines.findIndex((l) => l.trim() === 'ΑΡΧΗ'));
       const steps: SimStep[] = [
         {
-          lineIndex: 4,
+          lineIndex: startLineIdx,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: '',
@@ -412,7 +413,7 @@ function makeMatrixBubbleEx(cfg: {
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { Συγκρ: comps, Αντιμετ: swaps },
-        outputs: ['Ταξινόμηση Ολοκληρώθηκε'],
+        outputs: [],
         explanation: `ΤΕΛΟΣ: Ολοκληρώθηκε η ταξινόμηση (${comps} συγκρίσεις, ${swaps} αντιμεταθέσεις).`,
         matrixState: {
           arrayName: 'Α',

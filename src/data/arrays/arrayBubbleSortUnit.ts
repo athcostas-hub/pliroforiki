@@ -43,9 +43,15 @@ function makeBubbleEx(cfg: {
 
       let comps = 0;
       let swaps = 0;
+      const startLineIdx = Math.max(0, cfg.lines.findIndex((l) => l.trim() === 'ΑΡΧΗ'));
+      const cmpLineIdx = Math.max(0, cfg.lines.findIndex((l) => l.trim().startsWith('ΑΝ ')));
+      const swapLineIdx =
+        cfg.variant === 'early-stop' && cfg.lines[cmpLineIdx]?.includes('αντιμετάθεση')
+          ? cmpLineIdx
+          : cmpLineIdx + 1;
       const steps: SimStep[] = [
         {
-          lineIndex: 4,
+          lineIndex: startLineIdx,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: '',
@@ -165,7 +171,7 @@ function makeBubbleEx(cfg: {
               slot < i - 1 ? 'sorted' : slot === j - 1 || slot === j ? 'compare' : 'default'
             );
             steps.push({
-              lineIndex: cfg.variant === 'early-stop' ? 9 : 7,
+              lineIndex: cmpLineIdx,
               stateKind: shouldSwap ? 'true' : 'false',
               activeNodeId: 'node-body',
               condLabel: '',
@@ -214,7 +220,7 @@ function makeBubbleEx(cfg: {
                 slot < i - 1 ? 'sorted' : slot === j - 1 || slot === j ? 'swap' : 'default'
               );
               steps.push({
-                lineIndex: cfg.variant === 'early-stop' ? 10 : 8,
+                lineIndex: swapLineIdx,
                 stateKind: 'true',
                 activeNodeId: 'node-body',
                 condLabel: '',
@@ -257,6 +263,10 @@ function makeBubbleEx(cfg: {
 
       const doneSnap = snapshot(() => 'sorted');
       const finalStr = work.map((it) => it.value).join(', ');
+      const finalOut =
+        cfg.variant === 'parallel' && secWork
+          ? `${secWork[0].value} ${work[0].value}`
+          : `${work[0].value} ${work[work.length - 1].value}`;
       steps.push({
         lineIndex: cfg.lines.length - 2,
         stateKind: 'true',
@@ -264,7 +274,7 @@ function makeBubbleEx(cfg: {
         condLabel: '',
         path: ANIM_DUMMY_PATH,
         vars: { Συγκρ: comps, Αντιμετ: swaps },
-        outputs: [finalStr],
+        outputs: [finalOut],
         explanation: `Ταξινόμηση ολοκληρώθηκε! Τελικός πίνακας [${finalStr}] με ${comps} συγκρίσεις και ${swaps} αντιμεταθέσεις.`,
         arrayState: {
           arrayName: cfg.variant === 'parallel' ? 'Β' : 'Α',

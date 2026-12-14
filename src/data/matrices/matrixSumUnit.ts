@@ -114,7 +114,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           });
         }
 
-        outs.push(`Γραμμή ${r}: ${s}`);
+        outs.push(`${r} ${s}`);
         steps.push({
           lineIndex: 10,
           stateKind: 'true',
@@ -256,7 +256,7 @@ const SUM_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΣΣ1: colSums[0], ΣΣ2: colSums[1], ΣΣ3: colSums[2], ΣΣ4: colSums[3] },
-        outputs: [colSums.join(', ')],
+        outputs: [colSums.join(' ')],
         explanation: `ΓΡΑΨΕ ΣΣ: Τα αθροίσματα των 4 στηλών είναι ${colSums.join(', ')}.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -795,7 +795,7 @@ const SUM_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { Σ1: rowSums[0], Σ2: rowSums[1], Σ3: rowSums[2] },
-        outputs: [rowSums.join(', ')],
+        outputs: [],
         explanation: `Ολοκληρώθηκαν τα επιλεκτικά αθροίσματα γραμμών: [${rowSums.join(', ')}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -906,7 +906,7 @@ const SUM_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΣΓ: sg.join(','), ΣΣ: ss.join(',') },
-        outputs: [`ΣΓ=${sg.join(',')}`, `ΣΣ=${ss.join(',')}`],
+        outputs: [],
         explanation: 'Σε ένα μόνο διπλό πέρασμα υπολογίστηκαν όλα τα αθροίσματα γραμμών και στηλών!',
         matrixState: buildMatrixState({
           arrayName: 'Α',

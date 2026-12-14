@@ -14,7 +14,7 @@ import {
 } from './arrayHelpers';
 
 function fmtAvg(val: number): string {
-  return Number.isInteger(val) ? String(val) : val.toFixed(2);
+  return String(Number(val.toFixed(2)));
 }
 
 const AVG_EXAMPLES: CodeExample[] = [

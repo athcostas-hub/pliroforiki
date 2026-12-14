@@ -199,7 +199,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { ν: n, i: i, π: p },
-          outputs: [`${n}! = ${p}`],
+          outputs: [String(p)],
           explanation: `ΓΡΑΨΕ π: Εμφανίζεται το αποτέλεσμα ${p}.`,
         },
         {
@@ -212,7 +212,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, i: i, π: p },
-          outputs: [`${n}! = ${p}`],
+          outputs: [String(p)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -370,7 +370,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { ν: n, πλ: count },
-          outputs: [`πλ = ${count}`],
+          outputs: [String(count)],
           explanation: `ΓΡΑΨΕ πλ: Εμφανίζεται πλήθος ψηφίων = ${count}.`,
         },
         {
@@ -383,7 +383,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, πλ: count },
-          outputs: [`πλ = ${count}`],
+          outputs: [String(count)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -555,7 +555,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { α: a, β: b, υπ: rem },
-          outputs: [`ΜΚΔ = ${a}`],
+          outputs: [String(a)],
           explanation: `ΓΡΑΨΕ α: Εμφανίζεται ο ΜΚΔ = ${a}.`,
         },
         {
@@ -568,7 +568,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { α: a, β: b, υπ: rem },
-          outputs: [`ΜΚΔ = ${a}`],
+          outputs: [String(a)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -737,7 +737,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { π: p, ποσό: poso, εβδ: weeks },
-          outputs: [`${weeks} εβδ., ${poso}€`],
+          outputs: [`${weeks} ${poso}`],
           explanation: `ΓΡΑΨΕ εβδ, ποσό: Εμφανίζονται ${weeks} εβδομάδες και τελικό ποσό ${poso}€.`,
         },
         {
@@ -750,7 +750,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { π: p, ποσό: poso, εβδ: weeks },
-          outputs: [`${weeks} εβδ., ${poso}€`],
+          outputs: [`${weeks} ${poso}`],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -909,7 +909,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { α: a, β: b, π: q },
-          outputs: [`πηλ=${q}, υπ=${a}`],
+          outputs: [`${q} ${a}`],
           explanation: `ΓΡΑΨΕ π, α: Εκτυπώνονται το πηλίκο ${q} και το υπόλοιπο ${a}.`,
         },
         {
@@ -922,7 +922,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { α: a, β: b, π: q },
-          outputs: [`πηλ=${q}, υπ=${a}`],
+          outputs: [`${q} ${a}`],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -1089,7 +1089,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 456],
           ],
           vars: { ν: n, i: i, π: p },
-          outputs: [`${n}! = ${p}`],
+          outputs: [String(p)],
           explanation: `ΓΡΑΨΕ π: Εμφανίζεται το αποτέλεσμα ${p}.`,
         },
         {
@@ -1102,7 +1102,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, i: i, π: p },
-          outputs: [`${n}! = ${p}`],
+          outputs: [String(p)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -1255,7 +1255,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 456],
           ],
           vars: { x, β: stepsCount },
-          outputs: [`β = ${stepsCount}`],
+          outputs: [String(stepsCount)],
           explanation:
             initialX <= 1
               ? `ΓΡΑΨΕ β: Εκτυπώνεται ${stepsCount} (για x <= 1 εκτελέστηκε υποχρεωτικά 1 φορά λόγω μετελέγχου).`
@@ -1271,7 +1271,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { x, β: stepsCount },
-          outputs: [`β = ${stepsCount}`],
+          outputs: [String(stepsCount)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -1424,7 +1424,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 456],
           ],
           vars: { ν: n, αντ: rev },
-          outputs: [`αντ = ${rev}`],
+          outputs: [String(rev)],
           explanation: `ΓΡΑΨΕ αντ: Εμφανίζεται ο αντεστραμμένος αριθμός ${rev}.`,
         },
         {
@@ -1437,7 +1437,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, αντ: rev },
-          outputs: [`αντ = ${rev}`],
+          outputs: [String(rev)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -1601,7 +1601,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 456],
           ],
           vars: { όριο: limit, άθρ: sum, i: i },
-          outputs: [`i-1=${i - 1}, άθρ=${sum}`],
+          outputs: [`${i - 1} ${sum}`],
           explanation: `ΓΡΑΨΕ i - 1, άθρ: Χρειάστηκαν ${i - 1} όροι (αφού το i αυξήθηκε κατά 1) με άθροισμα ${sum}.`,
         },
         {
@@ -1614,7 +1614,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { όριο: limit, άθρ: sum, i: i },
-          outputs: [`i-1=${i - 1}, άθρ=${sum}`],
+          outputs: [`${i - 1} ${sum}`],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -1777,7 +1777,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 456],
           ],
           vars: { ν: n, δ: pow, εκθ: exp },
-          outputs: [`3^${exp} = ${pow}`],
+          outputs: [`${pow} ${exp}`],
           explanation: `ΓΡΑΨΕ δ, εκθ: Πρώτη δύναμη του 3 > ${n} είναι το ${pow} (εκθέτης ${exp}).`,
         },
         {
@@ -1790,7 +1790,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, δ: pow, εκθ: exp },
-          outputs: [`3^${exp} = ${pow}`],
+          outputs: [`${pow} ${exp}`],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -1949,7 +1949,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { ν: n, i: i, π: prod },
-          outputs: [`${n}! = ${prod}`],
+          outputs: [String(prod)],
           explanation: `ΓΡΑΨΕ π: Εμφανίζεται το αποτέλεσμα ${prod}.`,
         },
         {
@@ -1962,7 +1962,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, i: i, π: prod },
-          outputs: [`${n}! = ${prod}`],
+          outputs: [String(prod)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -2065,7 +2065,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
         });
 
         const val = n * i;
-        outs.push(`${n}×${i}=${val}`);
+        outs.push(String(val));
         steps.push({
           lineIndex: 6,
           stateKind: 'true',
@@ -2290,7 +2290,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { α: a, ν: n, i: i, δ: pow },
-          outputs: [`${a}^${n} = ${pow}`],
+          outputs: [String(pow)],
           explanation: `ΓΡΑΨΕ δ: Εμφανίζεται η δύναμη ${a}^${n} = ${pow}.`,
         },
         {
@@ -2303,7 +2303,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { α: a, ν: n, i: i, δ: pow },
-          outputs: [`${a}^${n} = ${pow}`],
+          outputs: [String(pow)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -2459,7 +2459,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: `ΓΡΑΨΕ άθρ: Το άθροισμα των περιττών έως το ${n} είναι ${sum}.`,
         },
         {
@@ -2472,7 +2472,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );
@@ -2627,7 +2627,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           condLabel: 'Έξοδος Βρόχου',
           path: WHILE_LOOP_EXIT_PATH,
           vars: { ν: n, i: i, πλ: count },
-          outputs: [`πλ = ${count}`],
+          outputs: [String(count)],
           explanation: `ΓΡΑΨΕ πλ: Υπάρχουν ${count} πολλαπλάσια του 3 έως το ${n}.`,
         },
         {
@@ -2640,7 +2640,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
             [225, 508],
           ],
           vars: { ν: n, i: i, πλ: count },
-          outputs: [`πλ = ${count}`],
+          outputs: [String(count)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         }
       );

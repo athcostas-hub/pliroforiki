@@ -760,7 +760,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΟΝ: nm.join(', ') },
-        outputs: [nm.join(', ')],
+        outputs: [],
         explanation: `Ανταλλάχθηκαν και τα ΟΝ[${r1}] ⇄ ΟΝ[${r2}] με βοηθητική t_ον! Ο παραλληλισμός διατηρήθηκε.`,
         matrixState: {
           arrayName: 'Α',

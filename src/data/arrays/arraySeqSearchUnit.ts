@@ -572,7 +572,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
         if (!eq) i += 1;
       }
 
-      const outText = found ? `${prices[i - 1]}€` : 'Άγνωστος';
+      const outText = found ? String(prices[i - 1]) : 'Άγνωστος';
       steps.push({
         lineIndex: 11,
         stateKind: found ? 'true' : 'false',
@@ -869,7 +869,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
         if (!ok) i += 1;
       }
 
-      const outMsg = found ? `${arr[i - 1]} (θέση ${i})` : 'Κανένα';
+      const outMsg = found ? `${arr[i - 1]} ${i}` : 'Κανένα';
       steps.push({
         lineIndex: 11,
         stateKind: found ? 'true' : 'false',

@@ -119,7 +119,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΜΟ1: avgs[0], ΜΟ2: avgs[1], ΜΟ3: avgs[2] },
-        outputs: [avgs.join(', ')],
+        outputs: [avgs.join(' ')],
         explanation: `ΓΡΑΨΕ ΜΟΓ: Οι μέσοι όροι των 3 γραμμών είναι ${avgs.join(', ')}.`,
         matrixState: buildMatrixState({
           arrayName: 'Β',
@@ -251,7 +251,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΜΟΣ: avgs.join(', ') },
-        outputs: [avgs.join(', ')],
+        outputs: [avgs.join(' ')],
         explanation: `Μέσοι όροι στηλών: ${avgs.join(', ')}.`,
         matrixState: buildMatrixState({
           arrayName: 'Β',
@@ -467,7 +467,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         if (cnt > 0) {
           const avg = Number((s / cnt).toFixed(2));
           summaries[r - 1] = avg;
-          outs.push(`Γρ.${r}: ${avg}`);
+          outs.push(`${r} ${avg}`);
           steps.push({
             lineIndex: 11,
             stateKind: 'true',
@@ -490,7 +490,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           });
         } else {
           summaries[r - 1] = '—';
-          outs.push(`Γρ.${r}: Κανένας`);
+          outs.push(`${r} Κανένας`);
           steps.push({
             lineIndex: 11,
             stateKind: 'false',
@@ -734,7 +734,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { μο: avg, πλ: cnt },
-        outputs: [`ΜΟ=${avg}, πλ=${cnt}`],
+        outputs: [`${avg} ${cnt}`],
         explanation: `ΓΡΑΨΕ μο, πλ: Βρέθηκαν ${cnt} στοιχεία πάνω από τον μέσο όρο ${avg}.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -851,7 +851,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { θεσ: bestRow, max_μο: maxAvg },
-        outputs: [`Γραμμή ${bestRow} (${maxAvg})`],
+        outputs: [`${bestRow} ${maxAvg}`],
         explanation: `ΓΡΑΨΕ θεσ, max_μο: Καλύτερη είναι η γραμμή ${bestRow} με Μ.Ο. ${maxAvg}.`,
         matrixState: buildMatrixState({
           arrayName: 'Β',

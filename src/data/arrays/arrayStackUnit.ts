@@ -180,7 +180,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 13,
           stateKind: 'true',
           vars: { εξ: popped, top },
-          outputs: [`${popped}, ${top}`],
+          outputs: [`${popped} ${top}`],
           explanation: `ΓΡΑΨΕ εξ, top: Εξήχθη το ${popped} και ο δείκτης κορυφής έμεινε στο ${top}.`,
           slots: [...slots],
           top,
@@ -236,6 +236,8 @@ const STACK_EXAMPLES: CodeExample[] = [
         }),
       ];
 
+      const outs: string[] = [];
+
       for (let i = 1; i <= count; i++) {
         const val = i * 15;
         const canPush = top < cap;
@@ -244,6 +246,7 @@ const STACK_EXAMPLES: CodeExample[] = [
             lineIndex: 7,
             stateKind: canPush ? 'true' : 'false',
             vars: { i: i, τιμή: val, top, Ν: cap },
+            outputs: [...outs],
             explanation: canPush
               ? `Έλεγχος top < 5 (${top} < 5) → ΑΛΗΘΗΣ: Υπάρχει ελεύθερη θέση.`
               : `Έλεγχος top < 5 (${top} < 5) → ΨΕΥΔΗΣ: Η στοίβα γέμισε!`,
@@ -264,6 +267,7 @@ const STACK_EXAMPLES: CodeExample[] = [
               lineIndex: 8,
               stateKind: 'true',
               vars: { i: i, top, [`ΣΤ[${top}]`]: val },
+              outputs: [...outs],
               explanation: `top <- ${top} και ΣΤ[${top}] <- ${val}.`,
               slots: [...slots],
               top,
@@ -274,12 +278,13 @@ const STACK_EXAMPLES: CodeExample[] = [
             })
           );
         } else {
+          outs.push('Υπερχείλιση στοίβας!');
           steps.push(
             makeStackStep({
               lineIndex: 10,
               stateKind: 'false',
               vars: { i: i, τιμή: val, top },
-              outputs: ['Υπερχείλιση στοίβας!'],
+              outputs: [...outs],
               explanation: `ΑΛΛΙΩΣ: Απόρριψη του ${val} — δεν γίνεται υπέρβαση του ΣΤ[5].`,
               slots: [...slots],
               top,
@@ -327,7 +332,7 @@ const STACK_EXAMPLES: CodeExample[] = [
       let top = 4;
       const steps: SimStep[] = [
         makeStackStep({
-          lineIndex: 4,
+          lineIndex: 3,
           stateKind: 'neutral',
           vars: { top, pop_πλήθος: pops },
           explanation: 'Αρχική στοίβα με 4 στοιχεία [12, 24, 36, 48] και top = 4.',
@@ -337,6 +342,7 @@ const STACK_EXAMPLES: CodeExample[] = [
         }),
       ];
 
+      const outs: string[] = [];
       for (let i = 1; i <= pops; i++) {
         const hasItem = top > 0;
         steps.push(
@@ -344,6 +350,7 @@ const STACK_EXAMPLES: CodeExample[] = [
             lineIndex: 6,
             stateKind: hasItem ? 'true' : 'false',
             vars: { i: i, top },
+            outputs: [...outs],
             explanation: hasItem
               ? `Έλεγχος top > 0 (${top} > 0) → ΑΛΗΘΗΣ: Θα γίνει εξαγωγή του ΣΤ[${top}].`
               : `Έλεγχος top > 0 (0 > 0) → ΨΕΥΔΗΣ: Η στοίβα είναι ήδη άδεια!`,
@@ -363,7 +370,7 @@ const STACK_EXAMPLES: CodeExample[] = [
               lineIndex: 7,
               stateKind: 'true',
               vars: { i: i, εξ: val, top },
-              outputs: [`Pop: ${val}`],
+              outputs: [...outs],
               explanation: `εξ <- ${val} και top <- ${top}.`,
               slots: [...slots],
               top,
@@ -374,12 +381,13 @@ const STACK_EXAMPLES: CodeExample[] = [
             })
           );
         } else {
+          outs.push('Υποχείλιση: άδεια στοίβα');
           steps.push(
             makeStackStep({
               lineIndex: 9,
               stateKind: 'false',
               vars: { i: i, top: 0 },
-              outputs: ['Υποχείλιση: άδεια στοίβα'],
+              outputs: [...outs],
               explanation: 'ΑΛΛΙΩΣ: Μήνυμα υποχείλισης — δεν προσπελαύνουμε το ΣΤ[0]!',
               slots: [...slots],
               top,
@@ -420,12 +428,13 @@ const STACK_EXAMPLES: CodeExample[] = [
       const k = Math.trunc(values.κορυφή ?? 88);
       const slots: Array<number | null> = [15, 30, 45, 60, k, null];
       const top = 5;
+      const outs: string[] = [`Κορυφή: ${k}`];
       const steps: SimStep[] = [
         makeStackStep({
           lineIndex: 5,
           stateKind: 'true',
           vars: { top, [`ΣΤ[${top}]`]: k },
-          outputs: [`Κορυφή: ${k}`],
+          outputs: [...outs],
           explanation: `Peek: Διαβάζουμε το ΣΤ[top] = ${k} ΧΩΡΙΣ να αλλάξει ο δείκτης top (${top}).`,
           slots,
           top,
@@ -438,12 +447,13 @@ const STACK_EXAMPLES: CodeExample[] = [
       const printed: number[] = [];
       for (let i = top; i >= 1; i--) {
         printed.push(slots[i - 1]!);
+        outs.push(String(slots[i - 1]!));
         steps.push(
           makeStackStep({
             lineIndex: 7,
             stateKind: 'neutral',
             vars: { top, i: i, [`ΣΤ[${i}]`]: slots[i - 1]! },
-            outputs: [String(slots[i - 1]!)],
+            outputs: [...outs],
             explanation: `i = ${i}: Εμφάνιση ΣΤ[${i}] = ${slots[i - 1]} από την κορυφή προς τη βάση.`,
             slots,
             top,
@@ -460,7 +470,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 8,
           stateKind: 'true',
           vars: { top },
-          outputs: [printed.join(', ')],
+          outputs: [...outs],
           explanation: `Τέλος εμφάνισης. Ο δείκτης top παρέμεινε ίσος με ${top}.`,
           slots,
           top,
@@ -747,16 +757,18 @@ const STACK_EXAMPLES: CodeExample[] = [
       }
 
       const bits: number[] = [];
+      const outs: string[] = [];
       while (top > 0) {
         const bit = slots[top - 1]!;
         bits.push(bit);
+        outs.push(String(bit));
         top -= 1;
         steps.push(
           makeStackStep({
             lineIndex: 10,
             stateKind: 'true',
             vars: { bit, top, Δυαδικό: bits.join('') },
-            outputs: [bits.join('')],
+            outputs: [...outs],
             explanation: `Pop bit = ${bit} από ΣΤ[${top + 1}] → τρέχον δυαδικό: ${bits.join('')}.`,
             slots: [...slots],
             top,
@@ -773,7 +785,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 12,
           stateKind: 'true',
           vars: { ν: origN, Δυαδικό: bits.join('') },
-          outputs: [`(${origN})₁₀ = (${bits.join('')})₂`],
+          outputs: [...outs],
           explanation: `Ολοκληρώθηκε: Το ${origN} στο δυαδικό σύστημα είναι ${bits.join('')}.`,
           slots: [...slots],
           top: 0,
@@ -893,7 +905,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 12,
           stateKind: ok ? 'true' : 'false',
           vars: { top, έγκυρη: ok ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-          outputs: [ok ? 'ΣΩΣΤΗ ΠΑΡΑΣΤΑΣΗ (ΑΛΗΘΗΣ)' : 'ΛΑΘΟΣ ΠΑΡΑΣΤΑΣΗ (ΨΕΥΔΗΣ)'],
+          outputs: [ok ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'],
           explanation: ok
             ? 'Όλα τα ζεύγη έκλεισαν ισορροπημένα (έγκυρη = ΑΛΗΘΗΣ και top = 0)!'
             : !valid

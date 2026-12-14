@@ -176,11 +176,11 @@ function makeStandardBinEx(cfg: {
 
       const outText = found
         ? outMode === 'parallel' && secArr
-          ? `${secArr[mid - 1]}€ (θέση ${mid})`
-          : outMode === 'comps'
-            ? `Θέση ${mid} (${comps} συγκρ.)`
-            : String(mid)
-        : 'Δεν βρέθηκε';
+          ? String(secArr[mid - 1])
+          : String(mid)
+        : outMode === 'parallel'
+          ? 'Άγνωστος'
+          : 'Όχι';
 
       steps.push({
         lineIndex: cfg.lines.length - 2,

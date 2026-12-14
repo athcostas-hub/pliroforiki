@@ -491,7 +491,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
                 <div className="min-h-[58px] rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3 py-2 font-mono text-xs lg:text-sm text-slate-800 dark:text-slate-200 break-words">
                   {currentStep.outputs.length > 0 ? (
                     currentStep.outputs.map((line, i) => (
-                      <div key={i}>&gt; {line}</div>
+                      <div key={i}>{line}</div>
                     ))
                   ) : (
                     <span className="text-slate-400 dark:text-slate-600">— Καμία έξοδος ακόμη</span>

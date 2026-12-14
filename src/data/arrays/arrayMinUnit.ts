@@ -197,11 +197,11 @@ function makeStdMinEx(cfg: {
         outMode === 'pos'
           ? String(minPos)
           : outMode === 'both'
-            ? `${minVal} (θέση ${minPos})`
+            ? `${minVal} ${minPos}`
             : outMode === 'parallel'
-              ? `${secArr ? secArr[minPos - 1] : ''} (${minVal}€)`
+              ? `${secArr ? secArr[minPos - 1] : ''} ${minVal}`
               : outMode === 'range'
-                ? `${maxVal} - ${minVal} = ${maxVal - minVal}`
+                ? String(maxVal - minVal)
                 : outMode === 'second'
                   ? String(secMin)
                   : String(minVal);

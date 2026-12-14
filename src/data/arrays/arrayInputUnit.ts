@@ -42,9 +42,22 @@ function makeForInputEx(cfg: {
       const { n, arrayName, initArr, stepValues, outText } = cfg.run(values);
       const arr = [...initArr];
       const hasInputNode = Boolean(cfg.labels.input && cfg.labels.input.trim());
+      const startIdx = Math.max(0, cfg.lines.findIndex((l) => l.trim() === 'ΑΡΧΗ'));
+      const inputIdx = hasInputNode
+        ? Math.max(0, cfg.lines.findIndex((l) => l.trim().startsWith('ΔΙΑΒΑΣΕ ')))
+        : -1;
+      const forIdx = Math.max(0, cfg.lines.findIndex((l) => l.trim().startsWith('ΓΙΑ ')));
+      const endLoopIdx = Math.max(
+        forIdx + 2,
+        cfg.lines.findIndex((l) => l.trim().startsWith('ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ'))
+      );
+      const bodyIdx = endLoopIdx - 1;
+      const outIdx = cfg.lines.length - 2;
+      const endIdx = cfg.lines.length - 1;
+
       const steps: SimStep[] = [
         {
-          lineIndex: 3,
+          lineIndex: startIdx,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
@@ -54,10 +67,10 @@ function makeForInputEx(cfg: {
           explanation: 'ΑΡΧΗ: Εκκίνηση καταχώρησης στον πίνακα.',
           arrayState: makeTraversalState({ arrayName, values: [...arr] }),
         },
-        ...(hasInputNode
+        ...(hasInputNode && inputIdx >= 0
           ? [
               {
-                lineIndex: 4,
+                lineIndex: inputIdx,
                 stateKind: 'neutral' as const,
                 activeNodeId: 'node-input',
                 condLabel: `ν = ${n}`,
@@ -70,7 +83,7 @@ function makeForInputEx(cfg: {
             ]
           : []),
         {
-          lineIndex: 5,
+          lineIndex: forIdx,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'i <- 1',
@@ -84,7 +97,7 @@ function makeForInputEx(cfg: {
 
       for (let i = 1; i <= n; i++) {
         steps.push({
-          lineIndex: 5,
+          lineIndex: forIdx,
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= ${n}`,
@@ -101,7 +114,7 @@ function makeForInputEx(cfg: {
         });
         arr[i - 1] = stepValues[i - 1].val;
         steps.push({
-          lineIndex: 6,
+          lineIndex: bodyIdx,
           stateKind: 'true',
           activeNodeId: 'node-body',
           condLabel: `${arrayName}[${i}] <- ${arr[i - 1]}`,
@@ -118,7 +131,7 @@ function makeForInputEx(cfg: {
           }),
         });
         steps.push({
-          lineIndex: 7,
+          lineIndex: endLoopIdx,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i <- ${i + 1}`,
@@ -136,7 +149,7 @@ function makeForInputEx(cfg: {
 
       steps.push(
         {
-          lineIndex: 5,
+          lineIndex: forIdx,
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: `i = ${n + 1} <= ${n}: ΨΕΥΔΗΣ`,
@@ -147,7 +160,7 @@ function makeForInputEx(cfg: {
           arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: () => 'sorted' }),
         },
         {
-          lineIndex: 8,
+          lineIndex: outIdx,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: 'Έξοδος',
@@ -158,7 +171,7 @@ function makeForInputEx(cfg: {
           arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: () => 'sorted' }),
         },
         {
-          lineIndex: 9,
+          lineIndex: endIdx,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',

@@ -206,11 +206,11 @@ function makeStdMaxEx(cfg: {
         outMode === 'pos'
           ? String(maxPos)
           : outMode === 'both'
-            ? `${maxVal} (θέση ${maxPos})`
+            ? `${maxVal} ${maxPos}`
             : outMode === 'parallel'
-              ? `${secArr ? secArr[maxPos - 1] : ''} (${maxVal})`
+              ? `${secArr ? secArr[maxPos - 1] : ''} ${maxVal}`
               : outMode === 'count'
-                ? `${maxVal} (${tieCount} φορές)`
+                ? `${maxVal} ${tieCount}`
                 : outMode === 'second'
                   ? String(secMax)
                   : String(maxVal);

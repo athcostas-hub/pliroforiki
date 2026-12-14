@@ -282,7 +282,7 @@ const SEQUENCE_UNIT: UnitContent = {
               [200, 296],
             ],
             vars: { β: b, υ: h, Ε: area, Π: perim },
-            outputs: [`Ε = ${area}, Π = ${perim}`],
+            outputs: [`${area} ${perim}`],
             explanation: `ΓΡΑΨΕ Ε, Π: Εμφανίζονται στην οθόνη οι τιμές ${area} και ${perim}.`,
           },
           {
@@ -295,7 +295,7 @@ const SEQUENCE_UNIT: UnitContent = {
               [200, 358],
             ],
             vars: { β: b, υ: h, Ε: area, Π: perim },
-            outputs: [`Ε = ${area}, Π = ${perim}`],
+            outputs: [`${area} ${perim}`],
             explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εκτέλεση της δομής ακολουθίας.',
           },
         ];
@@ -411,7 +411,7 @@ const SEQUENCE_UNIT: UnitContent = {
               [200, 364],
             ],
             vars: { α: b, β: a, βοηθ: a },
-            outputs: [`α = ${b}, β = ${a}`],
+            outputs: [`${b} ${a}`],
             explanation: `ΓΡΑΨΕ α, β: Εμφανίζονται οι αντιμετατεθειμένες τιμές ${b} και ${a}.`,
           },
           {
@@ -424,7 +424,7 @@ const SEQUENCE_UNIT: UnitContent = {
               [200, 426],
             ],
             vars: { α: b, β: a, βοηθ: a },
-            outputs: [`α = ${b}, β = ${a}`],
+            outputs: [`${b} ${a}`],
             explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκλήρωση εκτέλεσης.',
           },
         ];
@@ -523,7 +523,7 @@ const SEQUENCE_UNIT: UnitContent = {
               [200, 296],
             ],
             vars: { λεπτά: mins, ώρες: hours, υπόλ: rem },
-            outputs: [`${hours} ώρες και ${rem} λεπτά`],
+            outputs: [`${hours} ${rem}`],
             explanation: `ΓΡΑΨΕ ώρες, υπόλ: Εμφανίζονται οι τιμές ${hours} και ${rem}.`,
           },
           {
@@ -536,7 +536,7 @@ const SEQUENCE_UNIT: UnitContent = {
               [200, 358],
             ],
             vars: { λεπτά: mins, ώρες: hours, υπόλ: rem },
-            outputs: [`${hours} ώρες και ${rem} λεπτά`],
+            outputs: [`${hours} ${rem}`],
             explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκλήρωση προγράμματος.',
           },
         ];
@@ -1556,7 +1556,7 @@ const COMPOUND_IF_UNIT: UnitContent = {
               [230, 364],
             ],
             vars: { α: a, β: b, μεγ: maxVal },
-            outputs: [`μεγ = ${maxVal}`],
+            outputs: [String(maxVal)],
             explanation: `ΓΡΑΨΕ μεγ: Εμφανίζεται η τιμή ${maxVal}.`,
           });
         } else {
@@ -1586,7 +1586,7 @@ const COMPOUND_IF_UNIT: UnitContent = {
               [230, 364],
             ],
             vars: { α: a, β: b, μεγ: maxVal },
-            outputs: [`μεγ = ${maxVal}`],
+            outputs: [String(maxVal)],
             explanation: `ΓΡΑΨΕ μεγ: Εμφανίζεται η τιμή ${maxVal}.`,
           });
         }
@@ -1601,7 +1601,7 @@ const COMPOUND_IF_UNIT: UnitContent = {
             [230, 420],
           ],
           vars: { α: a, β: b, μεγ: maxVal },
-          outputs: [`μεγ = ${maxVal}`],
+          outputs: [String(maxVal)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 
@@ -2242,7 +2242,7 @@ const MULTI_IF_UNIT: UnitContent = {
               [148, 452],
             ],
             vars: { βάρος: w, κόστος: cost },
-            outputs: [`κόστος = ${cost} €`],
+            outputs: [String(cost)],
             explanation: `ΓΡΑΨΕ κόστος: Εμφανίζεται χρέωση ${cost} €.`,
           });
         } else {
@@ -2289,7 +2289,7 @@ const MULTI_IF_UNIT: UnitContent = {
                 [148, 452],
               ],
               vars: { βάρος: w, κόστος: cost },
-              outputs: [`κόστος = ${cost} €`],
+              outputs: [String(cost)],
               explanation: `ΓΡΑΨΕ κόστος: Εμφανίζεται χρέωση ${cost} €.`,
             });
           } else {
@@ -2316,7 +2316,7 @@ const MULTI_IF_UNIT: UnitContent = {
                 [148, 452],
               ],
               vars: { βάρος: w, κόστος: cost },
-              outputs: [`κόστος = ${cost} €`],
+              outputs: [String(cost)],
               explanation: `ΓΡΑΨΕ κόστος: Εμφανίζεται χρέωση ${cost} €.`,
             });
           }
@@ -2332,7 +2332,7 @@ const MULTI_IF_UNIT: UnitContent = {
             [148, 510],
           ],
           vars: { βάρος: w, κόστος: cost },
-          outputs: [`κόστος = ${cost} €`],
+          outputs: [String(cost)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκλήρωση υπολογισμού.',
         });
 
@@ -2454,7 +2454,7 @@ const MULTI_IF_UNIT: UnitContent = {
               [148, 452],
             ],
             vars: { κ: k, ποσό: amount },
-            outputs: [`ποσό = ${amount} €`],
+            outputs: [String(amount)],
             explanation: `ΓΡΑΨΕ ποσό: Εμφανίζεται το συνολικό ποσό ${amount} €.`,
           });
         } else {
@@ -2501,7 +2501,7 @@ const MULTI_IF_UNIT: UnitContent = {
                 [148, 452],
               ],
               vars: { κ: k, ποσό: amount },
-              outputs: [`ποσό = ${amount} €`],
+              outputs: [String(amount)],
               explanation: `ΓΡΑΨΕ ποσό: Εμφανίζεται το συνολικό ποσό ${amount} €.`,
             });
           } else {
@@ -2528,7 +2528,7 @@ const MULTI_IF_UNIT: UnitContent = {
                 [148, 452],
               ],
               vars: { κ: k, ποσό: amount },
-              outputs: [`ποσό = ${amount} €`],
+              outputs: [String(amount)],
               explanation: `ΓΡΑΨΕ ποσό: Εμφανίζεται το συνολικό ποσό ${amount} €.`,
             });
           }
@@ -2544,7 +2544,7 @@ const MULTI_IF_UNIT: UnitContent = {
             [148, 510],
           ],
           vars: { κ: k, ποσό: amount },
-          outputs: [`ποσό = ${amount} €`],
+          outputs: [String(amount)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκλήρωση υπολογισμού.',
         });
 
@@ -2669,7 +2669,7 @@ const MULTI_IF_UNIT: UnitContent = {
               [148, 452],
             ],
             vars: { κ: k, ποσό: amount },
-            outputs: [`ποσό = ${amount} €`],
+            outputs: [String(amount)],
             explanation: `ΓΡΑΨΕ ποσό: Εμφανίζεται το συνολικό ποσό ${amount} €.`,
           });
         } else {
@@ -2719,7 +2719,7 @@ const MULTI_IF_UNIT: UnitContent = {
                 [148, 452],
               ],
               vars: { κ: k, ποσό: amount },
-              outputs: [`ποσό = ${amount} €`],
+              outputs: [String(amount)],
               explanation: `ΓΡΑΨΕ ποσό: Εμφανίζεται το συνολικό ποσό ${amount} €.`,
             });
           } else {
@@ -2747,7 +2747,7 @@ const MULTI_IF_UNIT: UnitContent = {
                 [148, 452],
               ],
               vars: { κ: k, ποσό: amount },
-              outputs: [`ποσό = ${amount} €`],
+              outputs: [String(amount)],
               explanation: `ΓΡΑΨΕ ποσό: Εμφανίζεται το συνολικό ποσό ${amount} €.`,
             });
           }
@@ -2763,7 +2763,7 @@ const MULTI_IF_UNIT: UnitContent = {
             [148, 510],
           ],
           vars: { κ: k, ποσό: amount },
-          outputs: [`ποσό = ${amount} €`],
+          outputs: [String(amount)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκλήρωση υπολογισμού.',
         });
 
@@ -3619,7 +3619,7 @@ const WHILE_LOOP_UNIT: UnitContent = {
             [225, 458],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: `ΓΡΑΨΕ άθρ: Εμφανίζεται το τελικό άθροισμα ${sum}.`,
         });
 
@@ -3633,7 +3633,7 @@ const WHILE_LOOP_UNIT: UnitContent = {
             [225, 508],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 
@@ -3827,7 +3827,7 @@ const WHILE_LOOP_UNIT: UnitContent = {
           explanation: `Έλεγχος συνθήκης: ${p} <= ${limit} → ΨΕΥΔΗΣ (έξοδος από τον βρόχο).`,
         });
 
-        const finalOutputs = [...printed, `Πλήθος: ${count}`];
+        const finalOutputs = [...printed, String(count)];
         steps.push({
           lineIndex: 12,
           stateKind: 'neutral',
@@ -4045,7 +4045,7 @@ const WHILE_LOOP_UNIT: UnitContent = {
             [225, 458],
           ],
           vars: { ν: num, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: `ΓΡΑΨΕ άθρ: Εμφανίζεται το άθροισμα ψηφίων ${sum}.`,
         });
 
@@ -4059,7 +4059,7 @@ const WHILE_LOOP_UNIT: UnitContent = {
             [225, 508],
           ],
           vars: { ν: num, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 
@@ -4335,7 +4335,7 @@ const REPEAT_LOOP_UNIT: UnitContent = {
             [225, 456],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: `ΓΡΑΨΕ άθρ: Εμφανίζεται ${sum}${
             n === 0 ? ' (προσοχή: για ν = 0 εκτελέστηκε 1 φορά λόγω μετελέγχου!).' : '.'
           }`,
@@ -4351,7 +4351,7 @@ const REPEAT_LOOP_UNIT: UnitContent = {
             [225, 508],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 
@@ -4512,7 +4512,7 @@ const REPEAT_LOOP_UNIT: UnitContent = {
             [225, 456],
           ],
           vars: { κ: cap, όριο: target, έτη: years },
-          outputs: [`έτη = ${years}`],
+          outputs: [String(years)],
           explanation: `ΓΡΑΨΕ έτη: Απαιτήθηκαν ${years} ${years === 1 ? 'έτος' : 'έτη'} (τελικό κ = ${cap}).`,
         });
 
@@ -4526,7 +4526,7 @@ const REPEAT_LOOP_UNIT: UnitContent = {
             [225, 508],
           ],
           vars: { κ: cap, όριο: target, έτη: years },
-          outputs: [`έτη = ${years}`],
+          outputs: [String(years)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 
@@ -4683,7 +4683,7 @@ const REPEAT_LOOP_UNIT: UnitContent = {
             [225, 456],
           ],
           vars: { ν: num, πλ: count },
-          outputs: [`πλ = ${count}`],
+          outputs: [String(count)],
           explanation: `ΓΡΑΨΕ πλ: Ο αριθμός έχει ${count} ${count === 1 ? 'ψηφίο' : 'ψηφία'}.`,
         });
 
@@ -4697,7 +4697,7 @@ const REPEAT_LOOP_UNIT: UnitContent = {
             [225, 508],
           ],
           vars: { ν: num, πλ: count },
-          outputs: [`πλ = ${count}`],
+          outputs: [String(count)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 
@@ -4985,7 +4985,7 @@ const FOR_LOOP_UNIT: UnitContent = {
             [225, 458],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: `ΓΡΑΨΕ άθρ: Εμφανίζεται το άθροισμα ${sum}.`,
         });
 
@@ -4999,7 +4999,7 @@ const FOR_LOOP_UNIT: UnitContent = {
             [225, 508],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 
@@ -5182,7 +5182,7 @@ const FOR_LOOP_UNIT: UnitContent = {
             [225, 458],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: `ΓΡΑΨΕ άθρ: Το άθροισμα των αρτίων έως το ${n} είναι ${sum}.`,
         });
 
@@ -5196,7 +5196,7 @@ const FOR_LOOP_UNIT: UnitContent = {
             [225, 508],
           ],
           vars: { ν: n, i: i, άθρ: sum },
-          outputs: [`άθρ = ${sum}`],
+          outputs: [String(sum)],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
         });
 

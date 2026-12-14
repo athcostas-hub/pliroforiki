@@ -124,7 +124,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΜΝ: minArr.join(', ') },
-        outputs: [minArr.join(', ')],
+        outputs: [minArr.join(' ')],
         explanation: `ΓΡΑΨΕ ΜΝ: Ελάχιστα ανά γραμμή = [${minArr.join(', ')}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -238,7 +238,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΜΣ: minCols.join(', ') },
-        outputs: [minCols.join(', ')],
+        outputs: [minCols.join(' ')],
         explanation: `ΓΡΑΨΕ ΜΣ: Ελάχιστα ανά στήλη = [${minCols.join(', ')}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -348,7 +348,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { μικ: minVal, γρ: bestR, στ: bestC },
-        outputs: [`μικ=${minVal} στο [${bestR},${bestC}]`],
+        outputs: [`${minVal} ${bestR} ${bestC}`],
         explanation: `ΓΡΑΨΕ μικ, γρ, στ: Ελάχιστο = ${minVal} στη θέση [${bestR}, ${bestC}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -461,7 +461,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { μικ: minVal, γρ: bestR, στ: bestC },
-        outputs: [`${minVal} (Α[${bestR},${bestC}])`],
+        outputs: [`${minVal} ${bestR} ${bestC}`],
         explanation: `ΓΡΑΨΕ μικ, γρ, στ: Ελάχιστο = ${minVal} στο [${bestR}, ${bestC}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -691,7 +691,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { θεσ: bestRow, μικ_σ: minSum },
-        outputs: [`Γραμμή ${bestRow} (${minSum})`],
+        outputs: [`${bestRow} ${minSum}`],
         explanation: `ΓΡΑΨΕ θεσ, μικ_σ: Η γραμμή ${bestRow} έχει το μικρότερο σύνολο (${minSum}).`,
         matrixState: buildMatrixState({
           arrayName: 'Κ',
@@ -821,7 +821,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { Ε: ranges.join(', ') },
-        outputs: [ranges.join(', ')],
+        outputs: [ranges.join(' ')],
         explanation: `ΓΡΑΨΕ Ε: Τα εύρη των γραμμών είναι [${ranges.join(', ')}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -922,14 +922,15 @@ const MIN_EXAMPLES: CodeExample[] = [
           });
         }
       }
+      const [minCol1, maxCol1] = String(colPair[0]).split('..');
       steps.push({
         lineIndex: 11,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
-        vars: { 'ΜΙΝ[1]': colPair[0] },
-        outputs: [colPair.join(' | ')],
+        vars: { 'ΜΙΝ[1]': minCol1, 'ΜΑΧ[1]': maxCol1 },
+        outputs: [`${minCol1} ${maxCol1}`],
         explanation: `Ολοκληρώθηκαν τα ζευγάρια (min..max) για όλες τις στήλες: ${colPair.join(', ')}.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',

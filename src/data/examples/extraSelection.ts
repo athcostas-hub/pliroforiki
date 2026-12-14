@@ -85,7 +85,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: `Έξοδος: ${t}, ${yp}`,
           path: [[200, 228], [200, 296]],
           vars: { γρ, πρ, τ: t, υπ: yp },
-          outputs: [`${t}, ${yp}`],
+          outputs: [`${t} ${yp}`],
           explanation: `Εκτυπώνονται στην οθόνη ο τελικός βαθμός ${t} και η διαφορά ${yp}.`,
         },
         {
@@ -95,7 +95,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: 'Τέλος προγράμματος',
           path: [[200, 296], [200, 358]],
           vars: { γρ, πρ, τ: t, υπ: yp },
-          outputs: [`${t}, ${yp}`],
+          outputs: [`${t} ${yp}`],
           explanation: 'Ο αλγόριθμος ακολουθίας ολοκληρώνεται κανονικά.',
         },
       ];
@@ -311,7 +311,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: `Έξοδος: ${ek}, ${dek}, ${mon}`,
           path: [[200, 296], [200, 364]],
           vars: { ν: n, εκ: ek, δεκ: dek, μον: mon },
-          outputs: [`${ek}, ${dek}, ${mon}`],
+          outputs: [`${ek} ${dek} ${mon}`],
           explanation: `Εκτυπώνονται χωριστά τα 3 ψηφία: ${ek}, ${dek}, ${mon}.`,
         },
         {
@@ -321,7 +321,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: 'Τέλος προγράμματος',
           path: [[200, 364], [200, 426]],
           vars: { ν: n, εκ: ek, δεκ: dek, μον: mon },
-          outputs: [`${ek}, ${dek}, ${mon}`],
+          outputs: [`${ek} ${dek} ${mon}`],
           explanation: 'Τέλος αλγορίθμου διάσπασης ψηφίων.',
         },
       ];
@@ -408,7 +408,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: `Έξοδος: ${f}, ${k}`,
           path: [[200, 228], [200, 296]],
           vars: { c, f, k },
-          outputs: [`${f}, ${k}`],
+          outputs: [`${f} ${k}`],
           explanation: `Εκτυπώνονται ${f}°F και ${k} K.`,
         },
         {
@@ -418,7 +418,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: 'Τέλος προγράμματος',
           path: [[200, 296], [200, 358]],
           vars: { c, f, k },
-          outputs: [`${f}, ${k}`],
+          outputs: [`${f} ${k}`],
           explanation: 'Ολοκλήρωση προγράμματος.',
         },
       ];
@@ -522,7 +522,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: `Έξοδος: ${kath}, ${krat}`,
           path: [[200, 296], [200, 364]],
           vars: { ώρες, ωρομ, μικτά: mikta, κράτ: krat, καθ: kath },
-          outputs: [`${kath}, ${krat}`],
+          outputs: [`${kath} ${krat}`],
           explanation: `Εκτυπώνονται ο καθαρός μισθός (${kath}€) και η κράτηση (${krat}€).`,
         },
         {
@@ -532,7 +532,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           condLabel: 'Τέλος προγράμματος',
           path: [[200, 364], [200, 426]],
           vars: { ώρες, ωρομ, μικτά: mikta, κράτ: krat, καθ: kath },
-          outputs: [`${kath}, ${krat}`],
+          outputs: [`${kath} ${krat}`],
           explanation: 'Ολοκλήρωση προγράμματος.',
         },
       ];

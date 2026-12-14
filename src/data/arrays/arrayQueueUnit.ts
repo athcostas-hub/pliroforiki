@@ -6,33 +6,19 @@ function isSlotOccupiedLinear(slot: number, front: number, rear: number): boolea
   return slot >= front && slot <= rear;
 }
 
-function isSlotOccupiedCircular(
-  slot: number,
-  front: number,
-  rear: number
-): boolean {
-  if (front === 0 || rear === 0) return false;
-  if (front <= rear) return slot >= front && slot <= rear;
-  return slot >= front || slot <= rear;
-}
-
 function makeQueueItems(
   slots: Array<number | string | null>,
   front: number,
   rear: number,
   opts?: {
-    circular?: boolean;
     highlightSlot?: number;
     highlightStatus?: ArrayCellStatus;
     forceValueAtSlot?: number;
   }
 ): ArrayVisItem[] {
-  const circ = Boolean(opts?.circular);
   return slots.map((val, idx) => {
     const slot = idx + 1;
-    const occupied = circ
-      ? isSlotOccupiedCircular(slot, front, rear)
-      : isSlotOccupiedLinear(slot, front, rear);
+    const occupied = isSlotOccupiedLinear(slot, front, rear);
     let status: ArrayCellStatus = occupied ? 'active' : 'discarded';
     if (opts?.highlightSlot === slot && opts.highlightStatus) {
       status = opts.highlightStatus;
@@ -58,7 +44,6 @@ function makeQueueStep(opts: {
   slots: Array<number | string | null>;
   front: number;
   rear: number;
-  circular?: boolean;
   highlightSlot?: number;
   highlightStatus?: ArrayCellStatus;
   forceValueAtSlot?: number;
@@ -86,7 +71,6 @@ function makeQueueStep(opts: {
       mode: 'queue',
       target: opts.target,
       items: makeQueueItems(opts.slots, opts.front, opts.rear, {
-        circular: opts.circular,
         highlightSlot: opts.highlightSlot,
         highlightStatus: opts.highlightStatus,
         forceValueAtSlot: opts.forceValueAtSlot,
@@ -245,8 +229,8 @@ const QUEUE_EXAMPLES: CodeExample[] = [
           lineIndex: 13,
           stateKind: 'true',
           vars: { εξ: exVal, front, rear },
-          outputs: [`${exVal}, ${front}, ${rear}`],
-          explanation: `ΓΡΑΨΕ εξ, front, rear: ${exVal}, ${front}, ${rear}.`,
+          outputs: [`${exVal} ${front} ${rear}`],
+          explanation: `ΓΡΑΨΕ εξ, front, rear → εμφανίζει ${exVal} ${front} ${rear}.`,
           slots: [...slots],
           front,
           rear,
@@ -292,7 +276,7 @@ const QUEUE_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         makeQueueStep({
-          lineIndex: 4,
+          lineIndex: 3,
           stateKind: 'neutral',
           vars: { front, rear, εξαγωγές: k },
           explanation: 'Αρχική ουρά 3 στοιχείων [10, 20, 30] με front = 1 και rear = 3.',
@@ -303,6 +287,7 @@ const QUEUE_EXAMPLES: CodeExample[] = [
         }),
       ];
 
+      const printed: string[] = [];
       for (let i = 1; i <= k; i++) {
         const hasItem = front > 0;
         steps.push(
@@ -310,6 +295,7 @@ const QUEUE_EXAMPLES: CodeExample[] = [
             lineIndex: 6,
             stateKind: hasItem ? 'true' : 'false',
             vars: { i: i, front, rear },
+            outputs: [...printed],
             explanation: hasItem
               ? `Έλεγχος front > 0 (${front} > 0) → ΑΛΗΘΗΣ.`
               : 'Έλεγχος front > 0 (0 > 0) → ΨΕΥΔΗΣ: Η ουρά είναι κενή!',
@@ -336,7 +322,7 @@ const QUEUE_EXAMPLES: CodeExample[] = [
               lineIndex: 8,
               stateKind: 'true',
               vars: { i: i, εξ: outVal, front, rear },
-              outputs: [`Εξαγωγή: ${outVal}`],
+              outputs: [...printed],
               explanation:
                 front === 0
                   ? `εξ <- ${outVal}. Επειδή front = rear (= ${oldFront}), μηδενισμός front <- 0, rear <- 0!`
@@ -354,12 +340,13 @@ const QUEUE_EXAMPLES: CodeExample[] = [
             })
           );
         } else {
+          printed.push('Άδεια ουρά (υποχείλιση)!');
           steps.push(
             makeQueueStep({
               lineIndex: 10,
               stateKind: 'false',
               vars: { i: i, front: 0, rear: 0 },
-              outputs: ['Άδεια ουρά (υποχείλιση)!'],
+              outputs: [...printed],
               explanation: 'ΑΛΛΙΩΣ: Εμφάνιση μηνύματος υποχείλισης (δεν γίνεται εξαγωγή).',
               slots: [...slots],
               front,
@@ -392,7 +379,7 @@ const QUEUE_EXAMPLES: CodeExample[] = [
       '  ΑΝ rear < 5 ΤΟΤΕ',
       '    rear <- rear + 1 ; ΟΥ[rear] <- νέο',
       '  ΑΛΛΙΩΣ',
-      '    ΓΡΑΨΕ \'Ουρά γεμάτη! (Μέχρι rear=5, κενές θέσεις 1..2)\'',
+      '    ΓΡΑΨΕ \'Ουρά γεμάτη!\'',
       '  ΤΕΛΟΣ_ΑΝ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -402,7 +389,7 @@ const QUEUE_EXAMPLES: CodeExample[] = [
       const slots: Array<number | null> = [10, 20, 35, 45, 55];
       return [
         makeQueueStep({
-          lineIndex: 4,
+          lineIndex: 3,
           stateKind: 'neutral',
           vars: { front: 3, rear: 5, νέο: nv, 'Κενές μπροστά': 2 },
           explanation: 'Οι θέσεις 1, 2 έχουν αδειάσει (front = 3), αλλά το rear έφτασε στο τέλος (rear = 5).',
@@ -427,219 +414,14 @@ const QUEUE_EXAMPLES: CodeExample[] = [
           lineIndex: 8,
           stateKind: 'false',
           vars: { front: 3, rear: 5, νέο: nv },
-          outputs: ['Ουρά γεμάτη! (Μέχρι rear=5, κενές θέσεις 1..2)'],
-          explanation: `Το ${nv} απορρίπτεται παρότι η ουρά έχει μόνο 3 στοιχεία. Αυτή είναι η φαινόμενη υπερχείλιση — λύνεται με κυκλική ουρά ή ολίσθηση!`,
+          outputs: ['Ουρά γεμάτη!'],
+          explanation: `Το ${nv} απορρίπτεται παρότι η ουρά έχει μόνο 3 στοιχεία. Αυτή είναι η φαινόμενη υπερχείλιση — αντιμετωπίζεται με ολίσθηση στοιχείων αριστερά!`,
           slots,
           front: 3,
           rear: 5,
-          statusText: `Φαινόμενη υπερχείλιση! Απαιτείται κυκλική ουρά ή ολίσθηση`,
+          statusText: 'Φαινόμενη υπερχείλιση! Απαιτείται ολίσθηση στοιχείων',
         }),
       ];
-    },
-  },
-  {
-    id: 'queue-circular-enqueue',
-    title: 'Κυκλική ουρά — Enqueue (MOD)',
-    summary:
-      'Λύση στη φαινόμενη υπερχείλιση: με rear <- (rear MOD Ν) + 1 ο δείκτης επιστρέφει κυκλικά στη θέση 1!',
-    inputsSpec: [{ name: 'τιμή1', min: 50, max: 90, step: 10 }],
-    presets: [
-      { label: 'τιμή1 = 60', values: { τιμή1: 60 } },
-      { label: 'τιμή1 = 80', values: { τιμή1: 80 } },
-      { label: 'τιμή1 = 90', values: { τιμή1: 90 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Κυκλική_Ουρά_Enqueue',
-      'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: ΟΥ[5], front, rear, νέο, τιμή1',
-      'ΑΡΧΗ',
-      '  ! Έστω front = 3, rear = 5 (κενές θέσεις 1, 2)',
-      '  νέο <- (rear MOD 5) + 1',
-      '  ΑΝ νέο <> front ΤΟΤΕ',
-      '    rear <- νέο ; ΟΥ[rear] <- τιμή1',
-      '  ΤΕΛΟΣ_ΑΝ',
-      '  νέο <- (rear MOD 5) + 1',
-      '  ΑΝ νέο <> front ΤΟΤΕ',
-      '    rear <- νέο ; ΟΥ[rear] <- τιμή1 + 5',
-      '  ΤΕΛΟΣ_ΑΝ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'array-animation', input: 'Δεδομένα', out: 'Κυκλική ουρά' },
-    buildSteps(values) {
-      const t1 = Math.trunc(values.τιμή1 ?? 60);
-      const slots: Array<number | null> = [null, null, 35, 45, 55];
-      let front = 3;
-      let rear = 5;
-
-      const steps: SimStep[] = [
-        makeQueueStep({
-          lineIndex: 4,
-          stateKind: 'neutral',
-          vars: { front, rear, Ν: 5 },
-          explanation: 'Αρχική κυκλική ουρά ΟΥ[5] με ενεργά τα [3..5] = [35, 45, 55] και ελεύθερα τα [1, 2].',
-          slots: [...slots],
-          front,
-          rear,
-          circular: true,
-          statusText: 'Κυκλική ουρά: front=3, rear=5 (κενά [1, 2])',
-        }),
-      ];
-
-      // 1st wrap enqueue
-      const next1 = (rear % 5) + 1;
-      steps.push(
-        makeQueueStep({
-          lineIndex: 6,
-          stateKind: 'true',
-          vars: { rear, νέο: next1, front },
-          explanation: `νέο <- (5 MOD 5) + 1 = ${next1}. Επειδή ${next1} <> ${front}, υπάρχει χώρος!`,
-          slots: [...slots],
-          front,
-          rear,
-          circular: true,
-          highlightSlot: next1,
-          highlightStatus: 'compare',
-          statusText: `Επόμενη κυκλική θέση: (${rear} MOD 5) + 1 = ${next1}`,
-        })
-      );
-
-      rear = next1;
-      slots[rear - 1] = t1;
-      steps.push(
-        makeQueueStep({
-          lineIndex: 7,
-          stateKind: 'true',
-          vars: { front, rear, [`ΟΥ[${rear}]`]: t1 },
-          explanation: `rear <- ${rear} (επιστροφή στην αρχή του πίνακα!) και ΟΥ[1] <- ${t1}.`,
-          slots: [...slots],
-          front,
-          rear,
-          circular: true,
-          highlightSlot: rear,
-          highlightStatus: 'found',
-          statusText: `Κυκλική εισαγωγή ΟΥ[1] <- ${t1} (front=3, rear=1)`,
-        })
-      );
-
-      // 2nd enqueue
-      const next2 = (rear % 5) + 1;
-      steps.push(
-        makeQueueStep({
-          lineIndex: 10,
-          stateKind: 'true',
-          vars: { rear, νέο: next2, front },
-          explanation: `νέο <- (1 MOD 5) + 1 = ${next2} <> ${front}. Υπάρχει μία ακόμη θέση!`,
-          slots: [...slots],
-          front,
-          rear,
-          circular: true,
-          highlightSlot: next2,
-          highlightStatus: 'compare',
-          statusText: `Επόμενη κυκλική θέση: ${next2} <> front (${front})`,
-        })
-      );
-
-      rear = next2;
-      slots[rear - 1] = t1 + 5;
-      steps.push(
-        makeQueueStep({
-          lineIndex: 11,
-          stateKind: 'true',
-          vars: { front, rear, [`ΟΥ[${rear}]`]: t1 + 5 },
-          explanation: `rear <- 2, ΟΥ[2] <- ${t1 + 5}. Τώρα η κυκλική ουρά είναι γεμάτη (επόμενο νέο = 3 = front)!`,
-          slots: [...slots],
-          front,
-          rear,
-          circular: true,
-          highlightSlot: rear,
-          highlightStatus: 'found',
-          statusText: `Γέμισε κυκλικά: [35, 45, 55, ${t1}, ${t1 + 5}] (front=3, rear=2)`,
-        })
-      );
-      return steps;
-    },
-  },
-  {
-    id: 'queue-circular-dequeue',
-    title: 'Κυκλική ουρά — Dequeue (MOD)',
-    summary:
-      'Όταν front = Ν στην κυκλική ουρά, μετά την εξαγωγή το front κάνει κύκλο στο 1 μέσω (front MOD Ν) + 1.',
-    inputsSpec: [{ name: 'βήματα', min: 1, max: 3, step: 1 }],
-    presets: [
-      { label: '2 εξαγωγές (γύρισμα 5->1)', values: { βήματα: 2 } },
-      { label: '1 εξαγωγή (front=5)', values: { βήματα: 1 } },
-      { label: '3 εξαγωγές (αδειάζει)', values: { βήματα: 3 } },
-    ],
-    lines: [
-      'ΠΡΟΓΡΑΜΜΑ Κυκλική_Ουρά_Dequeue',
-      'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: ΟΥ[5], front, rear, i, βήματα, εξ',
-      'ΑΡΧΗ',
-      '  ! Έστω κυκλική ουρά: front = 4, rear = 1 (στοιχεία 4, 5, 1)',
-      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ βήματα',
-      '    ΑΝ front > 0 ΤΟΤΕ',
-      '      εξ <- ΟΥ[front]',
-      '      ΑΝ front = rear ΤΟΤΕ front <- 0 ; rear <- 0 ΑΛΛΙΩΣ front <- (front MOD 5) + 1 ΤΕΛΟΣ_ΑΝ',
-      '    ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
-    ],
-    labels: { kind: 'array-animation', input: 'Κυκλική ουρά', out: 'Εξαγωγές' },
-    buildSteps(values) {
-      const k = Math.max(1, Math.min(4, Math.trunc(values.βήματα ?? 2)));
-      const slots: Array<number | null> = [80, null, null, 40, 60];
-      let front = 4;
-      let rear = 1;
-
-      const steps: SimStep[] = [
-        makeQueueStep({
-          lineIndex: 4,
-          stateKind: 'neutral',
-          vars: { front, rear, βήματα: k },
-          explanation: 'Αρχική κυκλική ουρά: ενεργά στοιχεία ΟΥ[4]=40, ΟΥ[5]=60, ΟΥ[1]=80 (front=4, rear=1).',
-          slots: [...slots],
-          front,
-          rear,
-          circular: true,
-          statusText: 'Κυκλική ουρά [40, 60, 80] · front=4, rear=1',
-        }),
-      ];
-
-      for (let i = 1; i <= k; i++) {
-        if (front === 0) break;
-        const val = slots[front - 1]!;
-        const oldFront = front;
-        if (front === rear) {
-          front = 0;
-          rear = 0;
-        } else {
-          front = (front % 5) + 1;
-        }
-        steps.push(
-          makeQueueStep({
-            lineIndex: 8,
-            stateKind: 'true',
-            vars: { i: i, εξ: val, front, rear },
-            outputs: [`Εξαγωγή: ${val}`],
-            explanation:
-              front === 0
-                ? `εξ <- ${val} (ΟΥ[${oldFront}]). front = rear → Η κυκλική ουρά άδειασε (0, 0).`
-                : `εξ <- ${val} (ΟΥ[${oldFront}]). Κυκλική μετακίνηση front <- (${oldFront} MOD 5) + 1 = ${front}.`,
-            slots: [...slots],
-            front,
-            rear,
-            circular: true,
-            highlightSlot: oldFront,
-            highlightStatus: 'swap',
-            forceValueAtSlot: oldFront,
-            statusText:
-              front === 0
-                ? `Εξαγωγή ${val} → Άδεια κυκλική ουρά`
-                : `Εξαγωγή ${val} → front μετακινήθηκε στο ${front}`,
-          })
-        );
-      }
-      return steps;
     },
   },
   {
@@ -678,7 +460,6 @@ const QUEUE_EXAMPLES: CodeExample[] = [
           lineIndex: 5,
           stateKind: 'true',
           vars: { εξ: first, rear },
-          outputs: [`Εξαγωγή: ${first}`],
           explanation: `εξ <- ΟΥ[1] (= ${first}). Τώρα μετακινούμε τα στοιχεία 2..5 κατά 1 θέση αριστερά.`,
           slots: [...slots],
           front: 1,
@@ -714,12 +495,24 @@ const QUEUE_EXAMPLES: CodeExample[] = [
           lineIndex: 9,
           stateKind: 'true',
           vars: { εξ: first, rear },
-          outputs: [`${first}, ${rear}`],
           explanation: `rear <- ${rear}. Έτσι η ουρά παραμένει πάντα στις πρώτες ${rear} θέσεις του ΟΥ χωρίς φαινόμενη υπερχείλιση.`,
           slots: [...slots],
           front: 1,
           rear,
           statusText: `Ολοκληρώθηκε η ολίσθηση! Νέο rear = ${rear}`,
+        })
+      );
+      steps.push(
+        makeQueueStep({
+          lineIndex: 10,
+          stateKind: 'true',
+          vars: { εξ: first, rear },
+          outputs: [`${first} ${rear}`],
+          explanation: `ΓΡΑΨΕ εξ, rear → εμφανίζει ${first} ${rear}.`,
+          slots: [...slots],
+          front: 1,
+          rear,
+          statusText: `Τέλος: εξ = ${first}, rear = ${rear}`,
         })
       );
       return steps;
@@ -770,15 +563,15 @@ const QUEUE_EXAMPLES: CodeExample[] = [
         }),
       ];
 
-      const out: number[] = [];
+      const printed: string[] = [];
       for (let i = front; i <= rear; i++) {
-        out.push(slots[i - 1]!);
+        printed.push(String(slots[i - 1]!));
         steps.push(
           makeQueueStep({
             lineIndex: 8,
             stateKind: 'neutral',
             vars: { front, rear, i: i, [`ΟΥ[${i}]`]: slots[i - 1]! },
-            outputs: [String(slots[i - 1]!)],
+            outputs: [...printed],
             explanation: `i = ${i}: Εμφάνιση ΟΥ[${i}] = ${slots[i - 1]}.`,
             slots,
             front,
@@ -790,19 +583,6 @@ const QUEUE_EXAMPLES: CodeExample[] = [
         );
       }
 
-      steps.push(
-        makeQueueStep({
-          lineIndex: 10,
-          stateKind: 'true',
-          vars: { πλ: count },
-          outputs: [`Σειρά FIFO: ${out.join(', ')}`],
-          explanation: `Εμφανίστηκαν τα ${count} στοιχεία με σειρά αναμονής: [${out.join(', ')}].`,
-          slots,
-          front,
-          rear,
-          statusText: `Σειρά εξυπηρέτησης: [${out.join(', ')}]`,
-        })
-      );
       return steps;
     },
   },
@@ -839,7 +619,7 @@ const QUEUE_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         makeQueueStep({
-          lineIndex: 4,
+          lineIndex: 3,
           stateKind: 'neutral',
           vars: { front, rear, νέος_αρ: nAr },
           explanation: 'Στην ουρά αναμονής βρίσκονται οι πελάτες #101, #102, #103 (front=1, rear=3).',
@@ -858,7 +638,6 @@ const QUEUE_EXAMPLES: CodeExample[] = [
           lineIndex: 5,
           stateKind: 'true',
           vars: { εξυπ: s1, front, rear },
-          outputs: [`Εξυπηρετήθηκε #${s1}`],
           explanation: `Εξυπηρετείται ο #101 από το front (1) και ο δείκτης προχωρά στο front = 2 (#102).`,
           slots: [...slots],
           front,
@@ -896,7 +675,6 @@ const QUEUE_EXAMPLES: CodeExample[] = [
           lineIndex: 7,
           stateKind: 'true',
           vars: { εξυπ: s2, front, rear },
-          outputs: [`Εξυπηρετήθηκε #${s2}`],
           explanation: `Εξυπηρετείται ο #102 και το front μετακινείται στη θέση 3 (#103).`,
           slots: [...slots],
           front,
@@ -951,7 +729,7 @@ export const ARRAY_QUEUE_UNIT: UnitContent = {
   shortTitle: 'Ουρά (FIFO)',
   title: 'Ουρά (Queue — FIFO) με Μονοδιάστατο Πίνακα',
   subtitle:
-    'Υλοποίηση ουράς σε πίνακα ΟΥ[Ν] με δείκτες front (εμπρός) και rear (πίσω): εισαγωγή (Enqueue), εξαγωγή (Dequeue), άδειασμα, φαινόμενη υπερχείλιση και κυκλική ουρά με MOD.',
+    'Υλοποίηση ουράς σε πίνακα ΟΥ[Ν] με δείκτες front (εμπρός) και rear (πίσω): εισαγωγή (Enqueue), εξαγωγή (Dequeue), άδειασμα, φαινόμενη υπερχείλιση και ολίσθηση στοιχείων.',
   syntaxTitle: '1. Βασικές Λειτουργίες Γραμμικής Ουράς ΟΥ[Ν] (FIFO)',
   syntaxCode: `! Αρχικοποίηση: front <- 0 ; rear <- 0
 ! Εισαγωγή (Enqueue):
@@ -964,7 +742,7 @@ export const ARRAY_QUEUE_UNIT: UnitContent = {
 ΤΕΛΟΣ_ΑΝ
 
 ! Εξαγωγή (Dequeue):
-ΑΝ front > 0 ΤΟΤΕ
+ΑΝ (front <= rear) ΚΑΙ (front <> 0) ΤΟΤΕ
   στοιχείο <- ΟΥ[front]
   ΑΝ front = rear ΤΟΤΕ
     front <- 0 ; rear <- 0
@@ -977,15 +755,15 @@ export const ARRAY_QUEUE_UNIT: UnitContent = {
   syntaxDescription:
     'Η Ουρά ακολουθεί την αρχή FIFO (First-In, First-Out): το πρώτο στοιχείο που μπαίνει από το πίσω άκρο (rear) είναι το πρώτο που βγαίνει από το μπροστινό άκρο (front). Όταν εξαχθεί το μοναδικό στοιχείο (front = rear), μηδενίζουμε και τους δύο δείκτες (front <- 0, rear <- 0).',
   secondaryTheory: {
-    title: '2. Σύγκριση Γραμμικής, Ολίσθησης & Κυκλικής Ουράς ΟΥ[Ν]',
+    title: '2. Σύνοψη Συνθηκών & Μεθόδων Γραμμικής Ουράς ΟΥ[Ν]',
     headers: ['Τύπος / Κατάσταση', 'Συνθήκη / Τύπος στη ΓΛΩΣΣΑ', 'Σημείωση Πανελλαδικών'],
     rows: [
       { cells: ['Άδεια ουρά', 'front = 0 (και rear = 0)', 'Καμία εξαγωγή (υποχείλιση)'], monoColumns: [1] },
       { cells: ['Εισαγωγή πρώτου στοιχείου', 'ΑΝ front = 0 ΤΟΤΕ front <- 1', 'Μετακινεί το front από 0 στο 1'], monoColumns: [1] },
       { cells: ['Εξαγωγή τελευταίου στοιχείου', 'ΑΝ front = rear ΤΟΤΕ front <- 0 ; rear <- 0', 'Η ουρά αδειάζει ξανά'], monoColumns: [1] },
       { cells: ['Φαινόμενη υπερχείλιση', 'rear = Ν ΚΑΙ front > 1', 'Κενές θέσεις μπροστά αλλά rear = Ν'], monoColumns: [1] },
-      { cells: ['Κυκλική ουρά (επόμενη θέση)', '(δείκτης MOD Ν) + 1', 'Επαναχρησιμοποιεί τις θέσεις 1..front-1'], monoColumns: [1] },
-      { cells: ['Σύμβαση σχολικού βιβλίου', '(front <= rear) ΚΑΙ (front <> 0)', 'Χρονική πολυπλοκότητα O(1) (ολίσθηση O(n))'], monoColumns: [1] },
+      { cells: ['Ολίσθηση αριστερά (front = 1)', 'ΟΥ[i] <- ΟΥ[i + 1], rear <- rear - 1', 'Αποφεύγει φαινόμενη υπερχείλιση (O(n))'], monoColumns: [1] },
+      { cells: ['Σύμβαση σχολικού βιβλίου', '(front <= rear) ΚΑΙ (front <> 0)', 'Χρονική πολυπλοκότητα O(1) με δείκτες'], monoColumns: [1] },
     ],
   },
   examples: QUEUE_EXAMPLES,
@@ -1005,11 +783,11 @@ export const ARRAY_QUEUE_UNIT: UnitContent = {
       goodCode: `rear <- rear + 1\nΟΥ[rear] <- χ\nΑΝ front = 0 ΤΟΤΕ front <- 1 ΤΕΛΟΣ_ΑΝ`,
     },
     {
-      title: 'Παγίδα 3: Λάθος τύπος κυκλικής αύξησης για πίνακες 1..Ν',
+      title: 'Παγίδα 3: Προσπέλαση όλου του πίνακα ΟΥ[Ν] αντί front..rear',
       description:
-        'Επειδή στη ΓΛΩΣΣΑ οι δείκτες ξεκινούν από το 1 (και όχι από το 0), η κυκλική μετακίνηση είναι (δείκτης MOD Ν) + 1, ΟΧΙ (δείκτης + 1) MOD Ν (που δίνει 0!).',
-      badCode: `rear <- (rear + 1) MOD Ν ! Δίνει 0 όταν rear = Ν - 1!`,
-      goodCode: `rear <- (rear MOD Ν) + 1 ! Δίνει 1..Ν`,
+        'Οι παλιές τιμές στις θέσεις 1..front-1 παραμένουν στη μνήμη μετά την εξαγωγή, παρότι δεν ανήκουν στην ουρά. Η επεξεργασία γίνεται αυστηρά από front έως rear.',
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΡΑΨΕ ΟΥ[i] ! Εμφανίζει και παλιά/άδεια στοιχεία!\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΑΝ front > 0 ΤΟΤΕ\n  ΓΙΑ i ΑΠΟ front ΜΕΧΡΙ rear\n    ΓΡΑΨΕ ΟΥ[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΑΝ`,
     },
     {
       title: 'Παγίδα 4: Σύγχυση άκρων FIFO (front/rear) με LIFO (top)',

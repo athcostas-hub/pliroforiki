@@ -128,7 +128,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΜΧ: maxArr.join(', ') },
-        outputs: [maxArr.join(', ')],
+        outputs: [maxArr.join(' ')],
         explanation: `ΓΡΑΨΕ ΜΧ: Μέγιστα ανά γραμμή = [${maxArr.join(', ')}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -269,7 +269,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { ΜΣ: maxCols.join(', ') },
-        outputs: [maxCols.join(', ')],
+        outputs: [maxCols.join(' ')],
         explanation: `ΓΡΑΨΕ ΜΣ: Μέγιστα στηλών = [${maxCols.join(', ')}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -390,7 +390,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { μεγ: maxVal, γρ: bestR, στ: bestC },
-        outputs: [`μεγ=${maxVal} στο [${bestR},${bestC}]`],
+        outputs: [`${maxVal} ${bestR} ${bestC}`],
         explanation: `ΓΡΑΨΕ μεγ, γρ, στ: Μέγιστο = ${maxVal} στη γραμμή ${bestR}, στήλη ${bestC}.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -496,16 +496,36 @@ const MAX_EXAMPLES: CodeExample[] = [
             }),
           });
         }
-        outs.push(`Γρ.${r}: ${curMax}`);
+        outs.push(`${r} ${curMax}`);
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-out',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { i: r, μεγ: curMax },
+          outputs: [...outs],
+          explanation: `ΓΡΑΨΕ ${r}, ${curMax}: Εκτύπωση μέγιστου γραμμής ${r}.`,
+          matrixState: buildMatrixState({
+            arrayName: 'Θ',
+            values: mat,
+            activeRow: r,
+            mode: 'aggregate',
+            rowSummaries: [...maxRows],
+            rowSummaryLabel: 'max',
+            statusFn: (rr, cc) => (rr <= r && mat[rr - 1][cc - 1] === maxRows[rr - 1] ? 'sorted' : rr <= r ? 'default' : 'default'),
+            statusText: `Γραμμή ${r}: ΓΡΑΨΕ ${r}, ${curMax}`,
+          }),
+        });
       }
       steps.push({
         lineIndex: 11,
         stateKind: 'true',
-        activeNodeId: 'node-out',
+        activeNodeId: 'node-end',
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { max: maxRows.join(', ') },
-        outputs: outs,
+        outputs: [...outs],
         explanation: 'Εντοπίστηκαν με ακρίβεια τα μέγιστα κάθε γραμμής, παρότι όλες οι τιμές ήταν αρνητικές.',
         matrixState: buildMatrixState({
           arrayName: 'Θ',
@@ -615,7 +635,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { μεγ: maxVal, θεσ: pos },
-        outputs: [`${maxVal} (Α[${pos},${pos}])`],
+        outputs: [`${maxVal} ${pos}`],
         explanation: `ΓΡΑΨΕ μεγ, θεσ: Μέγιστο κύριας διαγωνίου = ${maxVal} στο Α[${pos}, ${pos}].`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -722,7 +742,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { καλ_στ: bestCol, max_σ: maxSum },
-        outputs: [`Στήλη ${bestCol} (${maxSum})`],
+        outputs: [`${bestCol} ${maxSum}`],
         explanation: `ΓΡΑΨΕ καλ_στ, max_σ: Νικήτρια είναι η στήλη ${bestCol} με σύνολο ${maxSum}.`,
         matrixState: buildMatrixState({
           arrayName: 'Π',
@@ -836,7 +856,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { μεγ: maxVal, πλ: cnt },
-        outputs: [`μεγ=${maxVal}, πλ=${cnt}`],
+        outputs: [`${maxVal} ${cnt}`],
         explanation: `ΓΡΑΨΕ μεγ, πλ: Το μέγιστο ${maxVal} εμφανίστηκε ${cnt} φορές.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
@@ -944,7 +964,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { Νικητής: names[bestR - 1], μεγ: maxVal },
-        outputs: [`${names[bestR - 1]} (${maxVal})`],
+        outputs: [`${names[bestR - 1]} ${maxVal}`],
         explanation: `ΓΡΑΨΕ ΟΝ[θεσ_γρ], μεγ: Πρώτος/η ${names[bestR - 1]} με επίδοση ${maxVal}.`,
         matrixState: buildMatrixState({
           arrayName: 'Σ',
