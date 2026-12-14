@@ -179,7 +179,7 @@ export default function App() {
         className="sticky top-0 sm:static shrink-0 z-30 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm pt-1.5 sm:pt-2 pb-1"
       >
         <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6">
-          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 sm:pl-0 sm:pr-3 min-h-[64px] sm:min-h-[76px] py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 sm:pl-0 sm:pr-3 min-h-[64px] sm:min-h-[78px] py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => {
@@ -188,12 +188,12 @@ export default function App() {
               }}
               className="flex items-center gap-2 sm:gap-0 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
             >
-              <span className="inline-flex items-center justify-center shrink-0 sm:w-56 md:w-60 lg:w-64 sm:px-2">
+              <span className="inline-flex items-center justify-center shrink-0 sm:w-48 md:w-52 lg:w-56 sm:px-1">
                 <span className="inline-flex flex-col items-center text-center">
-                  <span className="text-[12.5px] sm:text-[16.5px] md:text-[18px] lg:text-[19px] font-bold tracking-[0.01em] leading-tight text-slate-950 dark:text-white uppercase whitespace-nowrap">
+                  <span className="text-[12.5px] sm:text-[14.5px] md:text-[16px] lg:text-[17.5px] font-bold tracking-[0.01em] leading-tight text-slate-950 dark:text-white uppercase whitespace-nowrap">
                     ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
                   </span>
-                  <span className="text-[9.5px] sm:text-[12.5px] md:text-[13.5px] lg:text-[14.5px] font-normal tracking-[0.09em] leading-tight mt-0.5 text-slate-950 dark:text-white uppercase whitespace-nowrap">
+                  <span className="text-[9.5px] sm:text-[11px] md:text-[12px] lg:text-[13px] font-normal tracking-[0.095em] leading-tight mt-0.5 text-slate-950 dark:text-white uppercase whitespace-nowrap">
                     ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ
                   </span>
                 </span>
@@ -202,8 +202,8 @@ export default function App() {
                 className="h-8 sm:h-11 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
                 aria-hidden="true"
               />
-              <span className="min-w-0 flex-1 flex items-center justify-start sm:justify-center sm:px-3">
-                <span className="min-w-0 text-[14px] sm:text-[22px] md:text-2xl lg:text-[32px] xl:text-[36px] font-extrabold tracking-tight leading-tight text-slate-950 dark:text-white whitespace-nowrap truncate">
+              <span className="min-w-0 flex-1 flex items-center justify-start sm:pl-5 sm:pr-3">
+                <span className="min-w-0 text-[19px] min-[480px]:text-[22px] sm:text-[27px] md:text-[29px] lg:text-[42px] xl:text-[48px] font-extrabold tracking-tight leading-none sm:leading-tight text-sky-600 dark:text-sky-400 whitespace-nowrap truncate">
                   Πληροφορική Γ&apos; Λυκείου
                 </span>
               </span>
@@ -235,7 +235,7 @@ export default function App() {
       <div className="flex-1 min-h-0 max-w-[1520px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-0.5 pb-1.5 sm:pb-2 flex flex-col sm:flex-row gap-1.5 items-stretch">
         {/* Locked Left Sidebar Navigation */}
         <aside
-          className="hidden sm:flex flex-col w-56 md:w-60 lg:w-64 shrink-0 h-full overflow-y-auto overflow-x-hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2"
+          className="hidden sm:flex flex-col w-48 md:w-52 lg:w-56 shrink-0 h-full overflow-y-auto overflow-x-hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5"
           aria-label="Ενότητες Γ' Λυκείου"
         >
           <nav className="flex flex-col gap-1.5" aria-label="Επιλογή ενότητας">
@@ -262,7 +262,7 @@ export default function App() {
                     type="button"
                     onClick={() => handleSelectModule(mod)}
                     aria-expanded={hasChildren ? isGroupOpen : undefined}
-                    className={`w-full min-h-[36px] px-3 py-1.5 rounded-lg border text-left text-[13px] md:text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    className={`w-full min-h-[36px] px-2.5 py-1.5 rounded-lg border text-left text-[13px] md:text-sm flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
                       isActive
                         ? BTN_ACTIVE
                         : mod.ready
@@ -270,7 +270,7 @@ export default function App() {
                           : 'border-slate-300/70 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 font-normal'
                     }`}
                   >
-                    <span className="truncate">{mod.title}</span>
+                    <span className="leading-snug">{mod.title}</span>
                     {hasChildren ? (
                       <ChevronDown
                         className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
@@ -291,7 +291,7 @@ export default function App() {
                   </button>
 
                   {hasChildren && isGroupOpen && (
-                    <div className="mt-1.5 ml-2.5 pl-2.5 border-l-2 border-slate-300 dark:border-slate-700 flex flex-col gap-1">
+                    <div className="mt-1.5 ml-1.5 pl-2 border-l-2 border-slate-300 dark:border-slate-700 flex flex-col gap-1">
                       {mod.children!.map((child) => {
                         const childActive = child.ready && child.unitId === activeUnitId;
                         return (
@@ -299,11 +299,11 @@ export default function App() {
                             key={child.id}
                             type="button"
                             onClick={() => handleSelectModule(child)}
-                            className={`w-full min-h-[34px] px-2.5 py-1.5 rounded-lg border text-left text-xs md:text-[13px] flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
+                            className={`w-full min-h-[34px] px-2 py-1.5 rounded-lg border text-left text-xs md:text-[13px] flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
                               childActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
                             }`}
                           >
-                            <span className="truncate">{child.title}</span>
+                            <span className="leading-snug">{child.title}</span>
                             <ChevronRight
                               className={`w-3 h-3 shrink-0 transition-opacity ${
                                 childActive ? 'opacity-100' : 'opacity-40'
@@ -370,7 +370,7 @@ export default function App() {
                               : 'border-slate-300/70 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500'
                         }`}
                       >
-                        <span className="truncate">{mod.title}</span>
+                        <span className="leading-snug">{mod.title}</span>
                         {hasChildren ? (
                           <ChevronDown
                             className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
@@ -397,7 +397,7 @@ export default function App() {
                                   childActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
                                 }`}
                               >
-                                <span className="truncate">{child.title}</span>
+                                <span className="leading-snug">{child.title}</span>
                                 <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
                               </button>
                             );

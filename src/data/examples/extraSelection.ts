@@ -329,7 +329,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'celsius-fahrenheit',
-    title: 'Κελσίου σε Φαρενάιτ',
+    title: 'Κελσίου σε Φαρενάιτ και Κέλβιν',
     summary: 'Μετατροπή θερμοκρασίας από βαθμούς Κελσίου (°C) σε Φαρενάιτ (°F) και Κέλβιν (K).',
     inputsSpec: [{ name: 'c', min: -30, max: 100, step: 5 }],
     presets: [
@@ -1102,7 +1102,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'compound-if',
       input: 'ΔΙΑΒΑΣΕ έτος',
-      cond1: 'Δίσεκτο έτος;',
+      cond1: '(έτος MOD 4=0\nΚΑΙ έτος MOD 100<>0)\nΗ (έτος MOD 400=0)',
       trueBox: "ΓΡΑΨΕ 'Δίσεκτο'",
       trueShape: 'parallelogram',
       falseBox: "ΓΡΑΨΕ 'Κανονικό'",

@@ -395,9 +395,34 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
               {renderActionBox('node-input', 230, 91, 192, 48, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
 
               <polygon id="node-cond" points="230,136 306,182 230,228 154,182" className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
-              <text x="230" y="182" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
-                {formatFlowLabel(labels.cond1 ?? '')}
-              </text>
+              {(() => {
+                const condLines = formatFlowLabel(labels.cond1 ?? '').split('\n');
+                if (condLines.length === 1) {
+                  return (
+                    <text x="230" y="182" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
+                      {condLines[0]}
+                    </text>
+                  );
+                }
+                const lineGap = condLines.length >= 3 ? 12.5 : 14;
+                const startY = 182 - ((condLines.length - 1) * lineGap) / 2;
+                return (
+                  <text
+                    x="230"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    className={`fill-slate-900 dark:fill-slate-100 font-semibold ${
+                      condLines.length >= 3 ? 'text-[9px]' : 'text-[11px]'
+                    }`}
+                  >
+                    {condLines.map((line, i) => (
+                      <tspan key={i} x="230" y={startY + i * lineGap}>
+                        {line}
+                      </tspan>
+                    ))}
+                  </text>
+                );
+              })()}
 
               {renderActionBox('node-true', 365, 253, 178, 54, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
 
