@@ -40,9 +40,9 @@ export const QuizView: React.FC<QuizViewProps> = ({
   }, [unitQuestions, answers]);
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
-        <div>
+    <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700/70">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
             Τεστ Αυτοαξιολόγησης — {unitShortTitle}
           </h2>
@@ -56,7 +56,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
         </div>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-1.5">
         {unitQuestions.map((item, idx) => {
           const userAns = answers[item.id];
           const isAnswered = userAns !== undefined;
@@ -65,22 +65,22 @@ export const QuizView: React.FC<QuizViewProps> = ({
           return (
             <article
               key={item.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-5 space-y-3"
+              className="min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/50 p-4 space-y-3"
             >
-              <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 break-words">
                 {idx + 1}. {item.question.replace(/^\d+\.\s*/, '')}
               </h3>
 
               {item.code && (
-                <pre className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 font-mono text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 overflow-x-auto leading-relaxed">
+                <pre className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-mono text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words leading-relaxed">
                   {item.code}
                 </pre>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {item.options.map((opt, oIdx) => {
                   let btnCls =
-                    'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-sky-500';
+                    'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-sky-500';
                   if (isAnswered) {
                     if (oIdx === item.correctIndex) {
                       btnCls =
@@ -90,7 +90,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                         'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
                     } else {
                       btnCls =
-                        'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500';
+                        'border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500';
                     }
                   }
 
@@ -100,7 +100,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                       type="button"
                       disabled={isAnswered}
                       onClick={() => onSelectAnswer(item.id, oIdx)}
-                      className={`min-h-[44px] text-left px-3.5 py-2.5 rounded-lg border text-sm whitespace-pre-line transition-colors cursor-pointer disabled:cursor-default ${btnCls}`}
+                      className={`min-w-0 min-h-[44px] text-left px-3.5 py-2.5 rounded-lg border text-sm whitespace-pre-line break-words transition-colors cursor-pointer disabled:cursor-default ${btnCls}`}
                     >
                       <span className="font-mono font-semibold mr-1.5">
                         {GREEK_LETTERS[oIdx] ?? oIdx + 1}.
@@ -124,7 +124,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                   ) : (
                     <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   )}
-                  <p className="text-slate-700 dark:text-slate-300">
+                  <p className="min-w-0 text-slate-700 dark:text-slate-300 break-words">
                     <span className="font-semibold mr-1">
                       {isCorrect ? 'Σωστό:' : 'Λάθος:'}
                     </span>
@@ -137,11 +137,11 @@ export const QuizView: React.FC<QuizViewProps> = ({
         })}
       </div>
 
-      <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div className="pt-4 border-t border-slate-200 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => onResetQuiz(unitQuestions.map((q) => q.id))}
-          className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Επανάληψη Τεστ

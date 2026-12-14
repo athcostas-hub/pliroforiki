@@ -121,9 +121,9 @@ export const GlossaCodeViewer: React.FC<GlossaCodeViewerProps> = ({
 
   return (
     <div
-      className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-2.5 font-mono ${fontSizeClass} leading-relaxed overflow-x-auto`}
+      className={`rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 p-2.5 font-mono ${fontSizeClass} leading-relaxed overflow-x-hidden`}
     >
-      <div className="min-w-full w-fit space-y-0.5">
+      <div className="w-full min-w-0 space-y-0.5">
         {lines.map((line, idx) => {
           const trimmed = line.trim();
           const isSubprogramHeader =
@@ -150,19 +150,21 @@ export const GlossaCodeViewer: React.FC<GlossaCodeViewerProps> = ({
           return (
             <React.Fragment key={idx}>
               {isSubprogramHeader && (
-                <div className="my-1.5 pt-1.5 border-t border-dashed border-slate-300 dark:border-slate-700/80 px-2 text-[10.5px] font-sans font-semibold text-slate-400 dark:text-slate-500 select-none">
+                <div className="my-1.5 pt-1.5 border-t border-dashed border-slate-300 dark:border-slate-700 px-2 text-[10.5px] font-sans font-semibold text-slate-400 dark:text-slate-500 select-none">
                   Υποπρόγραμμα
                 </div>
               )}
               <div
-                className={`flex items-baseline gap-2.5 px-2 py-0.5 rounded-lg whitespace-pre transition-colors duration-150 ${rowStyle}`}
+                className={`flex items-start gap-2 px-2 py-0.5 rounded-lg transition-colors duration-150 min-w-0 ${rowStyle}`}
               >
                 {showLineNumbers && (
-                  <span className="w-5 shrink-0 text-right text-[11px] text-slate-400 dark:text-slate-500 select-none tabular-nums">
+                  <span className="w-5 shrink-0 text-right text-[11px] text-slate-400 dark:text-slate-500 select-none tabular-nums pt-[2px]">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                 )}
-                <span className="whitespace-pre">{tokenizeGlossaLine(line)}</span>
+                <span className="whitespace-pre-wrap break-words min-w-0 flex-1">
+                  {tokenizeGlossaLine(line)}
+                </span>
               </div>
             </React.Fragment>
           );

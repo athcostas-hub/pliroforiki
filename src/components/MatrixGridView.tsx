@@ -132,7 +132,7 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
   const hasColSummary = Boolean(colSummaries && colSummaries.length > 0);
 
   return (
-    <div className="flex-1 flex flex-col gap-3">
+    <div className="flex-1 flex flex-col gap-1.5 min-w-0">
       {/* Header + Stats */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -163,7 +163,7 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
       </div>
 
       {/* Interactive Matrix Stage */}
-      <div className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-4 sm:p-5 flex flex-col justify-between gap-4">
+      <div className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 p-3 sm:p-4 flex flex-col justify-between gap-3 min-w-0">
         {/* Status Banner */}
         <div
           className={`rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors duration-200 ${bannerClasses}`}
@@ -183,14 +183,14 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
         </div>
 
         {/* 2D Matrix Table Container */}
-        <div className="my-auto overflow-x-auto pb-1">
-          <div className="min-w-[340px] max-w-[660px] mx-auto space-y-2">
+        <div className="my-auto w-full min-w-0">
+          <div className="w-full max-w-[660px] mx-auto space-y-1.5">
             {/* Top Column Indices + Pointers Row */}
-            <div className="flex items-end gap-2">
-              <div className="w-16 sm:w-20 shrink-0 text-right pr-1 text-[11px] font-mono text-slate-400 dark:text-slate-500">
+            <div className="flex items-end gap-1 sm:gap-2">
+              <div className="w-10 sm:w-16 shrink-0 text-right pr-1 text-[10.5px] sm:text-[11px] font-mono text-slate-400 dark:text-slate-500">
                 i \ j
               </div>
-              <div className={`flex-1 grid ${gridColsClass} gap-2`}>
+              <div className={`flex-1 grid ${gridColsClass} gap-1 sm:gap-2 min-w-0`}>
                 {Array.from({ length: cols }, (_, cIdx) => {
                   const colNum = cIdx + 1;
                   const isActiveCol = activeCol === colNum;
@@ -200,11 +200,11 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                   const colPtrs = pointers.filter((p) => p.col === colNum && p.row === undefined);
 
                   return (
-                    <div key={colNum} className="flex flex-col items-center gap-1">
+                    <div key={colNum} className="flex flex-col items-center gap-1 min-w-0">
                       {colPtrs.map((p) => (
                         <span
                           key={p.label}
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold leading-none ${
+                          className={`px-1 sm:px-1.5 py-0.5 rounded text-[10px] font-mono font-bold leading-none ${
                             p.tone === 'amber'
                               ? 'bg-amber-500 text-slate-950'
                               : p.tone === 'emerald'
@@ -216,7 +216,7 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                         </span>
                       ))}
                       <span
-                        className={`text-xs font-mono tabular-nums px-2 py-0.5 rounded ${
+                        className={`text-[10.5px] sm:text-xs font-mono tabular-nums px-1 sm:px-2 py-0.5 rounded truncate max-w-full ${
                           isSwappedCol
                             ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold'
                             : isActiveCol
@@ -231,14 +231,14 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                 })}
               </div>
               {hasRowSummary && (
-                <div className="w-20 sm:w-24 shrink-0 text-center text-[11px] font-mono font-semibold text-sky-700 dark:text-sky-300">
-                  {rowSummaryLabel ?? 'Αποτέλεσμα'}
+                <div className="w-12 sm:w-20 shrink-0 text-center text-[10px] sm:text-[11px] font-mono font-semibold text-sky-700 dark:text-sky-300 truncate">
+                  {rowSummaryLabel ?? 'Αποτ.'}
                 </div>
               )}
             </div>
 
             {/* Matrix Rows */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {grid.map((row, rIdx) => {
                 const rowNum = rIdx + 1;
                 const rowKey = rowIds?.[rIdx] ?? rowNum;
@@ -251,7 +251,7 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                 return (
                   <div
                     key={rowKey}
-                    className={`flex items-center gap-2 rounded-xl px-1.5 py-1 transition-all duration-300 motion-reduce:transition-none ${
+                    className={`flex items-center gap-1 sm:gap-2 rounded-xl px-1 py-1 transition-all duration-300 motion-reduce:transition-none ${
                       isSwappedRow
                         ? 'bg-amber-500/10 ring-1 ring-amber-500/40'
                         : isActiveRow
@@ -260,11 +260,11 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                     }`}
                   >
                     {/* Row Header */}
-                    <div className="w-14 sm:w-18 shrink-0 flex items-center justify-end gap-1">
+                    <div className="w-9 sm:w-14 shrink-0 flex items-center justify-end gap-1">
                       {rowPtrs.map((p) => (
                         <span
                           key={p.label}
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold leading-none ${
+                          className={`px-1 py-0.5 rounded text-[9.5px] sm:text-[10px] font-mono font-bold leading-none ${
                             p.tone === 'amber'
                               ? 'bg-amber-500 text-slate-950'
                               : p.tone === 'emerald'
@@ -276,7 +276,7 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                         </span>
                       ))}
                       <span
-                        className={`text-xs font-mono tabular-nums px-1.5 py-0.5 rounded ${
+                        className={`text-[10.5px] sm:text-xs font-mono tabular-nums px-1 py-0.5 rounded truncate ${
                           isSwappedRow
                             ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold'
                             : isActiveRow
@@ -289,7 +289,7 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                     </div>
 
                     {/* Row Cells */}
-                    <div className={`flex-1 grid ${gridColsClass} gap-2`}>
+                    <div className={`flex-1 grid ${gridColsClass} gap-1 sm:gap-2 min-w-0`}>
                       {row.map((cell, cIdx) => {
                         const colNum = cIdx + 1;
                         const isCellActive = activeRow === rowNum && activeCol === colNum;
@@ -305,19 +305,19 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
                         return (
                           <div
                             key={cell.id}
-                            className={`relative min-h-[54px] sm:min-h-[58px] rounded-xl border-2 px-1.5 py-1 flex flex-col items-center justify-center font-mono transition-all duration-200 motion-reduce:transition-none ${
+                            className={`relative min-h-[46px] sm:min-h-[56px] rounded-xl border-2 px-1 py-1 flex flex-col items-center justify-center font-mono transition-all duration-200 motion-reduce:transition-none min-w-0 ${
                               styles.box
                             } ${isCellActive ? 'scale-[1.03]' : ''}`}
                           >
-                            <span className="text-sm sm:text-base font-bold tabular-nums leading-tight">
+                            <span className="text-xs sm:text-base font-bold tabular-nums leading-tight truncate max-w-full">
                               {cell.value}
                             </span>
-                            <span className={`text-[10px] leading-none mt-0.5 ${styles.tag}`}>
+                            <span className={`text-[9px] sm:text-[10px] leading-none mt-0.5 ${styles.tag}`}>
                               [{rowNum},{colNum}]
                             </span>
                             {styles.glyph && (
                               <span
-                                className={`absolute top-1 right-1.5 text-[10px] font-bold leading-none ${styles.tag}`}
+                                className={`hidden sm:inline absolute top-1 right-1.5 text-[10px] font-bold leading-none ${styles.tag}`}
                                 aria-hidden="true"
                               >
                                 {styles.glyph}
@@ -330,8 +330,8 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
 
                     {/* Optional Row Summary Cell */}
                     {hasRowSummary && (
-                      <div className="w-20 sm:w-24 shrink-0">
-                        <div className="min-h-[54px] sm:min-h-[58px] rounded-xl border border-sky-300/70 dark:border-sky-800/80 bg-white dark:bg-slate-900 flex flex-col items-center justify-center font-mono text-sm font-bold text-sky-700 dark:text-sky-300 tabular-nums">
+                      <div className="w-12 sm:w-20 shrink-0">
+                        <div className="min-h-[46px] sm:min-h-[56px] rounded-xl border border-sky-300/70 dark:border-sky-800/80 bg-white dark:bg-slate-900 flex flex-col items-center justify-center font-mono text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-300 tabular-nums px-1">
                           {rowSummaries![rIdx] ?? '—'}
                         </div>
                       </div>
@@ -343,41 +343,41 @@ export const MatrixGridView: React.FC<MatrixGridViewProps> = ({
 
             {/* Optional Column Summary Footer Row */}
             {hasColSummary && (
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="w-16 sm:w-20 shrink-0 text-right pr-1 text-[11px] font-mono font-semibold text-sky-700 dark:text-sky-300">
+              <div className="flex items-center gap-1 sm:gap-2 pt-2 border-t border-slate-200 dark:border-slate-700/70">
+                <div className="w-10 sm:w-16 shrink-0 text-right pr-1 text-[10px] sm:text-[11px] font-mono font-semibold text-sky-700 dark:text-sky-300 truncate">
                   {colSummaryLabel ?? 'Στήλη'}
                 </div>
-                <div className={`flex-1 grid ${gridColsClass} gap-2`}>
+                <div className={`flex-1 grid ${gridColsClass} gap-1 sm:gap-2 min-w-0`}>
                   {colSummaries!.map((val, idx) => (
                     <div
                       key={idx}
-                      className="min-h-[40px] rounded-lg border border-sky-300/70 dark:border-sky-800/80 bg-white dark:bg-slate-900 flex items-center justify-center font-mono text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-300 tabular-nums"
+                      className="min-h-[36px] sm:min-h-[40px] rounded-lg border border-sky-300/70 dark:border-sky-800/80 bg-white dark:bg-slate-900 flex items-center justify-center font-mono text-xs sm:text-sm font-bold text-sky-700 dark:text-sky-300 tabular-nums"
                     >
                       {val}
                     </div>
                   ))}
                 </div>
-                {hasRowSummary && <div className="w-20 sm:w-24 shrink-0" />}
+                {hasRowSummary && <div className="w-12 sm:w-20 shrink-0" />}
               </div>
             )}
 
             {/* Optional Parallel 1D Result Array */}
             {secondary1DItems && secondary1DName && (
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+              <div className="pt-2.5 border-t border-slate-200 dark:border-slate-700/70 space-y-1.5">
                 <div className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
                   Παράλληλος πίνακας {secondary1DName}[{secondary1DItems.length}]
                 </div>
-                <div className="grid grid-flow-col auto-cols-fr gap-2">
+                <div className="grid grid-flow-col auto-cols-fr gap-1 sm:gap-2">
                   {secondary1DItems.map((it, idx) => {
                     const styles = getMatrixCellClasses(it.status, false);
                     return (
-                      <div key={it.id} className="flex flex-col items-center gap-0.5">
+                      <div key={it.id} className="flex flex-col items-center gap-0.5 min-w-0">
                         <div
-                          className={`w-full min-h-[40px] rounded-lg border flex items-center justify-center font-mono text-xs sm:text-sm font-bold tabular-nums ${styles.box}`}
+                          className={`w-full min-h-[38px] rounded-lg border flex items-center justify-center font-mono text-xs sm:text-sm font-bold tabular-nums ${styles.box}`}
                         >
                           {it.value}
                         </div>
-                        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                        <span className="text-[9.5px] sm:text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-full">
                           {secondary1DName}[{idx + 1}]
                         </span>
                       </div>

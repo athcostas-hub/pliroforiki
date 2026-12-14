@@ -161,7 +161,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
   // Compact inline view inside the Code/Variables column for traversal/input/sum/avg/max/min
   if (variant === 'compact') {
     return (
-      <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-700/70 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Μονοδιάστατος Πίνακας {arrayName}[{count}]
@@ -246,10 +246,10 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
       ? 'border-amber-300 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200'
       : mode === 'bin-search' || mode === 'seq-search'
         ? 'border-sky-200 dark:border-sky-900/70 bg-sky-50/80 dark:bg-sky-950/30 text-sky-900 dark:text-sky-200'
-        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200';
+        : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200';
 
   return (
-    <div className="flex-1 flex flex-col gap-3">
+    <div className="flex-1 flex flex-col gap-1.5 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
           {title}
@@ -278,7 +278,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
       </div>
 
       {/* Interactive Array Animation Canvas */}
-      <div className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-4 sm:p-5 flex flex-col justify-between gap-5">
+      <div className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 p-3 sm:p-4 flex flex-col justify-between gap-3 min-w-0">
         {/* Live Semantic Status Banner */}
         <div
           className={`rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors duration-200 ${statusBannerStyle}`}
@@ -301,7 +301,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
 
         {/* Vertical LIFO Stack Vessel alongside Array View */}
         {mode === 'stack' && (
-          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-center gap-5">
+          <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/90 p-3 sm:p-3.5 flex flex-col sm:flex-row items-center justify-center gap-4">
             <div className="flex flex-col items-center">
               <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
                 <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
@@ -363,7 +363,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
 
         {/* Queue FIFO Entrance/Exit Banner */}
         {mode === 'queue' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 px-3.5 py-2 text-xs font-semibold">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3.5 py-2 text-xs font-semibold">
             <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
               <ArrowUpFromLine className="w-3.5 h-3.5 -rotate-90" />
               Εξαγωγή Dequeue (από front)
@@ -379,8 +379,8 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
         )}
 
         {/* Main Sliding Stage */}
-        <div className="my-auto space-y-3 overflow-x-auto pb-1">
-          <div className={count >= 9 ? 'min-w-[660px]' : 'min-w-[360px]'}>
+        <div className="my-auto space-y-2.5 w-full min-w-0 pb-1">
+          <div className="w-full min-w-0">
             {/* Sliding Pointers Row */}
             {pointers.length > 0 && (
               <div className={`relative w-full ${pointerAreaHeight} mb-1`}>
@@ -397,10 +397,12 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
                   return (
                     <div
                       key={pointer.label}
-                      className={`absolute left-0 top-0 ${widthCls} px-1 flex justify-center transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls} ${yCls}`}
+                      className={`absolute left-0 top-0 ${widthCls} px-0.5 sm:px-1 flex justify-center transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls} ${yCls}`}
                     >
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-bold whitespace-nowrap shadow-xs ${getPointerBadgeClass(
+                        className={`inline-flex items-center gap-1 px-1 sm:px-2 py-0.5 rounded-md ${
+                          count >= 8 ? 'text-[9.5px] sm:text-[11px]' : 'text-[10.5px] sm:text-[11px]'
+                        } font-mono font-bold whitespace-nowrap shadow-xs ${getPointerBadgeClass(
                           pointer.tone
                         )}`}
                       >
@@ -422,7 +424,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className={`absolute left-0 bottom-0 ${widthCls} px-1.5 flex flex-col items-center justify-end transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls}`}
+                      className={`absolute left-0 bottom-0 ${widthCls} px-0.5 sm:px-1.5 flex flex-col items-center justify-end transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls}`}
                     >
                       <div
                         className={`w-full max-w-[54px] rounded-t-lg transition-all duration-300 motion-reduce:transition-none ${barHeight} ${styles.bar}`}
@@ -434,7 +436,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
             )}
 
             {/* Primary Array Tiles Track (Keyed by item.id for smooth horizontal swaps!) */}
-            <div className="relative w-full h-[64px]">
+            <div className="relative w-full h-[56px] sm:h-[64px]">
               {items.map((item, idx) => {
                 const styles = getCellStyles(item.status);
                 const xCls = SLOT_TRANSLATE_X[idx] ?? 'translate-x-0';
@@ -452,15 +454,19 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`absolute left-0 top-0 ${widthCls} px-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls}`}
+                    className={`absolute left-0 top-0 ${widthCls} ${
+                      count >= 8 ? 'px-0.5 sm:px-1' : 'px-1 sm:px-1.5'
+                    } transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls}`}
                   >
                     <div
-                      className={`relative h-[60px] rounded-xl border-2 flex flex-col items-center justify-center font-mono font-bold text-base sm:text-lg tabular-nums transition-all duration-200 motion-reduce:transition-none ${styles.box}`}
+                      className={`relative h-[52px] sm:h-[60px] rounded-xl border-2 flex flex-col items-center justify-center font-mono font-bold ${
+                        count >= 8 ? 'text-xs sm:text-base' : 'text-sm sm:text-lg'
+                      } tabular-nums transition-all duration-200 motion-reduce:transition-none ${styles.box}`}
                     >
                       <span>{item.value}</span>
                       {statusBadge && (
                         <span
-                          className={`absolute top-1 right-1.5 text-[10px] font-bold leading-none ${styles.tag}`}
+                          className={`hidden sm:inline absolute top-1 right-1.5 text-[10px] font-bold leading-none ${styles.tag}`}
                           aria-hidden="true"
                         >
                           {statusBadge}
@@ -481,7 +487,9 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
                 return (
                   <div
                     key={slot}
-                    className={`text-center font-mono text-xs tabular-nums ${
+                    className={`text-center font-mono ${
+                      count >= 8 ? 'text-[9.5px] sm:text-[11px]' : 'text-[10.5px] sm:text-xs'
+                    } tabular-nums truncate ${
                       inPair
                         ? 'font-bold text-amber-700 dark:text-amber-300'
                         : 'text-slate-500 dark:text-slate-400'
@@ -495,18 +503,22 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
 
             {/* Secondary Parallel Array Track (e.g. parallel code/grades/prices) */}
             {secondaryItems && secondaryArrayName && (
-              <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
-                <div className="relative w-full h-[52px]">
+              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700/70">
+                <div className="relative w-full h-[48px] sm:h-[52px]">
                   {secondaryItems.map((item, idx) => {
                     const styles = getCellStyles(item.status);
                     const xCls = SLOT_TRANSLATE_X[idx] ?? 'translate-x-0';
                     return (
                       <div
                         key={item.id}
-                        className={`absolute left-0 top-0 ${widthCls} px-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls}`}
+                        className={`absolute left-0 top-0 ${widthCls} ${
+                          count >= 8 ? 'px-0.5 sm:px-1' : 'px-1 sm:px-1.5'
+                        } transition-transform duration-300 ease-out motion-reduce:transition-none ${xCls}`}
                       >
                         <div
-                          className={`h-[48px] rounded-xl border-2 flex items-center justify-center font-mono font-semibold text-sm sm:text-base tabular-nums transition-all duration-200 motion-reduce:transition-none ${styles.box}`}
+                          className={`h-[44px] sm:h-[48px] rounded-xl border-2 flex items-center justify-center font-mono font-semibold ${
+                            count >= 8 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
+                          } tabular-nums transition-all duration-200 motion-reduce:transition-none ${styles.box}`}
                         >
                           {item.value}
                         </div>
@@ -518,7 +530,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
                   {secondaryItems.map((_, idx) => (
                     <div
                       key={idx}
-                      className="text-center font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums"
+                      className="text-center font-mono text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate"
                     >
                       {secondaryArrayName}[{idx + 1}]
                     </div>

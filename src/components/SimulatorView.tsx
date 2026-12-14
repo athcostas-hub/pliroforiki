@@ -14,7 +14,7 @@ interface SimulatorViewProps {
 }
 
 const BTN_NEUTRAL =
-  'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800';
+  'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800';
 const BTN_ACTIVE =
   'bg-sky-200 text-slate-950 border-sky-400 dark:bg-sky-400 dark:text-slate-950 dark:border-sky-300 font-semibold';
 
@@ -186,14 +186,14 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
   const activeControl = isPlaying ? 'play' : lastControlAction;
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-1.5 min-w-0">
       {/* Example & Inputs Card */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-3.5 space-y-2.5 overflow-hidden">
+      <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2 overflow-hidden">
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Παραδείγματα:
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 w-full">
             {unit.examples.map((ex, idx) => (
               <button
                 key={ex.id}
@@ -263,13 +263,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
                   </div>
 
                   <div
-                    className="hidden md:block w-px bg-slate-200 dark:bg-slate-700 self-stretch my-1 shrink-0"
+                    className="hidden md:block w-px bg-slate-300 dark:bg-slate-700 self-stretch my-1 shrink-0"
                     aria-hidden="true"
                   />
                 </>
               )}
 
-              <div className="md:flex-1 min-w-0 space-y-1.5 border-t border-slate-200 dark:border-slate-700 pt-2.5 md:border-t-0 md:pt-0">
+              <div className="md:flex-1 min-w-0 space-y-1.5 border-t border-slate-300 dark:border-slate-700 pt-2.5 md:border-t-0 md:pt-0">
                 <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Custom είσοδος από το χρήστη:
                 </span>
@@ -313,9 +313,9 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
       </div>
 
       {/* Sticky Execution Controls Card */}
-      <div className="sticky top-[var(--controls-sticky-top,198px)] z-10 -mx-1 px-1 pb-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 sm:p-2.5">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <div className="sticky top-[var(--controls-sticky-top,198px)] z-10 pb-0 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5">
             <button
               type="button"
               onClick={handleTogglePlay}
@@ -367,43 +367,43 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
 
       {/* Main 2-Zone Sandbox */}
       {isDsUnit ? (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-1.5 items-stretch min-w-0">
           {/* Conceptual Step Summary Panel (Zero Code) */}
-          <div className="md:col-span-5 xl:col-span-4 h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col gap-3.5">
+          <div className="md:col-span-5 xl:col-span-4 min-w-0 h-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                 Επεξήγηση Σχήματος
               </h2>
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                 Βήμα {safeStepIdx + 1} / {steps.length}
               </span>
             </div>
 
             {currentStep.condLabel && (
-              <div className="inline-flex self-start items-center px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <div className="inline-flex self-start items-center px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200">
                 {currentStep.condLabel}
               </div>
             )}
 
-            <div className="rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/30 px-4 py-3 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+            <div className="rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/30 px-3.5 py-2.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
               {currentStep.explanation}
             </div>
 
             {varEntries.length > 0 && (
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Στοιχεία Τρέχοντος Σταδίου
                 </div>
-                <div className="rounded-lg border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div className="rounded-lg border border-slate-300 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-700/70 overflow-hidden">
                   {varEntries.map(([label, val]) => (
                     <div
                       key={label}
-                      className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-xs min-w-0"
                     >
                       <span className="text-slate-500 dark:text-slate-400 font-medium">
                         {label}
                       </span>
-                      <span className="font-semibold text-slate-900 dark:text-slate-100 text-right">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100 text-right break-words">
                         {val}
                       </span>
                     </div>
@@ -412,7 +412,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
               </div>
             )}
 
-            <div className="mt-auto pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-auto pt-2 border-t border-slate-200 dark:border-slate-700/70 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" aria-hidden="true" />
                 Ενεργό στοιχείο
@@ -429,7 +429,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
           </div>
 
           {/* Interactive Diagram Stage */}
-          <div className="md:col-span-7 xl:col-span-8 h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col gap-3">
+          <div className="md:col-span-7 xl:col-span-8 min-w-0 h-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 flex flex-col gap-2.5">
             <DataStructureStageView
               dsState={currentStep.dsState}
               title={`Αναπαράσταση — ${activeExample.title}`}
@@ -437,13 +437,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-          <div className="md:col-span-6 xl:col-span-5 h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 lg:p-5 flex flex-col gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-1.5 items-stretch min-w-0">
+          <div className="md:col-span-6 xl:col-span-5 min-w-0 h-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 lg:p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                 Πρόγραμμα στη ΓΛΩΣΣΑ
               </h2>
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                 Βήμα {safeStepIdx + 1} / {steps.length}
               </span>
             </div>
@@ -458,40 +458,37 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
               <ArrayAnimationView variant="compact" arrayState={currentStep.arrayState} />
             )}
 
-            <div className="mt-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div>
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            <div
+              className={`mt-auto grid gap-2 pt-2 border-t border-slate-200 dark:border-slate-700/70 min-w-0 ${
+                varEntries.length > 4 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+              }`}
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Πίνακας Τιμών Μεταβλητών
                 </div>
-                <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-                  <table className="w-full text-center font-mono text-xs lg:text-sm tabular-nums border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs">
-                        {varEntries.map(([name]) => (
-                          <th key={name} className="px-2.5 py-1.5 border-b border-slate-200 dark:border-slate-800 font-medium">
-                            {name}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="text-sky-700 dark:text-sky-300 font-semibold">
-                        {varEntries.map(([name, val]) => (
-                          <td key={name} className="px-2.5 py-2">
-                            {val}
-                          </td>
-                        ))}
-                      </tr>
-                    </tbody>
-                  </table>
+                <div className="rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden grid grid-cols-[repeat(auto-fit,minmax(58px,1fr))] text-center font-mono text-xs lg:text-sm tabular-nums">
+                  {varEntries.map(([name, val]) => (
+                    <div
+                      key={name}
+                      className="flex flex-col min-w-0 border-b border-r border-slate-200 dark:border-slate-700/70 -mb-px -mr-px"
+                    >
+                      <div className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-[11px] font-medium px-1.5 py-1 border-b border-slate-200 dark:border-slate-700/70 truncate">
+                        {name}
+                      </div>
+                      <div className="text-sky-700 dark:text-sky-300 font-semibold px-1.5 py-1.5 truncate">
+                        {val}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div>
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Οθόνη Εξόδου (ΓΡΑΨΕ)
                 </div>
-                <div className="min-h-[64px] rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 px-3 py-2 font-mono text-xs lg:text-sm text-slate-800 dark:text-slate-200">
+                <div className="min-h-[58px] rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3 py-2 font-mono text-xs lg:text-sm text-slate-800 dark:text-slate-200 break-words">
                   {currentStep.outputs.length > 0 ? (
                     currentStep.outputs.map((line, i) => (
                       <div key={i}>&gt; {line}</div>
@@ -503,18 +500,18 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
               </div>
             </div>
 
-            <div className="rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/30 px-4 py-3 text-sm text-slate-800 dark:text-slate-200">
+            <div className="rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/30 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-200">
               {currentStep.explanation}
             </div>
           </div>
 
-          <div className="md:col-span-6 xl:col-span-7 h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 lg:p-5 flex flex-col gap-3">
+          <div className="md:col-span-6 xl:col-span-7 min-w-0 h-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 lg:p-4 flex flex-col gap-2.5">
             {columnsStageMode && (
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/70">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Λειτουργία Απεικόνισης:
                 </span>
-                <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 p-0.5 gap-1">
+                <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 p-0.5 gap-1">
                   <button
                     type="button"
                     onClick={() => setVisView('columns')}
@@ -568,11 +565,11 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
               />
             ) : (
               <>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Διάγραμμα Ροής (ΓΛΩΣΣΑ)
                   </h2>
-                  <span className={`text-xs font-mono font-medium px-2.5 py-0.5 rounded-md border ${condBadgeStyle}`}>
+                  <span className={`text-xs font-mono font-medium px-2.5 py-0.5 rounded-md border max-w-full truncate ${condBadgeStyle}`}>
                     {currentStep.condLabel.replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/<-/g, '←')}
                   </span>
                 </div>

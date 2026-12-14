@@ -11,7 +11,7 @@ const QUIZ_STORAGE_KEY = 'aepp_quiz_answers_v1';
 const ACTIVE_UNIT_STORAGE_KEY = 'aepp_active_unit_v1';
 
 const BTN_NEUTRAL =
-  'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800';
+  'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800';
 const BTN_ACTIVE =
   'bg-sky-200 text-slate-950 border-sky-400 dark:bg-sky-400 dark:text-slate-950 dark:border-sky-300 font-semibold';
 
@@ -174,7 +174,7 @@ export default function App() {
   const subtitleChars = Array.from('ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ');
 
   return (
-    <div className="min-h-screen sm:h-screen sm:overflow-hidden flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen sm:h-screen sm:overflow-hidden overflow-x-hidden flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Locked Framed Header */}
       <header
         ref={headerRef}
@@ -188,7 +188,7 @@ export default function App() {
                 setActiveUnitId('sequence');
                 setActiveTab('sim');
               }}
-              className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left cursor-pointer"
+              className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
             >
               <span className="inline-flex flex-col items-stretch shrink-0 w-[166px] sm:w-[202px] md:w-[218px] lg:w-[234px]">
                 <span className="w-full flex justify-between items-center font-display text-[13.5px] sm:text-[15.5px] md:text-[17px] lg:text-[18px] font-extrabold tracking-[0.02em] leading-none text-slate-950 dark:text-white whitespace-nowrap">
@@ -242,10 +242,10 @@ export default function App() {
       </header>
 
       {/* Main Workspace with Stationary Left Sidebar + Independent Scrolling Right Page */}
-      <div className="flex-1 min-h-0 max-w-[1520px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-0.5 pb-1.5 sm:pb-2 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch">
+      <div className="flex-1 min-h-0 max-w-[1520px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-0.5 pb-1.5 sm:pb-2 flex flex-col sm:flex-row gap-1.5 items-stretch">
         {/* Locked Left Sidebar Navigation */}
         <aside
-          className="hidden sm:flex flex-col w-56 md:w-60 lg:w-64 shrink-0 h-full overflow-y-auto rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-2.5"
+          className="hidden sm:flex flex-col w-56 md:w-60 lg:w-64 shrink-0 h-full overflow-y-auto overflow-x-hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2"
           aria-label="Ενότητες Γ' Λυκείου"
         >
           <nav className="flex flex-col gap-1.5" aria-label="Επιλογή ενότητας">
@@ -267,7 +267,7 @@ export default function App() {
                 isTransitionToUpcoming;
 
               return (
-                <div key={mod.id} className={hasExtraGap ? 'mt-2' : undefined}>
+                <div key={mod.id} className={hasExtraGap ? 'mt-1.5' : undefined}>
                   <button
                     type="button"
                     onClick={() => handleSelectModule(mod)}
@@ -277,7 +277,7 @@ export default function App() {
                         ? BTN_ACTIVE
                         : mod.ready
                           ? `${BTN_NEUTRAL} ${isChildActive || isGroupOpen ? 'font-semibold' : 'font-medium'}`
-                          : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 font-normal'
+                          : 'border-slate-300/70 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700 font-normal'
                     }`}
                   >
                     <span className="truncate">{mod.title}</span>
@@ -301,7 +301,7 @@ export default function App() {
                   </button>
 
                   {hasChildren && isGroupOpen && (
-                    <div className="mt-1.5 ml-2.5 pl-2.5 border-l-2 border-slate-200 dark:border-slate-800 flex flex-col gap-1">
+                    <div className="mt-1.5 ml-2.5 pl-2.5 border-l-2 border-slate-300 dark:border-slate-700 flex flex-col gap-1">
                       {mod.children!.map((child) => {
                         const childActive = child.ready && child.unitId === activeUnitId;
                         return (
@@ -331,9 +331,9 @@ export default function App() {
         </aside>
 
         {/* Scrollable Right Unit Page Stage */}
-        <main className="flex-1 min-w-0 w-full sm:h-full sm:overflow-y-auto space-y-2.5 sm:pr-0.5">
+        <main className="flex-1 min-w-0 w-full sm:h-full sm:overflow-y-auto overflow-x-hidden space-y-1.5">
           {/* Mobile Module Selector (Phones < 640px) */}
-          <div className="sm:hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
+          <div className="sm:hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((o) => !o)}
@@ -349,7 +349,7 @@ export default function App() {
             </button>
 
             {mobileMenuOpen && (
-              <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 gap-1.5">
+              <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700/70 grid grid-cols-1 gap-1.5">
                 {MODULES_NAV.map((mod, idx) => {
                   const hasChildren = Boolean(mod.children && mod.children.length > 0);
                   const isGroupOpen = hasChildren && Boolean(expandedGroups[mod.id]);
@@ -367,7 +367,7 @@ export default function App() {
                     mod.unitId === 'ds-lists' ||
                     isTransitionToUpcoming;
                   return (
-                    <div key={mod.id} className={hasExtraGap ? 'mt-2' : undefined}>
+                    <div key={mod.id} className={hasExtraGap ? 'mt-1.5' : undefined}>
                       <button
                         type="button"
                         onClick={() => handleSelectModule(mod)}
@@ -377,7 +377,7 @@ export default function App() {
                             ? BTN_ACTIVE
                             : mod.ready
                               ? `${BTN_NEUTRAL} ${isChildActive || isGroupOpen ? 'font-semibold' : 'font-medium'}`
-                              : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500'
+                              : 'border-slate-300/70 dark:border-slate-700/70 bg-slate-50/50 dark:bg-slate-800/30 text-slate-400 dark:text-slate-500'
                         }`}
                       >
                         <span className="truncate">{mod.title}</span>
@@ -395,7 +395,7 @@ export default function App() {
                       </button>
 
                       {hasChildren && isGroupOpen && (
-                        <div className="mt-1.5 ml-3 pl-2.5 border-l-2 border-slate-200 dark:border-slate-800 grid grid-cols-1 gap-1">
+                        <div className="mt-1.5 ml-3 pl-2.5 border-l-2 border-slate-300 dark:border-slate-700 grid grid-cols-1 gap-1">
                           {mod.children!.map((child) => {
                             const childActive = child.ready && child.unitId === activeUnitId;
                             return (
@@ -424,15 +424,15 @@ export default function App() {
           {/* Sticky Lesson Header + Unit Navigation Tabs in Unified Frame */}
           <div
             ref={unitStickyRef}
-            className="sticky top-[var(--unit-sticky-top,78px)] sm:top-0 z-20 -mx-1 px-1 pt-0 pb-1.5 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm"
+            className="sticky top-[var(--unit-sticky-top,78px)] sm:top-0 z-20 pt-0 pb-0 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm"
           >
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
               {/* Lesson Header */}
               <section
                 className={`px-3.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5 ${
                   activeUnit.embedHtmlPath
                     ? ''
-                    : 'border-b border-slate-100 dark:border-slate-800'
+                    : 'border-b border-slate-200 dark:border-slate-700/70'
                 }`}
               >
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
@@ -443,7 +443,7 @@ export default function App() {
               {/* Unit Navigation Tabs below subtle divider */}
               {!activeUnit.embedHtmlPath && (
                 <nav
-                  className="p-2 sm:p-2.5 flex flex-wrap md:grid md:grid-cols-3 gap-2"
+                  className="p-2 flex flex-wrap md:grid md:grid-cols-3 gap-1.5"
                   aria-label={`Καρτέλες ενότητας ${activeUnit.shortTitle}`}
                 >
                   {navItems.map((item) => {
@@ -468,7 +468,7 @@ export default function App() {
 
           {/* Active View Content */}
           {activeUnit.embedHtmlPath ? (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#070b14] overflow-hidden shadow-sm">
+            <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-[#070b14] overflow-hidden shadow-sm">
               <iframe
                 key={activeUnit.id}
                 title={activeUnit.title}
@@ -495,7 +495,7 @@ export default function App() {
           )}
 
           {/* Clean Quiet Footer inside scrollable stage */}
-          <footer className="border-t border-slate-200 dark:border-slate-800 py-3.5 mt-4">
+          <footer className="border-t border-slate-300 dark:border-slate-700 py-3 mt-1.5">
             <div className="text-center text-xs text-slate-500 dark:text-slate-400">
               ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ <span aria-hidden="true">·</span> {activeUnit.shortTitle}{' '}
               <span aria-hidden="true">·</span> Πληροφορική Γ&apos; Λυκείου
@@ -509,7 +509,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 rounded-lg border border-sky-500/40 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 shadow-lg"
+          className="fixed bottom-5 right-5 z-50 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 shadow-lg"
         >
           {toastMessage}
         </div>

@@ -274,8 +274,8 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                   : 'Διάγραμμα ροής απλής δομής επιλογής';
 
   return (
-    <div className="flex-1 flex flex-col gap-3">
-      <div className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 px-2 pt-3 pb-3 flex items-start justify-center">
+    <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+      <div className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-2 pt-3 pb-3 flex items-start justify-center min-w-0">
         <svg
           viewBox={viewBox}
           className="w-full max-w-[640px] max-h-[680px] h-auto block"

@@ -30,7 +30,7 @@ function getPhaseStyle(phase: SubprogramVisState['phase']) {
 export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subState, title }) => {
   if (!subState) {
     return (
-      <div className="flex-1 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-6 text-sm text-slate-500 dark:text-slate-400">
+      <div className="flex-1 flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-6 text-sm text-slate-500 dark:text-slate-400">
         Επιλέξτε «Επόμενο Βήμα» για να παρακολουθήσετε την κλήση του υποπρογράμματος.
       </div>
     );
@@ -40,7 +40,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
   const isSubFocused = subState.phase === 'subprogram' || subState.phase === 'call';
 
   return (
-    <div className="flex-1 flex flex-col gap-3.5">
+    <div className="flex-1 flex flex-col gap-1.5 min-w-0">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{title}</h2>
@@ -54,14 +54,14 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
       </div>
 
       {/* Control Flow Bridge: Caller <-> Subprogram */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-3.5 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-11 gap-2.5 items-center">
+      <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/60 p-3 space-y-2.5 min-w-0">
+        <div className="grid grid-cols-1 sm:grid-cols-11 gap-1.5 items-center">
           {/* Caller Box */}
           <div
-            className={`sm:col-span-4 rounded-xl border p-3 transition-all ${
+            className={`sm:col-span-4 min-w-0 rounded-xl border p-3 transition-all ${
               isCallerFocused
                 ? 'border-sky-500 bg-white dark:bg-slate-900 ring-2 ring-sky-500/20'
-                : 'border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 opacity-80'
+                : 'border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/50 opacity-80'
             }`}
           >
             <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -113,12 +113,12 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
 
           {/* Subprogram Box */}
           <div
-            className={`sm:col-span-4 rounded-xl border p-3 transition-all ${
+            className={`sm:col-span-4 min-w-0 rounded-xl border p-3 transition-all ${
               isSubFocused
                 ? 'border-sky-500 bg-white dark:bg-slate-900 ring-2 ring-sky-500/20'
                 : subState.subActive
                   ? 'border-emerald-500/50 bg-white dark:bg-slate-900'
-                  : 'border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/30 opacity-60'
+                  : 'border-slate-300 dark:border-slate-700 bg-white/40 dark:bg-slate-900/30 opacity-60'
             }`}
           >
             <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -148,11 +148,11 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
         </div>
 
         {subState.callExpression && (
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-slate-500 dark:text-slate-400 font-medium">
               Εντολή κλήσης:
             </span>
-            <code className="font-mono font-semibold text-sky-700 dark:text-sky-300">
+            <code className="font-mono font-semibold text-sky-700 dark:text-sky-300 break-all">
               {subState.callExpression}
             </code>
           </div>
@@ -161,7 +161,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
 
       {/* Parameter Binding Bridge */}
       {subState.bindings.length > 0 && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5 space-y-2.5">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 p-3 space-y-2 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               Αντιστοίχιση Παραμέτρων (Πραγματικές ↔ Τυπικές)
@@ -173,19 +173,19 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
             </span>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {subState.bindings.map((b, idx) => (
               <div
                 key={`${b.formalName}-${idx}`}
-                className={`grid grid-cols-12 items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors ${
+                className={`grid grid-cols-12 items-center gap-1.5 rounded-lg border px-2 py-2 transition-colors min-w-0 ${
                   b.changed
                     ? 'border-emerald-500/45 bg-emerald-50/70 dark:bg-emerald-950/30'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50'
+                    : 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50'
                 }`}
               >
                 {/* Actual Argument (Caller) */}
-                <div className="col-span-5 flex items-center justify-between gap-1.5 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 min-w-0">
-                  <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+                <div className="col-span-5 flex items-center justify-between gap-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 min-w-0">
+                  <span className="hidden sm:inline text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
                     Πραγμ.
                   </span>
                   <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
@@ -197,7 +197,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
                 </div>
 
                 {/* Direction Indicator */}
-                <div className="col-span-2 flex flex-col items-center justify-center text-center">
+                <div className="col-span-2 flex flex-col items-center justify-center text-center min-w-0">
                   {b.mode === 'in' ? (
                     <ArrowRight className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                   ) : b.mode === 'out' ? (
@@ -205,14 +205,14 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
                   ) : (
                     <ArrowLeftRight className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                   )}
-                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-tight truncate max-w-full">
                     {b.mode === 'in' ? 'τιμή' : b.mode === 'out' ? 'έξοδος' : 'αναφορά'}
                   </span>
                 </div>
 
                 {/* Formal Parameter (Subprogram) */}
-                <div className="col-span-5 flex items-center justify-between gap-1.5 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 min-w-0">
-                  <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+                <div className="col-span-5 flex items-center justify-between gap-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 min-w-0">
+                  <span className="hidden sm:inline text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
                     Τυπ.
                   </span>
                   <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
@@ -241,9 +241,9 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
       )}
 
       {/* Dual Memory Scope Boxes */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-1.5 min-w-0">
         {/* Caller Memory */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5 space-y-2.5">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 p-3 space-y-2 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               Μνήμη Κυρίου Προγράμματος
@@ -252,20 +252,20 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
               Καθολικό πλαίσιο
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
             {subState.callerVars.map((v) => (
               <div
                 key={v.name}
-                className={`rounded-lg border px-2.5 py-2 flex flex-col justify-between transition-colors ${
+                className={`rounded-lg border px-2.5 py-2 flex flex-col justify-between transition-colors min-w-0 ${
                   v.highlight
                     ? 'border-sky-500 bg-sky-50/80 dark:bg-sky-950/40'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60'
+                    : 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60'
                 }`}
               >
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                   {v.name}
                 </span>
-                <span className="font-mono text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+                <span className="font-mono text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5 truncate">
                   {v.value}
                 </span>
               </div>
@@ -274,7 +274,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
         </div>
 
         {/* Subprogram Memory */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5 space-y-2.5">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 p-3 space-y-2 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               Μνήμη Υποπρογράμματος
@@ -285,21 +285,21 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
           </div>
 
           {!subState.subActive ? (
-            <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 px-3 py-4 text-xs text-slate-500 dark:text-slate-400 text-center">
+            <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/40 px-3 py-4 text-xs text-slate-500 dark:text-slate-400 text-center">
               Οι τυπικές παράμετροι και οι τοπικές μεταβλητές είναι ενεργές μόνο κατά τη διάρκεια
               εκτέλεσης του υποπρογράμματος.
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
               {subState.subVars.map((v) => (
                 <div
                   key={v.name}
-                  className={`rounded-lg border px-2.5 py-2 flex flex-col justify-between transition-colors ${
+                  className={`rounded-lg border px-2.5 py-2 flex flex-col justify-between transition-colors min-w-0 ${
                     v.role === 'return'
                       ? 'border-emerald-500/60 bg-emerald-50/75 dark:bg-emerald-950/35'
                       : v.highlight
                         ? 'border-sky-500 bg-sky-50/80 dark:bg-sky-950/40'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60'
+                        : 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -314,7 +314,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
                           : 'παρ.'}
                     </span>
                   </div>
-                  <span className="font-mono text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+                  <span className="font-mono text-sm font-bold text-slate-900 dark:text-white tabular-nums mt-0.5 truncate">
                     {v.value}
                   </span>
                 </div>
@@ -326,7 +326,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
 
       {/* Optional Array Preview when array is passed as parameter */}
       {subState.arrayPreview && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5 space-y-2">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 p-3 space-y-2 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
               <Layers className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
@@ -343,7 +343,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
                 className={`min-w-[44px] rounded-lg border px-2 py-1.5 text-center transition-colors ${
                   item.highlight
                     ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-900 dark:text-sky-100'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200'
+                    : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200'
                 }`}
               >
                 <div className="font-mono text-xs font-bold tabular-nums">{item.value}</div>
@@ -358,7 +358,7 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
 
       {/* Optional Call History + Status */}
       {(subState.callHistory?.length || subState.statusText) && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-3.5 py-2.5 space-y-1.5 text-xs">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 px-3.5 py-2.5 space-y-1.5 text-xs">
           {subState.callHistory && subState.callHistory.length > 0 && (
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-600 dark:text-slate-300 font-mono">
               {subState.callHistory.map((item, idx) => (

@@ -90,14 +90,14 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 }) => {
   if (!dsState) {
     return (
-      <div className="flex-1 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-6 text-sm text-slate-500 dark:text-slate-400">
+      <div className="flex-1 flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-6 text-sm text-slate-500 dark:text-slate-400">
         Επιλέξτε «Επόμενο Βήμα» για να παρακολουθήσετε το σχήμα.
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col gap-3">
+    <div className="flex-1 flex flex-col gap-1.5 min-w-0">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h2>
@@ -110,7 +110,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
       {/* Mode 1: LINKED LISTS (Textbook Abstract Diagrams, Zero Code) */}
       {dsState.mode === 'list' && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/60 p-4 space-y-4">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/60 p-3.5 space-y-3 min-w-0">
           {dsState.diagramCaption && (
             <div className="text-xs font-medium text-slate-600 dark:text-slate-300 text-center">
               {dsState.diagramCaption}
@@ -119,19 +119,19 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
           {/* Optional Memory Allocation Comparison (Contiguous Array vs Scattered List) */}
           {dsState.memoryCompare && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-2 border-b border-slate-200/80 dark:border-slate-800">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 pb-2 border-b border-slate-200 dark:border-slate-700/70">
+              <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2 min-w-0">
                 <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
                   {dsState.memoryCompare.arrayTitle ?? 'Πίνακας: Συνεχόμενες Θέσεις Μνήμης'}
                 </div>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {dsState.memoryCompare.arrayCells.map((cell) => (
                     <div
                       key={cell.addr}
                       className={`rounded-lg border p-2 text-center transition-colors ${
                         cell.status === 'active'
                           ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/45'
-                          : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60'
+                          : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60'
                       }`}
                     >
                       <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
@@ -145,7 +145,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
+              <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2 min-w-0">
                 <div className="text-xs font-bold text-sky-700 dark:text-sky-300">
                   {dsState.memoryCompare.listTitle ?? 'Συνδεδεμένη Λίστα: Διάσπαρτες Θέσεις'}
                 </div>
@@ -158,7 +158,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
                           ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40'
                           : cell.status === 'active'
                             ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/45'
-                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60'
+                            : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60'
                       }`}
                     >
                       <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
@@ -178,7 +178,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
           )}
 
           {/* Linked List Nodes Chain */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 overflow-x-auto py-3 px-1">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-2.5 px-1 w-full min-w-0">
             {!dsState.listNodes || dsState.listNodes.length === 0 ? (
               <div className="mx-auto rounded-lg border border-dashed border-slate-300 dark:border-slate-700 px-5 py-4 text-sm font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2">
                 <span>Κεφαλή</span>
@@ -274,7 +274,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
       {/* Mode 2: TREES */}
       {dsState.mode === 'tree' && dsState.treeNodes && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/60 p-3 space-y-3">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/60 p-3 space-y-2.5">
           {dsState.treeBanner && (
             <div className="rounded-lg border border-amber-500/40 bg-amber-50/80 dark:bg-amber-950/35 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 text-center">
               {dsState.treeBanner}
@@ -383,7 +383,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
           </svg>
 
           {dsState.traversalOrder && (
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5 flex flex-wrap items-center gap-2">
+            <div className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {dsState.traversalLabel ?? 'Διαδρομή'}:
               </span>
@@ -410,7 +410,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
       {/* Mode 3: GRAPHS */}
       {dsState.mode === 'graph' && dsState.graphNodes && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/60 p-3 space-y-3">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/60 p-3 space-y-2.5">
           <svg
             viewBox="0 0 560 280"
             className="w-full h-auto max-h-[310px] block mx-auto select-none"
@@ -600,7 +600,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
           {/* Optional Auxiliary Strip */}
           {dsState.auxItems && (
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5 flex flex-wrap items-center gap-2">
+            <div className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {dsState.auxLabel ?? 'Σύνδεσμοι'}:
               </span>
@@ -623,7 +623,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
           {/* Optional Traversal/Path Order */}
           {dsState.traversalOrder && (
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2.5 flex flex-wrap items-center gap-2">
+            <div className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {dsState.traversalLabel ?? 'Διαδρομή'}:
               </span>
@@ -650,11 +650,11 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
       {/* Conceptual Highlights */}
       {dsState.highlights && dsState.highlights.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
           {dsState.highlights.map((item) => (
             <div
               key={item.label}
-              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-3 py-2 text-xs"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 px-3 py-2 text-xs"
             >
               <span className="font-semibold text-sky-700 dark:text-sky-300">{item.label}: </span>
               <span className="text-slate-700 dark:text-slate-300">{item.text}</span>
@@ -665,7 +665,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
 
       {/* Optional Stats Strip & Status Text */}
       {((dsState.stats && dsState.stats.length > 0) || dsState.statusText) && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           {dsState.stats && dsState.stats.length > 0 && (
             <div className="flex flex-wrap items-center gap-4 tabular-nums">
               {dsState.stats.map((s) => (

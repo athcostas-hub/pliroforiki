@@ -775,14 +775,14 @@ export const ArrayColumns2DStage: React.FC<ArrayColumns2DStageProps> = ({
   const statusText = mode === '2d-bubble-sort' ? matrixState?.statusText : arrayState?.statusText;
 
   return (
-    <div className="flex-1 flex flex-col gap-3">
+    <div className="flex-1 flex flex-col gap-1.5 min-w-0">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <BarChart3 className="w-4 h-4 text-sky-500 shrink-0" />
-          <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{title}</h2>
+          <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">{title}</h2>
         </div>
-        <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+        <span className="text-xs font-mono text-slate-500 dark:text-slate-400 shrink-0">
           {mode === '2d-bubble-sort' && matrixState
             ? `${matrixState.arrayName}[${matrixState.rows}, ${matrixState.cols}]`
             : arrayState
@@ -792,7 +792,7 @@ export const ArrayColumns2DStage: React.FC<ArrayColumns2DStageProps> = ({
       </div>
 
       {/* Live Status & Metrics Strip */}
-      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-medium text-slate-800 dark:text-slate-200">
           {statusText ?? 'Αναμονή εκτέλεσης βήματος.'}
         </span>
@@ -811,7 +811,7 @@ export const ArrayColumns2DStage: React.FC<ArrayColumns2DStageProps> = ({
       {/* Unobstructed 2D Front-View Column Stage */}
       <div
         ref={containerRef}
-        className="relative rounded-xl border border-slate-800 bg-[#080e1c] overflow-hidden h-[360px] sm:h-[400px]"
+        className="relative rounded-xl border border-slate-300 dark:border-slate-700 bg-[#080e1c] overflow-hidden h-[360px] sm:h-[400px]"
       >
         <canvas
           ref={canvasRef}
