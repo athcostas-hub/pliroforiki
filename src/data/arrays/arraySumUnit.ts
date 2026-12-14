@@ -20,6 +20,7 @@ function makeSumEx(cfg: {
   inputsSpec: CodeExample['inputsSpec'];
   presets: CodeExample['presets'];
   lines: string[];
+  getLines?: CodeExample['getLines'];
   labels: CodeExample['labels'];
   run: (values: Record<string, number>) => {
     arrayName: string;
@@ -40,6 +41,7 @@ function makeSumEx(cfg: {
     inputsSpec: cfg.inputsSpec,
     presets: cfg.presets,
     lines: cfg.lines,
+    ...(cfg.getLines ? { getLines: cfg.getLines } : {}),
     labels: cfg.labels,
     buildSteps(values) {
       const {
@@ -319,7 +321,20 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], σ, i',
       'ΑΡΧΗ',
-      '  ! Έστω Α = [Α1, 7, 12, 9, 6]',
+      '  ! Έστω Α = [10, 7, 12, 9, 6]',
+      '  σ <- 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+      '    ΑΝ Α[i] MOD 2 = 0 ΤΟΤΕ σ <- σ + Α[i]',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ σ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    getLines: (v) => [
+      'ΠΡΟΓΡΑΜΜΑ Άθροισμα_Άρτιων',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], σ, i',
+      'ΑΡΧΗ',
+      `  ! Έστω Α = [${Math.trunc(v.Α1 ?? 10)}, 7, 12, 9, 6]`,
       '  σ <- 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] MOD 2 = 0 ΤΟΤΕ σ <- σ + Α[i]',
@@ -359,7 +374,20 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], σ, i',
       'ΑΡΧΗ',
-      '  ! Έστω Α = [8, -4, Α3, 0, 12]',
+      '  ! Έστω Α = [8, -4, 10, 0, 12]',
+      '  σ <- 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+      '    ΑΝ Α[i] > 0 ΤΟΤΕ σ <- σ + Α[i]',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ σ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    getLines: (v) => [
+      'ΠΡΟΓΡΑΜΜΑ Άθροισμα_Θετικών',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], σ, i',
+      'ΑΡΧΗ',
+      `  ! Έστω Α = [8, -4, ${Math.trunc(v.Α3 ?? 10)}, 0, 12]`,
       '  σ <- 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] > 0 ΤΟΤΕ σ <- σ + Α[i]',

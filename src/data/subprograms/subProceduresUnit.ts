@@ -1055,7 +1055,7 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], μεγ, μικ',
       'ΑΡΧΗ',
-      '  ! Α = [πρώτο, 28, 9, 36, 19]',
+      '  ! Έστω Α = [14, 28, 9, 36, 19]',
       '  ΚΑΛΕΣΕ Εύρεση(Α, 5, μεγ, μικ)',
       '  ΓΡΑΨΕ μεγ, μικ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1071,6 +1071,30 @@ const PROC_EXAMPLES: CodeExample[] = [
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
+    getLines: (values) => {
+      const a1 = Math.max(1, Math.min(60, Math.trunc(values.πρώτο ?? 14)));
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Άκρα_Πίνακα',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Α[5], μεγ, μικ',
+        'ΑΡΧΗ',
+        `  ! Έστω Α = [${a1}, 28, 9, 36, 19]`,
+        '  ΚΑΛΕΣΕ Εύρεση(Α, 5, μεγ, μικ)',
+        '  ΓΡΑΨΕ μεγ, μικ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        '',
+        'ΔΙΑΔΙΚΑΣΙΑ Εύρεση(Πιν, Ν, mx, mn)',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Πιν[5], Ν, mx, mn, i',
+        'ΑΡΧΗ',
+        '  mx <- Πιν[1] ; mn <- Πιν[1]',
+        '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν',
+        '    ΑΝ Πιν[i] > mx ΤΟΤΕ mx <- Πιν[i] ΤΕΛΟΣ_ΑΝ',
+        '    ΑΝ Πιν[i] < mn ΤΟΤΕ mn <- Πιν[i] ΤΕΛΟΣ_ΑΝ',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
+      ];
+    },
     labels: { kind: 'subprogram-stage', input: 'Α[1]', out: 'ΓΡΑΨΕ μεγ, μικ' },
     buildSteps(values) {
       const a1 = Math.max(1, Math.min(60, Math.trunc(values.πρώτο ?? 14)));
@@ -1112,7 +1136,7 @@ const PROC_EXAMPLES: CodeExample[] = [
             { name: 'i', value: '?', role: 'local' },
           ],
           bindings: [
-            { actualName: 'Α[5]', actualValue: `[${a1}..19]`, formalName: 'Πιν[5]', formalValue: `[${a1}..19]`, mode: 'in' },
+            { actualName: 'Α[5]', actualValue: `[${arr.join(', ')}]`, formalName: 'Πιν[5]', formalValue: `[${arr.join(', ')}]`, mode: 'in' },
             { actualName: 'μεγ', actualValue: '?', formalName: 'mx', formalValue: '?', mode: 'out' },
             { actualName: 'μικ', actualValue: '?', formalName: 'mn', formalValue: '?', mode: 'out' },
           ],
@@ -1233,7 +1257,7 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], i',
       'ΑΡΧΗ',
-      '  ! Α = [1*βάση, 2*βάση, 3*βάση, 4*βάση, 5*βάση]',
+      '  ! Έστω Α = [10, 20, 30, 40, 50]',
       '  ΚΑΛΕΣΕ Αντιστροφή(Α, 5)',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΓΡΑΨΕ Α[i]',
@@ -1251,6 +1275,33 @@ const PROC_EXAMPLES: CodeExample[] = [
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
+    getLines: (values) => {
+      const base = Math.max(1, Math.min(10, Math.trunc(values.βάση ?? 10)));
+      const vals = [1, 2, 3, 4, 5].map((k) => k * base);
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Αντιστροφή_Πίνακα',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Α[5], i',
+        'ΑΡΧΗ',
+        `  ! Έστω Α = [${vals.join(', ')}]`,
+        '  ΚΑΛΕΣΕ Αντιστροφή(Α, 5)',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+        '    ΓΡΑΨΕ Α[i]',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        '',
+        'ΔΙΑΔΙΚΑΣΙΑ Αντιστροφή(Πιν, Ν)',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Πιν[5], Ν, i, τ',
+        'ΑΡΧΗ',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν DIV 2',
+        '    τ <- Πιν[i]',
+        '    Πιν[i] <- Πιν[Ν - i + 1]',
+        '    Πιν[Ν - i + 1] <- τ',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
+      ];
+    },
     labels: { kind: 'subprogram-stage', input: 'βάση', out: 'ΓΡΑΨΕ Α[i]' },
     buildSteps(values) {
       const base = Math.max(1, Math.min(10, Math.trunc(values.βάση ?? 10)));

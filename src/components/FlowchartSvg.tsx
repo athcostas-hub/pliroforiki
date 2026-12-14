@@ -178,9 +178,6 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
     setAlpha(1);
 
     const moveDur = Math.max(850, Math.min(1380, totalLen * 2.9));
-    const pauseDur = 550;
-    const fadeDur = 220;
-    const totalCycle = moveDur + pauseDur + fadeDur;
     const startTime = performance.now();
 
     // Steady pacing so movement across the visible arrow shaft is smooth and readable
@@ -188,33 +185,14 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
-
-      if (isPlaying) {
-        const rawT = Math.min(elapsed / moveDur, 1);
-        setProgress(easeSteady(rawT));
-        setAlpha(1);
-        if (rawT < 1) {
-          rafRef.current = requestAnimationFrame(tick);
-        }
-        return;
-      }
-
-      const cycleTime = elapsed % totalCycle;
-      if (cycleTime <= moveDur) {
-        const rawT = cycleTime / moveDur;
-        const fadeIn = Math.min(1, cycleTime / 120);
-        setProgress(easeSteady(rawT));
-        setAlpha(fadeIn);
-      } else if (cycleTime <= moveDur + pauseDur) {
-        setProgress(1);
-        setAlpha(1);
+      const rawT = Math.min(elapsed / moveDur, 1);
+      setProgress(easeSteady(rawT));
+      setAlpha(1);
+      if (rawT < 1) {
+        rafRef.current = requestAnimationFrame(tick);
       } else {
-        const fadeOut = 1 - (cycleTime - moveDur - pauseDur) / fadeDur;
-        setProgress(1);
-        setAlpha(fadeOut);
+        rafRef.current = null;
       }
-
-      rafRef.current = requestAnimationFrame(tick);
     };
 
     rafRef.current = requestAnimationFrame(tick);

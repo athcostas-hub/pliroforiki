@@ -337,6 +337,7 @@ export interface CodeExample {
   inputsSpec: InputFieldSpec[];
   presets: InputPreset[];
   lines: string[];
+  getLines?: (values: Record<string, number>) => string[];
   labels: FlowchartLabels;
   buildSteps: (values: Record<string, number>) => SimStep[];
 }

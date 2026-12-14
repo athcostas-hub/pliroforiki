@@ -78,6 +78,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
     () => activeExample.buildSteps(inputValues),
     [activeExample, inputValues]
   );
+  const codeLines = useMemo(
+    () => (activeExample.getLines ? activeExample.getLines(inputValues) : activeExample.lines),
+    [activeExample, inputValues]
+  );
 
   const safeStepIdx = Math.min(stepIdx, steps.length - 1);
   const currentStep = steps[safeStepIdx];
@@ -87,18 +91,19 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
   useEffect(() => {
     if (!isPlaying) return;
     const intervalMs = steps.length > 45 ? 550 : steps.length > 24 ? 950 : 1550;
-    const timer = window.setInterval(() => {
+    if (safeStepIdx >= steps.length - 1) {
+      const doneTimer = window.setTimeout(() => {
+        setIsPlaying(false);
+        setAnimateToken(false);
+      }, intervalMs);
+      return () => window.clearTimeout(doneTimer);
+    }
+    const timer = window.setTimeout(() => {
       setAnimateToken(true);
-      setStepIdx((prev) => {
-        if (prev >= steps.length - 1) {
-          setIsPlaying(false);
-          return prev;
-        }
-        return prev + 1;
-      });
+      setStepIdx((prev) => Math.min(steps.length - 1, prev + 1));
     }, intervalMs);
-    return () => window.clearInterval(timer);
-  }, [isPlaying, steps.length]);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, safeStepIdx, steps.length]);
 
   const applyPreset = (values: Record<string, number>) => {
     setInputValues(values);
@@ -158,6 +163,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
     setLastControlAction('play');
     if (isPlaying) {
       setIsPlaying(false);
+      setAnimateToken(false);
       return;
     }
     if (isAtEnd) {
@@ -449,7 +455,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
             </div>
 
             <GlossaCodeViewer
-              lines={activeExample.lines}
+              lines={codeLines}
               activeLineIndex={currentStep.lineIndex}
               stateKind={currentStep.stateKind}
             />

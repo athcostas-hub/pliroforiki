@@ -171,8 +171,6 @@ export default function App() {
     { id: 'quiz', label: 'Τεστ Πληροφορικής' },
   ];
 
-  const subtitleChars = Array.from('ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ');
-
   return (
     <div className="min-h-screen sm:h-screen sm:overflow-hidden overflow-x-hidden flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Locked Framed Header */}
@@ -181,7 +179,7 @@ export default function App() {
         className="sticky top-0 sm:static shrink-0 z-30 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm pt-1.5 sm:pt-2 pb-1"
       >
         <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6">
-          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 sm:px-3.5 min-h-[72px] sm:min-h-[82px] py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm px-3 sm:px-3.5 min-h-[70px] sm:min-h-[80px] py-2.5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => {
@@ -190,32 +188,23 @@ export default function App() {
               }}
               className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
             >
-              <span className="inline-flex flex-col items-stretch shrink-0 w-[166px] sm:w-[202px] md:w-[218px] lg:w-[234px]">
-                <span className="w-full flex justify-between items-center font-display text-[13.5px] sm:text-[15.5px] md:text-[17px] lg:text-[18px] font-extrabold tracking-[0.02em] leading-none text-slate-950 dark:text-white whitespace-nowrap">
-                  <span>ΣΤΑΘΗΣ</span>
-                  <span>ΚΩΝΣΤΑΝΤΙΝΟΣ</span>
+              <span className="inline-flex flex-col items-start justify-center shrink-0 sm:min-w-[210px] md:min-w-[226px] lg:min-w-[242px]">
+                <span className="font-display text-[13.5px] sm:text-[15.5px] md:text-[16.5px] lg:text-[17.5px] font-extrabold tracking-[0.01em] leading-tight text-slate-950 dark:text-white whitespace-nowrap">
+                  ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ
                 </span>
-                <span
-                  className="w-full flex justify-between items-center text-[8px] sm:text-[9.5px] md:text-[10.5px] lg:text-[11px] font-normal leading-none mt-1.5 text-slate-700 dark:text-slate-100 select-none"
-                  aria-label="ΚΑΘΗΓΗΤΗΣ ΠΛΗΡΟΦΟΡΙΚΗΣ"
-                >
-                  {subtitleChars.map((ch, i) =>
-                    ch === ' ' ? (
-                      <span key={i} className="w-1.5" aria-hidden="true" />
-                    ) : (
-                      <span key={i} aria-hidden="true">
-                        {ch}
-                      </span>
-                    )
-                  )}
+                <span className="text-[10px] sm:text-[11px] md:text-[11.5px] font-semibold tracking-[0.02em] leading-tight mt-0.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                  Καθηγητής Πληροφορικής
                 </span>
               </span>
               <span
-                className="h-8 sm:h-10 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
+                className="h-9 sm:h-11 w-px bg-slate-300 dark:bg-slate-700 shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-display text-sm sm:text-[21px] md:text-[24px] lg:text-[26px] font-extrabold tracking-tight text-sky-600 dark:text-sky-400 whitespace-nowrap truncate sm:pl-1.5">
-                Πληροφορική Γ&apos; Λυκείου
+              <span className="min-w-0 flex flex-col justify-center sm:pl-2">
+                <span className="font-display text-[15px] sm:text-[22px] md:text-[25px] lg:text-[27px] font-extrabold tracking-[-0.02em] leading-none whitespace-nowrap truncate">
+                  <span className="text-slate-950 dark:text-white">Πληροφορική </span>
+                  <span className="text-sky-600 dark:text-sky-400">Γ&apos; Λυκείου</span>
+                </span>
               </span>
             </button>
 
