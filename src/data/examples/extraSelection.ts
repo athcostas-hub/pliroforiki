@@ -2315,7 +2315,9 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'select-case',
       input: 'ΔΙΑΒΑΣΕ κ',
-      cond1: 'ΕΠΙΛΕΞΕ κ',
+      cond1: 'κ = 1',
+      cond2: 'κ = 2',
+      cond3: 'κ = 3',
       c1Label: '1',
       c1Box: "μνμ <- 'Στάση'",
       c2Label: '2',
@@ -2328,21 +2330,18 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     },
     buildSteps: ({ κ = 1 }) => {
       const code = Math.trunc(κ);
-      const branch =
-        code === 1
-          ? { nodeId: 'node-c1', line: 8, y: 222, state: 'true' as const, val: 'Στάση' }
-          : code === 2
-            ? { nodeId: 'node-c2', line: 10, y: 280, state: 'true' as const, val: 'Προσοχή' }
-            : code === 3
-              ? { nodeId: 'node-c3', line: 12, y: 338, state: 'true' as const, val: 'Πορεία' }
-              : { nodeId: 'node-c4', line: 14, y: 396, state: 'false' as const, val: 'Εκτός λειτουργίας' };
-      return [
+      const c1 = code === 1;
+      const c2 = !c1 && code === 2;
+      const c3 = !c1 && !c2 && code === 3;
+      const val = c1 ? 'Στάση' : c2 ? 'Προσοχή' : c3 ? 'Πορεία' : 'Εκτός λειτουργίας';
+
+      const steps: SimStep[] = [
         {
           lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Εκκίνηση προγράμματος',
-          path: [[122, 26]],
+          path: [[148, 26]],
           vars: { κ: '—', μνμ: '—' },
           outputs: [],
           explanation: 'Εκκίνηση από την ΑΡΧΗ.',
@@ -2352,52 +2351,147 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `Είσοδος: κ = ${code}`,
-          path: [[122, 26], [122, 86]],
+          path: [[148, 26], [148, 90]],
           vars: { κ: code, μνμ: '—' },
           outputs: [],
           explanation: `Διαβάζεται ο κωδικός φαναριού κ = ${code}.`,
         },
         {
-          lineIndex: 6,
-          stateKind: branch.state,
-          activeNodeId: 'node-cond',
-          condLabel: `ΕΠΙΛΕΞΕ (${code})`,
-          path: [[122, 86], [122, 160]],
+          lineIndex: 7,
+          stateKind: c1 ? 'true' : 'false',
+          activeNodeId: 'node-cond1',
+          condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 90], [148, 176]],
           vars: { κ: code, μνμ: '—' },
           outputs: [],
-          explanation: `Αξιολογείται ο επιλογέας κ = ${code} για άμεση επιλογή περίπτωσης.`,
+          explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 1): κ = 1 (${code} = 1) → ${c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
         },
-        {
-          lineIndex: branch.line,
-          stateKind: branch.state,
-          activeNodeId: branch.nodeId,
-          condLabel: `μνμ <- '${branch.val}'`,
-          path: [[122, 160], [122, branch.y], [342, branch.y]],
-          vars: { κ: code, μνμ: branch.val },
+      ];
+
+      if (c1) {
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-c1',
+          condLabel: `μνμ <- '${val}'`,
+          path: [[148, 176], [362, 176]],
+          vars: { κ: code, μνμ: val },
           outputs: [],
-          explanation: `Εκτελείται μόνο ο επιλεγμένος κλάδος και εκχωρείται '${branch.val}'.`,
-        },
-        {
+          explanation: `ΠΕΡΙΠΤΩΣΗ 1: Εκχωρείται '${val}' και οι επόμενες περιπτώσεις παρακάμπτονται.`,
+        });
+        steps.push({
           lineIndex: 16,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
-          condLabel: `Έξοδος: '${branch.val}'`,
-          path: [[342, branch.y], [468, branch.y], [468, 434], [122, 434], [122, 470]],
-          vars: { κ: code, μνμ: branch.val },
-          outputs: [branch.val],
-          explanation: `Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εκτυπώνεται '${branch.val}'.`,
-        },
-        {
-          lineIndex: 17,
-          stateKind: 'neutral',
-          activeNodeId: 'node-end',
-          condLabel: 'Τέλος προγράμματος',
-          path: [[122, 470], [122, 518]],
-          vars: { κ: code, μνμ: branch.val },
-          outputs: [branch.val],
-          explanation: 'Τέλος προγράμματος.',
-        },
-      ];
+          condLabel: `Έξοδος: '${val}'`,
+          path: [[362, 176], [474, 176], [474, 520], [148, 520], [148, 558]],
+          vars: { κ: code, μνμ: val },
+          outputs: [val],
+          explanation: `Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εκτυπώνεται '${val}'.`,
+        });
+      } else {
+        steps.push({
+          lineIndex: 9,
+          stateKind: c2 ? 'true' : 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 176], [148, 282]],
+          vars: { κ: code, μνμ: '—' },
+          outputs: [],
+          explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 2): κ = 2 (${code} = 2) → ${c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
+        });
+
+        if (c2) {
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'true',
+            activeNodeId: 'node-c2',
+            condLabel: `μνμ <- '${val}'`,
+            path: [[148, 282], [362, 282]],
+            vars: { κ: code, μνμ: val },
+            outputs: [],
+            explanation: `ΠΕΡΙΠΤΩΣΗ 2: Εκχωρείται '${val}'.`,
+          });
+          steps.push({
+            lineIndex: 16,
+            stateKind: 'neutral',
+            activeNodeId: 'node-out',
+            condLabel: `Έξοδος: '${val}'`,
+            path: [[362, 282], [474, 282], [474, 520], [148, 520], [148, 558]],
+            vars: { κ: code, μνμ: val },
+            outputs: [val],
+            explanation: `Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εκτυπώνεται '${val}'.`,
+          });
+        } else {
+          steps.push({
+            lineIndex: 11,
+            stateKind: c3 ? 'true' : 'false',
+            activeNodeId: 'node-cond3',
+            condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+            path: [[148, 282], [148, 388]],
+            vars: { κ: code, μνμ: '—' },
+            outputs: [],
+            explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 3): κ = 3 (${code} = 3) → ${c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'}.`,
+          });
+
+          if (c3) {
+            steps.push({
+              lineIndex: 12,
+              stateKind: 'true',
+              activeNodeId: 'node-c3',
+              condLabel: `μνμ <- '${val}'`,
+              path: [[148, 388], [362, 388]],
+              vars: { κ: code, μνμ: val },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ 3: Εκχωρείται '${val}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: '${val}'`,
+              path: [[362, 388], [474, 388], [474, 520], [148, 520], [148, 558]],
+              vars: { κ: code, μνμ: val },
+              outputs: [val],
+              explanation: `Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εκτυπώνεται '${val}'.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 14,
+              stateKind: 'false',
+              activeNodeId: 'node-c4',
+              condLabel: `μνμ <- '${val}'`,
+              path: [[148, 388], [148, 478]],
+              vars: { κ: code, μνμ: val },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ: Εκχωρείται '${val}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: '${val}'`,
+              path: [[148, 478], [148, 558]],
+              vars: { κ: code, μνμ: val },
+              outputs: [val],
+              explanation: `Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εκτυπώνεται '${val}'.`,
+            });
+          }
+        }
+      }
+
+      steps.push({
+        lineIndex: 17,
+        stateKind: 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: 'Τέλος προγράμματος',
+        path: [[148, 558], [148, 616]],
+        vars: { κ: code, μνμ: val },
+        outputs: [val],
+        explanation: 'Τέλος προγράμματος.',
+      });
+
+      return steps;
     },
   },
   {
@@ -2434,7 +2528,9 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'select-case',
       input: 'ΔΙΑΒΑΣΕ επ',
-      cond1: 'ΕΠΙΛΕΞΕ επ',
+      cond1: 'επ = 1',
+      cond2: 'επ = 2',
+      cond3: 'επ = 3',
       c1Label: '1',
       c1Box: "εν <- 'Υπόλοιπο'",
       c2Label: '2',
@@ -2447,21 +2543,18 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     },
     buildSteps: ({ επ = 2 }) => {
       const ch = Math.trunc(επ);
-      const branch =
-        ch === 1
-          ? { nodeId: 'node-c1', line: 8, y: 222, state: 'true' as const, val: 'Υπόλοιπο' }
-          : ch === 2
-            ? { nodeId: 'node-c2', line: 10, y: 280, state: 'true' as const, val: 'Ανάληψη' }
-            : ch === 3
-              ? { nodeId: 'node-c3', line: 12, y: 338, state: 'true' as const, val: 'Κατάθεση' }
-              : { nodeId: 'node-c4', line: 14, y: 396, state: 'false' as const, val: 'Άκυρη επιλογή' };
-      return [
+      const c1 = ch === 1;
+      const c2 = !c1 && ch === 2;
+      const c3 = !c1 && !c2 && ch === 3;
+      const val = c1 ? 'Υπόλοιπο' : c2 ? 'Ανάληψη' : c3 ? 'Κατάθεση' : 'Άκυρη επιλογή';
+
+      const steps: SimStep[] = [
         {
           lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Εκκίνηση προγράμματος',
-          path: [[122, 26]],
+          path: [[148, 26]],
           vars: { επ: '—', εν: '—' },
           outputs: [],
           explanation: 'Εκκίνηση από την ΑΡΧΗ.',
@@ -2471,52 +2564,147 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `Είσοδος: επ = ${ch}`,
-          path: [[122, 26], [122, 86]],
+          path: [[148, 26], [148, 90]],
           vars: { επ: ch, εν: '—' },
           outputs: [],
           explanation: `Ο χρήστης πληκτρολόγησε επ = ${ch}.`,
         },
         {
-          lineIndex: 6,
-          stateKind: branch.state,
-          activeNodeId: 'node-cond',
-          condLabel: `ΕΠΙΛΕΞΕ (${ch})`,
-          path: [[122, 86], [122, 160]],
+          lineIndex: 7,
+          stateKind: c1 ? 'true' : 'false',
+          activeNodeId: 'node-cond1',
+          condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 90], [148, 176]],
           vars: { επ: ch, εν: '—' },
           outputs: [],
-          explanation: `Το ΕΠΙΛΕΞΕ ελέγχει ποια περίπτωση ταιριάζει με επ = ${ch}.`,
+          explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 1): επ = 1 (${ch} = 1) → ${c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
         },
-        {
-          lineIndex: branch.line,
-          stateKind: branch.state,
-          activeNodeId: branch.nodeId,
-          condLabel: `εν <- '${branch.val}'`,
-          path: [[122, 160], [122, branch.y], [342, branch.y]],
-          vars: { επ: ch, εν: branch.val },
+      ];
+
+      if (c1) {
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-c1',
+          condLabel: `εν <- '${val}'`,
+          path: [[148, 176], [362, 176]],
+          vars: { επ: ch, εν: val },
           outputs: [],
-          explanation: `Εκχωρείται η ενέργεια '${branch.val}' και παρακάμπτονται οι υπόλοιπες περιπτώσεις.`,
-        },
-        {
+          explanation: `Εκχωρείται η ενέργεια '${val}' και παρακάμπτονται οι υπόλοιπες περιπτώσεις.`,
+        });
+        steps.push({
           lineIndex: 16,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
-          condLabel: `Έξοδος: '${branch.val}'`,
-          path: [[342, branch.y], [468, branch.y], [468, 434], [122, 434], [122, 470]],
-          vars: { επ: ch, εν: branch.val },
-          outputs: [branch.val],
-          explanation: `Εκτυπώνεται στην οθόνη '${branch.val}'.`,
-        },
-        {
-          lineIndex: 17,
-          stateKind: 'neutral',
-          activeNodeId: 'node-end',
-          condLabel: 'Τέλος προγράμματος',
-          path: [[122, 470], [122, 518]],
-          vars: { επ: ch, εν: branch.val },
-          outputs: [branch.val],
-          explanation: 'Τέλος προγράμματος.',
-        },
-      ];
+          condLabel: `Έξοδος: '${val}'`,
+          path: [[362, 176], [474, 176], [474, 520], [148, 520], [148, 558]],
+          vars: { επ: ch, εν: val },
+          outputs: [val],
+          explanation: `Εκτυπώνεται στην οθόνη '${val}'.`,
+        });
+      } else {
+        steps.push({
+          lineIndex: 9,
+          stateKind: c2 ? 'true' : 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 176], [148, 282]],
+          vars: { επ: ch, εν: '—' },
+          outputs: [],
+          explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 2): επ = 2 (${ch} = 2) → ${c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
+        });
+
+        if (c2) {
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'true',
+            activeNodeId: 'node-c2',
+            condLabel: `εν <- '${val}'`,
+            path: [[148, 282], [362, 282]],
+            vars: { επ: ch, εν: val },
+            outputs: [],
+            explanation: `Εκχωρείται η ενέργεια '${val}'.`,
+          });
+          steps.push({
+            lineIndex: 16,
+            stateKind: 'neutral',
+            activeNodeId: 'node-out',
+            condLabel: `Έξοδος: '${val}'`,
+            path: [[362, 282], [474, 282], [474, 520], [148, 520], [148, 558]],
+            vars: { επ: ch, εν: val },
+            outputs: [val],
+            explanation: `Εκτυπώνεται στην οθόνη '${val}'.`,
+          });
+        } else {
+          steps.push({
+            lineIndex: 11,
+            stateKind: c3 ? 'true' : 'false',
+            activeNodeId: 'node-cond3',
+            condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+            path: [[148, 282], [148, 388]],
+            vars: { επ: ch, εν: '—' },
+            outputs: [],
+            explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 3): επ = 3 (${ch} = 3) → ${c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'}.`,
+          });
+
+          if (c3) {
+            steps.push({
+              lineIndex: 12,
+              stateKind: 'true',
+              activeNodeId: 'node-c3',
+              condLabel: `εν <- '${val}'`,
+              path: [[148, 388], [362, 388]],
+              vars: { επ: ch, εν: val },
+              outputs: [],
+              explanation: `Εκχωρείται η ενέργεια '${val}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: '${val}'`,
+              path: [[362, 388], [474, 388], [474, 520], [148, 520], [148, 558]],
+              vars: { επ: ch, εν: val },
+              outputs: [val],
+              explanation: `Εκτυπώνεται στην οθόνη '${val}'.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 14,
+              stateKind: 'false',
+              activeNodeId: 'node-c4',
+              condLabel: `εν <- '${val}'`,
+              path: [[148, 388], [148, 478]],
+              vars: { επ: ch, εν: val },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ: Εκχωρείται '${val}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: '${val}'`,
+              path: [[148, 478], [148, 558]],
+              vars: { επ: ch, εν: val },
+              outputs: [val],
+              explanation: `Εκτυπώνεται στην οθόνη '${val}'.`,
+            });
+          }
+        }
+      }
+
+      steps.push({
+        lineIndex: 17,
+        stateKind: 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: 'Τέλος προγράμματος',
+        path: [[148, 558], [148, 616]],
+        vars: { επ: ch, εν: val },
+        outputs: [val],
+        explanation: 'Τέλος προγράμματος.',
+      });
+
+      return steps;
     },
   },
   {
@@ -2552,7 +2740,9 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'select-case',
       input: 'ΔΙΑΒΑΣΕ χλμ',
-      cond1: 'ΕΠΙΛΕΞΕ χλμ',
+      cond1: 'χλμ >= 1 ΚΑΙ\nχλμ <= 20',
+      cond2: 'χλμ >= 21 ΚΑΙ\nχλμ <= 100',
+      cond3: 'χλμ > 100',
       c1Label: '1..20',
       c1Box: 'κόστος <- 3',
       c2Label: '21..100',
@@ -2565,76 +2755,168 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     },
     buildSteps: ({ χλμ = 65 }) => {
       const km = Math.trunc(χλμ);
-      const branch =
-        km >= 1 && km <= 20
-          ? { nodeId: 'node-c1', line: 7, y: 222, state: 'true' as const, val: 3, lbl: '1..20' }
-          : km >= 21 && km <= 100
-            ? { nodeId: 'node-c2', line: 9, y: 280, state: 'true' as const, val: 7, lbl: '21..100' }
-            : km > 100
-              ? { nodeId: 'node-c3', line: 11, y: 338, state: 'true' as const, val: 12, lbl: '> 100' }
-              : { nodeId: 'node-c4', line: 13, y: 396, state: 'false' as const, val: 0, lbl: 'ΑΛΛΙΩΣ' };
-      return [
+      const c1 = km >= 1 && km <= 20;
+      const c2 = !c1 && km >= 21 && km <= 100;
+      const c3 = !c1 && !c2 && km > 100;
+      const val = c1 ? 3 : c2 ? 7 : c3 ? 12 : 0;
+
+      const steps: SimStep[] = [
         {
-          lineIndex: 4,
+          lineIndex: 3,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Εκκίνηση προγράμματος',
-          path: [[122, 26]],
+          path: [[148, 26]],
           vars: { χλμ: '—', κόστος: '—' },
           outputs: [],
           explanation: 'Εκκίνηση από την ΑΡΧΗ.',
         },
         {
-          lineIndex: 5,
+          lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `Είσοδος: χλμ = ${km}`,
-          path: [[122, 26], [122, 86]],
+          path: [[148, 26], [148, 90]],
           vars: { χλμ: km, κόστος: '—' },
           outputs: [],
           explanation: `Διαβάζεται η απόσταση χλμ = ${km}.`,
         },
         {
           lineIndex: 6,
-          stateKind: branch.state,
-          activeNodeId: 'node-cond',
-          condLabel: `ΕΠΙΛΕΞΕ (${km}) → ${branch.lbl}`,
-          path: [[122, 86], [122, 160]],
+          stateKind: c1 ? 'true' : 'false',
+          activeNodeId: 'node-cond1',
+          condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 90], [148, 176]],
           vars: { χλμ: km, κόστος: '—' },
           outputs: [],
-          explanation: `Τα χιλιόμετρα (${km}) εμπίπτουν στην περίπτωση «${branch.lbl}».`,
+          explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 1..20): ${km} στο [1, 20] → ${c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
         },
-        {
-          lineIndex: branch.line,
-          stateKind: branch.state,
-          activeNodeId: branch.nodeId,
-          condLabel: `κόστος <- ${branch.val}€`,
-          path: [[122, 160], [122, branch.y], [342, branch.y]],
-          vars: { χλμ: km, κόστος: branch.val },
+      ];
+
+      if (c1) {
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-c1',
+          condLabel: `κόστος <- ${val}€`,
+          path: [[148, 176], [362, 176]],
+          vars: { χλμ: km, κόστος: val },
           outputs: [],
-          explanation: `Εκχωρείται το κόστος της ζώνης: ${branch.val}€.`,
-        },
-        {
+          explanation: `Εκχωρείται το κόστος της ζώνης: ${val}€.`,
+        });
+        steps.push({
           lineIndex: 15,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
-          condLabel: `Έξοδος: ${branch.val}`,
-          path: [[342, branch.y], [468, branch.y], [468, 434], [122, 434], [122, 470]],
-          vars: { χλμ: km, κόστος: branch.val },
-          outputs: [`${branch.val}`],
-          explanation: `Εκτυπώνεται το κόστος ${branch.val}€.`,
-        },
-        {
-          lineIndex: 16,
-          stateKind: 'neutral',
-          activeNodeId: 'node-end',
-          condLabel: 'Τέλος προγράμματος',
-          path: [[122, 470], [122, 518]],
-          vars: { χλμ: km, κόστος: branch.val },
-          outputs: [`${branch.val}`],
-          explanation: 'Τέλος προγράμματος.',
-        },
-      ];
+          condLabel: `Έξοδος: ${val}`,
+          path: [[362, 176], [474, 176], [474, 520], [148, 520], [148, 558]],
+          vars: { χλμ: km, κόστος: val },
+          outputs: [`${val}`],
+          explanation: `Εκτυπώνεται το κόστος ${val}€.`,
+        });
+      } else {
+        steps.push({
+          lineIndex: 8,
+          stateKind: c2 ? 'true' : 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 176], [148, 282]],
+          vars: { χλμ: km, κόστος: '—' },
+          outputs: [],
+          explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 21..100): ${km} στο [21, 100] → ${c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
+        });
+
+        if (c2) {
+          steps.push({
+            lineIndex: 9,
+            stateKind: 'true',
+            activeNodeId: 'node-c2',
+            condLabel: `κόστος <- ${val}€`,
+            path: [[148, 282], [362, 282]],
+            vars: { χλμ: km, κόστος: val },
+            outputs: [],
+            explanation: `Εκχωρείται το κόστος της ζώνης: ${val}€.`,
+          });
+          steps.push({
+            lineIndex: 15,
+            stateKind: 'neutral',
+            activeNodeId: 'node-out',
+            condLabel: `Έξοδος: ${val}`,
+            path: [[362, 282], [474, 282], [474, 520], [148, 520], [148, 558]],
+            vars: { χλμ: km, κόστος: val },
+            outputs: [`${val}`],
+            explanation: `Εκτυπώνεται το κόστος ${val}€.`,
+          });
+        } else {
+          steps.push({
+            lineIndex: 10,
+            stateKind: c3 ? 'true' : 'false',
+            activeNodeId: 'node-cond3',
+            condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+            path: [[148, 282], [148, 388]],
+            vars: { χλμ: km, κόστος: '—' },
+            outputs: [],
+            explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ > 100): ${km} > 100 → ${c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'}.`,
+          });
+
+          if (c3) {
+            steps.push({
+              lineIndex: 11,
+              stateKind: 'true',
+              activeNodeId: 'node-c3',
+              condLabel: `κόστος <- ${val}€`,
+              path: [[148, 388], [362, 388]],
+              vars: { χλμ: km, κόστος: val },
+              outputs: [],
+              explanation: `Εκχωρείται το κόστος της ζώνης: ${val}€.`,
+            });
+            steps.push({
+              lineIndex: 15,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: ${val}`,
+              path: [[362, 388], [474, 388], [474, 520], [148, 520], [148, 558]],
+              vars: { χλμ: km, κόστος: val },
+              outputs: [`${val}`],
+              explanation: `Εκτυπώνεται το κόστος ${val}€.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 13,
+              stateKind: 'false',
+              activeNodeId: 'node-c4',
+              condLabel: `κόστος <- ${val}€`,
+              path: [[148, 388], [148, 478]],
+              vars: { χλμ: km, κόστος: val },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ: Εκχωρείται ${val}€.`,
+            });
+            steps.push({
+              lineIndex: 15,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: ${val}`,
+              path: [[148, 478], [148, 558]],
+              vars: { χλμ: km, κόστος: val },
+              outputs: [`${val}`],
+              explanation: `Εκτυπώνεται το κόστος ${val}€.`,
+            });
+          }
+        }
+      }
+
+      steps.push({
+        lineIndex: 16,
+        stateKind: 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: 'Τέλος προγράμματος',
+        path: [[148, 558], [148, 616]],
+        vars: { χλμ: km, κόστος: val },
+        outputs: [`${val}`],
+        explanation: 'Τέλος προγράμματος.',
+      });
+
+      return steps;
     },
   },
   {
@@ -2671,7 +2953,9 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'select-case',
       input: 'ΔΙΑΒΑΣΕ ηλ',
-      cond1: 'ΕΠΙΛΕΞΕ ηλ',
+      cond1: 'ηλ < 12',
+      cond2: 'ηλ >= 12 ΚΑΙ\nηλ <= 17',
+      cond3: 'ηλ >= 18 ΚΑΙ\nηλ <= 64',
       c1Label: '< 12',
       c1Box: "κατ <- 'Παιδί'",
       c2Label: '12..17',
@@ -2684,21 +2968,18 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     },
     buildSteps: ({ ηλ = 16 }) => {
       const age = Math.trunc(ηλ);
-      const branch =
-        age < 12
-          ? { nodeId: 'node-c1', line: 8, y: 222, state: 'true' as const, val: 'Παιδί' }
-          : age <= 17
-            ? { nodeId: 'node-c2', line: 10, y: 280, state: 'true' as const, val: 'Έφηβος' }
-            : age <= 64
-              ? { nodeId: 'node-c3', line: 12, y: 338, state: 'true' as const, val: 'Ενήλικας' }
-              : { nodeId: 'node-c4', line: 14, y: 396, state: 'false' as const, val: 'Συνταξιούχος' };
-      return [
+      const c1 = age < 12;
+      const c2 = !c1 && age >= 12 && age <= 17;
+      const c3 = !c1 && !c2 && age >= 18 && age <= 64;
+      const val = c1 ? 'Παιδί' : c2 ? 'Έφηβος' : c3 ? 'Ενήλικας' : 'Συνταξιούχος';
+
+      const steps: SimStep[] = [
         {
           lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Εκκίνηση προγράμματος',
-          path: [[122, 26]],
+          path: [[148, 26]],
           vars: { ηλ: '—', κατ: '—' },
           outputs: [],
           explanation: 'Εκκίνηση από την ΑΡΧΗ.',
@@ -2708,52 +2989,147 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `Είσοδος: ηλ = ${age}`,
-          path: [[122, 26], [122, 86]],
+          path: [[148, 26], [148, 90]],
           vars: { ηλ: age, κατ: '—' },
           outputs: [],
           explanation: `Διαβάζεται η ηλικία ηλ = ${age}.`,
         },
         {
-          lineIndex: 6,
-          stateKind: branch.state,
-          activeNodeId: 'node-cond',
-          condLabel: `ΕΠΙΛΕΞΕ (${age})`,
-          path: [[122, 86], [122, 160]],
+          lineIndex: 7,
+          stateKind: c1 ? 'true' : 'false',
+          activeNodeId: 'node-cond1',
+          condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 90], [148, 176]],
           vars: { ηλ: age, κατ: '—' },
           outputs: [],
-          explanation: `Επιλέγεται η αντίστοιχη ηλικιακή κατηγορία για ηλ = ${age}.`,
+          explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ < 12): ${age} < 12 → ${c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
         },
-        {
-          lineIndex: branch.line,
-          stateKind: branch.state,
-          activeNodeId: branch.nodeId,
-          condLabel: `κατ <- '${branch.val}'`,
-          path: [[122, 160], [122, branch.y], [342, branch.y]],
-          vars: { ηλ: age, κατ: branch.val },
+      ];
+
+      if (c1) {
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-c1',
+          condLabel: `κατ <- '${val}'`,
+          path: [[148, 176], [362, 176]],
+          vars: { ηλ: age, κατ: val },
           outputs: [],
-          explanation: `Εκχωρείται '${branch.val}'.`,
-        },
-        {
+          explanation: `Εκχωρείται '${val}'.`,
+        });
+        steps.push({
           lineIndex: 16,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
-          condLabel: `Έξοδος: '${branch.val}'`,
-          path: [[342, branch.y], [468, branch.y], [468, 434], [122, 434], [122, 470]],
-          vars: { ηλ: age, κατ: branch.val },
-          outputs: [branch.val],
-          explanation: `Εκτυπώνεται '${branch.val}'.`,
-        },
-        {
-          lineIndex: 17,
-          stateKind: 'neutral',
-          activeNodeId: 'node-end',
-          condLabel: 'Τέλος προγράμματος',
-          path: [[122, 470], [122, 518]],
-          vars: { ηλ: age, κατ: branch.val },
-          outputs: [branch.val],
-          explanation: 'Τέλος προγράμματος.',
-        },
-      ];
+          condLabel: `Έξοδος: '${val}'`,
+          path: [[362, 176], [474, 176], [474, 520], [148, 520], [148, 558]],
+          vars: { ηλ: age, κατ: val },
+          outputs: [val],
+          explanation: `Εκτυπώνεται '${val}'.`,
+        });
+      } else {
+        steps.push({
+          lineIndex: 9,
+          stateKind: c2 ? 'true' : 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 176], [148, 282]],
+          vars: { ηλ: age, κατ: '—' },
+          outputs: [],
+          explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 12..17): ${age} στο [12, 17] → ${c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
+        });
+
+        if (c2) {
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'true',
+            activeNodeId: 'node-c2',
+            condLabel: `κατ <- '${val}'`,
+            path: [[148, 282], [362, 282]],
+            vars: { ηλ: age, κατ: val },
+            outputs: [],
+            explanation: `Εκχωρείται '${val}'.`,
+          });
+          steps.push({
+            lineIndex: 16,
+            stateKind: 'neutral',
+            activeNodeId: 'node-out',
+            condLabel: `Έξοδος: '${val}'`,
+            path: [[362, 282], [474, 282], [474, 520], [148, 520], [148, 558]],
+            vars: { ηλ: age, κατ: val },
+            outputs: [val],
+            explanation: `Εκτυπώνεται '${val}'.`,
+          });
+        } else {
+          steps.push({
+            lineIndex: 11,
+            stateKind: c3 ? 'true' : 'false',
+            activeNodeId: 'node-cond3',
+            condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+            path: [[148, 282], [148, 388]],
+            vars: { ηλ: age, κατ: '—' },
+            outputs: [],
+            explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 18..64): ${age} στο [18, 64] → ${c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'}.`,
+          });
+
+          if (c3) {
+            steps.push({
+              lineIndex: 12,
+              stateKind: 'true',
+              activeNodeId: 'node-c3',
+              condLabel: `κατ <- '${val}'`,
+              path: [[148, 388], [362, 388]],
+              vars: { ηλ: age, κατ: val },
+              outputs: [],
+              explanation: `Εκχωρείται '${val}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: '${val}'`,
+              path: [[362, 388], [474, 388], [474, 520], [148, 520], [148, 558]],
+              vars: { ηλ: age, κατ: val },
+              outputs: [val],
+              explanation: `Εκτυπώνεται '${val}'.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 14,
+              stateKind: 'false',
+              activeNodeId: 'node-c4',
+              condLabel: `κατ <- '${val}'`,
+              path: [[148, 388], [148, 478]],
+              vars: { ηλ: age, κατ: val },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ: Εκχωρείται '${val}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: '${val}'`,
+              path: [[148, 478], [148, 558]],
+              vars: { ηλ: age, κατ: val },
+              outputs: [val],
+              explanation: `Εκτυπώνεται '${val}'.`,
+            });
+          }
+        }
+      }
+
+      steps.push({
+        lineIndex: 17,
+        stateKind: 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: 'Τέλος προγράμματος',
+        path: [[148, 558], [148, 616]],
+        vars: { ηλ: age, κατ: val },
+        outputs: [val],
+        explanation: 'Τέλος προγράμματος.',
+      });
+
+      return steps;
     },
   },
   {
@@ -2789,7 +3165,9 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'select-case',
       input: 'ΔΙΑΒΑΣΕ θ',
-      cond1: 'ΕΠΙΛΕΞΕ θ',
+      cond1: 'θ = 1',
+      cond2: 'θ = 2',
+      cond3: 'θ = 3',
       c1Label: '1',
       c1Box: 'έπ <- 500',
       c2Label: '2',
@@ -2802,76 +3180,168 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     },
     buildSteps: ({ θ = 1 }) => {
       const pos = Math.trunc(θ);
-      const branch =
-        pos === 1
-          ? { nodeId: 'node-c1', line: 7, y: 222, state: 'true' as const, val: 500 }
-          : pos === 2
-            ? { nodeId: 'node-c2', line: 9, y: 280, state: 'true' as const, val: 300 }
-            : pos === 3
-              ? { nodeId: 'node-c3', line: 11, y: 338, state: 'true' as const, val: 150 }
-              : { nodeId: 'node-c4', line: 13, y: 396, state: 'false' as const, val: 0 };
-      return [
+      const c1 = pos === 1;
+      const c2 = !c1 && pos === 2;
+      const c3 = !c1 && !c2 && pos === 3;
+      const val = c1 ? 500 : c2 ? 300 : c3 ? 150 : 0;
+
+      const steps: SimStep[] = [
         {
-          lineIndex: 4,
+          lineIndex: 3,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Εκκίνηση προγράμματος',
-          path: [[122, 26]],
+          path: [[148, 26]],
           vars: { θ: '—', έπ: '—' },
           outputs: [],
           explanation: 'Εκκίνηση από την ΑΡΧΗ.',
         },
         {
-          lineIndex: 5,
+          lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `Είσοδος: θ = ${pos}η θέση`,
-          path: [[122, 26], [122, 86]],
+          path: [[148, 26], [148, 90]],
           vars: { θ: pos, έπ: '—' },
           outputs: [],
           explanation: `Διαβάζεται η θέση κατάταξης θ = ${pos}.`,
         },
         {
           lineIndex: 6,
-          stateKind: branch.state,
-          activeNodeId: 'node-cond',
-          condLabel: `ΕΠΙΛΕΞΕ (${pos})`,
-          path: [[122, 86], [122, 160]],
+          stateKind: c1 ? 'true' : 'false',
+          activeNodeId: 'node-cond1',
+          condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 90], [148, 176]],
           vars: { θ: pos, έπ: '—' },
           outputs: [],
-          explanation: `Επιλέγεται η περίπτωση για τη θέση ${pos}.`,
+          explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 1): θ = 1 (${pos} = 1) → ${c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
         },
-        {
-          lineIndex: branch.line,
-          stateKind: branch.state,
-          activeNodeId: branch.nodeId,
-          condLabel: `έπ <- ${branch.val}€`,
-          path: [[122, 160], [122, branch.y], [342, branch.y]],
-          vars: { θ: pos, έπ: branch.val },
+      ];
+
+      if (c1) {
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'true',
+          activeNodeId: 'node-c1',
+          condLabel: `έπ <- ${val}€`,
+          path: [[148, 176], [362, 176]],
+          vars: { θ: pos, έπ: val },
           outputs: [],
-          explanation: `Εκχωρείται το έπαθλο: ${branch.val}€.`,
-        },
-        {
+          explanation: `Εκχωρείται το έπαθλο: ${val}€.`,
+        });
+        steps.push({
           lineIndex: 15,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
-          condLabel: `Έξοδος: ${branch.val}`,
-          path: [[342, branch.y], [468, branch.y], [468, 434], [122, 434], [122, 470]],
-          vars: { θ: pos, έπ: branch.val },
-          outputs: [`${branch.val}`],
-          explanation: `Εκτυπώνεται το έπαθλο ${branch.val}€.`,
-        },
-        {
-          lineIndex: 16,
-          stateKind: 'neutral',
-          activeNodeId: 'node-end',
-          condLabel: 'Τέλος προγράμματος',
-          path: [[122, 470], [122, 518]],
-          vars: { θ: pos, έπ: branch.val },
-          outputs: [`${branch.val}`],
-          explanation: 'Τέλος προγράμματος.',
-        },
-      ];
+          condLabel: `Έξοδος: ${val}`,
+          path: [[362, 176], [474, 176], [474, 520], [148, 520], [148, 558]],
+          vars: { θ: pos, έπ: val },
+          outputs: [`${val}`],
+          explanation: `Εκτυπώνεται το έπαθλο ${val}€.`,
+        });
+      } else {
+        steps.push({
+          lineIndex: 8,
+          stateKind: c2 ? 'true' : 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
+          path: [[148, 176], [148, 282]],
+          vars: { θ: pos, έπ: '—' },
+          outputs: [],
+          explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 2): θ = 2 (${pos} = 2) → ${c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
+        });
+
+        if (c2) {
+          steps.push({
+            lineIndex: 9,
+            stateKind: 'true',
+            activeNodeId: 'node-c2',
+            condLabel: `έπ <- ${val}€`,
+            path: [[148, 282], [362, 282]],
+            vars: { θ: pos, έπ: val },
+            outputs: [],
+            explanation: `Εκχωρείται το έπαθλο: ${val}€.`,
+          });
+          steps.push({
+            lineIndex: 15,
+            stateKind: 'neutral',
+            activeNodeId: 'node-out',
+            condLabel: `Έξοδος: ${val}`,
+            path: [[362, 282], [474, 282], [474, 520], [148, 520], [148, 558]],
+            vars: { θ: pos, έπ: val },
+            outputs: [`${val}`],
+            explanation: `Εκτυπώνεται το έπαθλο ${val}€.`,
+          });
+        } else {
+          steps.push({
+            lineIndex: 10,
+            stateKind: c3 ? 'true' : 'false',
+            activeNodeId: 'node-cond3',
+            condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+            path: [[148, 282], [148, 388]],
+            vars: { θ: pos, έπ: '—' },
+            outputs: [],
+            explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 3): θ = 3 (${pos} = 3) → ${c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'}.`,
+          });
+
+          if (c3) {
+            steps.push({
+              lineIndex: 11,
+              stateKind: 'true',
+              activeNodeId: 'node-c3',
+              condLabel: `έπ <- ${val}€`,
+              path: [[148, 388], [362, 388]],
+              vars: { θ: pos, έπ: val },
+              outputs: [],
+              explanation: `Εκχωρείται το έπαθλο: ${val}€.`,
+            });
+            steps.push({
+              lineIndex: 15,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: ${val}`,
+              path: [[362, 388], [474, 388], [474, 520], [148, 520], [148, 558]],
+              vars: { θ: pos, έπ: val },
+              outputs: [`${val}`],
+              explanation: `Εκτυπώνεται το έπαθλο ${val}€.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 13,
+              stateKind: 'false',
+              activeNodeId: 'node-c4',
+              condLabel: `έπ <- ${val}€`,
+              path: [[148, 388], [148, 478]],
+              vars: { θ: pos, έπ: val },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ: Εκχωρείται ${val}€.`,
+            });
+            steps.push({
+              lineIndex: 15,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: `Έξοδος: ${val}`,
+              path: [[148, 478], [148, 558]],
+              vars: { θ: pos, έπ: val },
+              outputs: [`${val}`],
+              explanation: `Εκτυπώνεται το έπαθλο ${val}€.`,
+            });
+          }
+        }
+      }
+
+      steps.push({
+        lineIndex: 16,
+        stateKind: 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: 'Τέλος προγράμματος',
+        path: [[148, 558], [148, 616]],
+        vars: { θ: pos, έπ: val },
+        outputs: [`${val}`],
+        explanation: 'Τέλος προγράμματος.',
+      });
+
+      return steps;
     },
   },
 ];

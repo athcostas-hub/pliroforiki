@@ -2908,7 +2908,9 @@ const SELECT_CASE_UNIT: UnitContent = {
       labels: {
         kind: 'select-case',
         input: 'ΔΙΑΒΑΣΕ ημ',
-        cond1: 'ΕΠΙΛΕΞΕ ημ',
+        cond1: 'ημ = 1',
+        cond2: 'ημ >= 2 ΚΑΙ\nημ <= 5',
+        cond3: 'ημ = 6 Η\nημ = 7',
         c1Label: '1',
         c1Box: "κατ <- 'Δευτέρα'",
         c2Label: '2, 3, 4, 5',
@@ -2921,34 +2923,18 @@ const SELECT_CASE_UNIT: UnitContent = {
       },
       buildSteps(values) {
         const d = Math.trunc(values.ημ ?? 4);
-        const matchIdx = d === 1 ? 1 : d >= 2 && d <= 5 ? 2 : d === 6 || d === 7 ? 3 : 4;
-        const label =
-          matchIdx === 1
-            ? 'Δευτέρα'
-            : matchIdx === 2
-              ? 'Εργάσιμη'
-              : matchIdx === 3
-                ? 'Σαββατοκύριακο'
-                : 'Μη έγκυρη';
-        const rowY = matchIdx === 1 ? 222 : matchIdx === 2 ? 280 : matchIdx === 3 ? 338 : 396;
-        const assignLine = matchIdx === 1 ? 8 : matchIdx === 2 ? 10 : matchIdx === 3 ? 12 : 14;
-        const caseNode = `node-c${matchIdx}`;
-        const caseDesc =
-          matchIdx === 1
-            ? 'ΠΕΡΙΠΤΩΣΗ 1'
-            : matchIdx === 2
-              ? 'ΠΕΡΙΠΤΩΣΗ 2, 3, 4, 5'
-              : matchIdx === 3
-                ? 'ΠΕΡΙΠΤΩΣΗ 6, 7'
-                : 'ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ';
+        const c1 = d === 1;
+        const c2 = !c1 && d >= 2 && d <= 5;
+        const c3 = !c1 && !c2 && (d === 6 || d === 7);
+        const label = c1 ? 'Δευτέρα' : c2 ? 'Εργάσιμη' : c3 ? 'Σαββατοκύριακο' : 'Μη έγκυρη';
 
-        return [
+        const steps: SimStep[] = [
           {
             lineIndex: 4,
             stateKind: 'neutral',
             activeNodeId: 'node-start',
-            condLabel: 'Επιλογή: Αναμονή',
-            path: [[122, 26]],
+            condLabel: 'Συνθήκη: Αναμονή',
+            path: [[148, 26]],
             vars: { ημ: '?', κατ: '?' },
             outputs: [],
             explanation: 'ΑΡΧΗ: Έναρξη ελέγχου ημέρας εβδομάδας με τη δομή ΕΠΙΛΕΞΕ.',
@@ -2957,72 +2943,202 @@ const SELECT_CASE_UNIT: UnitContent = {
             lineIndex: 5,
             stateKind: 'neutral',
             activeNodeId: 'node-input',
-            condLabel: 'Επιλογή: Αναμονή',
+            condLabel: 'Συνθήκη: Αναμονή',
             path: [
-              [122, 26],
-              [122, 86],
+              [148, 26],
+              [148, 90],
             ],
             vars: { ημ: d, κατ: '?' },
             outputs: [],
             explanation: `ΔΙΑΒΑΣΕ ημ: Εισάγεται η τιμή ημ = ${d}.`,
           },
           {
-            lineIndex: 6,
-            stateKind: matchIdx === 4 ? 'false' : 'true',
-            activeNodeId: 'node-cond',
-            condLabel: `ΕΠΙΛΕΞΕ: ${d}`,
+            lineIndex: 7,
+            stateKind: c1 ? 'true' : 'false',
+            activeNodeId: 'node-cond1',
+            condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
             path: [
-              [122, 86],
-              [122, 160],
+              [148, 90],
+              [148, 176],
             ],
             vars: { ημ: d, κατ: '?' },
             outputs: [],
-            explanation: `ΕΠΙΛΕΞΕ ημ: Η τιμή ${d} συγκρίνεται με τις λίστες τιμών → επιλέγεται ${caseDesc}.`,
+            explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 1): ημ = 1 (${d} = 1) → ${
+              c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στην επόμενη περίπτωση)'
+            }.`,
           },
-          {
-            lineIndex: assignLine,
-            stateKind: matchIdx === 4 ? 'false' : 'true',
-            activeNodeId: caseNode,
-            condLabel: caseDesc,
+        ];
+
+        if (c1) {
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-c1',
+            condLabel: 'ΠΕΡΙΠΤΩΣΗ 1',
             path: [
-              [122, 160],
-              [122, rowY],
-              [342, rowY],
+              [148, 176],
+              [362, 176],
             ],
             vars: { ημ: d, κατ: label },
             outputs: [],
-            explanation: `${caseDesc}: Εκτελείται κατ <- '${label}' και όλες οι υπόλοιπες περιπτώσεις παρακάμπτονται.`,
-          },
-          {
+            explanation: `ΠΕΡΙΠΤΩΣΗ 1: Εκτελείται κατ <- '${label}' και οι επόμενες περιπτώσεις παρακάμπτονται.`,
+          });
+          steps.push({
             lineIndex: 16,
             stateKind: 'neutral',
             activeNodeId: 'node-out',
             condLabel: 'Έξοδος',
             path: [
-              [342, rowY],
-              [468, rowY],
-              [468, 434],
-              [122, 434],
-              [122, 470],
+              [362, 176],
+              [474, 176],
+              [474, 520],
+              [148, 520],
+              [148, 558],
             ],
             vars: { ημ: d, κατ: label },
             outputs: [label],
             explanation: `ΓΡΑΨΕ κατ: Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εμφανίζεται '${label}'.`,
-          },
-          {
-            lineIndex: 17,
-            stateKind: 'neutral',
-            activeNodeId: 'node-end',
-            condLabel: 'ΤΕΛΟΣ',
+          });
+        } else {
+          steps.push({
+            lineIndex: 9,
+            stateKind: c2 ? 'true' : 'false',
+            activeNodeId: 'node-cond2',
+            condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
             path: [
-              [122, 470],
-              [122, 518],
+              [148, 176],
+              [148, 282],
             ],
-            vars: { ημ: d, κατ: label },
-            outputs: [label],
-            explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
-          },
-        ];
+            vars: { ημ: d, κατ: '?' },
+            outputs: [],
+            explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 2, 3, 4, 5): ημ = ${d} → ${
+              c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στην επόμενη περίπτωση)'
+            }.`,
+          });
+
+          if (c2) {
+            steps.push({
+              lineIndex: 10,
+              stateKind: 'true',
+              activeNodeId: 'node-c2',
+              condLabel: 'ΠΕΡΙΠΤΩΣΗ 2, 3, 4, 5',
+              path: [
+                [148, 282],
+                [362, 282],
+              ],
+              vars: { ημ: d, κατ: label },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ 2, 3, 4, 5: Εκτελείται κατ <- '${label}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: 'Έξοδος',
+              path: [
+                [362, 282],
+                [474, 282],
+                [474, 520],
+                [148, 520],
+                [148, 558],
+              ],
+              vars: { ημ: d, κατ: label },
+              outputs: [label],
+              explanation: `ΓΡΑΨΕ κατ: Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εμφανίζεται '${label}'.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 11,
+              stateKind: c3 ? 'true' : 'false',
+              activeNodeId: 'node-cond3',
+              condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+              path: [
+                [148, 282],
+                [148, 388],
+              ],
+              vars: { ημ: d, κατ: '?' },
+              outputs: [],
+              explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 6, 7): ημ = ${d} → ${
+                c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'
+              }.`,
+            });
+
+            if (c3) {
+              steps.push({
+                lineIndex: 12,
+                stateKind: 'true',
+                activeNodeId: 'node-c3',
+                condLabel: 'ΠΕΡΙΠΤΩΣΗ 6, 7',
+                path: [
+                  [148, 388],
+                  [362, 388],
+                ],
+                vars: { ημ: d, κατ: label },
+                outputs: [],
+                explanation: `ΠΕΡΙΠΤΩΣΗ 6, 7: Εκτελείται κατ <- '${label}'.`,
+              });
+              steps.push({
+                lineIndex: 16,
+                stateKind: 'neutral',
+                activeNodeId: 'node-out',
+                condLabel: 'Έξοδος',
+                path: [
+                  [362, 388],
+                  [474, 388],
+                  [474, 520],
+                  [148, 520],
+                  [148, 558],
+                ],
+                vars: { ημ: d, κατ: label },
+                outputs: [label],
+                explanation: `ΓΡΑΨΕ κατ: Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εμφανίζεται '${label}'.`,
+              });
+            } else {
+              steps.push({
+                lineIndex: 14,
+                stateKind: 'false',
+                activeNodeId: 'node-c4',
+                condLabel: 'ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ',
+                path: [
+                  [148, 388],
+                  [148, 478],
+                ],
+                vars: { ημ: d, κατ: label },
+                outputs: [],
+                explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ: Εφόσον καμία περίπτωση δεν ίσχυσε, κατ <- '${label}'.`,
+              });
+              steps.push({
+                lineIndex: 16,
+                stateKind: 'neutral',
+                activeNodeId: 'node-out',
+                condLabel: 'Έξοδος',
+                path: [
+                  [148, 478],
+                  [148, 558],
+                ],
+                vars: { ημ: d, κατ: label },
+                outputs: [label],
+                explanation: `ΓΡΑΨΕ κατ: Μετά το ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ εμφανίζεται '${label}'.`,
+              });
+            }
+          }
+        }
+
+        steps.push({
+          lineIndex: 17,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: [
+            [148, 558],
+            [148, 616],
+          ],
+          vars: { ημ: d, κατ: label },
+          outputs: [label],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
+        });
+
+        return steps;
       },
     },
     {
@@ -3059,7 +3175,9 @@ const SELECT_CASE_UNIT: UnitContent = {
       labels: {
         kind: 'select-case',
         input: 'ΔΙΑΒΑΣΕ μ',
-        cond1: 'ΕΠΙΛΕΞΕ μ',
+        cond1: 'μ >= 3 ΚΑΙ\nμ <= 5',
+        cond2: 'μ >= 6 ΚΑΙ\nμ <= 8',
+        cond3: 'μ >= 9 ΚΑΙ\nμ <= 11',
         c1Label: '3..5',
         c1Box: "επ <- 'Άνοιξη'",
         c2Label: '6..8',
@@ -3072,34 +3190,18 @@ const SELECT_CASE_UNIT: UnitContent = {
       },
       buildSteps(values) {
         const m = Math.max(1, Math.min(12, Math.trunc(values.μ ?? 4)));
-        const matchIdx = m >= 3 && m <= 5 ? 1 : m >= 6 && m <= 8 ? 2 : m >= 9 && m <= 11 ? 3 : 4;
-        const season =
-          matchIdx === 1
-            ? 'Άνοιξη'
-            : matchIdx === 2
-              ? 'Καλοκαίρι'
-              : matchIdx === 3
-                ? 'Φθινόπωρο'
-                : 'Χειμώνας';
-        const rowY = matchIdx === 1 ? 222 : matchIdx === 2 ? 280 : matchIdx === 3 ? 338 : 396;
-        const assignLine = matchIdx === 1 ? 8 : matchIdx === 2 ? 10 : matchIdx === 3 ? 12 : 14;
-        const caseNode = `node-c${matchIdx}`;
-        const caseDesc =
-          matchIdx === 1
-            ? 'ΠΕΡΙΠΤΩΣΗ 3..5'
-            : matchIdx === 2
-              ? 'ΠΕΡΙΠΤΩΣΗ 6..8'
-              : matchIdx === 3
-                ? 'ΠΕΡΙΠΤΩΣΗ 9..11'
-                : 'ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ (12, 1, 2)';
+        const c1 = m >= 3 && m <= 5;
+        const c2 = !c1 && m >= 6 && m <= 8;
+        const c3 = !c1 && !c2 && m >= 9 && m <= 11;
+        const season = c1 ? 'Άνοιξη' : c2 ? 'Καλοκαίρι' : c3 ? 'Φθινόπωρο' : 'Χειμώνας';
 
-        return [
+        const steps: SimStep[] = [
           {
             lineIndex: 4,
             stateKind: 'neutral',
             activeNodeId: 'node-start',
-            condLabel: 'Επιλογή: Αναμονή',
-            path: [[122, 26]],
+            condLabel: 'Συνθήκη: Αναμονή',
+            path: [[148, 26]],
             vars: { μ: '?', επ: '?' },
             outputs: [],
             explanation: 'ΑΡΧΗ: Προσδιορισμός εποχής με εύρη τιμών (..).',
@@ -3108,72 +3210,202 @@ const SELECT_CASE_UNIT: UnitContent = {
             lineIndex: 5,
             stateKind: 'neutral',
             activeNodeId: 'node-input',
-            condLabel: 'Επιλογή: Αναμονή',
+            condLabel: 'Συνθήκη: Αναμονή',
             path: [
-              [122, 26],
-              [122, 86],
+              [148, 26],
+              [148, 90],
             ],
             vars: { μ: m, επ: '?' },
             outputs: [],
             explanation: `ΔΙΑΒΑΣΕ μ: Εισάγεται ο μήνας μ = ${m}.`,
           },
           {
-            lineIndex: 6,
-            stateKind: matchIdx === 4 ? 'false' : 'true',
-            activeNodeId: 'node-cond',
-            condLabel: `ΕΠΙΛΕΞΕ: ${m}`,
+            lineIndex: 7,
+            stateKind: c1 ? 'true' : 'false',
+            activeNodeId: 'node-cond1',
+            condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
             path: [
-              [122, 86],
-              [122, 160],
+              [148, 90],
+              [148, 176],
             ],
             vars: { μ: m, επ: '?' },
             outputs: [],
-            explanation: `ΕΠΙΛΕΞΕ μ: Ο μήνας ${m} ανήκει στην ${caseDesc}.`,
+            explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 3..5): ${m} στο [3, 5] → ${
+              c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στην επόμενη περίπτωση)'
+            }.`,
           },
-          {
-            lineIndex: assignLine,
-            stateKind: matchIdx === 4 ? 'false' : 'true',
-            activeNodeId: caseNode,
-            condLabel: caseDesc,
+        ];
+
+        if (c1) {
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-c1',
+            condLabel: 'ΠΕΡΙΠΤΩΣΗ 3..5',
             path: [
-              [122, 160],
-              [122, rowY],
-              [342, rowY],
+              [148, 176],
+              [362, 176],
             ],
             vars: { μ: m, επ: season },
             outputs: [],
-            explanation: `${caseDesc}: Εκχωρείται επ <- '${season}'.`,
-          },
-          {
+            explanation: `ΠΕΡΙΠΤΩΣΗ 3..5: Εκχωρείται επ <- '${season}'.`,
+          });
+          steps.push({
             lineIndex: 16,
             stateKind: 'neutral',
             activeNodeId: 'node-out',
             condLabel: 'Έξοδος',
             path: [
-              [342, rowY],
-              [468, rowY],
-              [468, 434],
-              [122, 434],
-              [122, 470],
+              [362, 176],
+              [474, 176],
+              [474, 520],
+              [148, 520],
+              [148, 558],
             ],
             vars: { μ: m, επ: season },
             outputs: [season],
             explanation: `ΓΡΑΨΕ επ: Εμφανίζεται '${season}'.`,
-          },
-          {
-            lineIndex: 17,
-            stateKind: 'neutral',
-            activeNodeId: 'node-end',
-            condLabel: 'ΤΕΛΟΣ',
+          });
+        } else {
+          steps.push({
+            lineIndex: 9,
+            stateKind: c2 ? 'true' : 'false',
+            activeNodeId: 'node-cond2',
+            condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
             path: [
-              [122, 470],
-              [122, 518],
+              [148, 176],
+              [148, 282],
             ],
-            vars: { μ: m, επ: season },
-            outputs: [season],
-            explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
-          },
-        ];
+            vars: { μ: m, επ: '?' },
+            outputs: [],
+            explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 6..8): ${m} στο [6, 8] → ${
+              c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στην επόμενη περίπτωση)'
+            }.`,
+          });
+
+          if (c2) {
+            steps.push({
+              lineIndex: 10,
+              stateKind: 'true',
+              activeNodeId: 'node-c2',
+              condLabel: 'ΠΕΡΙΠΤΩΣΗ 6..8',
+              path: [
+                [148, 282],
+                [362, 282],
+              ],
+              vars: { μ: m, επ: season },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ 6..8: Εκχωρείται επ <- '${season}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: 'Έξοδος',
+              path: [
+                [362, 282],
+                [474, 282],
+                [474, 520],
+                [148, 520],
+                [148, 558],
+              ],
+              vars: { μ: m, επ: season },
+              outputs: [season],
+              explanation: `ΓΡΑΨΕ επ: Εμφανίζεται '${season}'.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 11,
+              stateKind: c3 ? 'true' : 'false',
+              activeNodeId: 'node-cond3',
+              condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+              path: [
+                [148, 282],
+                [148, 388],
+              ],
+              vars: { μ: m, επ: '?' },
+              outputs: [],
+              explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ 9..11): ${m} στο [9, 11] → ${
+                c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'
+              }.`,
+            });
+
+            if (c3) {
+              steps.push({
+                lineIndex: 12,
+                stateKind: 'true',
+                activeNodeId: 'node-c3',
+                condLabel: 'ΠΕΡΙΠΤΩΣΗ 9..11',
+                path: [
+                  [148, 388],
+                  [362, 388],
+                ],
+                vars: { μ: m, επ: season },
+                outputs: [],
+                explanation: `ΠΕΡΙΠΤΩΣΗ 9..11: Εκχωρείται επ <- '${season}'.`,
+              });
+              steps.push({
+                lineIndex: 16,
+                stateKind: 'neutral',
+                activeNodeId: 'node-out',
+                condLabel: 'Έξοδος',
+                path: [
+                  [362, 388],
+                  [474, 388],
+                  [474, 520],
+                  [148, 520],
+                  [148, 558],
+                ],
+                vars: { μ: m, επ: season },
+                outputs: [season],
+                explanation: `ΓΡΑΨΕ επ: Εμφανίζεται '${season}'.`,
+              });
+            } else {
+              steps.push({
+                lineIndex: 14,
+                stateKind: 'false',
+                activeNodeId: 'node-c4',
+                condLabel: 'ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ',
+                path: [
+                  [148, 388],
+                  [148, 478],
+                ],
+                vars: { μ: m, επ: season },
+                outputs: [],
+                explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ (12, 1, 2): Εκχωρείται επ <- '${season}'.`,
+              });
+              steps.push({
+                lineIndex: 16,
+                stateKind: 'neutral',
+                activeNodeId: 'node-out',
+                condLabel: 'Έξοδος',
+                path: [
+                  [148, 478],
+                  [148, 558],
+                ],
+                vars: { μ: m, επ: season },
+                outputs: [season],
+                explanation: `ΓΡΑΨΕ επ: Εμφανίζεται '${season}'.`,
+              });
+            }
+          }
+        }
+
+        steps.push({
+          lineIndex: 17,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: [
+            [148, 558],
+            [148, 616],
+          ],
+          vars: { μ: m, επ: season },
+          outputs: [season],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
+        });
+
+        return steps;
       },
     },
     {
@@ -3210,7 +3442,9 @@ const SELECT_CASE_UNIT: UnitContent = {
       labels: {
         kind: 'select-case',
         input: 'ΔΙΑΒΑΣΕ β',
-        cond1: 'ΕΠΙΛΕΞΕ β',
+        cond1: 'β >= 18.5',
+        cond2: 'β >= 15',
+        cond3: 'β >= 10',
         c1Label: '>= 18.5',
         c1Box: "κατ <- 'Άριστα'",
         c2Label: '>= 15',
@@ -3223,34 +3457,18 @@ const SELECT_CASE_UNIT: UnitContent = {
       },
       buildSteps(values) {
         const g = Math.max(0, Math.min(20, values.β ?? 19));
-        const matchIdx = g >= 18.5 ? 1 : g >= 15 ? 2 : g >= 10 ? 3 : 4;
-        const label =
-          matchIdx === 1
-            ? 'Άριστα'
-            : matchIdx === 2
-              ? 'Πολύ Καλά'
-              : matchIdx === 3
-                ? 'Καλά'
-                : 'Αποτυχία';
-        const rowY = matchIdx === 1 ? 222 : matchIdx === 2 ? 280 : matchIdx === 3 ? 338 : 396;
-        const assignLine = matchIdx === 1 ? 8 : matchIdx === 2 ? 10 : matchIdx === 3 ? 12 : 14;
-        const caseNode = `node-c${matchIdx}`;
-        const caseDesc =
-          matchIdx === 1
-            ? 'ΠΕΡΙΠΤΩΣΗ >= 18.5'
-            : matchIdx === 2
-              ? 'ΠΕΡΙΠΤΩΣΗ >= 15'
-              : matchIdx === 3
-                ? 'ΠΕΡΙΠΤΩΣΗ >= 10'
-                : 'ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ';
+        const c1 = g >= 18.5;
+        const c2 = !c1 && g >= 15;
+        const c3 = !c1 && !c2 && g >= 10;
+        const label = c1 ? 'Άριστα' : c2 ? 'Πολύ Καλά' : c3 ? 'Καλά' : 'Αποτυχία';
 
-        return [
+        const steps: SimStep[] = [
           {
             lineIndex: 4,
             stateKind: 'neutral',
             activeNodeId: 'node-start',
-            condLabel: 'Επιλογή: Αναμονή',
-            path: [[122, 26]],
+            condLabel: 'Συνθήκη: Αναμονή',
+            path: [[148, 26]],
             vars: { β: '?', κατ: '?' },
             outputs: [],
             explanation: 'ΑΡΧΗ: Αξιολόγηση βαθμού με συγκριτικούς τελεστές στην ΕΠΙΛΕΞΕ.',
@@ -3259,72 +3477,202 @@ const SELECT_CASE_UNIT: UnitContent = {
             lineIndex: 5,
             stateKind: 'neutral',
             activeNodeId: 'node-input',
-            condLabel: 'Επιλογή: Αναμονή',
+            condLabel: 'Συνθήκη: Αναμονή',
             path: [
-              [122, 26],
-              [122, 86],
+              [148, 26],
+              [148, 90],
             ],
             vars: { β: g, κατ: '?' },
             outputs: [],
             explanation: `ΔΙΑΒΑΣΕ β: Εισάγεται ο βαθμός β = ${g}.`,
           },
           {
-            lineIndex: 6,
-            stateKind: matchIdx === 4 ? 'false' : 'true',
-            activeNodeId: 'node-cond',
-            condLabel: `ΕΠΙΛΕΞΕ: ${g}`,
+            lineIndex: 7,
+            stateKind: c1 ? 'true' : 'false',
+            activeNodeId: 'node-cond1',
+            condLabel: c1 ? '1η Περίπτωση: ΑΛΗΘΗΣ' : '1η Περίπτωση: ΨΕΥΔΗΣ',
             path: [
-              [122, 86],
-              [122, 160],
+              [148, 90],
+              [148, 176],
             ],
             vars: { β: g, κατ: '?' },
             outputs: [],
-            explanation: `ΕΠΙΛΕΞΕ β: Έλεγχος από πάνω προς τα κάτω → πρώτη έγκυρη η ${caseDesc}.`,
+            explanation: `1ος έλεγχος (ΠΕΡΙΠΤΩΣΗ >= 18.5): ${g} >= 18.5 → ${
+              c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στην επόμενη περίπτωση)'
+            }.`,
           },
-          {
-            lineIndex: assignLine,
-            stateKind: matchIdx === 4 ? 'false' : 'true',
-            activeNodeId: caseNode,
-            condLabel: caseDesc,
+        ];
+
+        if (c1) {
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-c1',
+            condLabel: 'ΠΕΡΙΠΤΩΣΗ >= 18.5',
             path: [
-              [122, 160],
-              [122, rowY],
-              [342, rowY],
+              [148, 176],
+              [362, 176],
             ],
             vars: { β: g, κατ: label },
             outputs: [],
-            explanation: `${caseDesc}: Εκχωρείται κατ <- '${label}'. Οι επόμενες περιπτώσεις δεν εξετάζονται.`,
-          },
-          {
+            explanation: `ΠΕΡΙΠΤΩΣΗ >= 18.5: Εκχωρείται κατ <- '${label}'. Οι επόμενες περιπτώσεις δεν εξετάζονται.`,
+          });
+          steps.push({
             lineIndex: 16,
             stateKind: 'neutral',
             activeNodeId: 'node-out',
             condLabel: 'Έξοδος',
             path: [
-              [342, rowY],
-              [468, rowY],
-              [468, 434],
-              [122, 434],
-              [122, 470],
+              [362, 176],
+              [474, 176],
+              [474, 520],
+              [148, 520],
+              [148, 558],
             ],
             vars: { β: g, κατ: label },
             outputs: [label],
             explanation: `ΓΡΑΨΕ κατ: Εμφανίζεται '${label}'.`,
-          },
-          {
-            lineIndex: 17,
-            stateKind: 'neutral',
-            activeNodeId: 'node-end',
-            condLabel: 'ΤΕΛΟΣ',
+          });
+        } else {
+          steps.push({
+            lineIndex: 9,
+            stateKind: c2 ? 'true' : 'false',
+            activeNodeId: 'node-cond2',
+            condLabel: c2 ? '2η Περίπτωση: ΑΛΗΘΗΣ' : '2η Περίπτωση: ΨΕΥΔΗΣ',
             path: [
-              [122, 470],
-              [122, 518],
+              [148, 176],
+              [148, 282],
             ],
-            vars: { β: g, κατ: label },
-            outputs: [label],
-            explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
-          },
-        ];
+            vars: { β: g, κατ: '?' },
+            outputs: [],
+            explanation: `2ος έλεγχος (ΠΕΡΙΠΤΩΣΗ >= 15): ${g} >= 15 → ${
+              c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στην επόμενη περίπτωση)'
+            }.`,
+          });
+
+          if (c2) {
+            steps.push({
+              lineIndex: 10,
+              stateKind: 'true',
+              activeNodeId: 'node-c2',
+              condLabel: 'ΠΕΡΙΠΤΩΣΗ >= 15',
+              path: [
+                [148, 282],
+                [362, 282],
+              ],
+              vars: { β: g, κατ: label },
+              outputs: [],
+              explanation: `ΠΕΡΙΠΤΩΣΗ >= 15: Εκχωρείται κατ <- '${label}'.`,
+            });
+            steps.push({
+              lineIndex: 16,
+              stateKind: 'neutral',
+              activeNodeId: 'node-out',
+              condLabel: 'Έξοδος',
+              path: [
+                [362, 282],
+                [474, 282],
+                [474, 520],
+                [148, 520],
+                [148, 558],
+              ],
+              vars: { β: g, κατ: label },
+              outputs: [label],
+              explanation: `ΓΡΑΨΕ κατ: Εμφανίζεται '${label}'.`,
+            });
+          } else {
+            steps.push({
+              lineIndex: 11,
+              stateKind: c3 ? 'true' : 'false',
+              activeNodeId: 'node-cond3',
+              condLabel: c3 ? '3η Περίπτωση: ΑΛΗΘΗΣ' : '3η Περίπτωση: ΨΕΥΔΗΣ',
+              path: [
+                [148, 282],
+                [148, 388],
+              ],
+              vars: { β: g, κατ: '?' },
+              outputs: [],
+              explanation: `3ος έλεγχος (ΠΕΡΙΠΤΩΣΗ >= 10): ${g} >= 10 → ${
+                c3 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ (μετάβαση στο ΑΛΛΙΩΣ)'
+              }.`,
+            });
+
+            if (c3) {
+              steps.push({
+                lineIndex: 12,
+                stateKind: 'true',
+                activeNodeId: 'node-c3',
+                condLabel: 'ΠΕΡΙΠΤΩΣΗ >= 10',
+                path: [
+                  [148, 388],
+                  [362, 388],
+                ],
+                vars: { β: g, κατ: label },
+                outputs: [],
+                explanation: `ΠΕΡΙΠΤΩΣΗ >= 10: Εκχωρείται κατ <- '${label}'.`,
+              });
+              steps.push({
+                lineIndex: 16,
+                stateKind: 'neutral',
+                activeNodeId: 'node-out',
+                condLabel: 'Έξοδος',
+                path: [
+                  [362, 388],
+                  [474, 388],
+                  [474, 520],
+                  [148, 520],
+                  [148, 558],
+                ],
+                vars: { β: g, κατ: label },
+                outputs: [label],
+                explanation: `ΓΡΑΨΕ κατ: Εμφανίζεται '${label}'.`,
+              });
+            } else {
+              steps.push({
+                lineIndex: 14,
+                stateKind: 'false',
+                activeNodeId: 'node-c4',
+                condLabel: 'ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ',
+                path: [
+                  [148, 388],
+                  [148, 478],
+                ],
+                vars: { β: g, κατ: label },
+                outputs: [],
+                explanation: `ΠΕΡΙΠΤΩΣΗ ΑΛΛΙΩΣ: Εκχωρείται κατ <- '${label}'.`,
+              });
+              steps.push({
+                lineIndex: 16,
+                stateKind: 'neutral',
+                activeNodeId: 'node-out',
+                condLabel: 'Έξοδος',
+                path: [
+                  [148, 478],
+                  [148, 558],
+                ],
+                vars: { β: g, κατ: label },
+                outputs: [label],
+                explanation: `ΓΡΑΨΕ κατ: Εμφανίζεται '${label}'.`,
+              });
+            }
+          }
+        }
+
+        steps.push({
+          lineIndex: 17,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: [
+            [148, 558],
+            [148, 616],
+          ],
+          vars: { β: g, κατ: label },
+          outputs: [label],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο αλγόριθμος ολοκληρώθηκε.',
+        });
+
+        return steps;
       },
     },
     ...EXTRA_SELECT_CASE_EXAMPLES,

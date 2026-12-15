@@ -230,8 +230,8 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
   if (unitId === 'select-case') {
     return (
       <svg
-        viewBox="0 0 300 245"
-        className="w-full max-w-[290px] h-auto block mx-auto"
+        viewBox="0 0 320 265"
+        className="w-full max-w-[300px] h-auto block mx-auto"
         role="img"
         aria-label="Σχηματικό διάγραμμα ροής δομής ΕΠΙΛΕΞΕ"
       >
@@ -240,44 +240,52 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
             <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
           </marker>
         </defs>
-        <line x1="78" y1="6" x2="78" y2="22" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
-        <line x1="78" y1="74" x2="78" y2="196" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" />
+        <line x1="95" y1="6" x2="95" y2="22" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
+        <line x1="150" y1="48" x2="188" y2="48" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
+        <polyline points="286,48 306,48 306,242 95,242" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" />
 
-        <line x1="78" y1="98" x2="152" y2="98" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
-        <line x1="78" y1="147" x2="152" y2="147" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
-        <line x1="78" y1="196" x2="152" y2="196" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
+        <line x1="95" y1="74" x2="95" y2="98" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
+        <line x1="150" y1="126" x2="188" y2="126" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
+        <line x1="286" y1="126" x2="306" y2="126" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" />
 
-        <polyline points="256,98 282,98 282,224 78,224 78,240" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
-        <line x1="256" y1="147" x2="282" y2="147" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" />
-        <line x1="256" y1="196" x2="282" y2="196" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" />
+        <line x1="95" y1="152" x2="95" y2="176" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
+        <line x1="95" y1="218" x2="95" y2="256" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-sc)" />
 
-        <text x="115" y="90" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9.5px] font-bold">
-          τιμές_1
+        <text x="169" y="40" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9.5px] font-bold">
+          ✓ Αληθής
         </text>
-        <text x="115" y="139" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9.5px] font-bold">
-          τιμές_2
+        <text x="169" y="118" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9.5px] font-bold">
+          ✓ Αληθής
         </text>
-        <text x="115" y="188" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9.5px] font-bold">
-          ΑΛΛΙΩΣ
+        <text x="61" y="88" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9.5px] font-bold">
+          ✕ Ψευδής
         </text>
-
-        <polygon points="78,22 128,48 78,74 28,48" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
-        <text x="78" y="48" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
-          έκφραση
+        <text x="61" y="166" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9.5px] font-bold">
+          ✕ Ψευδής
         </text>
 
-        <rect x="154" y="81" width="102" height="34" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
-        <text x="205" y="98" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
+        <polygon points="95,22 150,48 95,74 40,48" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
+        <text x="95" y="48" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[9.5px] font-semibold">
+          έκφ = τιμές_1
+        </text>
+
+        <rect x="190" y="30" width="96" height="36" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <text x="238" y="48" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές_1
         </text>
 
-        <rect x="154" y="130" width="102" height="34" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
-        <text x="205" y="147" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
+        <polygon points="95,100 150,126 95,152 40,126" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
+        <text x="95" y="126" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[9.5px] font-semibold">
+          έκφ = τιμές_2
+        </text>
+
+        <rect x="190" y="108" width="96" height="36" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <text x="238" y="126" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές_2
         </text>
 
-        <rect x="154" y="179" width="102" height="34" rx="6" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
-        <text x="205" y="196" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
+        <rect x="33" y="178" width="124" height="40" rx="6" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
+        <text x="95" y="198" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
           εντολές_αλλιώς
         </text>
       </svg>

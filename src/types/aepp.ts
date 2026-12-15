@@ -287,6 +287,7 @@ export interface FlowchartLabels {
   proc3Shape?: BoxShape;
   cond1?: string;
   cond2?: string;
+  cond3?: string;
   trueBox?: string;
   trueShape?: BoxShape;
   falseBox?: string;

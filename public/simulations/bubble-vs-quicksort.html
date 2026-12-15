@@ -39,6 +39,13 @@
             pointer-events: none;
             flex-wrap: wrap;
         }
+        .hud-left-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            max-width: 100%;
+        }
         .title-box {
             background: rgba(13, 20, 36, 0.86);
             backdrop-filter: blur(10px);
@@ -70,11 +77,9 @@
             border-radius: 12px;
             padding: 9px 13px;
             min-width: 185px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
             box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
         }
-        .card.bubble { border-top: 3px solid #f43f5e; }
-        .card.quick  { border-top: 3px solid #38bdf8; }
         .card-header {
             display: flex;
             justify-content: space-between;
@@ -111,32 +116,33 @@
 
         /* Υπόμνημα Χρωμάτων */
         .legend {
-            position: absolute;
-            top: 90px;
-            left: 12px;
-            background: rgba(13, 20, 36, 0.8);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
-            padding: 8px 11px;
+            background: rgba(13, 20, 36, 0.86);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 8px 12px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
             pointer-events: none;
             font-size: 0.72rem;
             display: flex;
-            flex-direction: column;
-            gap: 4px;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 5px 12px;
+            max-width: 470px;
         }
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             color: #cbd5e1;
+            white-space: nowrap;
         }
         .dot {
             width: 10px;
             height: 10px;
             border-radius: 3px;
             display: inline-block;
-            shrink: 0;
+            flex-shrink: 0;
         }
 
         /* Κάτω Μπάρα Ελέγχου */
@@ -219,24 +225,14 @@
 
         @media (max-width: 820px) {
             .legend {
-                top: auto;
-                bottom: 84px;
-                left: 50%;
-                transform: translateX(-50%);
-                flex-direction: row;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 6px 10px;
-                width: max-content;
-                max-width: calc(100vw - 24px);
-                padding: 6px 10px;
+                padding: 7px 10px;
                 font-size: 0.68rem;
+                gap: 4px 10px;
             }
             .card { min-width: 155px; padding: 8px 10px; }
             .title-box { padding: 8px 12px; }
         }
         @media (max-width: 560px) {
-            .legend { display: none; }
             .hud-bottom { gap: 8px; padding: 8px 12px; }
         }
     </style>
@@ -252,9 +248,20 @@
 
     <!-- Επάνω Πάνελ -->
     <div class="hud-top">
-        <div class="title-box">
-            <h1>3D Φυσσαλίδα vs QuickSort</h1>
-            <p>Σύρε με το ποντίκι για 360° περιστροφή • Ροδέλα για Zoom</p>
+        <div class="hud-left-col">
+            <div class="title-box">
+                <h1>3D Φυσσαλίδα vs QuickSort</h1>
+                <p>Σύρε με το ποντίκι για 360° περιστροφή • Ροδέλα για Zoom</p>
+            </div>
+
+            <!-- Υπόμνημα -->
+            <div class="legend">
+                <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Αταξινόμητο</div>
+                <div class="legend-item"><span class="dot" style="background:#facc15;"></span> Σύγκριση</div>
+                <div class="legend-item"><span class="dot" style="background:#f43f5e;"></span> Αντιμετάθεση (Swap)</div>
+                <div class="legend-item"><span class="dot" style="background:#c084fc;"></span> Οδηγός (Pivot - Quick Sort)</div>
+                <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Ταξινομημένο</div>
+            </div>
         </div>
 
         <div class="scoreboard">
@@ -278,15 +285,6 @@
                 <div class="stats-row"><span>Χρόνος:</span> <span id="quick-time">0.00 s</span></div>
             </div>
         </div>
-    </div>
-
-    <!-- Υπόμνημα -->
-    <div class="legend">
-        <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> Αταξινόμητο</div>
-        <div class="legend-item"><span class="dot" style="background:#facc15;"></span> Σύγκριση</div>
-        <div class="legend-item"><span class="dot" style="background:#f43f5e;"></span> Αντιμετάθεση (Swap)</div>
-        <div class="legend-item"><span class="dot" style="background:#c084fc;"></span> Οδηγός (Pivot - Quick Sort)</div>
-        <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Ταξινομημένο</div>
     </div>
 
     <!-- Κάτω Χειριστήρια -->
