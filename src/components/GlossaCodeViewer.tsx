@@ -3,6 +3,7 @@ import type { StepStateKind } from '../types/aepp';
 
 const KEYWORDS = new Set([
   'ΠΡΟΓΡΑΜΜΑ',
+  'ΣΤΑΘΕΡΕΣ',
   'ΜΕΤΑΒΛΗΤΕΣ',
   'ΠΡΑΓΜΑΤΙΚΕΣ',
   'ΑΚΕΡΑΙΕΣ',
@@ -48,9 +49,20 @@ const KEYWORDS = new Set([
   'ΨΕΥΔΗΣ',
 ]);
 
+const BUILTIN_FUNCTIONS = new Set([
+  'Τ_Ρ',
+  'Α_Μ',
+  'Α_Τ',
+  'ΗΜ',
+  'ΣΥΝ',
+  'ΕΦ',
+  'ΛΟΓ',
+  'Ε',
+]);
+
 function tokenizeGlossaLine(line: string): React.ReactNode[] {
   const tokenRegex =
-    /('[^']*'|<-|<=|>=|<>|(?<![\p{L}\p{N}_])[Α-ΩA-ZΆΈΉΊΌΎΏ_]+(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])\d+(?:\.\d+)?(?![\p{L}\p{N}_]))/gu;
+    /('[^']*'|!.*$|<-|←|<=|>=|<>|(?<![\p{L}\p{N}_])[Α-ΩA-ZΆΈΉΊΌΎΏ_]+(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])\d+(?:\.\d+)?(?![\p{L}\p{N}_]))/gu;
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -66,9 +78,27 @@ function tokenizeGlossaLine(line: string): React.ReactNode[] {
           {token}
         </span>
       );
+    } else if (token.startsWith('!')) {
+      parts.push(
+        <span
+          key={match.index}
+          className="text-slate-500 dark:text-slate-400 italic font-normal"
+        >
+          {token}
+        </span>
+      );
     } else if (KEYWORDS.has(token)) {
       parts.push(
         <span key={match.index} className="text-sky-700 dark:text-sky-300 font-semibold">
+          {token}
+        </span>
+      );
+    } else if (
+      BUILTIN_FUNCTIONS.has(token) &&
+      line.slice(tokenRegex.lastIndex).trimStart().startsWith('(')
+    ) {
+      parts.push(
+        <span key={match.index} className="text-violet-700 dark:text-violet-300 font-semibold">
           {token}
         </span>
       );
@@ -78,10 +108,10 @@ function tokenizeGlossaLine(line: string): React.ReactNode[] {
           {token}
         </span>
       );
-    } else if (token === '<-') {
+    } else if (token === '<-' || token === '←') {
       parts.push(
-        <span key={match.index} className="glossa-arrow text-slate-500 dark:text-slate-400 font-semibold">
-          {token}
+        <span key={match.index} className="text-slate-500 dark:text-slate-400 font-semibold">
+          ←
         </span>
       );
     } else {
@@ -102,28 +132,129 @@ interface GlossaCodeViewerProps {
   stateKind?: StepStateKind;
 }
 
+const FONT_STEPS = [
+  { px: 22, cls: 'text-[22px]' },
+  { px: 21.5, cls: 'text-[21.5px]' },
+  { px: 21, cls: 'text-[21px]' },
+  { px: 20.5, cls: 'text-[20.5px]' },
+  { px: 20, cls: 'text-[20px]' },
+  { px: 19.5, cls: 'text-[19.5px]' },
+  { px: 19, cls: 'text-[19px]' },
+  { px: 18.5, cls: 'text-[18.5px]' },
+  { px: 18, cls: 'text-[18px]' },
+  { px: 17.5, cls: 'text-[17.5px]' },
+  { px: 17, cls: 'text-[17px]' },
+  { px: 16.5, cls: 'text-[16.5px]' },
+  { px: 16, cls: 'text-[16px]' },
+  { px: 15.5, cls: 'text-[15.5px]' },
+  { px: 15, cls: 'text-[15px]' },
+  { px: 14.5, cls: 'text-[14.5px]' },
+  { px: 14, cls: 'text-[14px]' },
+  { px: 13.5, cls: 'text-[13.5px]' },
+  { px: 13, cls: 'text-[13px]' },
+  { px: 12.5, cls: 'text-[12.5px]' },
+  { px: 12, cls: 'text-[12px]' },
+  { px: 11.5, cls: 'text-[11.5px]' },
+  { px: 11, cls: 'text-[11px]' },
+  { px: 10.5, cls: 'text-[10.5px]' },
+  { px: 10, cls: 'text-[10px]' },
+] as const;
+
+function estimateFontIndex(maxLen: number, availWidth: number): number {
+  if (availWidth <= 0) return 6;
+  for (let i = 0; i < FONT_STEPS.length; i++) {
+    const px = FONT_STEPS[i].px;
+    // Slightly optimistic initial estimate; exact DOM text measurement below steps down synchronously before paint
+    const estWidth = maxLen * px * 0.58 + 50;
+    if (estWidth <= availWidth) return i;
+  }
+  return FONT_STEPS.length - 1;
+}
+
 export const GlossaCodeViewer: React.FC<GlossaCodeViewerProps> = ({
   lines,
   activeLineIndex = -1,
   stateKind = 'neutral',
 }) => {
-  const maxLen = lines.reduce((max, l) => Math.max(max, l.length), 0);
-  const showLineNumbers = maxLen <= 58;
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const innerRef = React.useRef<HTMLDivElement | null>(null);
 
-  const fontSizeClass =
-    maxLen > 64
-      ? 'text-[11px] sm:text-[11.5px] lg:text-[12px]'
-      : maxLen > 48
-        ? 'text-[11.5px] sm:text-xs lg:text-[12.5px]'
-        : maxLen > 38
-          ? 'text-[12.5px] sm:text-[13px] lg:text-[13.5px]'
-          : 'text-[13.5px] sm:text-sm lg:text-[14.5px]';
+  const maxLen = lines.reduce((max, l) => Math.max(max, l.length), 0);
+  const linesKey = lines.join('\n');
+
+  const [containerWidth, setContainerWidth] = React.useState<number>(0);
+  const [fontIdx, setFontIdx] = React.useState<number>(0);
+  const [fontReadyTick, setFontReadyTick] = React.useState<number>(0);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) setFontReadyTick((t) => t + 1);
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  React.useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const measure = () => {
+      const style = window.getComputedStyle(el);
+      const padX =
+        (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const nextW = Math.max(0, Math.floor(el.clientWidth - padX));
+      setContainerWidth((prev) => (prev === nextW ? prev : nextW));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Re-estimate ideal largest font whenever program, panel width, or webfont readiness changes
+  React.useLayoutEffect(() => {
+    if (containerWidth <= 0) return;
+    setFontIdx(estimateFontIndex(maxLen, containerWidth));
+  }, [linesKey, maxLen, containerWidth, fontReadyTick]);
+
+  // Measure actual rendered code text right edge (independent of min-w-full row stretch)
+  // and step down synchronously before paint so there is a small clean gap to the frame without wrapping.
+  React.useLayoutEffect(() => {
+    const inner = innerRef.current;
+    if (!inner || containerWidth <= 0) return;
+
+    const innerLeft = inner.getBoundingClientRect().left;
+    const textEls = inner.querySelectorAll<HTMLElement>('[data-code-text]');
+    let maxUsedWidth = 0;
+    textEls.forEach((el) => {
+      const used = el.getBoundingClientRect().right - innerLeft + 10;
+      if (used > maxUsedWidth) maxUsedWidth = used;
+    });
+
+    const safeWidth = Math.max(0, containerWidth - 8);
+    if (maxUsedWidth > safeWidth && fontIdx < FONT_STEPS.length - 1) {
+      const ratio = Math.max(0.5, safeWidth / maxUsedWidth);
+      const targetPx = FONT_STEPS[fontIdx].px * ratio;
+      let nextIdx = fontIdx + 1;
+      while (nextIdx < FONT_STEPS.length - 1 && FONT_STEPS[nextIdx].px > targetPx) {
+        nextIdx++;
+      }
+      setFontIdx(nextIdx);
+    }
+  }, [fontIdx, linesKey, containerWidth, fontReadyTick]);
+
+  const fontSizeClass = FONT_STEPS[fontIdx].cls;
 
   return (
     <div
-      className={`rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 p-2.5 font-mono ${fontSizeClass} leading-relaxed overflow-x-hidden`}
+      ref={containerRef}
+      className={`rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 p-2.5 sm:p-3 font-mono ${fontSizeClass} leading-[1.5] overflow-x-hidden`}
     >
-      <div className="w-full min-w-0 space-y-0.5">
+      <div ref={innerRef} className="min-w-full w-max space-y-0.5">
         {lines.map((line, idx) => {
           const trimmed = line.trim();
           const isSubprogramHeader =
@@ -150,19 +281,17 @@ export const GlossaCodeViewer: React.FC<GlossaCodeViewerProps> = ({
           return (
             <React.Fragment key={idx}>
               {isSubprogramHeader && (
-                <div className="my-1.5 pt-1.5 border-t border-dashed border-slate-300 dark:border-slate-700 px-2 text-[10.5px] font-sans font-semibold text-slate-400 dark:text-slate-500 select-none">
+                <div className="my-1.5 pt-1.5 border-t border-dashed border-slate-300 dark:border-slate-700 px-2.5 text-xs font-sans font-semibold text-slate-400 dark:text-slate-500 select-none whitespace-nowrap">
                   Υποπρόγραμμα
                 </div>
               )}
               <div
-                className={`flex items-start gap-2 px-2 py-0.5 rounded-lg transition-colors duration-150 min-w-0 ${rowStyle}`}
+                className={`flex items-baseline gap-2.5 px-2.5 py-0.5 rounded-lg transition-colors duration-150 whitespace-nowrap ${rowStyle}`}
               >
-                {showLineNumbers && (
-                  <span className="w-5 shrink-0 text-right text-[11px] text-slate-400 dark:text-slate-500 select-none tabular-nums pt-[2px]">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                )}
-                <span className="whitespace-pre-wrap break-words min-w-0 flex-1">
+                <span className="w-[1.6em] shrink-0 text-right text-[0.74em] text-slate-400 dark:text-slate-500 select-none tabular-nums">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span data-code-text="" className="whitespace-pre">
                   {tokenizeGlossaLine(line)}
                 </span>
               </div>

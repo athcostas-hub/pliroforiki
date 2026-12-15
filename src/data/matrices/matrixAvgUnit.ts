@@ -5,7 +5,7 @@ const AVG_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-avg-rows',
     title: 'Μ.Ο. κάθε γραμμής',
-    summary: 'Μέσος όρος βαθμών κάθε μαθητή (γραμμή) δια Ν μαθήματα: ΜΟΓ[i] <- σ / Ν.',
+    summary: 'Μέσος όρος βαθμών κάθε μαθητή (γραμμή) δια Ν μαθήματα: ΜΟΓ[i] ← σ / Ν.',
     inputsSpec: [{ name: 'μπόνους', min: 0, max: 3, step: 1 }],
     presets: [
       { label: 'μπόνους = 0', values: { μπόνους: 0 } },
@@ -19,11 +19,11 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: i, j',
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    σ <- 0',
+      '    σ ← 0',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '      σ <- σ + Β[i, j]',
+      '      σ ← σ + Β[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΜΟΓ[i] <- σ / 4',
+      '    ΜΟΓ[i] ← σ / 4',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ ΜΟΓ[1], ΜΟΓ[2], ΜΟΓ[3]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -46,7 +46,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: '?', σ: '?' },
           outputs: [],
-          explanation: 'Κάθε γραμμή έχει Ν = 4 στήλες (μαθήματα), άρα ΜΟΓ[i] <- σ / 4.',
+          explanation: 'Κάθε γραμμή έχει Ν = 4 στήλες (μαθήματα), άρα ΜΟΓ[i] ← σ / 4.',
           matrixState: buildMatrixState({
             arrayName: 'Β',
             values: mat,
@@ -70,7 +70,7 @@ const AVG_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Β[i,j]': val, σ: s },
             outputs: [],
-            explanation: `Γραμμή ${r}, στήλη ${c}: σ <- ${s}.`,
+            explanation: `Γραμμή ${r}, στήλη ${c}: σ ← ${s}.`,
             matrixState: buildMatrixState({
               arrayName: 'Β',
               values: mat,
@@ -99,7 +99,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: r, σ: s, [`ΜΟΓ[${r}]`]: avg },
           outputs: [],
-          explanation: `ΜΟΓ[${r}] <- ${s} / 4 = ${avg}.`,
+          explanation: `ΜΟΓ[${r}] ← ${s} / 4 = ${avg}.`,
           matrixState: buildMatrixState({
             arrayName: 'Β',
             values: mat,
@@ -151,11 +151,11 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: i, j',
       'ΑΡΧΗ',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    σ <- 0',
+      '    σ ← 0',
       '    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      σ <- σ + Β[i, j]',
+      '      σ ← σ + Β[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΜΟΣ[j] <- σ / 3',
+      '    ΜΟΣ[j] ← σ / 3',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ ΜΟΣ[1], ΜΟΣ[2], ΜΟΣ[3], ΜΟΣ[4]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -202,7 +202,7 @@ const AVG_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { j: c, i: r, 'Β[i,j]': val, σ: s },
             outputs: [],
-            explanation: `Στήλη ${c}, γραμμή ${r}: σ <- ${s}.`,
+            explanation: `Στήλη ${c}, γραμμή ${r}: σ ← ${s}.`,
             matrixState: buildMatrixState({
               arrayName: 'Β',
               values: mat,
@@ -231,7 +231,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { j: c, σ: s, [`ΜΟΣ[${c}]`]: avg },
           outputs: [],
-          explanation: `ΜΟΣ[${c}] <- ${s} / 3 = ${avg}.`,
+          explanation: `ΜΟΣ[${c}] ← ${s} / 3 = ${avg}.`,
           matrixState: buildMatrixState({
             arrayName: 'Β',
             values: mat,
@@ -282,13 +282,13 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΠΡΑΓΜΑΤΙΚΕΣ: Α[3, 3], σ, μο',
       '  ΑΚΕΡΑΙΕΣ: i, j',
       'ΑΡΧΗ',
-      '  σ <- 0',
+      '  σ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      σ <- σ + Α[i, j]',
+      '      σ ← σ + Α[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  μο <- σ / (3 * 3)',
+      '  μο ← σ / (3 * 3)',
       '  ΓΡΑΨΕ μο',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -311,7 +311,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { σ: 0, μο: '?' },
           outputs: [],
-          explanation: 'σ <- 0: Συγκεντρώνουμε όλα τα 3 × 3 = 9 στοιχεία και διαιρούμε στο τέλος.',
+          explanation: 'σ ← 0: Συγκεντρώνουμε όλα τα 3 × 3 = 9 στοιχεία και διαιρούμε στο τέλος.',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -333,7 +333,7 @@ const AVG_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val, σ: sum },
             outputs: [],
-            explanation: `σ <- ${sum} (Α[${r}, ${c}] = ${val}).`,
+            explanation: `σ ← ${sum} (Α[${r}, ${c}] = ${val}).`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
               values: mat,
@@ -357,7 +357,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         path: MATRIX_DUMMY_PATH,
         vars: { σ: sum, μο: avg },
         outputs: [String(avg)],
-        explanation: `μο <- ${sum} / 9 = ${avg}. ΓΡΑΨΕ μο.`,
+        explanation: `μο ← ${sum} / 9 = ${avg}. ΓΡΑΨΕ μο.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
           values: mat,
@@ -391,11 +391,20 @@ const AVG_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ βάση',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    σ <- 0; πλ <- 0',
+      '    σ ← 0',
+      '    πλ ← 0',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      ΑΝ Β[i, j] >= βάση ΤΟΤΕ σ <- σ + Β[i, j]; πλ <- πλ + 1 ΤΕΛΟΣ_ΑΝ',
+      '      ΑΝ Β[i, j] >= βάση ΤΟΤΕ',
+      '        σ ← σ + Β[i, j]',
+      '        πλ ← πλ + 1',
+      '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΑΝ πλ > 0 ΤΟΤΕ μο <- σ / πλ; ΓΡΑΨΕ i, μο ΑΛΛΙΩΣ ΓΡΑΨΕ i, "Κανένας" ΤΕΛΟΣ_ΑΝ',
+      '    ΑΝ πλ > 0 ΤΟΤΕ',
+      '      μο ← σ / πλ',
+      '      ΓΡΑΨΕ i, μο',
+      '    ΑΛΛΙΩΣ',
+      '      ΓΡΑΨΕ i, \'Κανένας\'',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -440,7 +449,7 @@ const AVG_EXAMPLES: CodeExample[] = [
             cnt++;
           }
           steps.push({
-            lineIndex: 9,
+            lineIndex: ok ? 11 : 10,
             stateKind: ok ? 'true' : 'false',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -469,7 +478,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           summaries[r - 1] = avg;
           outs.push(`${r} ${avg}`);
           steps.push({
-            lineIndex: 11,
+            lineIndex: 16,
             stateKind: 'true',
             activeNodeId: 'node-out',
             condLabel: '',
@@ -492,14 +501,14 @@ const AVG_EXAMPLES: CodeExample[] = [
           summaries[r - 1] = '—';
           outs.push(`${r} Κανένας`);
           steps.push({
-            lineIndex: 11,
+            lineIndex: 19,
             stateKind: 'false',
             activeNodeId: 'node-out',
             condLabel: '',
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, πλ: 0 },
             outputs: [...outs],
-            explanation: `πλ = 0 → Αποφυγή διαίρεσης με μηδέν! Εμφανίζεται "Κανένας".`,
+            explanation: `πλ = 0 → Αποφυγή διαίρεσης με μηδέν! Εμφανίζεται 'Κανένας'.`,
             matrixState: buildMatrixState({
               arrayName: 'Β',
               values: mat,
@@ -533,12 +542,16 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: i, j, βάση, πλ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ βάση',
-      '  πλ <- 0',
+      '  πλ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    σ <- 0',
-      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3 σ <- σ + Β[i, j] ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    μο <- σ / 3',
-      '    ΑΝ μο >= βάση ΤΟΤΕ πλ <- πλ + 1 ΤΕΛΟΣ_ΑΝ',
+      '    σ ← 0',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      σ ← σ + Β[i, j]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    μο ← σ / 3',
+      '    ΑΝ μο >= βάση ΤΟΤΕ',
+      '      πλ ← πλ + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ πλ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -563,7 +576,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { βάση: limit, πλ: 0 },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ βάση = ${limit}, πλ <- 0.`,
+          explanation: `ΔΙΑΒΑΣΕ βάση = ${limit}, πλ ← 0.`,
           matrixState: buildMatrixState({
             arrayName: 'Β',
             values: mat,
@@ -582,7 +595,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         const ok = avg >= limit;
         if (ok) passCount++;
         steps.push({
-          lineIndex: 11,
+          lineIndex: ok ? 14 : 13,
           stateKind: ok ? 'true' : 'false',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -590,7 +603,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { i: r, σ: s, μο: avg, πλ: passCount },
           outputs: [],
           explanation: ok
-            ? `Μαθητής ${r}: Μ.Ο. = ${avg} >= ${limit} → ΑΛΗΘΗΣ! πλ <- ${passCount}.`
+            ? `Μαθητής ${r}: Μ.Ο. = ${avg} >= ${limit} → ΑΛΗΘΗΣ! πλ ← ${passCount}.`
             : `Μαθητής ${r}: Μ.Ο. = ${avg} < ${limit} → ΨΕΥΔΗΣ.`,
           matrixState: buildMatrixState({
             arrayName: 'Β',
@@ -606,7 +619,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         });
       }
       steps.push({
-        lineIndex: 13,
+        lineIndex: 17,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -644,13 +657,19 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΠΡΑΓΜΑΤΙΚΕΣ: Α[3, 3], σ, μο',
       '  ΑΚΕΡΑΙΕΣ: i, j, πλ',
       'ΑΡΧΗ',
-      '  σ <- 0',
-      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3 σ <- σ + Α[i, j] ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  μο <- σ / 9',
-      '  πλ <- 0',
+      '  σ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      ΑΝ Α[i, j] > μο ΤΟΤΕ πλ <- πλ + 1 ΤΕΛΟΣ_ΑΝ',
+      '      σ ← σ + Α[i, j]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  μο ← σ / 9',
+      '  πλ ← 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      ΑΝ Α[i, j] > μο ΤΟΤΕ',
+      '        πλ ← πλ + 1',
+      '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ μο, πλ',
@@ -670,7 +689,7 @@ const AVG_EXAMPLES: CodeExample[] = [
       const above = new Set<string>();
       const steps: SimStep[] = [
         {
-          lineIndex: 7,
+          lineIndex: 11,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: '',
@@ -696,7 +715,7 @@ const AVG_EXAMPLES: CodeExample[] = [
             above.add(`${r}-${c}`);
           }
           steps.push({
-            lineIndex: 11,
+            lineIndex: ok ? 16 : 15,
             stateKind: ok ? 'true' : 'false',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -704,7 +723,7 @@ const AVG_EXAMPLES: CodeExample[] = [
             vars: { μο: avg, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
             outputs: [],
             explanation: ok
-              ? `Α[${r}, ${c}] = ${val} > ${avg} → ΑΛΗΘΗΣ! πλ <- ${cnt}.`
+              ? `Α[${r}, ${c}] = ${val} > ${avg} → ΑΛΗΘΗΣ! πλ ← ${cnt}.`
               : `Α[${r}, ${c}] = ${val} <= ${avg} → ΨΕΥΔΗΣ.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -728,7 +747,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         }
       }
       steps.push({
-        lineIndex: 14,
+        lineIndex: 20,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -767,12 +786,17 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΠΡΑΓΜΑΤΙΚΕΣ: Β[3, 4], σ, μο, max_μο',
       '  ΑΚΕΡΑΙΕΣ: i, j, θεσ',
       'ΑΡΧΗ',
-      '  max_μο <- -1',
+      '  max_μο ← -1',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    σ <- 0',
-      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4 σ <- σ + Β[i, j] ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    μο <- σ / 4',
-      '    ΑΝ μο > max_μο ΤΟΤΕ max_μο <- μο; θεσ <- i ΤΕΛΟΣ_ΑΝ',
+      '    σ ← 0',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
+      '      σ ← σ + Β[i, j]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    μο ← σ / 4',
+      '    ΑΝ μο > max_μο ΤΟΤΕ',
+      '      max_μο ← μο',
+      '      θεσ ← i',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ θεσ, max_μο',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -797,7 +821,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { max_μο: -1, θεσ: '?' },
           outputs: [],
-          explanation: 'Αρχικοποίηση max_μο <- -1 (μικρότερο από κάθε δυνατό βαθμό).',
+          explanation: 'Αρχικοποίηση max_μο ← -1 (μικρότερο από κάθε δυνατό βαθμό).',
           matrixState: buildMatrixState({
             arrayName: 'Β',
             values: mat,
@@ -818,7 +842,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           bestRow = r;
         }
         steps.push({
-          lineIndex: 10,
+          lineIndex: beat ? 13 : 12,
           stateKind: beat ? 'true' : 'false',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -826,7 +850,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
           outputs: [],
           explanation: beat
-            ? `Γραμμή ${r}: Μ.Ο.=${avg} > προηγούμενου max → Νέο ρεκόρ! θεσ <- ${bestRow}.`
+            ? `Γραμμή ${r}: Μ.Ο.=${avg} > προηγούμενου max → Νέο ρεκόρ! θεσ ← ${bestRow}.`
             : `Γραμμή ${r}: Μ.Ο.=${avg} <= ${maxAvg} → Το max_μο παραμένει.`,
           matrixState: buildMatrixState({
             arrayName: 'Β',
@@ -845,7 +869,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         });
       }
       steps.push({
-        lineIndex: 12,
+        lineIndex: 17,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -883,11 +907,11 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΠΡΑΓΜΑΤΙΚΕΣ: Α[4, 4], σ, μο',
       '  ΑΚΕΡΑΙΕΣ: i',
       'ΑΡΧΗ',
-      '  σ <- 0',
+      '  σ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    σ <- σ + Α[i, i]',
+      '    σ ← σ + Α[i, i]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  μο <- σ / 4',
+      '  μο ← σ / 4',
       '  ΓΡΑΨΕ μο',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -910,7 +934,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { σ: 0, μο: '?' },
           outputs: [],
-          explanation: 'σ <- 0. Αθροίζουμε τα 4 στοιχεία της κύριας διαγωνίου και διαιρούμε με 4.',
+          explanation: 'σ ← 0. Αθροίζουμε τα 4 στοιχεία της κύριας διαγωνίου και διαιρούμε με 4.',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -932,7 +956,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: i, 'Α[i,i]': val, σ: sum },
           outputs: [],
-          explanation: `i=${i}: σ <- σ + Α[${i}, ${i}] (${val}) = ${sum}.`,
+          explanation: `i=${i}: σ ← σ + Α[${i}, ${i}] (${val}) = ${sum}.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -956,7 +980,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         path: MATRIX_DUMMY_PATH,
         vars: { σ: sum, μο: avg },
         outputs: [String(avg)],
-        explanation: `μο <- ${sum} / 4 = ${avg}.`,
+        explanation: `μο ← ${sum} / 4 = ${avg}.`,
         matrixState: buildMatrixState({
           arrayName: 'Α',
           values: mat,
@@ -983,11 +1007,11 @@ export const MATRIX_AVG_UNIT: UnitContent = {
     'Υπολογισμός μέσου όρου ανά γραμμή (σ / Ν), ανά στήλη (σ / Μ), συνολικού Μ.Ο. (σ / (Μ*Ν)), υπό συνθήκη με έλεγχο πλ > 0 και εντοπισμός βέλτιστης γραμμής.',
   syntaxTitle: '1. Υπολογισμός Μ.Ο. Γραμμής & Αποθήκευση σε Πίνακα ΜΟΓ[i]',
   syntaxCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ
-  σ <- 0
+  σ ← 0
   ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν
-    σ <- σ + Β[i, j]
+    σ ← σ + Β[i, j]
   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
-  ΜΟΓ[i] <- σ / Ν          ! Η διαίρεση ΑΜΕΣΩΣ μετά το εσωτερικό ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΜΟΓ[i] ← σ / Ν          ! Η διαίρεση ΑΜΕΣΩΣ μετά το εσωτερικό ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
   syntaxDescription:
     'Αφού ολοκληρωθεί το εσωτερικό άθροισμα μίας γραμμής (ή στήλης), υπολογίζουμε τον μέσο όρο διαιρώντας δια Ν (πλήθος στηλών για γραμμή) ή δια Μ (πλήθος γραμμών για στήλη). Οι μεταβλητές μέσου όρου δηλώνονται ΠΑΝΤΑ ΠΡΑΓΜΑΤΙΚΕΣ. Όταν αθροίζουμε υπό συνθήκη, προστατεύουμε τη διαίρεση με ΑΝ πλ > 0 ΤΟΤΕ.',
@@ -996,19 +1020,19 @@ export const MATRIX_AVG_UNIT: UnitContent = {
     headers: ['Μέσος Όρος', 'Πλήθος Στοιχείων', 'Τύπος στη ΓΛΩΣΣΑ'],
     rows: [
       {
-        cells: ['Μ.Ο. γραμμής i', 'Ν (στήλες της γραμμής)', 'ΜΟΓ[i] <- σ / Ν'],
+        cells: ['Μ.Ο. γραμμής i', 'Ν (στήλες της γραμμής)', 'ΜΟΓ[i] ← σ / Ν'],
         monoColumns: [2],
       },
       {
-        cells: ['Μ.Ο. στήλης j', 'Μ (γραμμές της στήλης)', 'ΜΟΣ[j] <- σ / Μ'],
+        cells: ['Μ.Ο. στήλης j', 'Μ (γραμμές της στήλης)', 'ΜΟΣ[j] ← σ / Μ'],
         monoColumns: [2],
       },
       {
-        cells: ['Συνολικός Μ.Ο. πίνακα', 'Μ * Ν (όλα τα κελιά)', 'μο <- σ / (Μ * Ν)'],
+        cells: ['Συνολικός Μ.Ο. πίνακα', 'Μ * Ν (όλα τα κελιά)', 'μο ← σ / (Μ * Ν)'],
         monoColumns: [2],
       },
       {
-        cells: ['Μ.Ο. υπό συνθήκη', 'πλ (μετρητής επιτυχόντων)', 'ΑΝ πλ > 0 ΤΟΤΕ μο <- σ / πλ ΤΕΛΟΣ_ΑΝ'],
+        cells: ['Μ.Ο. υπό συνθήκη', 'πλ (μετρητής επιτυχόντων)', 'μο ← σ / πλ (μόνο αν πλ > 0)'],
         monoColumns: [2],
       },
     ],
@@ -1019,36 +1043,36 @@ export const MATRIX_AVG_UNIT: UnitContent = {
       title: 'Παγίδα 1: Διαίρεση με το Μ αντί με το Ν (και αντίστροφα)',
       description:
         'Κάθε γραμμή περιέχει Ν στοιχεία (τόσα όσες και οι στήλες), άρα ο Μ.Ο. γραμμής διαιρείται με το Ν. Ο Μ.Ο. στήλης περιέχει Μ στοιχεία, άρα διαιρείται με το Μ.',
-      badCode: `! Α[10, 4] (10 μαθητές, 4 μαθήματα)\nΜΟ_μαθητή <- σ / 10 ! Λάθος!`,
-      goodCode: `! Κάθε μαθητής (γραμμή) έχει 4 μαθήματα:\nΜΟ_μαθητή <- σ / 4`,
+      badCode: `! Α[10, 4] (10 μαθητές, 4 μαθήματα)\nΜΟ_μαθητή ← σ / 10 ! Λάθος!`,
+      goodCode: `! Κάθε μαθητής (γραμμή) έχει 4 μαθήματα:\nΜΟ_μαθητή ← σ / 4`,
     },
     {
       title: 'Παγίδα 2: Δήλωση του Μ.Ο. ως ΑΚΕΡΑΙΑΣ αντί ΠΡΑΓΜΑΤΙΚΗΣ',
       description:
         'Ο τελεστής / παράγει πραγματικό αποτέλεσμα. Η μεταβλητή ΜΟΓ / μο πρέπει να δηλώνεται ΠΡΑΓΜΑΤΙΚΕΣ.',
-      badCode: `ΑΚΕΡΑΙΕΣ: μο\nμο <- σ / 4`,
-      goodCode: `ΠΡΑΓΜΑΤΙΚΕΣ: μο\nμο <- σ / 4`,
+      badCode: `ΑΚΕΡΑΙΕΣ: μο\nμο ← σ / 4`,
+      goodCode: `ΠΡΑΓΜΑΤΙΚΕΣ: μο\nμο ← σ / 4`,
     },
     {
       title: 'Παγίδα 3: Διαίρεση χωρίς παρενθέσεις στον συνολικό Μ.Ο.',
       description:
         'Το σ / Μ * Ν υπολογίζεται ως (σ / Μ) * Ν! Χρειάζονται παρενθέσεις: σ / (Μ * Ν).',
-      badCode: `μο <- σ / Μ * Ν`,
-      goodCode: `μο <- σ / (Μ * Ν)`,
+      badCode: `μο ← σ / Μ * Ν`,
+      goodCode: `μο ← σ / (Μ * Ν)`,
     },
     {
       title: 'Παγίδα 4: Διαίρεση σ / πλ χωρίς έλεγχο πλ > 0',
       description:
         'Σε επιλεκτικό μέσο όρο, αν καμία τιμή της γραμμής δεν ικανοποιεί τη συνθήκη, το πλ είναι 0 και η διαίρεση προκαλεί σφάλμα εκτέλεσης.',
-      badCode: `μο <- σ / πλ`,
-      goodCode: `ΑΝ πλ > 0 ΤΟΤΕ\n  μο <- σ / πλ\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ "Κανένα στοιχείο"\nΤΕΛΟΣ_ΑΝ`,
+      badCode: `μο ← σ / πλ`,
+      goodCode: `ΑΝ πλ > 0 ΤΟΤΕ\n  μο ← σ / πλ\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ 'Κανένα στοιχείο'\nΤΕΛΟΣ_ΑΝ`,
     },
     {
       title: 'Παγίδα 5: Μηδενισμός του πλ έξω από το ΓΙΑ i σε επιλεκτικό Μ.Ο. ανά γραμμή',
       description:
-        'Όταν υπολογίζουμε επιλεκτικό μέσο όρο ΚΑΘΕ γραμμής (π.χ. θετικών), τόσο το σ <- 0 όσο ΚΑΙ το πλ <- 0 πρέπει να μπαίνουν μέσα στο ΓΙΑ i, πριν το ΓΙΑ j.',
-      badCode: `πλ <- 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ <- 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ <- 0\n  πλ <- 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
+        'Όταν υπολογίζουμε επιλεκτικό μέσο όρο ΚΑΘΕ γραμμής (π.χ. θετικών), τόσο το σ ← 0 όσο ΚΑΙ το πλ ← 0 πρέπει να μπαίνουν μέσα στο ΓΙΑ i, πριν το ΓΙΑ j.',
+      badCode: `πλ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  πλ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
     },
   ],
 };

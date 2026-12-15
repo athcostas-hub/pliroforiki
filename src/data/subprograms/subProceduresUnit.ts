@@ -2,6 +2,7 @@ import type {
   CodeExample,
   SimStep,
   SubprogramBinding,
+  SubprogramStackFrame,
   SubprogramVarEntry,
   UnitContent,
 } from '../../types/aepp';
@@ -25,6 +26,8 @@ function makeProcStep(params: {
     name: string;
     items: Array<{ index: number; value: number | string; highlight?: boolean }>;
   };
+  callStack?: SubprogramStackFrame[];
+  errorNote?: string;
   callHistory?: string[];
   statusText?: string;
 }): SimStep {
@@ -48,6 +51,8 @@ function makeProcStep(params: {
       subVars: params.subVars,
       bindings: params.bindings,
       arrayPreview: params.arrayPreview,
+      callStack: params.callStack,
+      errorNote: params.errorNote,
       callHistory: params.callHistory,
       statusText: params.statusText,
     },
@@ -83,9 +88,9 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: α, β, temp',
       'ΑΡΧΗ',
-      '  temp <- α',
-      '  α <- β',
-      '  β <- temp',
+      '  temp ← α',
+      '  α ← β',
+      '  β ← temp',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
     labels: { kind: 'subprogram-stage', input: 'ΔΙΑΒΑΣΕ χ, ψ', out: 'ΓΡΑΨΕ χ, ψ' },
@@ -119,7 +124,7 @@ const PROC_EXAMPLES: CodeExample[] = [
           condLabel: 'ΚΑΛΕΣΕ Αντιμετάθεση',
           vars: { χ: x, ψ: y, α: x, β: y },
           outputs: [],
-          explanation: `ΚΑΛΕΣΕ Αντιμετάθεση(χ, ψ): Σύνδεση με αναφορά χ <-> α (${x}) και ψ <-> β (${y}).`,
+          explanation: `ΚΑΛΕΣΕ Αντιμετάθεση(χ, ψ): Σύνδεση με αναφορά χ ↔ α (${x}) και ψ ↔ β (${y}).`,
           phase: 'call',
           callerName,
           subName,
@@ -141,10 +146,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         }),
         makeProcStep({
           lineIndex: 13,
-          condLabel: `temp <- ${x}`,
+          condLabel: `temp ← ${x}`,
           vars: { α: x, β: y, temp: x },
           outputs: [],
-          explanation: `temp <- α (${x}): Αποθήκευση της πρώτης τιμής στην τοπική βοηθητική μεταβλητή temp.`,
+          explanation: `temp ← α (${x}): Αποθήκευση της πρώτης τιμής στην τοπική βοηθητική μεταβλητή temp.`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -166,10 +171,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         makeProcStep({
           lineIndex: 14,
           stateKind: 'true',
-          condLabel: `α <- ${y}`,
+          condLabel: `α ← ${y}`,
           vars: { α: y, β: y, temp: x },
           outputs: [],
-          explanation: `α <- β (${y}): Επειδή υπάρχει αναφορά, ενημερώνεται η α (και άρα η χ του κυρίου προγράμματος!).`,
+          explanation: `α ← β (${y}): Επειδή υπάρχει αναφορά, ενημερώνεται η α (και άρα η χ του κυρίου προγράμματος!).`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -191,10 +196,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         makeProcStep({
           lineIndex: 15,
           stateKind: 'true',
-          condLabel: `β <- ${x}`,
+          condLabel: `β ← ${x}`,
           vars: { α: y, β: x, temp: x },
           outputs: [],
-          explanation: `β <- temp (${x}): Ενημερώνεται και η β (δηλαδή η ψ του κυρίου προγράμματος).`,
+          explanation: `β ← temp (${x}): Ενημερώνεται και η β (δηλαδή η ψ του κυρίου προγράμματος).`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -286,8 +291,8 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: α, β, πηλ, υπ',
       'ΑΡΧΗ',
-      '  πηλ <- α DIV β',
-      '  υπ <- α MOD β',
+      '  πηλ ← α DIV β',
+      '  υπ ← α MOD β',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
     labels: { kind: 'subprogram-stage', input: 'ΔΙΑΒΑΣΕ δ, γ', out: 'ΓΡΑΨΕ π, υ' },
@@ -353,10 +358,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         makeProcStep({
           lineIndex: 13,
           stateKind: 'true',
-          condLabel: `πηλ <- ${q}`,
+          condLabel: `πηλ ← ${q}`,
           vars: { α: d, β: g, πηλ: q, υπ: '?' },
           outputs: [],
-          explanation: `πηλ <- ${d} DIV ${g} = ${q}. Ενημερώνεται το 1ο αποτέλεσμα εξόδου (π).`,
+          explanation: `πηλ ← ${d} DIV ${g} = ${q}. Ενημερώνεται το 1ο αποτέλεσμα εξόδου (π).`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -383,10 +388,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         makeProcStep({
           lineIndex: 14,
           stateKind: 'true',
-          condLabel: `υπ <- ${r}`,
+          condLabel: `υπ ← ${r}`,
           vars: { α: d, β: g, πηλ: q, υπ: r },
           outputs: [],
-          explanation: `υπ <- ${d} MOD ${g} = ${r}. Ενημερώνεται και το 2ο αποτέλεσμα εξόδου (υ).`,
+          explanation: `υπ ← ${d} MOD ${g} = ${r}. Ενημερώνεται και το 2ο αποτέλεσμα εξόδου (υ).`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -465,8 +470,8 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: α, β',
       'ΑΡΧΗ',
-      '  α <- α + 5',
-      '  β <- β * 2',
+      '  α ← α + 5',
+      '  β ← β * 2',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
     labels: { kind: 'subprogram-stage', input: 'ΔΙΑΒΑΣΕ α, β', out: 'ΓΡΑΨΕ α, β' },
@@ -525,10 +530,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         makeProcStep({
           lineIndex: 13,
           stateKind: 'true',
-          condLabel: `α(τυπ.) <- ${bFinal}`,
+          condLabel: `α(τυπ.) ← ${bFinal}`,
           vars: { 'α(κύριο)': a0, 'β(κύριο)': bFinal },
           outputs: [],
-          explanation: `α <- α + 5 = ${bFinal}: Επειδή η τυπική α είναι συνδεδεμένη με το β του κυρίου, αλλάζει το β σε ${bFinal}!`,
+          explanation: `α ← α + 5 = ${bFinal}: Επειδή η τυπική α είναι συνδεδεμένη με το β του κυρίου, αλλάζει το β σε ${bFinal}!`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -549,10 +554,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         makeProcStep({
           lineIndex: 14,
           stateKind: 'true',
-          condLabel: `β(τυπ.) <- ${aFinal}`,
+          condLabel: `β(τυπ.) ← ${aFinal}`,
           vars: { 'α(κύριο)': aFinal, 'β(κύριο)': bFinal },
           outputs: [],
-          explanation: `β <- β * 2 = ${aFinal}: Επειδή η τυπική β συνδέεται με το α του κυρίου, αλλάζει το α σε ${aFinal}!`,
+          explanation: `β ← β * 2 = ${aFinal}: Επειδή η τυπική β συνδέεται με το α του κυρίου, αλλάζει το α σε ${aFinal}!`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -607,7 +612,7 @@ const PROC_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: χ, κ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ χ',
-      '  κ <- 100',
+      '  κ ← 100',
       '  ΚΑΛΕΣΕ Προσαύξηση(χ)',
       '  ΓΡΑΨΕ χ, κ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -616,8 +621,8 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: α, κ',
       'ΑΡΧΗ',
-      '  κ <- 5',
-      '  α <- α + κ',
+      '  κ ← 5',
+      '  α ← α + κ',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
     labels: { kind: 'subprogram-stage', input: 'ΔΙΑΒΑΣΕ χ', out: 'ΓΡΑΨΕ χ, κ' },
@@ -633,7 +638,7 @@ const PROC_EXAMPLES: CodeExample[] = [
           condLabel: 'Κύριο Πρόγραμμα',
           vars: { χ: x0, κ: 100 },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ χ (${x0}) και κ <- 100 στο κύριο πρόγραμμα.`,
+          explanation: `ΔΙΑΒΑΣΕ χ (${x0}) και κ ← 100 στο κύριο πρόγραμμα.`,
           phase: 'caller',
           callerName,
           subName,
@@ -669,10 +674,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         }),
         makeProcStep({
           lineIndex: 14,
-          condLabel: 'Τοπική κ <- 5',
+          condLabel: 'Τοπική κ ← 5',
           vars: { χ: x0, 'κ(κυρίου)': 100, 'κ(τοπική)': 5 },
           outputs: [],
-          explanation: `κ <- 5: Αλλάζει ΜΟΝΟ η τοπική κ της διαδικασίας. Η κ του κυρίου προγράμματος παραμένει 100!`,
+          explanation: `κ ← 5: Αλλάζει ΜΟΝΟ η τοπική κ της διαδικασίας. Η κ του κυρίου προγράμματος παραμένει 100!`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -691,10 +696,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         makeProcStep({
           lineIndex: 15,
           stateKind: 'true',
-          condLabel: `α <- ${x1}`,
+          condLabel: `α ← ${x1}`,
           vars: { χ: x1, 'κ(κυρίου)': 100, 'κ(τοπική)': 5 },
           outputs: [],
-          explanation: `α <- ${x0} + 5 = ${x1}: Επειδή α είναι παράμετρος συνδεδεμένη με το χ, το χ γίνεται ${x1}.`,
+          explanation: `α ← ${x0} + 5 = ${x1}: Επειδή α είναι παράμετρος συνδεδεμένη με το χ, το χ γίνεται ${x1}.`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -763,9 +768,9 @@ const PROC_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: x, y, τ',
       'ΑΡΧΗ',
       '  ΑΝ x > y ΤΟΤΕ',
-      '    τ <- x',
-      '    x <- y',
-      '    y <- τ',
+      '    τ ← x',
+      '    x ← y',
+      '    y ← τ',
       '  ΤΕΛΟΣ_ΑΝ',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
@@ -1064,10 +1069,15 @@ const PROC_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Πιν[5], Ν, mx, mn, i',
       'ΑΡΧΗ',
-      '  mx <- Πιν[1] ; mn <- Πιν[1]',
+      '  mx ← Πιν[1]',
+      '  mn ← Πιν[1]',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν',
-      '    ΑΝ Πιν[i] > mx ΤΟΤΕ mx <- Πιν[i] ΤΕΛΟΣ_ΑΝ',
-      '    ΑΝ Πιν[i] < mn ΤΟΤΕ mn <- Πιν[i] ΤΕΛΟΣ_ΑΝ',
+      '    ΑΝ Πιν[i] > mx ΤΟΤΕ',
+      '      mx ← Πιν[i]',
+      '    ΤΕΛΟΣ_ΑΝ',
+      '    ΑΝ Πιν[i] < mn ΤΟΤΕ',
+      '      mn ← Πιν[i]',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
@@ -1087,10 +1097,15 @@ const PROC_EXAMPLES: CodeExample[] = [
         'ΜΕΤΑΒΛΗΤΕΣ',
         '  ΑΚΕΡΑΙΕΣ: Πιν[5], Ν, mx, mn, i',
         'ΑΡΧΗ',
-        '  mx <- Πιν[1] ; mn <- Πιν[1]',
+        '  mx ← Πιν[1]',
+        '  mn ← Πιν[1]',
         '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν',
-        '    ΑΝ Πιν[i] > mx ΤΟΤΕ mx <- Πιν[i] ΤΕΛΟΣ_ΑΝ',
-        '    ΑΝ Πιν[i] < mn ΤΟΤΕ mn <- Πιν[i] ΤΕΛΟΣ_ΑΝ',
+        '    ΑΝ Πιν[i] > mx ΤΟΤΕ',
+        '      mx ← Πιν[i]',
+        '    ΤΕΛΟΣ_ΑΝ',
+        '    ΑΝ Πιν[i] < mn ΤΟΤΕ',
+        '      mn ← Πιν[i]',
+        '    ΤΕΛΟΣ_ΑΝ',
         '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
         'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
       ];
@@ -1144,10 +1159,10 @@ const PROC_EXAMPLES: CodeExample[] = [
         }),
         makeProcStep({
           lineIndex: 13,
-          condLabel: `mx <- ${mx}, mn <- ${mn}`,
+          condLabel: `mx ← ${mx}, mn ← ${mn}`,
           vars: { mx, mn, i: '?' },
           outputs: [],
-          explanation: `Αρχικοποίηση με το 1ο στοιχείο: mx <- Πιν[1] (${mx}) και mn <- Πιν[1] (${mn}).`,
+          explanation: `Αρχικοποίηση με το 1ο στοιχείο: mx ← Πιν[1] (${mx}) και mn ← Πιν[1] (${mn}).`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -1178,16 +1193,16 @@ const PROC_EXAMPLES: CodeExample[] = [
         if (chMin) mn = val;
         steps.push(
           makeProcStep({
-            lineIndex: chMax ? 15 : chMin ? 16 : 14,
+            lineIndex: chMax ? 17 : chMin ? 20 : 15,
             stateKind: chMax || chMin ? 'true' : 'neutral',
             condLabel: `i=${i}: Πιν[${i}]=${val}`,
             vars: { i, 'Πιν[i]': val, mx, mn },
             outputs: [],
             explanation: `Στοιχείο Πιν[${i}] = ${val}: ${
               chMax
-                ? `Νέο μέγιστο mx <- ${mx}.`
+                ? `Νέο μέγιστο mx ← ${mx}.`
                 : chMin
-                  ? `Νέο ελάχιστο mn <- ${mn}.`
+                  ? `Νέο ελάχιστο mn ← ${mn}.`
                   : `Εντός [${mn}..${mx}], καμία αλλαγή.`
             }`,
             phase: 'subprogram',
@@ -1269,9 +1284,9 @@ const PROC_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Πιν[5], Ν, i, τ',
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν DIV 2',
-      '    τ <- Πιν[i]',
-      '    Πιν[i] <- Πιν[Ν - i + 1]',
-      '    Πιν[Ν - i + 1] <- τ',
+      '    τ ← Πιν[i]',
+      '    Πιν[i] ← Πιν[Ν - i + 1]',
+      '    Πιν[Ν - i + 1] ← τ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
     ],
@@ -1295,9 +1310,9 @@ const PROC_EXAMPLES: CodeExample[] = [
         '  ΑΚΕΡΑΙΕΣ: Πιν[5], Ν, i, τ',
         'ΑΡΧΗ',
         '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν DIV 2',
-        '    τ <- Πιν[i]',
-        '    Πιν[i] <- Πιν[Ν - i + 1]',
-        '    Πιν[Ν - i + 1] <- τ',
+        '    τ ← Πιν[i]',
+        '    Πιν[i] ← Πιν[Ν - i + 1]',
+        '    Πιν[Ν - i + 1] ← τ',
         '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
         'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
       ];
@@ -1357,7 +1372,7 @@ const PROC_EXAMPLES: CodeExample[] = [
             condLabel: `i=${i}: Πιν[${i}] ↔ Πιν[${j}]`,
             vars: { i, τ: t, Πιν: `[${arr.join(',')}]` },
             outputs: [],
-            explanation: `Ανταλλαγή Πιν[${i}] <-> Πιν[${j}] (με τ = ${t}). Ενημερώνεται άμεσα ο πίνακας Α!`,
+            explanation: `Ανταλλαγή Πιν[${i}] ↔ Πιν[${j}] (με τ = ${t}). Ενημερώνεται άμεσα ο πίνακας Α!`,
             phase: 'subprogram',
             callerName,
             subName,
@@ -1400,6 +1415,409 @@ const PROC_EXAMPLES: CodeExample[] = [
       return steps;
     },
   },
+  {
+    id: 'proc-nested-call-stack',
+    title: 'Διαδικασία που καλεί Συνάρτηση (Call Stack)',
+    summary:
+      'ΠΡΟΓΡΑΜΜΑ → ΚΑΛΕΣΕ Τιμολόγηση → ΣΥΝΑΡΤΗΣΗ Έκπτωση: Δείτε πώς συνεργάζονται διαδικασία και συνάρτηση στη Στοίβα Κλήσεων.',
+    inputsSpec: [{ name: 'ποσό', min: 50, max: 300, step: 50 }],
+    presets: [
+      { label: 'ποσό = 200 (έκπτωση 10%)', values: { ποσό: 200 } },
+      { label: 'ποσό = 80 (έκπτωση 0%)', values: { ποσό: 80 } },
+      { label: 'ποσό = 300 (έκπτωση 10%)', values: { ποσό: 300 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Αγορά',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: ποσό, εκπτ, πληρωτέο',
+      'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ ποσό',
+      '  ΚΑΛΕΣΕ Τιμολόγηση(ποσό, εκπτ, πληρωτέο)',
+      '  ΓΡΑΨΕ εκπτ, πληρωτέο',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      '',
+      'ΔΙΑΔΙΚΑΣΙΑ Τιμολόγηση(αρχ, δ, τελ)',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: αρχ, δ, τελ',
+      'ΑΡΧΗ',
+      '  δ ← Έκπτωση(αρχ)',
+      '  τελ ← αρχ - δ',
+      'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
+      '',
+      'ΣΥΝΑΡΤΗΣΗ Έκπτωση(π): ΠΡΑΓΜΑΤΙΚΗ',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: π',
+      'ΑΡΧΗ',
+      '  ΑΝ π >= 100 ΤΟΤΕ',
+      '    Έκπτωση ← π * 0.10',
+      '  ΑΛΛΙΩΣ',
+      '    Έκπτωση ← 0',
+      '  ΤΕΛΟΣ_ΑΝ',
+      'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ',
+    ],
+    labels: { kind: 'subprogram-stage', input: 'ποσό', out: 'εκπτ, πληρωτέο' },
+    buildSteps(values) {
+      const amount = Number(values.ποσό ?? 200);
+      const disc = amount >= 100 ? Number((amount * 0.1).toFixed(2)) : 0;
+      const finalAmt = Number((amount - disc).toFixed(2));
+      const callerName = 'Αγορά';
+
+      const mainBefore: SubprogramVarEntry[] = [
+        { name: 'ποσό', value: amount },
+        { name: 'εκπτ', value: '?' },
+        { name: 'πληρωτέο', value: '?' },
+      ];
+
+      return [
+        makeProcStep({
+          lineIndex: 4,
+          condLabel: `ΔΙΑΒΑΣΕ ποσό = ${amount}`,
+          vars: { ποσό: amount, εκπτ: '?', πληρωτέο: '?' },
+          outputs: [],
+          explanation: `Διαβάζεται ποσό = ${amount}. Η στοίβα έχει μόνο το κύριο πρόγραμμα Αγορά (Επ.0).`,
+          phase: 'caller',
+          callerName,
+          subName: 'Τιμολόγηση(αρχ, δ, τελ)',
+          callerVars: mainBefore,
+          subActive: false,
+          subVars: [],
+          bindings: [],
+          callStack: [{ name: callerName, kind: 'program', active: true, vars: mainBefore }],
+        }),
+        makeProcStep({
+          lineIndex: 5,
+          stateKind: 'true',
+          condLabel: `ΚΑΛΕΣΕ Τιμολόγηση(${amount}, εκπτ, πληρωτέο)`,
+          vars: { ποσό: amount, αρχ: amount },
+          outputs: [],
+          explanation: 'Η εντολή ΚΑΛΕΣΕ ωθεί τη ΔΙΑΔΙΚΑΣΙΑ Τιμολόγηση στη στοίβα (Επ.1). Οι δ, τελ συνδέονται με αναφορά στα εκπτ, πληρωτέο.',
+          phase: 'call',
+          callerName,
+          subName: 'Τιμολόγηση(αρχ, δ, τελ)',
+          callExpression: `ΚΑΛΕΣΕ Τιμολόγηση(ποσό, εκπτ, πληρωτέο)`,
+          callerVars: mainBefore,
+          subActive: true,
+          subVars: [
+            { name: 'αρχ', value: amount, role: 'param', highlight: true },
+            { name: 'δ', value: '?', role: 'param' },
+            { name: 'τελ', value: '?', role: 'param' },
+          ],
+          bindings: [
+            { actualName: 'ποσό', actualValue: amount, formalName: 'αρχ', formalValue: amount, mode: 'in' },
+            { actualName: 'εκπτ', actualValue: '?', formalName: 'δ', formalValue: '?', mode: 'out' },
+            { actualName: 'πληρωτέο', actualValue: '?', formalName: 'τελ', formalValue: '?', mode: 'out' },
+          ],
+          callStack: [
+            { name: callerName, kind: 'program', active: false, note: 'Αναμονή Τιμολόγηση', vars: mainBefore },
+            {
+              name: 'Τιμολόγηση',
+              kind: 'procedure',
+              active: true,
+              vars: [
+                { name: 'αρχ', value: amount, highlight: true },
+                { name: 'δ', value: '?' },
+                { name: 'τελ', value: '?' },
+              ],
+            },
+          ],
+        }),
+        makeProcStep({
+          lineIndex: amount >= 100 ? 22 : 24,
+          stateKind: amount >= 100 ? 'true' : 'false',
+          condLabel: `Έκπτωση(${amount}) -> ${disc}`,
+          vars: { π: amount, Έκπτωση: disc },
+          outputs: [],
+          explanation: `Η διαδικασία Τιμολόγηση καλεί τη συνάρτηση Έκπτωση(${amount}) στο Επ.2! Επιστρέφεται ${disc}.`,
+          phase: 'subprogram',
+          callerName: 'Τιμολόγηση',
+          subName: 'Έκπτωση(π)',
+          callExpression: `δ ← Έκπτωση(${amount})`,
+          callerVars: [
+            { name: 'αρχ', value: amount },
+            { name: 'δ', value: '?' },
+            { name: 'τελ', value: '?' },
+          ],
+          subActive: true,
+          subVars: [
+            { name: 'π', value: amount, role: 'param' },
+            { name: 'Έκπτωση', value: disc, role: 'return', highlight: true },
+          ],
+          bindings: [{ actualName: 'αρχ', actualValue: amount, formalName: 'π', formalValue: amount, mode: 'in' }],
+          callStack: [
+            { name: callerName, kind: 'program', active: false, note: 'Αναμονή Τιμολόγηση', vars: mainBefore },
+            {
+              name: 'Τιμολόγηση',
+              kind: 'procedure',
+              active: false,
+              note: 'Αναμονή Έκπτωση',
+              vars: [
+                { name: 'αρχ', value: amount },
+                { name: 'δ', value: '?' },
+                { name: 'τελ', value: '?' },
+              ],
+            },
+            {
+              name: 'Έκπτωση',
+              kind: 'function',
+              active: true,
+              vars: [
+                { name: 'π', value: amount },
+                { name: 'Έκπτωση', value: disc, role: 'return', highlight: true },
+              ],
+            },
+          ],
+        }),
+        makeProcStep({
+          lineIndex: 14,
+          stateKind: 'true',
+          condLabel: `δ ← ${disc}, τελ ← ${finalAmt}`,
+          vars: { δ: disc, τελ: finalAmt },
+          outputs: [],
+          explanation: `Η Έκπτωση έκλεισε. Στη Τιμολόγηση (Επ.1) υπολογίζονται δ = ${disc} και τελ = ${amount} - ${disc} = ${finalAmt}.`,
+          phase: 'subprogram',
+          callerName,
+          subName: 'Τιμολόγηση(αρχ, δ, τελ)',
+          callerVars: [
+            { name: 'ποσό', value: amount },
+            { name: 'εκπτ', value: disc, highlight: true },
+            { name: 'πληρωτέο', value: finalAmt, highlight: true },
+          ],
+          subActive: true,
+          subVars: [
+            { name: 'αρχ', value: amount, role: 'param' },
+            { name: 'δ', value: disc, role: 'param', highlight: true },
+            { name: 'τελ', value: finalAmt, role: 'param', highlight: true },
+          ],
+          bindings: [
+            { actualName: 'ποσό', actualValue: amount, formalName: 'αρχ', formalValue: amount, mode: 'in' },
+            { actualName: 'εκπτ', actualValue: disc, formalName: 'δ', formalValue: disc, mode: 'out', changed: true },
+            { actualName: 'πληρωτέο', actualValue: finalAmt, formalName: 'τελ', formalValue: finalAmt, mode: 'out', changed: true },
+          ],
+          callStack: [
+            { name: callerName, kind: 'program', active: false, note: 'Ενημερώνεται με αναφορά', vars: mainBefore },
+            {
+              name: 'Τιμολόγηση',
+              kind: 'procedure',
+              active: true,
+              vars: [
+                { name: 'αρχ', value: amount },
+                { name: 'δ', value: disc, highlight: true },
+                { name: 'τελ', value: finalAmt, highlight: true },
+              ],
+            },
+          ],
+        }),
+        makeProcStep({
+          lineIndex: 6,
+          stateKind: 'true',
+          condLabel: `ΓΡΑΨΕ ${disc}, ${finalAmt}`,
+          vars: { ποσό: amount, εκπτ: disc, πληρωτέο: finalAmt },
+          outputs: [`${disc}  ${finalAmt}`],
+          explanation: `Η Τιμολόγηση ολοκληρώθηκε και απομακρύνθηκε από τη στοίβα. Το κύριο πρόγραμμα εκτυπώνει εκπτ=${disc} και πληρωτέο=${finalAmt}.`,
+          phase: 'return',
+          callerName,
+          subName: 'Τιμολόγηση(αρχ, δ, τελ)',
+          callerVars: [
+            { name: 'ποσό', value: amount },
+            { name: 'εκπτ', value: disc, highlight: true },
+            { name: 'πληρωτέο', value: finalAmt, highlight: true },
+          ],
+          subActive: false,
+          subVars: [],
+          bindings: [],
+          callStack: [
+            {
+              name: callerName,
+              kind: 'program',
+              active: true,
+              vars: [
+                { name: 'ποσό', value: amount },
+                { name: 'εκπτ', value: disc, highlight: true },
+                { name: 'πληρωτέο', value: finalAmt, highlight: true },
+              ],
+            },
+          ],
+        }),
+      ];
+    },
+  },
+  {
+    id: 'proc-const-out-error',
+    title: 'Παγίδα: Σταθερά/Έκφραση σε Παράμετρο Εξόδου',
+    summary:
+      'Συγκρίνετε τι συμβαίνει όταν περνάμε σταθερά (5) ή έκφραση (α + 1) σε παράμετρο που τροποποιείται μέσα σε ΔΙΑΔΙΚΑΣΙΑ έναντι σωστής μεταβλητής.',
+    inputsSpec: [{ name: 'σενάριο', min: 0, max: 1, step: 1 }],
+    presets: [
+      { label: 'Λάθος: ΚΑΛΕΣΕ Διπλ(5) / α+1', values: { σενάριο: 0 } },
+      { label: 'Σωστό: ΚΑΛΕΣΕ Διπλ(α)', values: { σενάριο: 1 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Παραμέτρου_Εξόδου',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: α, β',
+      'ΑΡΧΗ',
+      '  α ← 5',
+      '  β ← 10',
+      '  ! ΛΑΘΟΣ: ΚΑΛΕΣΕ Ανταλλαγή(5, β) ή (α + 1, β)',
+      '  ΚΑΛΕΣΕ Ανταλλαγή(α, β)  ! ΣΩΣΤΟ: μόνο μεταβλητές',
+      '  ΓΡΑΨΕ α, β',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      '',
+      'ΔΙΑΔΙΚΑΣΙΑ Ανταλλαγή(χ, ψ)',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: χ, ψ, temp',
+      'ΑΡΧΗ',
+      '  temp ← χ',
+      '  χ ← ψ',
+      '  ψ ← temp',
+      'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ',
+    ],
+    labels: { kind: 'subprogram-stage', input: 'Σταθερά vs Μεταβλητή', out: 'Έλεγχος αναφοράς' },
+    buildSteps(values) {
+      const isValid = Math.trunc(values.σενάριο ?? 0) === 1;
+      const callerName = 'Έλεγχος_Παραμέτρου_Εξόδου';
+      const subName = 'Ανταλλαγή(χ, ψ)';
+
+      if (!isValid) {
+        return [
+          makeProcStep({
+            lineIndex: 4,
+            condLabel: 'α ← 5, β ← 10',
+            vars: { α: 5, β: 10 },
+            outputs: [],
+            explanation: 'Αρχικά α = 5 και β = 10. Τώρα θα δοκιμάσουμε την απαγορευμένη κλήση ΚΑΛΕΣΕ Ανταλλαγή(5, β).',
+            phase: 'caller',
+            callerName,
+            subName,
+            callerVars: [
+              { name: 'α', value: 5 },
+              { name: 'β', value: 10 },
+            ],
+            subActive: false,
+            subVars: [],
+            bindings: [],
+          }),
+          makeProcStep({
+            lineIndex: 6,
+            stateKind: 'false',
+            condLabel: 'ΣΦΑΛΜΑ: ΚΑΛΕΣΕ Ανταλλαγή(5, β)',
+            vars: { '1ο_όρισμα': '5 (σταθερά!)', β: 10 },
+            outputs: ['ΣΦΑΛΜΑ: Δεν επιτρέπεται σταθερά/έκφραση σε παράμετρο εξόδου!'],
+            explanation:
+              'Η παράμετρος χ αλλάζει τιμή μέσα στη διαδικασία (χ ← ψ). Η σταθερά 5 (όπως και η έκφραση α + 1) ΔΕΝ είναι θέση μνήμης μεταβλητής για να αποθηκεύσει το νέο αποτέλεσμα 10!',
+            phase: 'call',
+            callerName,
+            subName,
+            callExpression: 'ΚΑΛΕΣΕ Ανταλλαγή(5, β)   ← ΑΠΑΓΟΡΕΥΕΤΑΙ!',
+            callerVars: [
+              { name: 'α', value: 5 },
+              { name: 'β', value: 10 },
+            ],
+            subActive: true,
+            subVars: [
+              { name: 'χ', value: '5 (Μη εγγράψιμο!)', role: 'param', highlight: true },
+              { name: 'ψ', value: 10, role: 'param' },
+            ],
+            bindings: [
+              { actualName: '5 (σταθερά)', actualValue: '✗', formalName: 'χ', formalValue: '← 10 (αδύνατο)', mode: 'inout' },
+              { actualName: 'β', actualValue: 10, formalName: 'ψ', formalValue: 10, mode: 'inout' },
+            ],
+            errorNote:
+              'Η πραγματική παράμετρος 5 (ή έκφραση α + 1) αντιστοιχεί στην τυπική χ που τροποποιείται (έξοδος/αναφορά). Σε παραμέτρους που αλλάζουν τιμή περνάμε ΑΥΣΤΗΡΑ όνομα μεταβλητής (π.χ. α). Επιλέξτε το preset «Σωστό» για την έγκυρη εκτέλεση!',
+          }),
+        ];
+      }
+
+      return [
+        makeProcStep({
+          lineIndex: 4,
+          condLabel: 'α ← 5, β ← 10',
+          vars: { α: 5, β: 10 },
+          outputs: [],
+          explanation: 'Αρχικές τιμές α = 5, β = 10. Και τα δύο ορίσματα είναι μεταβλητές με έγκυρη διεύθυνση μνήμης.',
+          phase: 'caller',
+          callerName,
+          subName,
+          callerVars: [
+            { name: 'α', value: 5 },
+            { name: 'β', value: 10 },
+          ],
+          subActive: false,
+          subVars: [],
+          bindings: [],
+        }),
+        makeProcStep({
+          lineIndex: 7,
+          stateKind: 'true',
+          condLabel: 'Έγκυρη κλήση ΚΑΛΕΣΕ Ανταλλαγή(α, β)',
+          vars: { α: 5, β: 10, χ: 5, ψ: 10 },
+          outputs: [],
+          explanation: 'Τόσο το α όσο και το β είναι μεταβλητές → η μεταβίβαση με αναφορά επιτρέπεται κανονικά!',
+          phase: 'call',
+          callerName,
+          subName,
+          callExpression: 'ΚΑΛΕΣΕ Ανταλλαγή(α, β)',
+          callerVars: [
+            { name: 'α', value: 5, highlight: true },
+            { name: 'β', value: 10, highlight: true },
+          ],
+          subActive: true,
+          subVars: [
+            { name: 'χ', value: 5, role: 'param', highlight: true },
+            { name: 'ψ', value: 10, role: 'param', highlight: true },
+            { name: 'temp', value: '?', role: 'local' },
+          ],
+          bindings: [
+            { actualName: 'α', actualValue: 5, formalName: 'χ', formalValue: 5, mode: 'inout' },
+            { actualName: 'β', actualValue: 10, formalName: 'ψ', formalValue: 10, mode: 'inout' },
+          ],
+        }),
+        makeProcStep({
+          lineIndex: 15,
+          stateKind: 'true',
+          condLabel: 'temp ← 5, χ ← 10, ψ ← 5',
+          vars: { χ: 10, ψ: 5, temp: 5 },
+          outputs: [],
+          explanation: 'Η ανταλλαγή ολοκληρώνεται και οι νέες τιμές (10 και 5) γράφονται πίσω στις μεταβλητές α και β.',
+          phase: 'subprogram',
+          callerName,
+          subName,
+          callerVars: [
+            { name: 'α', value: 10, highlight: true },
+            { name: 'β', value: 5, highlight: true },
+          ],
+          subActive: true,
+          subVars: [
+            { name: 'χ', value: 10, role: 'param', highlight: true },
+            { name: 'ψ', value: 5, role: 'param', highlight: true },
+            { name: 'temp', value: 5, role: 'local' },
+          ],
+          bindings: [
+            { actualName: 'α', actualValue: 10, formalName: 'χ', formalValue: 10, mode: 'inout', changed: true },
+            { actualName: 'β', actualValue: 5, formalName: 'ψ', formalValue: 5, mode: 'inout', changed: true },
+          ],
+        }),
+        makeProcStep({
+          lineIndex: 8,
+          stateKind: 'true',
+          condLabel: 'ΓΡΑΨΕ 10, 5',
+          vars: { α: 10, β: 5 },
+          outputs: ['10  5'],
+          explanation: 'Επιστροφή στο κύριο πρόγραμμα: α = 10 και β = 5.',
+          phase: 'return',
+          callerName,
+          subName,
+          callerVars: [
+            { name: 'α', value: 10, highlight: true },
+            { name: 'β', value: 5, highlight: true },
+          ],
+          subActive: false,
+          subVars: [],
+          bindings: [],
+        }),
+      ];
+    },
+  },
 ];
 
 export const SUB_PROCEDURES_UNIT: UnitContent = {
@@ -1422,7 +1840,7 @@ export const SUB_PROCEDURES_UNIT: UnitContent = {
 ΜΕΤΑΒΛΗΤΕΣ
   ΑΚΕΡΑΙΕΣ: χ, ψ, εξ
 ΑΡΧΗ
-  εξ <- χ + ψ     ! Επιστρέφει μέσω αναφοράς
+  εξ ← χ + ψ     ! Επιστρέφει μέσω αναφοράς
 ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ`,
   syntaxDescription:
     'Η ΔΙΑΔΙΚΑΣΙΑ δεν έχει τύπο επιστροφής στην επικεφαλίδα της και καλείται αυτόνομα με τη δεσμευμένη λέξη ΚΑΛΕΣΕ. Η επικοινωνία των παραμέτρων γίνεται με αναφορά (αμφίδρομα): όποια αλλαγή γίνει σε τυπική παράμετρο μεταφέρεται πίσω στην αντίστοιχη πραγματική μεταβλητή του καλούντος προγράμματος. Όλες οι μεταβλητές έχουν περιορισμένη εμβέλεια και μία διαδικασία μπορεί να καλεί άλλη διαδικασία ή συνάρτηση.',
@@ -1438,7 +1856,7 @@ export const SUB_PROCEDURES_UNIT: UnitContent = {
         cells: ['Πλήθος Αποτελεσμάτων', 'Αυστηρά 1 τιμή', '0, 1 ή πολλά αποτελέσματα (και πίνακες)'],
       },
       {
-        cells: ['Τρόπος Κλήσης', 'Μέσα σε έκφραση (x <- Φ(α))', 'Αυτόνομη εντολή: ΚΑΛΕΣΕ Δ(α, β)'],
+        cells: ['Τρόπος Κλήσης', 'Μέσα σε έκφραση (x ← Φ(α))', 'Αυτόνομη εντολή: ΚΑΛΕΣΕ Δ(α, β)'],
         monoColumns: [1, 2],
       },
       {
@@ -1446,7 +1864,7 @@ export const SUB_PROCEDURES_UNIT: UnitContent = {
         monoColumns: [2],
       },
       {
-        cells: ['Τρόπος Επιστροφής', 'ΌνομαΣυν <- έκφραση', 'Μέσω παραμέτρων εξόδου (αναφορά)'],
+        cells: ['Τρόπος Επιστροφής', 'ΌνομαΣυν ← έκφραση', 'Μέσω παραμέτρων εξόδου (αναφορά)'],
         monoColumns: [1],
       },
       {
@@ -1464,14 +1882,14 @@ export const SUB_PROCEDURES_UNIT: UnitContent = {
       title: 'Παγίδα 1: Εκχώρηση στο όνομα της Διαδικασίας ή προσθήκη Τύπου',
       description:
         'Η ΔΙΑΔΙΚΑΣΙΑ δεν έχει τύπο επιστροφής (: ΑΚΕΡΑΙΑ) και ΔΕΝ εκχωρούμε ποτέ τιμή στο όνομά της. Τα αποτελέσματα επιστρέφονται μέσω των παραμέτρων.',
-      badCode: `ΔΙΑΔΙΚΑΣΙΑ Άθροισμα(α, β): ΑΚΕΡΑΙΑ\n  Άθροισμα <- α + β\nΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ`,
-      goodCode: `ΔΙΑΔΙΚΑΣΙΑ Άθροισμα(α, β, σ)\n  σ <- α + β\nΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ`,
+      badCode: `ΔΙΑΔΙΚΑΣΙΑ Άθροισμα(α, β): ΑΚΕΡΑΙΑ\n  Άθροισμα ← α + β\nΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ`,
+      goodCode: `ΔΙΑΔΙΚΑΣΙΑ Άθροισμα(α, β, σ)\n  σ ← α + β\nΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ`,
     },
     {
       title: 'Παγίδα 2: Κλήση Διαδικασίας μέσα σε έκφραση ή χωρίς ΚΑΛΕΣΕ',
       description:
         'Μία διαδικασία καλείται ΜΟΝΟ ως αυτόνομη εντολή με την εντολή ΚΑΛΕΣΕ και ποτέ δεξιά από βέλος εκχώρησης ή μέσα σε ΓΡΑΨΕ.',
-      badCode: `χ <- Διαίρεση(α, β)`,
+      badCode: `χ ← Διαίρεση(α, β)`,
       goodCode: `ΚΑΛΕΣΕ Διαίρεση(α, β, π, υ)`,
     },
     {
@@ -1479,7 +1897,7 @@ export const SUB_PROCEDURES_UNIT: UnitContent = {
       description:
         'Οι πραγματικές παράμετροι αντιστοιχίζονται στις τυπικές αυστηρά κατά σειρά θέσης (1η με 1η, 2η με 2η), ακόμη κι αν έχουν ίδια ονόματα σε διαφορετική σειρά (π.χ. ΚΑΛΕΣΕ Δ(β, α) -> Δ(α, β)).',
       badCode: `! Αν ΚΑΛΕΣΕ Δ(β, α) και ΔΙΑΔΙΚΑΣΙΑ Δ(α, β)\n! Λάθος: «το α ταιριάζει με το α»`,
-      goodCode: `! Σωστό: 1η θέση (β) <-> 1η θέση (α)\n!        2η θέση (α) <-> 2η θέση (β)`,
+      goodCode: `! Σωστό: 1η θέση (β) ↔ 1η θέση (α)\n!        2η θέση (α) ↔ 2η θέση (β)`,
     },
     {
       title: 'Παγίδα 4: Πέρασμα σταθεράς/έκφρασης σε παράμετρο εξόδου',

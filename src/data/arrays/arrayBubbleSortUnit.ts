@@ -90,7 +90,7 @@ function makeBubbleEx(cfg: {
               slot > sortedBoundary ? 'sorted' : slot === j || slot === j + 1 ? 'compare' : 'default'
             );
             steps.push({
-              lineIndex: 7,
+              lineIndex: cmpLineIdx,
               stateKind: shouldSwap ? 'true' : 'false',
               activeNodeId: 'node-body',
               condLabel: '',
@@ -128,7 +128,7 @@ function makeBubbleEx(cfg: {
                 slot > sortedBoundary ? 'sorted' : slot === j || slot === j + 1 ? 'swap' : 'default'
               );
               steps.push({
-                lineIndex: 8,
+                lineIndex: swapLineIdx,
                 stateKind: 'true',
                 activeNodeId: 'node-body',
                 condLabel: '',
@@ -299,8 +299,8 @@ function makeBubbleEx(cfg: {
 const BUBBLE_EXAMPLES: CodeExample[] = [
   makeBubbleEx({
     id: 'sort-asc-textbook',
-    title: 'Κλασική αύξουσα (σχολικό)',
-    summary: 'Κλασικός αλγόριθμος σχολικού βιβλίου σε 10 στοιχεία: σε κάθε πέρασμα i το μικρότερο «ανεβαίνει» στη θέση i-1.',
+    title: 'Κλασική αύξουσα',
+    summary: 'Κλασικός αλγόριθμος φυσαλίδας σε 10 στοιχεία: σε κάθε πέρασμα i το μικρότερο «ανεβαίνει» στη θέση i-1.',
     inputsSpec: [{ name: 'Α1', min: 10, max: 95, step: 5 }],
     presets: [
       { label: 'Α1 = 75', values: { Α1: 75 } },
@@ -316,7 +316,9 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
-      '        temp <- Α[j - 1] ! Α[j-1] <- Α[j], Α[j] <- temp',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -332,7 +334,9 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
-      '        temp <- Α[j - 1] ! Α[j-1] <- Α[j], Α[j] <- temp',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -361,7 +365,9 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] < Α[j] ΤΟΤΕ',
-      '        temp <- Α[j - 1] ! Α[j-1] <- Α[j], Α[j] <- temp',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -377,7 +383,9 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] < Α[j] ΤΟΤΕ',
-      '        temp <- Α[j - 1] ! Α[j-1] <- Α[j], Α[j] <- temp',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -403,15 +411,18 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[10], i, j, temp',
       '  ΛΟΓΙΚΕΣ: έγινε_αντιμετάθεση',
       'ΑΡΧΗ',
-      '  i <- 2',
+      '  i ← 2',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    έγινε_αντιμετάθεση <- ΨΕΥΔΗΣ',
+      '    έγινε_αντιμετάθεση ← ΨΕΥΔΗΣ',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
-      '        αντιμετάθεση & έγινε_αντιμετάθεση <- ΑΛΗΘΗΣ',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
+      '        έγινε_αντιμετάθεση ← ΑΛΗΘΗΣ',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    i <- i + 1',
+      '    i ← i + 1',
       '  ΜΕΧΡΙΣ_ΟΤΟΥ i > 10 Η ΟΧΙ έγινε_αντιμετάθεση',
       '  ΓΡΑΨΕ Α[1], Α[10]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -432,17 +443,22 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Καλύτερη_Περίπτωση',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: Α[10], i, j',
+      '  ΑΚΕΡΑΙΕΣ: Α[10], i, j, temp',
       '  ΛΟΓΙΚΕΣ: έγινε_αντιμετάθεση',
       'ΑΡΧΗ',
       '  ! Έστω Α = [8, 16, 24, 32, 40, 48, 56, 64, 72, 80]',
-      '  i <- 2',
+      '  i ← 2',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    έγινε_αντιμετάθεση <- ΨΕΥΔΗΣ',
+      '    έγινε_αντιμετάθεση ← ΨΕΥΔΗΣ',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
-      '      ΑΝ Α[j-1] > Α[j] ΤΟΤΕ αντιμετάθεση',
+      '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
+      '        έγινε_αντιμετάθεση ← ΑΛΗΘΗΣ',
+      '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    i <- i + 1',
+      '    i ← i + 1',
       '  ΜΕΧΡΙΣ_ΟΤΟΥ i > 10 Η ΟΧΙ έγινε_αντιμετάθεση',
       '  ΓΡΑΨΕ Α[1], Α[10]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -453,17 +469,22 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       return [
         'ΠΡΟΓΡΑΜΜΑ Καλύτερη_Περίπτωση',
         'ΜΕΤΑΒΛΗΤΕΣ',
-        '  ΑΚΕΡΑΙΕΣ: Α[10], i, j',
+        '  ΑΚΕΡΑΙΕΣ: Α[10], i, j, temp',
         '  ΛΟΓΙΚΕΣ: έγινε_αντιμετάθεση',
         'ΑΡΧΗ',
         `  ! Έστω Α = [${vals.join(', ')}]`,
-        '  i <- 2',
+        '  i ← 2',
         '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-        '    έγινε_αντιμετάθεση <- ΨΕΥΔΗΣ',
+        '    έγινε_αντιμετάθεση ← ΨΕΥΔΗΣ',
         '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
-        '      ΑΝ Α[j-1] > Α[j] ΤΟΤΕ αντιμετάθεση',
+        '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
+        '        temp ← Α[j - 1]',
+        '        Α[j - 1] ← Α[j]',
+        '        Α[j] ← temp',
+        '        έγινε_αντιμετάθεση ← ΑΛΗΘΗΣ',
+        '      ΤΕΛΟΣ_ΑΝ',
         '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-        '    i <- i + 1',
+        '    i ← i + 1',
         '  ΜΕΧΡΙΣ_ΟΤΟΥ i > 10 Η ΟΧΙ έγινε_αντιμετάθεση',
         '  ΓΡΑΨΕ Α[1], Α[10]',
         'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -494,7 +515,9 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ ν',
       '    ΓΙΑ j ΑΠΟ ν ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
-      '        temp <- Α[j - 1] ! Α[j-1]<-Α[j], Α[j]<-temp',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -526,7 +549,12 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Β[j - 1] > Β[j] ΤΟΤΕ',
-      '        αντιμετάθεση Β[j-1]<->Β[j] & Κ[j-1]<->Κ[j]',
+      '        temp ← Β[j - 1]',
+      '        Β[j - 1] ← Β[j]',
+      '        Β[j] ← temp',
+      '        temp ← Κ[j - 1]',
+      '        Κ[j - 1] ← Κ[j]',
+      '        Κ[j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -542,7 +570,7 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
   makeBubbleEx({
     id: 'sort-forward-right',
     title: 'Φυσαλίδα προς τα δεξιά',
-    summary: 'Εναλλακτική μορφή: j <- 1 έως 10-i· το ΜΕΓΑΛΥΤΕΡΟ στοιχείο βυθίζεται στο τέλος κάθε περάσματος.',
+    summary: 'Εναλλακτική μορφή: j ← 1 έως 10-i· το ΜΕΓΑΛΥΤΕΡΟ στοιχείο βυθίζεται στο τέλος κάθε περάσματος.',
     inputsSpec: [{ name: 'Α1', min: 15, max: 90, step: 15 }],
     presets: [
       { label: 'Α1 = 75', values: { Α1: 75 } },
@@ -558,7 +586,9 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 9',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 10 - i',
       '      ΑΝ Α[j] > Α[j + 1] ΤΟΤΕ',
-      '        temp <- Α[j] ! Α[j] <- Α[j+1], Α[j+1] <- temp',
+      '        temp ← Α[j]',
+      '        Α[j] ← Α[j + 1]',
+      '        Α[j + 1] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -587,7 +617,9 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
-      '        temp <- Α[j - 1] ! Α[j-1]<-Α[j], Α[j]<-temp',
+      '        temp ← Α[j - 1]',
+      '        Α[j - 1] ← Α[j]',
+      '        Α[j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -597,6 +629,489 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
     variant: 'textbook-asc',
     run: (v) => ({ arr: [35, 20, 50, 20, 40, 15, 35, Math.trunc(v.Α8 ?? 20), 50, 10] }),
   }),
+  {
+    id: 'sort-flag-check',
+    title: 'Έλεγχος ταξινόμησης (flag)',
+    summary:
+      'Έλεγχος αν ένας πίνακας Α[6] είναι ήδη αύξουσα ταξινομημένος με λογική σημαία (flag) και πρόωρη διακοπή μόλις βρεθεί παράβαση.',
+    inputsSpec: [{ name: 'Α3', min: 10, max: 50, step: 5 }],
+    presets: [
+      { label: 'Α3 = 30 (Ταξινομ.)', values: { Α3: 30 } },
+      { label: 'Α3 = 15 (Άκυρο στη θ.2)', values: { Α3: 15 } },
+      { label: 'Α3 = 45 (Άκυρο στη θ.3)', values: { Α3: 45 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Ταξινόμησης',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[6], i',
+      '  ΛΟΓΙΚΕΣ: flag',
+      'ΑΡΧΗ',
+      '  ! Α = [10, 20, Α3, 40, 50, 60]',
+      '  flag ← ΑΛΗΘΗΣ',
+      '  i ← 1',
+      '  ΟΣΟ i < 6 ΚΑΙ flag = ΑΛΗΘΗΣ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] > Α[i + 1] ΤΟΤΕ',
+      '      flag ← ΨΕΥΔΗΣ',
+      '    ΑΛΛΙΩΣ',
+      '      i ← i + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΑΝ flag = ΑΛΗΘΗΣ ΤΟΤΕ',
+      '    ΓΡΑΨΕ \'Ταξινομημένος\'',
+      '  ΑΛΛΙΩΣ',
+      '    ΓΡΑΨΕ \'Αταξινόμητος στη θέση\', i',
+      '  ΤΕΛΟΣ_ΑΝ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    getLines: (v) => [
+      'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Ταξινόμησης',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[6], i',
+      '  ΛΟΓΙΚΕΣ: flag',
+      'ΑΡΧΗ',
+      `  ! Α = [10, 20, ${Math.trunc(v.Α3 ?? 30)}, 40, 50, 60]`,
+      '  flag ← ΑΛΗΘΗΣ',
+      '  i ← 1',
+      '  ΟΣΟ i < 6 ΚΑΙ flag = ΑΛΗΘΗΣ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] > Α[i + 1] ΤΟΤΕ',
+      '      flag ← ΨΕΥΔΗΣ',
+      '    ΑΛΛΙΩΣ',
+      '      i ← i + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΑΝ flag = ΑΛΗΘΗΣ ΤΟΤΕ',
+      '    ΓΡΑΨΕ \'Ταξινομημένος\'',
+      '  ΑΛΛΙΩΣ',
+      '    ΓΡΑΨΕ \'Αταξινόμητος στη θέση\', i',
+      '  ΤΕΛΟΣ_ΑΝ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: { kind: 'array-animation', input: 'Πίνακας Α[6]', out: 'flag' },
+    buildSteps(values) {
+      const a3 = Math.trunc(values.Α3 ?? 30);
+      const arr = [10, 20, a3, 40, 50, 60];
+      let flag = true;
+      let i = 1;
+      let comps = 0;
+
+      const buildItems = (
+        statusFn: (slot: number) => ArrayCellStatus
+      ): ArrayVisItem[] =>
+        arr.map((v, idx) => ({ id: idx + 1, value: v, status: statusFn(idx + 1) }));
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { flag: 'ΑΛΗΘΗΣ', i: 1, Συγκρ: 0 },
+          outputs: [],
+          explanation: `Αρχικοποίηση flag ← ΑΛΗΘΗΣ, i ← 1 για έλεγχο του Α = [${arr.join(', ')}].`,
+          arrayState: {
+            arrayName: 'Α',
+            mode: 'bubble-sort',
+            items: buildItems((s) => (s === 1 ? 'active' : 'default')),
+            pointers: [{ label: 'i', index: 1, tone: 'sky' }],
+            statusText: 'Έναρξη ελέγχου ταξινόμησης (flag = ΑΛΗΘΗΣ)',
+            stats: [
+              { label: 'flag', value: 'ΑΛΗΘΗΣ' },
+              { label: 'Συγκρίσεις', value: 0 },
+            ],
+          },
+        },
+      ];
+
+      while (i < arr.length && flag) {
+        comps += 1;
+        const left = arr[i - 1];
+        const right = arr[i];
+        const violation = left > right;
+        steps.push({
+          lineIndex: 9,
+          stateKind: violation ? 'true' : 'false',
+          activeNodeId: 'node-body',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { i, [`Α[${i}]`]: left, [`Α[${i + 1}]`]: right, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+          outputs: [],
+          explanation: violation
+            ? `Σύγκριση Α[${i}]=${left} > Α[${i + 1}]=${right} → ΑΛΗΘΗΣ! Εντοπίστηκε παράβαση αύξουσας σειράς.`
+            : `Σύγκριση Α[${i}]=${left} > Α[${i + 1}]=${right} → ΨΕΥΔΗΣ. Το ζεύγος είναι σε αύξουσα σειρά.`,
+          arrayState: {
+            arrayName: 'Α',
+            mode: 'bubble-sort',
+            items: buildItems((s) =>
+              s === i || s === i + 1 ? (violation ? 'swap' : 'compare') : s < i ? 'sorted' : 'default'
+            ),
+            pointers: [
+              { label: 'i', index: i, tone: violation ? 'rose' : 'sky' },
+              { label: 'i+1', index: i + 1, tone: 'amber' },
+            ],
+            comparePair: [i, i + 1],
+            swapped: violation,
+            statusText: violation
+              ? `Παράβαση: Α[${i}]=${left} > Α[${i + 1}]=${right}`
+              : `Εντάξει: Α[${i}]=${left} <= Α[${i + 1}]=${right}`,
+            stats: [
+              { label: 'flag', value: 'ΑΛΗΘΗΣ' },
+              { label: 'Συγκρίσεις', value: comps },
+            ],
+          },
+        });
+
+        if (violation) {
+          flag = false;
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'false',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { i, flag: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `flag ← ΨΕΥΔΗΣ! Η συνθήκη του ΟΣΟ γίνεται αμέσως ΨΕΥΔΗΣ και ο έλεγχος διακόπτεται πρόωρα.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'bubble-sort',
+              items: buildItems((s) => (s === i || s === i + 1 ? 'discarded' : s < i ? 'sorted' : 'discarded')),
+              pointers: [{ label: 'i', index: i, tone: 'rose' }],
+              statusText: `flag ← ΨΕΥΔΗΣ · Πρόωρη διακοπή στη θέση ${i}`,
+              stats: [
+                { label: 'flag', value: 'ΨΕΥΔΗΣ' },
+                { label: 'Συγκρίσεις', value: comps },
+              ],
+            },
+          });
+        } else {
+          i += 1;
+          steps.push({
+            lineIndex: 12,
+            stateKind: 'true',
+            activeNodeId: 'node-step',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { i, flag: 'ΑΛΗΘΗΣ' },
+            outputs: [],
+            explanation: `Ο δείκτης i αυξάνεται σε ${i}.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'bubble-sort',
+              items: buildItems((s) => (s < i ? 'sorted' : 'default')),
+              pointers: [{ label: 'i', index: Math.min(arr.length, i), tone: 'sky' }],
+              statusText: `Μετάβαση στον επόμενο έλεγχο (i=${i})`,
+              stats: [
+                { label: 'flag', value: 'ΑΛΗΘΗΣ' },
+                { label: 'Συγκρίσεις', value: comps },
+              ],
+            },
+          });
+        }
+      }
+
+      const finalOut = flag ? ['Ταξινομημένος'] : [`Αταξινόμητος στη θέση ${i}`];
+      steps.push({
+        lineIndex: flag ? 16 : 18,
+        stateKind: flag ? 'true' : 'false',
+        activeNodeId: 'node-out',
+        condLabel: '',
+        path: ANIM_DUMMY_PATH,
+        vars: { flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', Συγκρ: comps },
+        outputs: finalOut,
+        explanation: flag
+          ? `Τέλος ελέγχου: Το flag έμεινε ΑΛΗΘΗΣ (εκτελέστηκαν ${comps} συγκρίσεις). Ο πίνακας είναι ταξινομημένος!`
+          : `Τέλος ελέγχου: flag = ΨΕΥΔΗΣ. Βρέθηκε παράβαση στη θέση ${i} έπειτα από μόλις ${comps} συγκρίσεις.`,
+        arrayState: {
+          arrayName: 'Α',
+          mode: 'bubble-sort',
+          items: buildItems(() => (flag ? 'found' : 'discarded')),
+          statusText: flag
+            ? `Ο πίνακας Α[6] είναι ταξινομημένος (${comps} συγκρίσεις)`
+            : `Μη ταξινομημένος στη θέση ${i} (πρόωρη διακοπή)`,
+          stats: [
+            { label: 'flag', value: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            { label: 'Συγκρίσεις', value: comps },
+          ],
+        },
+      });
+
+      return steps;
+    },
+  },
+  {
+    id: 'merge-sorted-arrays',
+    title: 'Συγχώνευση 2 ταξινομημένων',
+    summary:
+      'Συγχώνευση δύο αύξοντα ταξινομημένων πινάκων Α[4] και Β[4] σε νέο ταξινομημένο Γ[8] με δείκτες i, j, λ.',
+    inputsSpec: [{ name: 'Α1', min: 5, max: 35, step: 5 }],
+    presets: [
+      { label: 'Α1 = 10 (Ανάμεικτα)', values: { Α1: 10 } },
+      { label: 'Α1 = 5 (Α πιο μικρό)', values: { Α1: 5 } },
+      { label: 'Α1 = 35 (Β προηγείται)', values: { Α1: 35 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Συγχώνευση_Ταξινομημένων',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[4], Β[4], Γ[8], i, j, λ',
+      'ΑΡΧΗ',
+      '  ! Α=[10, 25, 45, 70], Β=[15, 30, 50, 80]',
+      '  i ← 1',
+      '  j ← 1',
+      '  λ ← 1',
+      '  ΟΣΟ i <= 4 ΚΑΙ j <= 4 ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] <= Β[j] ΤΟΤΕ',
+      '      Γ[λ] ← Α[i]',
+      '      i ← i + 1',
+      '    ΑΛΛΙΩΣ',
+      '      Γ[λ] ← Β[j]',
+      '      j ← j + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
+      '    λ ← λ + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΟΣΟ i <= 4 ΕΠΑΝΑΛΑΒΕ  ! Υπόλοιπα Α',
+      '    Γ[λ] ← Α[i]',
+      '    i ← i + 1',
+      '    λ ← λ + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΟΣΟ j <= 4 ΕΠΑΝΑΛΑΒΕ  ! Υπόλοιπα Β',
+      '    Γ[λ] ← Β[j]',
+      '    j ← j + 1',
+      '    λ ← λ + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    getLines: (v) => {
+      const a1 = Math.trunc(v.Α1 ?? 10);
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Συγχώνευση_Ταξινομημένων',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Α[4], Β[4], Γ[8], i, j, λ',
+        'ΑΡΧΗ',
+        `  ! Α=[${a1}, 25, 45, 70], Β=[15, 30, 50, 80]`,
+        '  i ← 1',
+        '  j ← 1',
+        '  λ ← 1',
+        '  ΟΣΟ i <= 4 ΚΑΙ j <= 4 ΕΠΑΝΑΛΑΒΕ',
+        '    ΑΝ Α[i] <= Β[j] ΤΟΤΕ',
+        '      Γ[λ] ← Α[i]',
+        '      i ← i + 1',
+        '    ΑΛΛΙΩΣ',
+        '      Γ[λ] ← Β[j]',
+        '      j ← j + 1',
+        '    ΤΕΛΟΣ_ΑΝ',
+        '    λ ← λ + 1',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  ΟΣΟ i <= 4 ΕΠΑΝΑΛΑΒΕ  ! Υπόλοιπα Α',
+        '    Γ[λ] ← Α[i]',
+        '    i ← i + 1',
+        '    λ ← λ + 1',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  ΟΣΟ j <= 4 ΕΠΑΝΑΛΑΒΕ  ! Υπόλοιπα Β',
+        '    Γ[λ] ← Β[j]',
+        '    j ← j + 1',
+        '    λ ← λ + 1',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      ];
+    },
+    labels: { kind: 'array-animation', input: 'Α[4], Β[4]', out: 'Γ[8]' },
+    buildSteps(values) {
+      const a1 = Math.trunc(values.Α1 ?? 10);
+      const a = [a1, Math.max(a1 + 5, 25), Math.max(a1 + 10, 45), 70];
+      const b = [15, 30, 50, 80];
+      const c: Array<number | string> = Array.from({ length: 8 }, () => '—');
+
+      let i = 1;
+      let j = 1;
+      let k = 1;
+      let comps = 0;
+
+      const buildMergeState = (
+        statusText: string,
+        opts?: { activeTarget?: number; compareInputs?: boolean }
+      ) => ({
+        arrayName: 'Γ',
+        mode: 'bubble-sort' as const,
+        items: c.map((val, idx) => {
+          const slot = idx + 1;
+          const status: ArrayCellStatus =
+            opts?.activeTarget === slot
+              ? 'found'
+              : val !== '—'
+                ? 'sorted'
+                : slot === k
+                  ? 'active'
+                  : 'default';
+          return { id: slot, value: val, status };
+        }),
+        extraArrays: [
+          {
+            name: 'Α',
+            items: a.map((val, idx): ArrayVisItem => ({
+              id: 100 + idx,
+              value: val,
+              status:
+                idx + 1 < i
+                  ? 'discarded'
+                  : idx + 1 === i
+                    ? opts?.compareInputs
+                      ? 'compare'
+                      : 'active'
+                    : 'default',
+            })),
+            pointer: i <= a.length ? { label: 'i', index: i, tone: 'sky' as const } : undefined,
+          },
+          {
+            name: 'Β',
+            items: b.map((val, idx): ArrayVisItem => ({
+              id: 200 + idx,
+              value: val,
+              status:
+                idx + 1 < j
+                  ? 'discarded'
+                  : idx + 1 === j
+                    ? opts?.compareInputs
+                      ? 'compare'
+                      : 'active'
+                    : 'default',
+            })),
+            pointer: j <= b.length ? { label: 'j', index: j, tone: 'amber' as const } : undefined,
+          },
+        ],
+        pointers: k <= c.length ? [{ label: 'λ', index: k, tone: 'emerald' as const }] : [],
+        statusText,
+        stats: [
+          { label: 'i', value: i },
+          { label: 'j', value: j },
+          { label: 'λ', value: k },
+          { label: 'Συγκρ.', value: comps },
+        ],
+      });
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { i: 1, j: 1, λ: 1, Συγκρ: 0 },
+          outputs: [],
+          explanation: `Αρχικοποίηση δεικτών i ← 1 (στον Α), j ← 1 (στον Β) και λ ← 1 (στον Γ[8]).`,
+          arrayState: buildMergeState('Αρχικοποίηση i=1, j=1, λ=1'),
+        },
+      ];
+
+      while (i <= a.length && j <= b.length) {
+        comps += 1;
+        const va = a[i - 1];
+        const vb = b[j - 1];
+        const pickA = va <= vb;
+        steps.push({
+          lineIndex: 9,
+          stateKind: pickA ? 'true' : 'false',
+          activeNodeId: 'node-body',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { i, j, λ: k, [`Α[${i}]`]: va, [`Β[${j}]`]: vb },
+          outputs: [],
+          explanation: `Σύγκριση Α[${i}]=${va} <= Β[${j}]=${vb} → ${pickA ? 'ΑΛΗΘΗΣ (μικρότερο από τον Α)' : 'ΨΕΥΔΗΣ (μικρότερο από τον Β)'}.`,
+          arrayState: buildMergeState(`Σύγκριση Α[${i}]=${va} με Β[${j}]=${vb}`, { compareInputs: true }),
+        });
+
+        if (pickA) {
+          c[k - 1] = va;
+          const prevK = k;
+          const prevI = i;
+          i += 1;
+          k += 1;
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { i, j, λ: k, [`Γ[${prevK}]`]: va },
+            outputs: [],
+            explanation: `Αντιγραφή Γ[${prevK}] ← Α[${prevI}] (${va}), αύξηση i ← ${i} και λ ← ${k}.`,
+            arrayState: buildMergeState(`Γ[${prevK}] ← Α[${prevI}] = ${va}`, { activeTarget: prevK }),
+          });
+        } else {
+          c[k - 1] = vb;
+          const prevK = k;
+          const prevJ = j;
+          j += 1;
+          k += 1;
+          steps.push({
+            lineIndex: 13,
+            stateKind: 'false',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { i, j, λ: k, [`Γ[${prevK}]`]: vb },
+            outputs: [],
+            explanation: `Αντιγραφή Γ[${prevK}] ← Β[${prevJ}] (${vb}), αύξηση j ← ${j} και λ ← ${k}.`,
+            arrayState: buildMergeState(`Γ[${prevK}] ← Β[${prevJ}] = ${vb}`, { activeTarget: prevK }),
+          });
+        }
+      }
+
+      while (i <= a.length) {
+        const val = a[i - 1];
+        c[k - 1] = val;
+        const prevK = k;
+        const prevI = i;
+        i += 1;
+        k += 1;
+        steps.push({
+          lineIndex: 19,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { i, j, λ: k, [`Γ[${prevK}]`]: val },
+          outputs: [],
+          explanation: `Ο Β εξαντλήθηκε! Αντιγραφή υπολοίπου Γ[${prevK}] ← Α[${prevI}] (${val}).`,
+          arrayState: buildMergeState(`Υπόλοιπο Α: Γ[${prevK}] ← ${val}`, { activeTarget: prevK }),
+        });
+      }
+
+      while (j <= b.length) {
+        const val = b[j - 1];
+        c[k - 1] = val;
+        const prevK = k;
+        const prevJ = j;
+        j += 1;
+        k += 1;
+        steps.push({
+          lineIndex: 24,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { i, j, λ: k, [`Γ[${prevK}]`]: val },
+          outputs: [],
+          explanation: `Ο Α εξαντλήθηκε! Αντιγραφή υπολοίπου Γ[${prevK}] ← Β[${prevJ}] (${val}).`,
+          arrayState: buildMergeState(`Υπόλοιπο Β: Γ[${prevK}] ← ${val}`, { activeTarget: prevK }),
+        });
+      }
+
+      steps.push({
+        lineIndex: 28,
+        stateKind: 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: ANIM_DUMMY_PATH,
+        vars: { i, j, λ: k, Συγκρ: comps },
+        outputs: [c.join(' ')],
+        explanation: `ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο Γ[8] περιέχει τα 8 ταξινομημένα στοιχεία με μόλις ${comps} συγκρίσεις (O(Ν+Μ))!`,
+        arrayState: buildMergeState(`Ολοκληρώθηκε η συγχώνευση Γ[8] (${comps} συγκρίσεις)`),
+      });
+
+      return steps;
+    },
+  },
 ];
 
 export const ARRAY_BUBBLE_SORT_UNIT: UnitContent = {
@@ -609,37 +1124,38 @@ export const ARRAY_BUBBLE_SORT_UNIT: UnitContent = {
   syntaxCode: `ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν
   ΓΙΑ j ΑΠΟ Ν ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1
     ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ
-      temp <- Α[j - 1]
-      Α[j - 1] <- Α[j]
-      Α[j] <- temp
+      temp ← Α[j - 1]
+      Α[j - 1] ← Α[j]
+      Α[j] ← temp
     ΤΕΛΟΣ_ΑΝ
   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
   syntaxDescription:
     'Η μέθοδος φυσαλίδας συγκρίνει διαδοχικά ζεύγη γειτονικών στοιχείων και τα αντιμεταθέτει όταν βρίσκονται σε λάθος σειρά. Σε Ν στοιχεία εκτελούνται Ν·(Ν-1)/2 συγκρίσεις (στην απλή μορφή).',
   secondaryTheory: {
-    title: '2. Χαρακτηριστικά Ταξινόμησης Φυσαλίδας (Ν στοιχεία)',
-    headers: ['Ιδιότητα', 'Απλή Φυσαλίδα', 'Βελτιωμένη (με σημαία)'],
+    title: '2. Χαρακτηριστικά Ταξινόμησης Φυσαλίδας, Ελέγχου & Συγχώνευσης',
+    headers: ['Μέθοδος / Ιδιότητα', 'Κύρια Μορφή / Συνθήκη', 'Πολυπλοκότητα / Σημείωση'],
     rows: [
-      { cells: ['Συγκρίσεις (καλύτερη περ.)', 'Ν·(Ν - 1) / 2  [O(n^2)]', 'Ν - 1  [O(n) — 1 πέρασμα]'], monoColumns: [1, 2] },
-      { cells: ['Συγκρίσεις (χειρότερη περ.)', 'Ν·(Ν - 1) / 2  [O(n^2)]', 'Ν·(Ν - 1) / 2  [O(n^2)]'], monoColumns: [1, 2] },
-      { cells: ['Αντιμεταθέσεις (χειρότερη)', 'Ν·(Ν - 1) / 2', 'Ν·(Ν - 1) / 2'], monoColumns: [1, 2] },
-      { cells: ['Μετατροπή σε φθίνουσα', 'Α[j - 1] < Α[j]', 'Α[j - 1] < Α[j]'], monoColumns: [1, 2] },
+      { cells: ['Συγκρίσεις (καλύτερη περ.)', 'Ν·(Ν - 1) / 2  [O(n^2)]', 'Βελτιωμένη με flag: Ν - 1  [O(n)]'], monoColumns: [1, 2] },
+      { cells: ['Συγκρίσεις (χειρότερη περ.)', 'Ν·(Ν - 1) / 2  [O(n^2)]', 'Αντίστροφα ταξινομημένος πίνακας'], monoColumns: [1] },
+      { cells: ['Μετατροπή σε φθίνουσα', 'Α[j - 1] < Α[j]', 'Αντίστροφη ανισότητα στη σύγκριση'], monoColumns: [1] },
+      { cells: ['Έλεγχος ταξινόμησης (flag)', 'ΟΣΟ i < Ν ΚΑΙ flag = ΑΛΗΘΗΣ', 'Πρόωρη διακοπή με flag ← ΨΕΥΔΗΣ'], monoColumns: [1] },
+      { cells: ['Συγχώνευση Α[Ν], Β[Μ] -> Γ[Ν+Μ]', 'ΟΣΟ i <= Ν ΚΑΙ j <= Μ ...', 'Γραμμικός χρόνος O(Ν + Μ) + υπόλοιπα'], monoColumns: [1] },
     ],
   },
   examples: BUBBLE_EXAMPLES,
   traps: [
     {
       title: 'Παγίδα 1: Αντιμετάθεση ΧΩΡΙΣ βοηθητική μεταβλητή temp',
-      description: 'Αν γράψουμε Α[j-1] <- Α[j] και μετά Α[j] <- Α[j-1], χάνεται η αρχική τιμή του Α[j-1] και τα δύο στοιχεία γίνονται ίσα!',
-      badCode: `Α[j - 1] <- Α[j]\nΑ[j] <- Α[j - 1]`,
-      goodCode: `temp <- Α[j - 1]\nΑ[j - 1] <- Α[j]\nΑ[j] <- temp`,
+      description: 'Αν γράψουμε Α[j-1] ← Α[j] και μετά Α[j] ← Α[j-1], χάνεται η αρχική τιμή του Α[j-1] και τα δύο στοιχεία γίνονται ίσα!',
+      badCode: `Α[j - 1] ← Α[j]\nΑ[j] ← Α[j - 1]`,
+      goodCode: `temp ← Α[j - 1]\nΑ[j - 1] ← Α[j]\nΑ[j] ← temp`,
     },
     {
       title: 'Παγίδα 2: Ξεχασμένη αντιμετάθεση παράλληλου πίνακα',
       description: 'Όταν ταξινομούμε έναν πίνακα (π.χ. βαθμοί Β) που σχετίζεται με άλλον (π.χ. ονόματα ΟΝ), ΠΡΕΠΕΙ μέσα στο ίδιο ΑΝ να αντιμεταθέτουμε ΚΑΙ τον ΟΝ!',
-      badCode: `ΑΝ Β[j - 1] > Β[j] ΤΟΤΕ\n  temp <- Β[j - 1]; Β[j - 1] <- Β[j]; Β[j] <- temp\n! Χάθηκε η αντιστοιχία με τον ΟΝ!`,
-      goodCode: `ΑΝ Β[j - 1] > Β[j] ΤΟΤΕ\n  temp <- Β[j - 1]; Β[j - 1] <- Β[j]; Β[j] <- temp\n  tempO <- ΟΝ[j - 1]; ΟΝ[j - 1] <- ΟΝ[j]; ΟΝ[j] <- tempO`,
+      badCode: `ΑΝ Β[j - 1] > Β[j] ΤΟΤΕ\n  temp ← Β[j - 1]\n  Β[j - 1] ← Β[j]\n  Β[j] ← temp\nΤΕΛΟΣ_ΑΝ\n! Χάθηκε η αντιστοιχία με τον ΟΝ!`,
+      goodCode: `ΑΝ Β[j - 1] > Β[j] ΤΟΤΕ\n  temp ← Β[j - 1]\n  Β[j - 1] ← Β[j]\n  Β[j] ← temp\n  tempO ← ΟΝ[j - 1]\n  ΟΝ[j - 1] ← ΟΝ[j]\n  ΟΝ[j] ← tempO\nΤΕΛΟΣ_ΑΝ`,
     },
     {
       title: 'Παγίδα 3: Λάθος όριο j ΑΠΟ 1 ΜΕΧΡΙ Ν (εκτός ορίων Α[0])',
@@ -650,8 +1166,8 @@ export const ARRAY_BUBBLE_SORT_UNIT: UnitContent = {
     {
       title: 'Παγίδα 4: Σύγχυση αύξουσας (>) με φθίνουσα (<)',
       description: 'Για αύξουσα διάταξη αντιμεταθέτουμε όταν το αριστερό είναι μεγαλύτερο (Α[j-1] > Α[j]). Για φθίνουσα όταν Α[j-1] < Α[j].',
-      badCode: `! Θέλω φθίνουσα:\nΑΝ Α[j - 1] > Α[j] ΤΟΤΕ αντιμετάθεση`,
-      goodCode: `! Φθίνουσα σειρά:\nΑΝ Α[j - 1] < Α[j] ΤΟΤΕ αντιμετάθεση`,
+      badCode: `! Θέλω φθίνουσα:\nΑΝ Α[j - 1] > Α[j] ΤΟΤΕ\n  ! Αντιμετάθεση\nΤΕΛΟΣ_ΑΝ`,
+      goodCode: `! Φθίνουσα σειρά:\nΑΝ Α[j - 1] < Α[j] ΤΟΤΕ\n  ! Αντιμετάθεση\nΤΕΛΟΣ_ΑΝ`,
     },
     {
       title: 'Παγίδα 5: Ταξινόμηση με 2ο κριτήριο ισοβαθμίας (tie-breaker)',

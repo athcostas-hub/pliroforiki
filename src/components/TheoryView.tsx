@@ -8,6 +8,65 @@ interface TheoryViewProps {
 }
 
 const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
+  if (unitId === 'basics') {
+    return (
+      <svg
+        viewBox="0 0 300 228"
+        className="w-full max-w-[290px] h-auto block mx-auto"
+        role="img"
+        aria-label="Σχηματική αναπαράσταση δομής προγράμματος ΓΛΩΣΣΑΣ και θέσεων μνήμης"
+      >
+        <text x="150" y="16" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-semibold">
+          Τμήματα Προγράμματος ΓΛΩΣΣΑΣ
+        </text>
+        <rect x="20" y="24" width="260" height="28" rx="6" className="fill-sky-50 dark:fill-sky-950/50 stroke-sky-500 stroke-[1.6]" />
+        <text x="150" y="38" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-mono font-bold">
+          1. ΠΡΟΓΡΑΜΜΑ + ΣΤΑΘΕΡΕΣ + ΜΕΤΑΒΛΗΤΕΣ
+        </text>
+
+        <rect x="20" y="58" width="260" height="34" rx="6" className="fill-emerald-50 dark:fill-emerald-950/40 stroke-emerald-500 stroke-[1.6]" />
+        <text x="150" y="75" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-mono font-bold">
+          2. ΑΡΧΗ ... εντολές ... ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ
+        </text>
+
+        <text x="150" y="110" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-semibold">
+          4 Τύποι Μεταβλητών (Κουτιά Μνήμης)
+        </text>
+        {[
+          { lbl: 'ΑΚΕΡΑΙΕΣ', val: '42', x: 20 },
+          { lbl: 'ΠΡΑΓΜ.', val: '3.14', x: 87 },
+          { lbl: 'ΧΑΡΑΚΤ.', val: "'ΑΒ'", x: 154 },
+          { lbl: 'ΛΟΓΙΚΕΣ', val: 'ΑΛΗΘΗΣ', x: 221 },
+        ].map((cell) => (
+          <g key={cell.lbl}>
+            <rect
+              x={cell.x}
+              y="120"
+              width="59"
+              height="44"
+              rx="6"
+              className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.6]"
+            />
+            <text x={cell.x + 29.5} y="138" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-mono font-bold">
+              {cell.val}
+            </text>
+            <text x={cell.x + 29.5} y="154" textAnchor="middle" dominantBaseline="middle" className="fill-slate-500 dark:fill-slate-400 text-[8px] font-semibold">
+              {cell.lbl}
+            </text>
+          </g>
+        ))}
+
+        <rect x="20" y="176" width="260" height="40" rx="7" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
+        <text x="150" y="191" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-mono font-semibold">
+          8 Συναρτήσεις: Α_Μ, Τ_Ρ, Α_Τ, ΗΜ, ΣΥΝ, ΕΦ, ΛΟΓ, Ε
+        </text>
+        <text x="150" y="206" textAnchor="middle" dominantBaseline="middle" className="fill-slate-500 dark:fill-slate-400 text-[9px] font-mono">
+          Δεκαδική τελεία (.) · Συμβολοσειρές ('...') · Σχόλια (!)
+        </text>
+      </svg>
+    );
+  }
+
   if (unitId === 'sequence') {
     return (
       <svg
@@ -29,7 +88,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           ΔΙΑΒΑΣΕ (Είσοδος)
         </text>
 
-        <rect x="46" y="82" width="168" height="40" rx="6" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
+        <rect x="46" y="82" width="168" height="40" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
         <text x="130" y="102" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           Επεξεργασία (←)
         </text>
@@ -72,7 +131,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           συνθήκη
         </text>
 
-        <rect x="170" y="108" width="100" height="44" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="170" y="108" width="100" height="44" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="220" y="130" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           εντολές
         </text>
@@ -111,12 +170,12 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           συνθήκη
         </text>
 
-        <rect x="192" y="108" width="100" height="44" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="192" y="108" width="100" height="44" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="242" y="130" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           εντολές_Αληθής
         </text>
 
-        <rect x="8" y="108" width="100" height="44" rx="6" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
+        <rect x="8" y="108" width="100" height="44" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
         <text x="58" y="130" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           εντολές_Ψευδής
         </text>
@@ -166,7 +225,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           συνθήκη_1
         </text>
 
-        <rect x="190" y="30" width="96" height="36" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="190" y="30" width="96" height="36" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="238" y="48" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές_1
         </text>
@@ -176,12 +235,12 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           συνθήκη_2
         </text>
 
-        <rect x="190" y="108" width="96" height="36" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="190" y="108" width="96" height="36" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="238" y="126" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές_2
         </text>
 
-        <rect x="37" y="178" width="116" height="40" rx="6" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
+        <rect x="37" y="178" width="116" height="40" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
         <text x="95" y="198" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές_ν (ΑΛΛΙΩΣ)
         </text>
@@ -219,7 +278,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           συνθήκη
         </text>
 
-        <rect x="95" y="130" width="110" height="42" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="95" y="130" width="110" height="42" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="150" y="151" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           εντολές σώματος
         </text>
@@ -269,7 +328,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           έκφ = τιμές_1
         </text>
 
-        <rect x="190" y="30" width="96" height="36" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="190" y="30" width="96" height="36" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="238" y="48" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές_1
         </text>
@@ -279,12 +338,12 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           έκφ = τιμές_2
         </text>
 
-        <rect x="190" y="108" width="96" height="36" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="190" y="108" width="96" height="36" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="238" y="126" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές_2
         </text>
 
-        <rect x="33" y="178" width="124" height="40" rx="6" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
+        <rect x="33" y="178" width="124" height="40" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
         <text x="95" y="198" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
           εντολές_αλλιώς
         </text>
@@ -317,7 +376,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           ✓ Αληθής
         </text>
 
-        <rect x="95" y="40" width="110" height="42" rx="6" className="fill-sky-50/70 dark:fill-sky-950/30 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
+        <rect x="95" y="40" width="110" height="42" className="fill-sky-50/70 dark:fill-sky-950/30 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
         <text x="150" y="61" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           εντολές σώματος
         </text>
@@ -361,12 +420,12 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           i εντός ορίων
         </text>
 
-        <rect x="95" y="114" width="110" height="36" rx="6" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <rect x="95" y="114" width="110" height="36" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
         <text x="150" y="132" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10.5px] font-semibold">
           εντολές σώματος
         </text>
 
-        <rect x="95" y="170" width="110" height="32" rx="6" className="fill-slate-100 dark:fill-slate-800 stroke-slate-400 dark:stroke-slate-600 stroke-2" />
+        <rect x="95" y="170" width="110" height="32" className="fill-slate-100 dark:fill-slate-800 stroke-slate-400 dark:stroke-slate-600 stroke-2" />
         <text x="150" y="186" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
           i ← i + βήμα
         </text>
@@ -535,7 +594,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           ΟΣΟ i &lt;= Ν ΚΑΙ ΟΧΙ βρέθηκε ΕΠΑΝΑΛΑΒΕ
         </text>
         <text x="150" y="177" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[10px] font-semibold">
-          ΑΝ Α[i] = x ΤΟΤΕ βρέθηκε ← ΑΛΗΘΗΣ
+          Όταν Α[i] = x → βρέθηκε ← ΑΛΗΘΗΣ
         </text>
       </svg>
     );
@@ -669,12 +728,25 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
             </g>
           );
         })}
-        <rect x="20" y="148" width="260" height="50" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="150" y="167" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-mono font-semibold">
-          rear ← rear + 1 ; ΟΥ[rear] ← χ
+        <rect x="16" y="146" width="128" height="58" rx="8" className="fill-white dark:fill-slate-900 stroke-sky-500/50 dark:stroke-sky-400/50 stroke-[1.4]" />
+        <text x="80" y="160" textAnchor="middle" className="fill-sky-600 dark:fill-sky-400 text-[8.5px] font-semibold">
+          Enqueue (Εισαγωγή)
         </text>
-        <text x="150" y="185" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[9.5px] font-mono">
-          εξ ← ΟΥ[front] ; front ← front + 1
+        <text x="80" y="176" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9px] font-mono font-semibold">
+          rear ← rear + 1
+        </text>
+        <text x="80" y="191" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9px] font-mono font-semibold">
+          ΟΥ[rear] ← χ
+        </text>
+        <rect x="156" y="146" width="128" height="58" rx="8" className="fill-white dark:fill-slate-900 stroke-emerald-500/50 dark:stroke-emerald-400/50 stroke-[1.4]" />
+        <text x="220" y="160" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[8.5px] font-semibold">
+          Dequeue (Εξαγωγή)
+        </text>
+        <text x="220" y="176" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[9px] font-mono font-semibold">
+          εξ ← ΟΥ[front]
+        </text>
+        <text x="220" y="191" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[9px] font-mono font-semibold">
+          front ← front + 1
         </text>
       </svg>
     );
@@ -1094,9 +1166,9 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         : unitId === 'array-avg'
           ? 'ΜΟ ← άθρ / Ν'
           : unitId === 'array-max'
-            ? 'max ← Α[1] · ΑΝ Α[i] > max ΤΟΤΕ max ← Α[i]'
+            ? 'max ← Α[1] · σύγκριση Α[i] > max'
             : unitId === 'array-min'
-              ? 'min ← Α[1] · ΑΝ Α[i] < min ΤΟΤΕ min ← Α[i]'
+              ? 'min ← Α[1] · σύγκριση Α[i] < min'
               : 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν → επεξεργασία Α[i]';
 
   return (
@@ -1188,11 +1260,13 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center mb-2">
               {isDsUnit
                 ? 'Σχηματική Αναπαράσταση Δομής'
-                : unit.id.startsWith('sub-')
-                  ? 'Σχηματική Αναπαράσταση Κλήσης'
-                  : unit.id.startsWith('array-') || unit.id.startsWith('matrix-')
-                    ? 'Σχηματική Αναπαράσταση Πίνακα'
-                    : 'Σχηματικό Διάγραμμα Ροής'}
+                : unit.id === 'basics'
+                  ? 'Δομή Προγράμματος & Μνήμη'
+                  : unit.id.startsWith('sub-')
+                    ? 'Σχηματική Αναπαράσταση Κλήσης'
+                    : unit.id.startsWith('array-') || unit.id.startsWith('matrix-')
+                      ? 'Σχηματική Αναπαράσταση Πίνακα'
+                      : 'Σχηματικό Διάγραμμα Ροής'}
             </div>
             <SchematicFlowchart unitId={unit.id} />
           </div>
@@ -1255,7 +1329,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             {isDsUnit
-              ? 'Βασικά σημεία προσοχής και συνήθεις παρανοήσεις από το σχολικό βιβλίο.'
+              ? 'Βασικά σημεία προσοχής και συνήθεις παρανοήσεις στις δομές δεδομένων.'
               : 'Συχνά συντακτικά και λογικά λάθη που κοστίζουν μονάδες στη ΓΛΩΣΣΑ.'}
           </p>
         </div>

@@ -52,11 +52,11 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, i, π',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  π <- 1',
-      '  i <- 1',
+      '  π ← 1',
+      '  i ← 1',
       '  ΟΣΟ i <= ν ΕΠΑΝΑΛΑΒΕ',
-      '    π <- π * i',
-      '    i <- i + 1',
+      '    π ← π * i',
+      '    i ← i + 1',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ π',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -64,15 +64,82 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'while-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'π <- 1, i <- 1',
+      prepBox: 'π ← 1, i ← 1',
       prepShape: 'rect',
       cond1: 'i <= ν',
-      bodyBox: 'π <- π * i',
+      bodyBox: 'π ← π * i',
       bodyShape: 'rect',
-      stepBox: 'i <- i + 1',
+      stepBox: 'i ← i + 1',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ π',
     },
+    loopConversions: [
+      {
+        targetLoop: 'ΓΙΑ',
+        title: 'Ισοδύναμο με Δομή ΓΙΑ',
+        lines: [
+          'ΠΡΟΓΡΑΜΜΑ Παραγοντικό_ΓΙΑ',
+          'ΜΕΤΑΒΛΗΤΕΣ',
+          '  ΑΚΕΡΑΙΕΣ: ν, i, π',
+          'ΑΡΧΗ',
+          '  ΔΙΑΒΑΣΕ ν',
+          '  π ← 1',
+          '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
+          '    π ← π * i',
+          '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+          '  ΓΡΑΨΕ π',
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        ],
+        note: 'Για ν = 0 η ΓΙΑ δεν εκτελείται καμία φορά και δίνει σωστά 0! = 1.',
+        labels: {
+          kind: 'for-loop',
+          input: 'ΔΙΑΒΑΣΕ ν',
+          prepBox: 'π ← 1, i ← 1',
+          prepShape: 'rect',
+          cond1: 'i <= ν',
+          bodyBox: 'π ← π * i',
+          bodyShape: 'rect',
+          stepBox: 'i ← i + 1 (αυτόματα)',
+          stepShape: 'rect',
+          out: 'ΓΡΑΨΕ π',
+        },
+      },
+      {
+        targetLoop: 'ΜΕΧΡΙΣ_ΟΤΟΥ',
+        title: 'Ισοδύναμο με Δομή ΜΕΧΡΙΣ_ΟΤΟΥ',
+        lines: [
+          'ΠΡΟΓΡΑΜΜΑ Παραγοντικό_ΜΕΧΡΙΣ_ΟΤΟΥ',
+          'ΜΕΤΑΒΛΗΤΕΣ',
+          '  ΑΚΕΡΑΙΕΣ: ν, i, π',
+          'ΑΡΧΗ',
+          '  ΔΙΑΒΑΣΕ ν',
+          '  π ← 1',
+          '  i ← 1',
+          '  ΑΝ i <= ν ΤΟΤΕ',
+          '    ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
+          '      π ← π * i',
+          '      i ← i + 1',
+          '    ΜΕΧΡΙΣ_ΟΤΟΥ i > ν',
+          '  ΤΕΛΟΣ_ΑΝ',
+          '  ΓΡΑΨΕ π',
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        ],
+        note: 'Με την ΑΝ i <= ν ΤΟΤΕ αποφεύγεται λάθος για ν = 0, ενώ η συνθήκη i <= ν αντιστρέφεται σε i > ν.',
+        labels: {
+          kind: 'guarded-repeat-loop',
+          input: 'ΔΙΑΒΑΣΕ ν',
+          prepBox: 'π ← 1, i ← 1',
+          prepShape: 'rect',
+          guardCond: 'i <= ν',
+          bodyBox: 'π ← π * i',
+          bodyShape: 'rect',
+          stepBox: 'i ← i + 1',
+          stepShape: 'rect',
+          cond1: 'i > ν',
+          out: 'ΓΡΑΨΕ π',
+        },
+      },
+    ],
     buildSteps(values) {
       const n = Math.max(0, Math.min(6, Math.trunc(values.ν ?? 4)));
       let p = 1;
@@ -113,7 +180,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: '?', π: 1 },
           outputs: [],
-          explanation: 'π <- 1: Το γινόμενο αρχικοποιείται πάντα στο 1 (ουδέτερο στοιχείο πολλαπλασιασμού).',
+          explanation: 'π ← 1: Το γινόμενο αρχικοποιείται πάντα στο 1 (ουδέτερο στοιχείο πολλαπλασιασμού).',
         },
         {
           lineIndex: 6,
@@ -123,7 +190,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           path: [[225, 134]],
           vars: { ν: n, i: 1, π: 1 },
           outputs: [],
-          explanation: 'i <- 1: Αρχικοποιούμε τον μετρητή i στο 1.',
+          explanation: 'i ← 1: Αρχικοποιούμε τον μετρητή i στο 1.',
         },
       ];
 
@@ -156,7 +223,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: i, π: p },
           outputs: [],
-          explanation: `π <- ${prevP} * ${i} = ${p}.`,
+          explanation: `π ← ${prevP} * ${i} = ${p}.`,
         });
 
         const prevI = i;
@@ -172,7 +239,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: i, π: p },
           outputs: [],
-          explanation: `i <- ${prevI} + 1 = ${i}. Επιστροφή στον έλεγχο της ΟΣΟ.`,
+          explanation: `i ← ${prevI} + 1 = ${i}. Επιστροφή στον έλεγχο της ΟΣΟ.`,
         });
 
         fromLoop = true;
@@ -236,10 +303,10 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, πλ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  πλ <- 0',
+      '  πλ ← 0',
       '  ΟΣΟ ν > 0 ΕΠΑΝΑΛΑΒΕ',
-      '    πλ <- πλ + 1',
-      '    ν <- ν DIV 10',
+      '    πλ ← πλ + 1',
+      '    ν ← ν DIV 10',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ πλ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -247,12 +314,12 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'while-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'πλ <- 0',
+      prepBox: 'πλ ← 0',
       prepShape: 'rect',
       cond1: 'ν > 0',
-      bodyBox: 'πλ <- πλ + 1',
+      bodyBox: 'πλ ← πλ + 1',
       bodyShape: 'rect',
-      stepBox: 'ν <- ν DIV 10',
+      stepBox: 'ν ← ν DIV 10',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ πλ',
     },
@@ -295,7 +362,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, πλ: 0 },
           outputs: [],
-          explanation: 'πλ <- 0: Αρχικοποιούμε τον μετρητή ψηφίων στο 0.',
+          explanation: 'πλ ← 0: Αρχικοποιούμε τον μετρητή ψηφίων στο 0.',
         },
       ];
 
@@ -327,7 +394,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, πλ: count },
           outputs: [],
-          explanation: `πλ <- ${count}: Καταμετράται ένα ακόμη ψηφίο (τελευταίο ψηφίο ${n % 10}).`,
+          explanation: `πλ ← ${count}: Καταμετράται ένα ακόμη ψηφίο (τελευταίο ψηφίο ${n % 10}).`,
         });
 
         const prevN = n;
@@ -343,7 +410,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, πλ: count },
           outputs: [],
-          explanation: `ν <- ${prevN} DIV 10 = ${n}. Αφαιρείται το δεξιότερο ψηφίο.`,
+          explanation: `ν ← ${prevN} DIV 10 = ${n}. Αφαιρείται το δεξιότερο ψηφίο.`,
         });
 
         fromLoop = true;
@@ -411,11 +478,11 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: α, β, υπ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ α, β',
-      '  υπ <- 0',
+      '  υπ ← 0',
       '  ΟΣΟ β <> 0 ΕΠΑΝΑΛΑΒΕ',
-      '    υπ <- α MOD β',
-      '    α <- β',
-      '    β <- υπ',
+      '    υπ ← α MOD β',
+      '    α ← β',
+      '    β ← υπ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ α',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -423,12 +490,12 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'while-loop',
       input: 'ΔΙΑΒΑΣΕ α, β',
-      prepBox: 'υπ <- 0',
+      prepBox: 'υπ ← 0',
       prepShape: 'rect',
       cond1: 'β <> 0',
-      bodyBox: 'υπ <- α MOD β',
+      bodyBox: 'υπ ← α MOD β',
       bodyShape: 'rect',
-      stepBox: 'α <- β, β <- υπ',
+      stepBox: 'α ← β, β ← υπ',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ α',
     },
@@ -472,7 +539,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, β: b, υπ: 0 },
           outputs: [],
-          explanation: 'υπ <- 0: Αρχικοποιούμε τη βοηθητική μεταβλητή υπολοίπου υπ.',
+          explanation: 'υπ ← 0: Αρχικοποιούμε τη βοηθητική μεταβλητή υπολοίπου υπ.',
         },
       ];
 
@@ -504,7 +571,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, β: b, υπ: rem },
           outputs: [],
-          explanation: `υπ <- ${a} MOD ${b} = ${rem}.`,
+          explanation: `υπ ← ${a} MOD ${b} = ${rem}.`,
         });
 
         a = b;
@@ -519,7 +586,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, β: b, υπ: rem },
           outputs: [],
-          explanation: `α <- β: Ο προηγούμενος διαιρέτης (${b}) γίνεται ο νέος α.`,
+          explanation: `α ← β: Ο προηγούμενος διαιρέτης (${b}) γίνεται ο νέος α.`,
         });
 
         b = rem;
@@ -531,7 +598,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           path: [[225, 358]],
           vars: { α: a, β: b, υπ: rem },
           outputs: [],
-          explanation: `β <- υπ: Το υπόλοιπο (${rem}) γίνεται ο νέος β. Επιστροφή στην ΟΣΟ.`,
+          explanation: `β ← υπ: Το υπόλοιπο (${rem}) γίνεται ο νέος β. Επιστροφή στην ΟΣΟ.`,
         });
 
         fromLoop = true;
@@ -592,11 +659,11 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: π, ποσό, εβδ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ π',
-      '  ποσό <- 0',
-      '  εβδ <- 0',
+      '  ποσό ← 0',
+      '  εβδ ← 0',
       '  ΟΣΟ ποσό < 100 ΕΠΑΝΑΛΑΒΕ',
-      '    ποσό <- ποσό + π',
-      '    εβδ <- εβδ + 1',
+      '    ποσό ← ποσό + π',
+      '    εβδ ← εβδ + 1',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ εβδ, ποσό',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -604,12 +671,12 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'while-loop',
       input: 'ΔΙΑΒΑΣΕ π',
-      prepBox: 'ποσό <- 0, εβδ <- 0',
+      prepBox: 'ποσό ← 0, εβδ ← 0',
       prepShape: 'rect',
       cond1: 'ποσό < 100',
-      bodyBox: 'ποσό <- ποσό + π',
+      bodyBox: 'ποσό ← ποσό + π',
       bodyShape: 'rect',
-      stepBox: 'εβδ <- εβδ + 1',
+      stepBox: 'εβδ ← εβδ + 1',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ εβδ, ποσό',
     },
@@ -653,7 +720,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { π: p, ποσό: 0, εβδ: '?' },
           outputs: [],
-          explanation: 'ποσό <- 0: Ξεκινάμε με 0€ στον κουμπαρά.',
+          explanation: 'ποσό ← 0: Ξεκινάμε με 0€ στον κουμπαρά.',
         },
         {
           lineIndex: 6,
@@ -663,7 +730,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           path: [[225, 134]],
           vars: { π: p, ποσό: 0, εβδ: 0 },
           outputs: [],
-          explanation: 'εβδ <- 0: Μηδενίζουμε τον μετρητή εβδομάδων.',
+          explanation: 'εβδ ← 0: Μηδενίζουμε τον μετρητή εβδομάδων.',
         },
       ];
 
@@ -696,7 +763,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { π: p, ποσό: poso, εβδ: weeks },
           outputs: [],
-          explanation: `ποσό <- ${prevPoso} + ${p} = ${poso}€.`,
+          explanation: `ποσό ← ${prevPoso} + ${p} = ${poso}€.`,
         });
 
         weeks += 1;
@@ -711,7 +778,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { π: p, ποσό: poso, εβδ: weeks },
           outputs: [],
-          explanation: `εβδ <- ${weeks}: Ολοκληρώθηκε η ${weeks}η εβδομάδα.`,
+          explanation: `εβδ ← ${weeks}: Ολοκληρώθηκε η ${weeks}η εβδομάδα.`,
         });
 
         fromLoop = true;
@@ -777,10 +844,10 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: α, β, π',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ α, β',
-      '  π <- 0',
+      '  π ← 0',
       '  ΟΣΟ α >= β ΕΠΑΝΑΛΑΒΕ',
-      '    α <- α - β',
-      '    π <- π + 1',
+      '    α ← α - β',
+      '    π ← π + 1',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ π, α',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -788,12 +855,12 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'while-loop',
       input: 'ΔΙΑΒΑΣΕ α, β',
-      prepBox: 'π <- 0',
+      prepBox: 'π ← 0',
       prepShape: 'rect',
       cond1: 'α >= β',
-      bodyBox: 'α <- α - β',
+      bodyBox: 'α ← α - β',
       bodyShape: 'rect',
-      stepBox: 'π <- π + 1',
+      stepBox: 'π ← π + 1',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ π, α',
     },
@@ -837,7 +904,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, β: b, π: 0 },
           outputs: [],
-          explanation: 'π <- 0: Αρχικοποιούμε το πηλίκο π στο 0.',
+          explanation: 'π ← 0: Αρχικοποιούμε το πηλίκο π στο 0.',
         },
       ];
 
@@ -870,7 +937,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, β: b, π: q },
           outputs: [],
-          explanation: `α <- ${prevA} - ${b} = ${a}.`,
+          explanation: `α ← ${prevA} - ${b} = ${a}.`,
         });
 
         q += 1;
@@ -885,7 +952,7 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, β: b, π: q },
           outputs: [],
-          explanation: `π <- ${q}: Αυξάνουμε το πηλίκο κατά 1.`,
+          explanation: `π ← ${q}: Αυξάνουμε το πηλίκο κατά 1.`,
         });
 
         fromLoop = true;
@@ -930,6 +997,208 @@ export const EXTRA_WHILE_LOOP_EXAMPLES: CodeExample[] = [
       return steps;
     },
   },
+  {
+    id: 'boat-capacity-while',
+    title: 'Διπλό Όριο Χωρητικότητας',
+    summary: 'Επιβίβαση οχημάτων με ταυτόχρονο διπλό περιορισμό χωρητικότητας: ΟΣΟ σα + αυτ <= 30 ΚΑΙ σμ + μοτο <= 50.',
+    inputsSpec: [
+      { name: 'αυτ', min: 5, max: 20, step: 5 },
+      { name: 'μοτο', min: 10, max: 30, step: 5 },
+    ],
+    presets: [
+      { label: 'αυτ = 10, μοτο = 15', values: { αυτ: 10, μοτο: 15 } },
+      { label: 'αυτ = 15, μοτο = 20', values: { αυτ: 15, μοτο: 20 } },
+      { label: 'αυτ = 20, μοτο = 25', values: { αυτ: 20, μοτο: 25 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Πλοίο_Χωρητικότητα',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: αυτ, μοτο, σα, σμ, δρ',
+      'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ αυτ, μοτο',
+      '  σα ← 0',
+      '  σμ ← 0',
+      '  δρ ← 0',
+      '  ΟΣΟ σα + αυτ <= 30 ΚΑΙ σμ + μοτο <= 50 ΕΠΑΝΑΛΑΒΕ',
+      '    σα ← σα + αυτ',
+      '    σμ ← σμ + μοτο',
+      '    δρ ← δρ + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ δρ, σα, σμ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'while-loop',
+      input: 'ΔΙΑΒΑΣΕ αυτ, μοτο',
+      prepBox: 'σα ← 0, σμ ← 0, δρ ← 0',
+      prepShape: 'rect',
+      cond1: 'σα+αυτ<=30\nΚΑΙ σμ+μοτο<=50',
+      bodyBox: 'σα ← σα + αυτ, σμ ← σμ + μοτο',
+      bodyShape: 'rect',
+      stepBox: 'δρ ← δρ + 1',
+      stepShape: 'rect',
+      out: 'ΓΡΑΨΕ δρ, σα, σμ',
+    },
+    buildSteps(values) {
+      const a = Math.max(5, Math.min(20, Math.trunc(values.αυτ ?? 10)));
+      const m = Math.max(10, Math.min(30, Math.trunc(values.μοτο ?? 15)));
+      let sa = 0;
+      let sm = 0;
+      let trips = 0;
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Συνθήκη: Αναμονή',
+          path: [[225, 24]],
+          vars: { αυτ: '?', μοτο: '?', σα: '?', σμ: '?', δρ: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ: Έλεγχος διπλού περιορισμού χωρητικότητας (<= 30 αυτοκίνητα ΚΑΙ <= 50 μοτοσικλέτες).',
+        },
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: 'Συνθήκη: Αναμονή',
+          path: [[225, 24], [225, 78]],
+          vars: { αυτ: a, μοτο: m, σα: '?', σμ: '?', δρ: '?' },
+          outputs: [],
+          explanation: `ΔΙΑΒΑΣΕ αυτ = ${a}, μοτο = ${m} ανά δρομολόγιο/κύμα επιβίβασης.`,
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'Αρχικοποίηση',
+          path: [[225, 78], [225, 134]],
+          vars: { αυτ: a, μοτο: m, σα: 0, σμ: 0, δρ: 0 },
+          outputs: [],
+          explanation: 'Μηδενισμός αθροιστών σα, σμ και μετρητή δρ.',
+        },
+      ];
+
+      let fromLoop = false;
+      while (sa + a <= 30 && sm + m <= 50 && trips < 10) {
+        trips += 1;
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `Κύμα ${trips}: ΑΛΗΘΗΣ`,
+          path: fromLoop ? WHILE_LOOP_BACK_PATH : WHILE_LOOP_ENTRY_PATH,
+          vars: { σα: sa, σμ: sm, δρ: trips - 1 },
+          outputs: [],
+          explanation: `${sa + a} <= 30 ΚΑΙ ${sm + m} <= 50 → ΑΛΗΘΗΣ! Χωράει η επόμενη ομάδα.`,
+        });
+        sa += a;
+        sm += m;
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: 'Ενημέρωση φορτίου',
+          path: [[225, 214], [225, 298]],
+          vars: { σα: sa, σμ: sm, δρ: trips - 1 },
+          outputs: [],
+          explanation: `σα ← ${sa}, σμ ← ${sm}.`,
+        });
+        steps.push({
+          lineIndex: 11,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `δρ ← ${trips}`,
+          path: [[225, 298], [225, 358]],
+          vars: { σα: sa, σμ: sm, δρ: trips },
+          outputs: [],
+          explanation: `δρ ← ${trips}. Επιστροφή στον έλεγχο και των δύο ορίων.`,
+        });
+        fromLoop = true;
+      }
+
+      const failReason =
+        sa + a > 30 && sm + m > 50
+          ? `σα+${a}=${sa + a}>30 ΚΑΙ σμ+${m}=${sm + m}>50`
+          : sa + a > 30
+            ? `σα+${a}=${sa + a} > 30 (υπέρβαση αυτοκινήτων)`
+            : `σμ+${m}=${sm + m} > 50 (υπέρβαση μοτοσικλετών)`;
+
+      steps.push(
+        {
+          lineIndex: 8,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'Συνθήκη: ΨΕΥΔΗΣ',
+          path: fromLoop ? WHILE_LOOP_BACK_PATH : WHILE_LOOP_ENTRY_PATH,
+          vars: { σα: sa, σμ: sm, δρ: trips },
+          outputs: [],
+          explanation: `ΨΕΥΔΗΣ επειδή ${failReason}: τερματισμός της ΟΣΟ (στην αντίστοιχη ΜΕΧΡΙΣ_ΟΤΟΥ το ΚΑΙ γίνεται Ή!).`,
+        },
+        {
+          lineIndex: 13,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: 'Έξοδος Βρόχου',
+          path: WHILE_LOOP_EXIT_PATH,
+          vars: { σα: sa, σμ: sm, δρ: trips },
+          outputs: [`${trips} ${sa} ${sm}`],
+          explanation: `ΓΡΑΨΕ ${trips}, ${sa}, ${sm}: Επιβιβάστηκαν ${trips} ομάδες (${sa} αυτ., ${sm} μοτο).`,
+        },
+        {
+          lineIndex: 14,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: [[225, 458], [225, 508]],
+          vars: { σα: sa, σμ: sm, δρ: trips },
+          outputs: [`${trips} ${sa} ${sm}`],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+        }
+      );
+
+      return steps;
+    },
+    loopConversions: [
+      {
+        targetLoop: 'ΜΕΧΡΙΣ_ΟΤΟΥ',
+        title: 'Ισοδύναμο με Δομή ΜΕΧΡΙΣ_ΟΤΟΥ (με Ή)',
+        lines: [
+          'ΠΡΟΓΡΑΜΜΑ Πλοίο_ΜΕΧΡΙΣ_ΟΤΟΥ',
+          'ΜΕΤΑΒΛΗΤΕΣ',
+          '  ΑΚΕΡΑΙΕΣ: αυτ, μοτο, σα, σμ, δρ',
+          'ΑΡΧΗ',
+          '  ΔΙΑΒΑΣΕ αυτ, μοτο',
+          '  σα ← 0',
+          '  σμ ← 0',
+          '  δρ ← 0',
+          '  ΑΝ αυτ <= 30 ΚΑΙ μοτο <= 50 ΤΟΤΕ',
+          '    ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
+          '      σα ← σα + αυτ',
+          '      σμ ← σμ + μοτο',
+          '      δρ ← δρ + 1',
+          '    ΜΕΧΡΙΣ_ΟΤΟΥ (σα + αυτ > 30) Ή (σμ + μοτο > 50)',
+          '  ΤΕΛΟΣ_ΑΝ',
+          '  ΓΡΑΨΕ δρ, σα, σμ',
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        ],
+        note: 'Αντιστρέφοντας τη συνθήκη συνέχισης (<= ΚΑΙ <=), η συνθήκη τερματισμού στη ΜΕΧΡΙΣ_ΟΤΟΥ γίνεται (> Ή >): αρκεί να γεμίσει έστω ένα από τα δύο!',
+        labels: {
+          kind: 'guarded-repeat-loop',
+          input: 'ΔΙΑΒΑΣΕ αυτ, μοτο',
+          prepBox: 'σα ← 0, σμ ← 0, δρ ← 0',
+          prepShape: 'rect',
+          guardCond: 'αυτ<=30 ΚΑΙ\nμοτο<=50',
+          bodyBox: 'σα ← σα + αυτ, σμ ← σμ + μοτο',
+          bodyShape: 'rect',
+          stepBox: 'δρ ← δρ + 1',
+          stepShape: 'rect',
+          cond1: 'σα+αυτ>30 Ή\nσμ+μοτο>50',
+          out: 'ΓΡΑΨΕ δρ, σα, σμ',
+        },
+      },
+    ],
+  },
 ];
 
 export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
@@ -949,11 +1218,11 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, i, π',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  π <- 1',
-      '  i <- 1',
+      '  π ← 1',
+      '  i ← 1',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    π <- π * i',
-      '    i <- i + 1',
+      '    π ← π * i',
+      '    i ← i + 1',
       '  ΜΕΧΡΙΣ_ΟΤΟΥ i > ν',
       '  ΓΡΑΨΕ π',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -961,15 +1230,49 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'repeat-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'π <- 1, i <- 1',
+      prepBox: 'π ← 1, i ← 1',
       prepShape: 'rect',
-      bodyBox: 'π <- π * i',
+      bodyBox: 'π ← π * i',
       bodyShape: 'rect',
-      stepBox: 'i <- i + 1',
+      stepBox: 'i ← i + 1',
       stepShape: 'rect',
       cond1: 'i > ν',
       out: 'ΓΡΑΨΕ π',
     },
+    loopConversions: [
+      {
+        targetLoop: 'ΟΣΟ',
+        title: 'Ισοδύναμο με Δομή ΟΣΟ',
+        lines: [
+          'ΠΡΟΓΡΑΜΜΑ Παραγοντικό_ΟΣΟ',
+          'ΜΕΤΑΒΛΗΤΕΣ',
+          '  ΑΚΕΡΑΙΕΣ: ν, i, π',
+          'ΑΡΧΗ',
+          '  ΔΙΑΒΑΣΕ ν',
+          '  π ← 1',
+          '  i ← 1',
+          '  ΟΣΟ i <= ν ΕΠΑΝΑΛΑΒΕ',
+          '    π ← π * i',
+          '    i ← i + 1',
+          '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+          '  ΓΡΑΨΕ π',
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        ],
+        note: 'Η ΟΣΟ χρησιμοποιεί την αντίστροφη συνθήκη (i <= ν) και καλύπτει σωστά και το ν = 0 (0! = 1).',
+        labels: {
+          kind: 'while-loop',
+          input: 'ΔΙΑΒΑΣΕ ν',
+          prepBox: 'π ← 1, i ← 1',
+          prepShape: 'rect',
+          cond1: 'i <= ν',
+          bodyBox: 'π ← π * i',
+          bodyShape: 'rect',
+          stepBox: 'i ← i + 1',
+          stepShape: 'rect',
+          out: 'ΓΡΑΨΕ π',
+        },
+      },
+    ],
     buildSteps(values) {
       const n = Math.max(1, Math.min(6, Math.trunc(values.ν ?? 4)));
       let p = 1;
@@ -1010,7 +1313,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: '?', π: 1 },
           outputs: [],
-          explanation: 'π <- 1: Αρχικοποίηση του γινομένου στο 1.',
+          explanation: 'π ← 1: Αρχικοποίηση του γινομένου στο 1.',
         },
         {
           lineIndex: 6,
@@ -1020,7 +1323,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: [[225, 134]],
           vars: { ν: n, i: 1, π: 1 },
           outputs: [],
-          explanation: 'i <- 1: Ο μετρητής i ξεκινά από 1 και μπαίνουμε στο σώμα χωρίς έλεγχο.',
+          explanation: 'i ← 1: Ο μετρητής i ξεκινά από 1 και μπαίνουμε στο σώμα χωρίς έλεγχο.',
         },
       ];
 
@@ -1039,7 +1342,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: fromLoop ? REPEAT_BACK_PATH : REPEAT_ENTRY_PATH,
           vars: { ν: n, i: i, π: p },
           outputs: [],
-          explanation: `π <- ${prevP} * ${i} = ${p}.`,
+          explanation: `π ← ${prevP} * ${i} = ${p}.`,
         });
 
         const prevI = i;
@@ -1055,7 +1358,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: i, π: p },
           outputs: [],
-          explanation: `i <- ${prevI} + 1 = ${i}.`,
+          explanation: `i ← ${prevI} + 1 = ${i}.`,
         });
 
         const stopNow = i > n;
@@ -1127,10 +1430,10 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: β',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ x',
-      '  β <- 0',
+      '  β ← 0',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    x <- x / 2',
-      '    β <- β + 1',
+      '    x ← x / 2',
+      '    β ← β + 1',
       '  ΜΕΧΡΙΣ_ΟΤΟΥ x <= 1',
       '  ΓΡΑΨΕ β',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1138,11 +1441,11 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'repeat-loop',
       input: 'ΔΙΑΒΑΣΕ x',
-      prepBox: 'β <- 0',
+      prepBox: 'β ← 0',
       prepShape: 'rect',
-      bodyBox: 'x <- x / 2',
+      bodyBox: 'x ← x / 2',
       bodyShape: 'rect',
-      stepBox: 'β <- β + 1',
+      stepBox: 'β ← β + 1',
       stepShape: 'rect',
       cond1: 'x <= 1',
       out: 'ΓΡΑΨΕ β',
@@ -1187,7 +1490,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { x, β: 0 },
           outputs: [],
-          explanation: 'β <- 0: Μηδενίζουμε τον μετρητή βημάτων β.',
+          explanation: 'β ← 0: Μηδενίζουμε τον μετρητή βημάτων β.',
         },
       ];
 
@@ -1206,7 +1509,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: fromLoop ? REPEAT_BACK_PATH : REPEAT_ENTRY_PATH,
           vars: { x, β: stepsCount },
           outputs: [],
-          explanation: `x <- ${prevX} / 2 = ${x}.`,
+          explanation: `x ← ${prevX} / 2 = ${x}.`,
         });
 
         stepsCount += 1;
@@ -1221,7 +1524,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { x, β: stepsCount },
           outputs: [],
-          explanation: `β <- ${stepsCount}: Καταγράφηκε ο ${stepsCount}ος υποδιπλασιασμός.`,
+          explanation: `β ← ${stepsCount}: Καταγράφηκε ο ${stepsCount}ος υποδιπλασιασμός.`,
         });
 
         const stopNow = x <= 1;
@@ -1295,10 +1598,10 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, αντ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  αντ <- 0',
+      '  αντ ← 0',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    αντ <- αντ * 10 + (ν MOD 10)',
-      '    ν <- ν DIV 10',
+      '    αντ ← αντ * 10 + (ν MOD 10)',
+      '    ν ← ν DIV 10',
       '  ΜΕΧΡΙΣ_ΟΤΟΥ ν = 0',
       '  ΓΡΑΨΕ αντ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1306,11 +1609,11 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'repeat-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'αντ <- 0',
+      prepBox: 'αντ ← 0',
       prepShape: 'rect',
-      bodyBox: 'αντ <- αντ*10 + ν MOD 10',
+      bodyBox: 'αντ ← αντ*10 + ν MOD 10',
       bodyShape: 'rect',
-      stepBox: 'ν <- ν DIV 10',
+      stepBox: 'ν ← ν DIV 10',
       stepShape: 'rect',
       cond1: 'ν = 0',
       out: 'ΓΡΑΨΕ αντ',
@@ -1354,7 +1657,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, αντ: 0 },
           outputs: [],
-          explanation: 'αντ <- 0: Αρχικοποιούμε το αποτέλεσμα στο 0.',
+          explanation: 'αντ ← 0: Αρχικοποιούμε το αποτέλεσμα στο 0.',
         },
       ];
 
@@ -1374,7 +1677,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: fromLoop ? REPEAT_BACK_PATH : REPEAT_ENTRY_PATH,
           vars: { ν: n, αντ: rev },
           outputs: [],
-          explanation: `Τελευταίο ψηφίο ${n} MOD 10 = ${digit}. αντ <- ${prevRev} * 10 + ${digit} = ${rev}.`,
+          explanation: `Τελευταίο ψηφίο ${n} MOD 10 = ${digit}. αντ ← ${prevRev} * 10 + ${digit} = ${rev}.`,
         });
 
         const prevN = n;
@@ -1390,7 +1693,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, αντ: rev },
           outputs: [],
-          explanation: `ν <- ${prevN} DIV 10 = ${n}.`,
+          explanation: `ν ← ${prevN} DIV 10 = ${n}.`,
         });
 
         const stopNow = n === 0;
@@ -1461,11 +1764,11 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: όριο, άθρ, i',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ όριο',
-      '  άθρ <- 0',
-      '  i <- 1',
+      '  άθρ ← 0',
+      '  i ← 1',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    άθρ <- άθρ + i * i',
-      '    i <- i + 1',
+      '    άθρ ← άθρ + i * i',
+      '    i ← i + 1',
       '  ΜΕΧΡΙΣ_ΟΤΟΥ άθρ >= όριο',
       '  ΓΡΑΨΕ i - 1, άθρ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1473,11 +1776,11 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'repeat-loop',
       input: 'ΔΙΑΒΑΣΕ όριο',
-      prepBox: 'άθρ <- 0, i <- 1',
+      prepBox: 'άθρ ← 0, i ← 1',
       prepShape: 'rect',
-      bodyBox: 'άθρ <- άθρ + i * i',
+      bodyBox: 'άθρ ← άθρ + i * i',
       bodyShape: 'rect',
-      stepBox: 'i <- i + 1',
+      stepBox: 'i ← i + 1',
       stepShape: 'rect',
       cond1: 'άθρ >= όριο',
       out: 'ΓΡΑΨΕ i - 1, άθρ',
@@ -1522,7 +1825,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { όριο: limit, άθρ: 0, i: '?' },
           outputs: [],
-          explanation: 'άθρ <- 0: Αρχικοποιούμε τον αθροιστή στο 0.',
+          explanation: 'άθρ ← 0: Αρχικοποιούμε τον αθροιστή στο 0.',
         },
         {
           lineIndex: 6,
@@ -1532,7 +1835,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: [[225, 134]],
           vars: { όριο: limit, άθρ: 0, i: 1 },
           outputs: [],
-          explanation: 'i <- 1: Ξεκινάμε από το τετράγωνο του 1.',
+          explanation: 'i ← 1: Ξεκινάμε από το τετράγωνο του 1.',
         },
       ];
 
@@ -1551,7 +1854,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: fromLoop ? REPEAT_BACK_PATH : REPEAT_ENTRY_PATH,
           vars: { όριο: limit, άθρ: sum, i: i },
           outputs: [],
-          explanation: `άθρ <- ${prevSum} + ${i}² = ${sum}.`,
+          explanation: `άθρ ← ${prevSum} + ${i}² = ${sum}.`,
         });
 
         const prevI = i;
@@ -1567,7 +1870,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { όριο: limit, άθρ: sum, i: i },
           outputs: [],
-          explanation: `i <- ${prevI} + 1 = ${i}.`,
+          explanation: `i ← ${prevI} + 1 = ${i}.`,
         });
 
         const stopNow = sum >= limit;
@@ -1638,11 +1941,11 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, δ, εκθ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  δ <- 1',
-      '  εκθ <- 0',
+      '  δ ← 1',
+      '  εκθ ← 0',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    δ <- δ * 3',
-      '    εκθ <- εκθ + 1',
+      '    δ ← δ * 3',
+      '    εκθ ← εκθ + 1',
       '  ΜΕΧΡΙΣ_ΟΤΟΥ δ > ν',
       '  ΓΡΑΨΕ δ, εκθ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1650,11 +1953,11 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'repeat-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'δ <- 1, εκθ <- 0',
+      prepBox: 'δ ← 1, εκθ ← 0',
       prepShape: 'rect',
-      bodyBox: 'δ <- δ * 3',
+      bodyBox: 'δ ← δ * 3',
       bodyShape: 'rect',
-      stepBox: 'εκθ <- εκθ + 1',
+      stepBox: 'εκθ ← εκθ + 1',
       stepShape: 'rect',
       cond1: 'δ > ν',
       out: 'ΓΡΑΨΕ δ, εκθ',
@@ -1699,7 +2002,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, δ: 1, εκθ: '?' },
           outputs: [],
-          explanation: 'δ <- 1: Ξεκινάμε από 3^0 = 1.',
+          explanation: 'δ ← 1: Ξεκινάμε από 3^0 = 1.',
         },
         {
           lineIndex: 6,
@@ -1709,7 +2012,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: [[225, 134]],
           vars: { ν: n, δ: 1, εκθ: 0 },
           outputs: [],
-          explanation: 'εκθ <- 0: Αρχικός εκθέτης 0.',
+          explanation: 'εκθ ← 0: Αρχικός εκθέτης 0.',
         },
       ];
 
@@ -1728,7 +2031,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           path: fromLoop ? REPEAT_BACK_PATH : REPEAT_ENTRY_PATH,
           vars: { ν: n, δ: pow, εκθ: exp },
           outputs: [],
-          explanation: `δ <- ${prevPow} * 3 = ${pow}.`,
+          explanation: `δ ← ${prevPow} * 3 = ${pow}.`,
         });
 
         exp += 1;
@@ -1743,7 +2046,7 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, δ: pow, εκθ: exp },
           outputs: [],
-          explanation: `εκθ <- ${exp}: Βρισκόμαστε στο 3^${exp}.`,
+          explanation: `εκθ ← ${exp}: Βρισκόμαστε στο 3^${exp}.`,
         });
 
         const stopNow = pow > n;
@@ -1798,6 +2101,177 @@ export const EXTRA_REPEAT_LOOP_EXAMPLES: CodeExample[] = [
       return steps;
     },
   },
+  {
+    id: 'repeat-valid-range',
+    title: 'Έλεγχος Εγκυρότητας [0..20]',
+    summary: 'Επανάληψη ανάγνωσης με ΜΕΧΡΙΣ_ΟΤΟΥ (β >= 0) ΚΑΙ (β <= 20) — και γιατί η αντιστροφή της θέλει Ή.',
+    inputsSpec: [{ name: 'αρχ_β', min: -5, max: 25, step: 1 }],
+    presets: [
+      { label: 'αρχ_β = -4 (λάθος 1η)', values: { αρχ_β: -4 } },
+      { label: 'αρχ_β = 24 (λάθος 1η)', values: { αρχ_β: 24 } },
+      { label: 'αρχ_β = 16 (έγκυρος)', values: { αρχ_β: 16 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Εγκυρότητας_Βαθμού',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: β, προσπάθειες',
+      'ΑΡΧΗ',
+      '  προσπάθειες ← 0',
+      '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    ΔΙΑΒΑΣΕ β',
+      '    προσπάθειες ← προσπάθειες + 1',
+      '  ΜΕΧΡΙΣ_ΟΤΟΥ (β >= 0) ΚΑΙ (β <= 20)',
+      '  ΓΡΑΨΕ β, προσπάθειες',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'repeat-loop',
+      input: 'Εκκίνηση ελέγχου',
+      prepBox: 'προσπάθειες ← 0',
+      prepShape: 'rect',
+      bodyBox: 'ΔΙΑΒΑΣΕ β',
+      bodyShape: 'parallelogram',
+      stepBox: 'προσπάθειες ← προσπάθειες + 1',
+      stepShape: 'rect',
+      cond1: '(β >= 0) ΚΑΙ\n(β <= 20)',
+      out: 'ΓΡΑΨΕ β, προσπ.',
+    },
+    buildSteps(values) {
+      const startB = Math.trunc(values.αρχ_β ?? -4);
+      const inputs =
+        startB < 0
+          ? [startB, 25, 14]
+          : startB > 20
+            ? [startB, -2, 17]
+            : [startB];
+      let attempts = 0;
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Συνθήκη: Αναμονή',
+          path: [[225, 24]],
+          vars: { β: '?', προσπάθειες: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ: Έλεγχος εγκυρότητας βαθμού στο διάστημα [0..20].',
+        },
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'Αρχικοποίηση',
+          path: [[225, 24], [225, 78], [225, 134]],
+          vars: { β: '?', προσπάθειες: 0 },
+          outputs: [],
+          explanation: 'προσπάθειες ← 0: Μηδενισμός μετρητή εισαγωγών.',
+        },
+      ];
+
+      let fromLoop = false;
+      let finalB = startB;
+      for (const bVal of inputs) {
+        finalB = bVal;
+        steps.push({
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-body',
+          condLabel: `Προσπάθεια ${attempts + 1}`,
+          path: fromLoop ? REPEAT_BACK_PATH : REPEAT_ENTRY_PATH,
+          vars: { β: bVal, προσπάθειες: attempts },
+          outputs: [],
+          explanation: `ΔΙΑΒΑΣΕ β: Ο χρήστης πληκτρολογεί ${bVal}.`,
+        });
+
+        attempts += 1;
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'neutral',
+          activeNodeId: 'node-step',
+          condLabel: `προσπάθειες ← ${attempts}`,
+          path: [[225, 214], [225, 274]],
+          vars: { β: bVal, προσπάθειες: attempts },
+          outputs: [],
+          explanation: `προσπάθειες ← ${attempts}.`,
+        });
+
+        const valid = bVal >= 0 && bVal <= 20;
+        steps.push({
+          lineIndex: 8,
+          stateKind: valid ? 'true' : 'false',
+          activeNodeId: 'node-cond',
+          condLabel: valid ? 'ΑΛΗΘΗΣ (Έγκυρος!)' : 'ΨΕΥΔΗΣ (Άκυρος)',
+          path: [[225, 274], [225, 352]],
+          vars: { β: bVal, προσπάθειες: attempts },
+          outputs: [],
+          explanation: valid
+            ? `(${bVal} >= 0) ΚΑΙ (${bVal} <= 20) → ΑΛΗΘΗΣ! Αποδοχή τιμής και έξοδος.`
+            : `(${bVal} >= 0) ΚΑΙ (${bVal} <= 20) → ΨΕΥΔΗΣ (εκτός [0..20]). Ζητείται νέα τιμή!`,
+        });
+        fromLoop = true;
+        if (valid) break;
+      }
+
+      steps.push(
+        {
+          lineIndex: 9,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: 'Έξοδος Βρόχου',
+          path: [[225, 352], [225, 456]],
+          vars: { β: finalB, προσπάθειες: attempts },
+          outputs: [`${finalB} ${attempts}`],
+          explanation: `ΓΡΑΨΕ ${finalB}, ${attempts}: Ο έγκυρος βαθμός ${finalB} έγινε δεκτός σε ${attempts} ${attempts === 1 ? 'προσπάθεια' : 'προσπάθειες'}.`,
+        },
+        {
+          lineIndex: 10,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: [[225, 456], [225, 508]],
+          vars: { β: finalB, προσπάθειες: attempts },
+          outputs: [`${finalB} ${attempts}`],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+        }
+      );
+
+      return steps;
+    },
+    loopConversions: [
+      {
+        targetLoop: 'ΟΣΟ',
+        title: 'Ισοδύναμο με Δομή ΟΣΟ (με Ή)',
+        lines: [
+          'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Εγκυρότητας_ΟΣΟ',
+          'ΜΕΤΑΒΛΗΤΕΣ',
+          '  ΑΚΕΡΑΙΕΣ: β, προσπάθειες',
+          'ΑΡΧΗ',
+          '  ΔΙΑΒΑΣΕ β',
+          '  προσπάθειες ← 1',
+          '  ΟΣΟ (β < 0) Ή (β > 20) ΕΠΑΝΑΛΑΒΕ',
+          '    ΔΙΑΒΑΣΕ β',
+          '    προσπάθειες ← προσπάθειες + 1',
+          '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+          '  ΓΡΑΨΕ β, προσπάθειες',
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        ],
+        note: 'Με ΟΣΟ απαιτείται μία προκαταρκτική ΔΙΑΒΑΣΕ β πριν τον βρόχο, και η συνθήκη αποδοχής ((β>=0) ΚΑΙ (β<=20)) αντιστρέφεται σε συνθήκη απόρριψης ((β<0) Ή (β>20)).',
+        labels: {
+          kind: 'while-loop',
+          input: 'ΔΙΑΒΑΣΕ β',
+          prepBox: 'προσπάθειες ← 1',
+          prepShape: 'rect',
+          cond1: '(β < 0) Ή\n(β > 20)',
+          bodyBox: 'ΔΙΑΒΑΣΕ β',
+          bodyShape: 'parallelogram',
+          stepBox: 'προσπάθειες ← προσπάθειες + 1',
+          stepShape: 'rect',
+          out: 'ΓΡΑΨΕ β, προσπ.',
+        },
+      },
+    ],
+  },
 ];
 
 export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
@@ -1817,9 +2291,9 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, i, π',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  π <- 1',
+      '  π ← 1',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
-      '    π <- π * i',
+      '    π ← π * i',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ π',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1827,12 +2301,12 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'for-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'π <- 1, i <- 1',
+      prepBox: 'π ← 1, i ← 1',
       prepShape: 'rect',
       cond1: 'i <= ν',
-      bodyBox: 'π <- π * i',
+      bodyBox: 'π ← π * i',
       bodyShape: 'rect',
-      stepBox: 'i <- i + 1 (αυτόματα)',
+      stepBox: 'i ← i + 1 (αυτόματα)',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ π',
     },
@@ -1875,7 +2349,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: '?', π: 1 },
           outputs: [],
-          explanation: 'π <- 1: Αρχικοποιούμε το γινόμενο στο 1. Η ΓΙΑ δίνει αυτόματα i <- 1.',
+          explanation: 'π ← 1: Αρχικοποιούμε το γινόμενο στο 1. Η ΓΙΑ δίνει αυτόματα i ← 1.',
         },
       ];
 
@@ -1909,7 +2383,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: i, π: prod },
           outputs: [],
-          explanation: `π <- ${prevP} * ${i} = ${prod}.`,
+          explanation: `π ← ${prevP} * ${i} = ${prod}.`,
         });
 
         steps.push({
@@ -1995,12 +2469,12 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'for-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'i <- 1',
+      prepBox: 'i ← 1',
       prepShape: 'rect',
       cond1: 'i <= 5',
       bodyBox: 'ΓΡΑΨΕ ν * i',
       bodyShape: 'parallelogram',
-      stepBox: 'i <- i + 1 (αυτόματα)',
+      stepBox: 'i ← i + 1 (αυτόματα)',
       stepShape: 'rect',
       out: "ΓΡΑΨΕ 'Τέλος'",
     },
@@ -2043,7 +2517,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: 1 },
           outputs: [],
-          explanation: 'i <- 1: Η εντολή ΓΙΑ αρχικοποιεί τον μετρητή i στο 1.',
+          explanation: 'i ← 1: Η εντολή ΓΙΑ αρχικοποιεί τον μετρητή i στο 1.',
         },
       ];
 
@@ -2156,9 +2630,9 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: α, ν, i, δ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ α, ν',
-      '  δ <- 1',
+      '  δ ← 1',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
-      '    δ <- δ * α',
+      '    δ ← δ * α',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ δ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -2166,12 +2640,12 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'for-loop',
       input: 'ΔΙΑΒΑΣΕ α, ν',
-      prepBox: 'δ <- 1, i <- 1',
+      prepBox: 'δ ← 1, i ← 1',
       prepShape: 'rect',
       cond1: 'i <= ν',
-      bodyBox: 'δ <- δ * α',
+      bodyBox: 'δ ← δ * α',
       bodyShape: 'rect',
-      stepBox: 'i <- i + 1 (αυτόματα)',
+      stepBox: 'i ← i + 1 (αυτόματα)',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ δ',
     },
@@ -2215,7 +2689,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, ν: n, i: '?', δ: 1 },
           outputs: [],
-          explanation: 'δ <- 1: Το γινόμενο αρχικοποιείται στο 1. Η ΓΙΑ ορίζει αυτόματα i <- 1.',
+          explanation: 'δ ← 1: Το γινόμενο αρχικοποιείται στο 1. Η ΓΙΑ ορίζει αυτόματα i ← 1.',
         },
       ];
 
@@ -2249,7 +2723,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { α: a, ν: n, i: i, δ: pow },
           outputs: [],
-          explanation: `δ <- ${prevPow} * ${a} = ${pow}.`,
+          explanation: `δ ← ${prevPow} * ${a} = ${pow}.`,
         });
 
         steps.push({
@@ -2327,9 +2801,9 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, i, άθρ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  άθρ <- 0',
+      '  άθρ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν ΜΕ_ΒΗΜΑ 2',
-      '    άθρ <- άθρ + i',
+      '    άθρ ← άθρ + i',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ άθρ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -2337,12 +2811,12 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'for-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'άθρ <- 0, i <- 1',
+      prepBox: 'άθρ ← 0, i ← 1',
       prepShape: 'rect',
       cond1: 'i <= ν',
-      bodyBox: 'άθρ <- άθρ + i',
+      bodyBox: 'άθρ ← άθρ + i',
       bodyShape: 'rect',
-      stepBox: 'i <- i + 2 (ΜΕ_ΒΗΜΑ 2)',
+      stepBox: 'i ← i + 2 (ΜΕ_ΒΗΜΑ 2)',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ άθρ',
     },
@@ -2385,7 +2859,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: '?', άθρ: 0 },
           outputs: [],
-          explanation: 'άθρ <- 0: Αρχικοποιούμε το άθροισμα. Στη ΓΙΑ ο μετρητής i ξεκινά από 1.',
+          explanation: 'άθρ ← 0: Αρχικοποιούμε το άθροισμα. Στη ΓΙΑ ο μετρητής i ξεκινά από 1.',
         },
       ];
 
@@ -2419,7 +2893,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: i, άθρ: sum },
           outputs: [],
-          explanation: `άθρ <- ${prevSum} + ${i} = ${sum}.`,
+          explanation: `άθρ ← ${prevSum} + ${i} = ${sum}.`,
         });
 
         steps.push({
@@ -2496,9 +2970,9 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ν, i, πλ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ν',
-      '  πλ <- 0',
+      '  πλ ← 0',
       '  ΓΙΑ i ΑΠΟ 3 ΜΕΧΡΙ ν ΜΕ_ΒΗΜΑ 3',
-      '    πλ <- πλ + 1',
+      '    πλ ← πλ + 1',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ πλ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -2506,12 +2980,12 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'for-loop',
       input: 'ΔΙΑΒΑΣΕ ν',
-      prepBox: 'πλ <- 0, i <- 3',
+      prepBox: 'πλ ← 0, i ← 3',
       prepShape: 'rect',
       cond1: 'i <= ν',
-      bodyBox: 'πλ <- πλ + 1',
+      bodyBox: 'πλ ← πλ + 1',
       bodyShape: 'rect',
-      stepBox: 'i <- i + 3 (ΜΕ_ΒΗΜΑ 3)',
+      stepBox: 'i ← i + 3 (ΜΕ_ΒΗΜΑ 3)',
       stepShape: 'rect',
       out: 'ΓΡΑΨΕ πλ',
     },
@@ -2554,7 +3028,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: '?', πλ: 0 },
           outputs: [],
-          explanation: 'πλ <- 0: Μηδενισμός μετρητή. Η ΓΙΑ ξεκινά τον i από το 3.',
+          explanation: 'πλ ← 0: Μηδενισμός μετρητή. Η ΓΙΑ ξεκινά τον i από το 3.',
         },
       ];
 
@@ -2587,7 +3061,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           ],
           vars: { ν: n, i: i, πλ: count },
           outputs: [],
-          explanation: `πλ <- ${count}: Καταμετράται το πολλαπλάσιο ${i}.`,
+          explanation: `πλ ← ${count}: Καταμετράται το πολλαπλάσιο ${i}.`,
         });
 
         steps.push({
@@ -2647,5 +3121,206 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
 
       return steps;
     },
+  },
+  {
+    id: 'for-max-count',
+    title: 'Μέγιστο & Πλήθος Εμφανίσεων',
+    summary: 'Εύρεση μεγίστου και πλήθους εμφανίσεων σε ένα πέρασμα: ΑΝ x > max τότε max←x, πλ←1, ΑΛΛΙΩΣ_ΑΝ x = max τότε πλ←πλ+1.',
+    inputsSpec: [{ name: 'κορυφή', min: 15, max: 20, step: 1 }],
+    presets: [
+      { label: 'κορυφή = 18 (3 φορές)', values: { κορυφή: 18 } },
+      { label: 'κορυφή = 20 (1 φορά)', values: { κορυφή: 20 } },
+      { label: 'κορυφή = 16 (2 φορές)', values: { κορυφή: 16 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Μέγιστο_Και_Πλήθος',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: i, x, max, πλ',
+      'ΑΡΧΗ',
+      '  max ← -1',
+      '  πλ ← 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 6',
+      '    ΔΙΑΒΑΣΕ x',
+      '    ΑΝ x > max ΤΟΤΕ',
+      '      max ← x',
+      '      πλ ← 1',
+      '    ΑΛΛΙΩΣ_ΑΝ x = max ΤΟΤΕ',
+      '      πλ ← πλ + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ max, πλ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'for-loop',
+      input: 'Δείγμα 6 τιμών',
+      prepBox: 'max← -1, πλ←0, i←1',
+      prepShape: 'rect',
+      cond1: 'i <= 6',
+      bodyBox: 'Έλεγχος x > max / = max',
+      bodyShape: 'rect',
+      stepBox: 'i ← i + 1 (αυτόματα)',
+      stepShape: 'rect',
+      out: 'ΓΡΑΨΕ max, πλ',
+    },
+    buildSteps(values) {
+      const top = Math.trunc(values.κορυφή ?? 18);
+      const data =
+        top === 20
+          ? [14, 17, 20, 15, 19, 18]
+          : top === 16
+            ? [12, 16, 14, 16, 11, 15]
+            : [14, 18, 12, 18, 15, 18];
+      let maxVal = -1;
+      let cnt = 0;
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Συνθήκη: Αναμονή',
+          path: [[225, 24]],
+          vars: { i: '?', x: '?', max: '?', πλ: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ: Εύρεση μεγίστου ΚΑΙ πλήθους εμφανίσεών του σε ένα μόνο πέρασμα.',
+        },
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'Αρχικοποίηση',
+          path: [[225, 24], [225, 78], [225, 134]],
+          vars: { i: '?', x: '?', max: -1, πλ: 0 },
+          outputs: [],
+          explanation: 'max ← -1 (τιμή μικρότερη από κάθε βαθμό), πλ ← 0.',
+        },
+      ];
+
+      let fromLoop = false;
+      for (let i = 1; i <= data.length; i++) {
+        const x = data[i - 1];
+        steps.push({
+          lineIndex: 6,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `Επαν. ${i}: ΑΛΗΘΗΣ`,
+          path: fromLoop ? WHILE_LOOP_BACK_PATH : WHILE_LOOP_ENTRY_PATH,
+          vars: { i, x, max: maxVal, πλ: cnt },
+          outputs: [],
+          explanation: `i = ${i} <= 6 → ΑΛΗΘΗΣ. Είσοδος x = ${x}.`,
+        });
+
+        let msg = '';
+        if (x > maxVal) {
+          maxVal = x;
+          cnt = 1;
+          msg = `${x} > προηγ. max → Νέο max = ${maxVal} και επαναφορά πλ ← 1!`;
+        } else if (x === maxVal) {
+          cnt += 1;
+          msg = `${x} = max (${maxVal}) → Ισοφάριση! Αύξηση πλ ← ${cnt}.`;
+        } else {
+          msg = `${x} < max (${maxVal}) → Καμία μεταβολή.`;
+        }
+
+        steps.push({
+          lineIndex: x > maxVal ? 9 : x === maxVal ? 12 : 13,
+          stateKind: 'true',
+          activeNodeId: 'node-body',
+          condLabel: `x = ${x}`,
+          path: [[225, 214], [225, 298]],
+          vars: { i, x, max: maxVal, πλ: cnt },
+          outputs: [],
+          explanation: msg,
+        });
+
+        steps.push({
+          lineIndex: 14,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `Επαν. ${i}: Βήμα`,
+          path: [[225, 298], [225, 358]],
+          vars: { i: i + 1, x, max: maxVal, πλ: cnt },
+          outputs: [],
+          explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: Ο μετρητής i αυξάνεται σε ${i + 1}.`,
+        });
+        fromLoop = true;
+      }
+
+      steps.push(
+        {
+          lineIndex: 6,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'Συνθήκη: ΨΕΥΔΗΣ',
+          path: WHILE_LOOP_BACK_PATH,
+          vars: { i: 7, x: data[5], max: maxVal, πλ: cnt },
+          outputs: [],
+          explanation: 'i = 7 <= 6 → ΨΕΥΔΗΣ. Ολοκλήρωση σάρωσης.',
+        },
+        {
+          lineIndex: 15,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: 'Έξοδος Βρόχου',
+          path: WHILE_LOOP_EXIT_PATH,
+          vars: { i: 7, max: maxVal, πλ: cnt },
+          outputs: [`${maxVal} ${cnt}`],
+          explanation: `ΓΡΑΨΕ ${maxVal}, ${cnt}: Το μέγιστο ${maxVal} εμφανίστηκε ${cnt} ${cnt === 1 ? 'φορά' : 'φορές'}.`,
+        },
+        {
+          lineIndex: 16,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: [[225, 458], [225, 508]],
+          vars: { i: 7, max: maxVal, πλ: cnt },
+          outputs: [`${maxVal} ${cnt}`],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+        }
+      );
+
+      return steps;
+    },
+    loopConversions: [
+      {
+        targetLoop: 'ΟΣΟ',
+        title: 'Ισοδύναμο με Δομή ΟΣΟ',
+        lines: [
+          'ΠΡΟΓΡΑΜΜΑ Μέγιστο_Και_Πλήθος_ΟΣΟ',
+          'ΜΕΤΑΒΛΗΤΕΣ',
+          '  ΑΚΕΡΑΙΕΣ: i, x, max, πλ',
+          'ΑΡΧΗ',
+          '  max ← -1',
+          '  πλ ← 0',
+          '  i ← 1',
+          '  ΟΣΟ i <= 6 ΕΠΑΝΑΛΑΒΕ',
+          '    ΔΙΑΒΑΣΕ x',
+          '    ΑΝ x > max ΤΟΤΕ',
+          '      max ← x',
+          '      πλ ← 1',
+          '    ΑΛΛΙΩΣ_ΑΝ x = max ΤΟΤΕ',
+          '      πλ ← πλ + 1',
+          '    ΤΕΛΟΣ_ΑΝ',
+          '    i ← i + 1',
+          '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+          '  ΓΡΑΨΕ max, πλ',
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        ],
+        note: 'Αν τα δεδομένα διαβάζονταν μέχρι τιμή-φρουρό (π.χ. x = -1), ο βρόχος θα γινόταν ΟΣΟ x <> -1 με προκαταρκτική ΔΙΑΒΑΣΕ x έξω από τον βρόχο.',
+        labels: {
+          kind: 'while-loop',
+          input: 'Δείγμα 6 τιμών',
+          prepBox: 'max ← -1, πλ ← 0, i ← 1',
+          prepShape: 'rect',
+          cond1: 'i <= 6',
+          bodyBox: 'Έλεγχος x > max / = max',
+          bodyShape: 'rect',
+          stepBox: 'i ← i + 1',
+          stepShape: 'rect',
+          out: 'ΓΡΑΨΕ max, πλ',
+        },
+      },
+    ],
   },
 ];

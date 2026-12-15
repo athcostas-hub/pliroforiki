@@ -146,6 +146,8 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
     items,
     secondaryArrayName,
     secondaryItems,
+    extraArrays,
+    circularInfo,
     pointers = [],
     comparePair,
     swapped,
@@ -369,12 +371,193 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
               Εξαγωγή Dequeue (από front)
             </span>
             <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-              Αρχή FIFO: Πρώτος μέσα → Πρώτος έξω
+              {circularInfo ? 'Κυκλική Ουρά (MOD Ν)' : 'Αρχή FIFO: Πρώτος μέσα → Πρώτος έξω'}
             </span>
             <span className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300">
               Εισαγωγή Enqueue (στο rear)
               <ArrowDownToLine className="w-3.5 h-3.5 rotate-90" />
             </span>
+          </div>
+        )}
+
+        {/* Circular Queue Ring Diagram (when circularInfo is provided) */}
+        {mode === 'queue' && circularInfo && (
+          <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/90 p-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <svg
+              viewBox="0 0 210 210"
+              className="w-44 h-44 shrink-0"
+              role="img"
+              aria-label={`Κυκλική ουρά ${circularInfo.capacity} θέσεων`}
+            >
+              <circle
+                cx="105"
+                cy="105"
+                r="72"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeDasharray="4 4"
+                className="text-slate-300 dark:text-slate-700"
+              />
+              {/* Wrap-around arc indicator between slot N and slot 1 */}
+              {circularInfo.wrapped && (
+                <path
+                  d="M 60 44 A 74 74 0 0 1 112 31"
+                  fill="none"
+                  stroke="#0284c7"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              )}
+              {items.map((item, idx) => {
+                const slot = idx + 1;
+                const angle = ((idx / Math.max(1, circularInfo.capacity)) * Math.PI * 2) - Math.PI / 2;
+                const cx = 105 + Math.cos(angle) * 72;
+                const cy = 105 + Math.sin(angle) * 72;
+                const isFront = circularInfo.front === slot;
+                const isRear = circularInfo.rear === slot;
+                const isEmpty = item.value === '—' || item.status === 'discarded';
+                const fillCls =
+                  item.status === 'found'
+                    ? 'fill-emerald-100 stroke-emerald-600 dark:fill-emerald-950 dark:stroke-emerald-400'
+                    : item.status === 'compare'
+                      ? 'fill-amber-100 stroke-amber-500 dark:fill-amber-950 dark:stroke-amber-400'
+                      : isEmpty
+                        ? 'fill-slate-100 stroke-slate-300 dark:fill-slate-900 dark:stroke-slate-700'
+                        : 'fill-sky-100 stroke-sky-500 dark:fill-sky-950 dark:stroke-sky-400';
+
+                return (
+                  <g key={item.id}>
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r="20"
+                      strokeWidth={isFront || isRear ? '2.5' : '1.5'}
+                      className={fillCls}
+                    />
+                    <text
+                      x={cx}
+                      y={cy - 1}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className={`font-mono text-[11px] font-bold ${
+                        isEmpty ? 'fill-slate-400 dark:fill-slate-600' : 'fill-slate-900 dark:fill-slate-100'
+                      }`}
+                    >
+                      {item.value}
+                    </text>
+                    <text
+                      x={cx}
+                      y={cy + 12}
+                      textAnchor="middle"
+                      className="font-mono text-[8px] fill-slate-500 dark:fill-slate-400"
+                    >
+                      [{slot}]
+                    </text>
+                    {isFront && (
+                      <text
+                        x={cx}
+                        y={cy - 25}
+                        textAnchor="middle"
+                        className="font-mono text-[9px] font-bold fill-emerald-600 dark:fill-emerald-400"
+                      >
+                        F
+                      </text>
+                    )}
+                    {isRear && (
+                      <text
+                        x={cx + (isFront ? 14 : 0)}
+                        y={cy + (isFront ? -25 : 29)}
+                        textAnchor="middle"
+                        className="font-mono text-[9px] font-bold fill-sky-600 dark:fill-sky-400"
+                      >
+                        R
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              <text
+                x="105"
+                y="99"
+                textAnchor="middle"
+                className="font-mono text-[11px] font-bold fill-slate-700 dark:fill-slate-200"
+              >
+                πλ = {circularInfo.count}/{circularInfo.capacity}
+              </text>
+              <text
+                x="105"
+                y="115"
+                textAnchor="middle"
+                className="font-mono text-[9.5px] fill-slate-500 dark:fill-slate-400"
+              >
+                F={circularInfo.front} · R={circularInfo.rear}
+              </text>
+            </svg>
+
+            <div className="max-w-[240px] space-y-2 text-xs text-slate-600 dark:text-slate-300 text-center sm:text-left">
+              <div className="font-bold text-slate-800 dark:text-slate-100">
+                Ανακύκλωση Δεικτών με MOD {circularInfo.capacity}
+              </div>
+              <p className="leading-relaxed">
+                Όταν ο δείκτης φτάσει στη θέση <span className="font-mono font-semibold">{circularInfo.capacity}</span>, επιστρέφει κυκλικά στη θέση <span className="font-mono font-semibold">1</span> μέσω της πράξης <span className="font-mono font-semibold text-sky-700 dark:text-sky-300">(δείκτης MOD {circularInfo.capacity}) + 1</span>.
+              </p>
+              {circularInfo.formula && (
+                <div className="rounded-md border border-sky-200 dark:border-sky-800 bg-sky-50/80 dark:bg-sky-950/40 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-sky-800 dark:text-sky-200">
+                  {circularInfo.formula}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Extra Source Arrays (e.g. Sorted Merge Α[N] + Β[M] -> Γ[N+M]) */}
+        {extraArrays && extraArrays.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2 border-b border-slate-200 dark:border-slate-700/70">
+            {extraArrays.map((extra) => (
+              <div
+                key={extra.name}
+                className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/90 p-2.5 space-y-1.5"
+              >
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="font-bold text-slate-700 dark:text-slate-200">
+                    Πίνακας {extra.name}[{extra.items.length}]
+                  </span>
+                  {extra.pointer && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${getPointerBadgeClass(
+                        extra.pointer.tone
+                      )}`}
+                    >
+                      {extra.pointer.label}={extra.pointer.index}
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-flow-col auto-cols-fr gap-1.5">
+                  {extra.items.map((it, idx) => {
+                    const slot = idx + 1;
+                    const styles = getCellStyles(it.status);
+                    const isPtr = extra.pointer?.index === slot;
+                    return (
+                      <div key={it.id} className="flex flex-col items-center gap-0.5 min-w-0">
+                        <div
+                          className={`w-full h-9 rounded-lg border-2 flex items-center justify-center font-mono text-xs sm:text-sm font-bold tabular-nums transition-all duration-200 ${styles.box}`}
+                        >
+                          {it.value}
+                        </div>
+                        <span
+                          className={`text-[10px] font-mono tabular-nums ${
+                            isPtr ? 'font-bold text-sky-600 dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'
+                          }`}
+                        >
+                          {extra.name}[{slot}]
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -415,7 +598,7 @@ export const ArrayAnimationView: React.FC<ArrayAnimationViewProps> = ({
             )}
 
             {/* Bubble Sort Height Bars (Smoothly gliding by item.id!) */}
-            {mode === 'bubble-sort' && (
+            {mode === 'bubble-sort' && !extraArrays?.length && (
               <div className="relative w-full h-36 mb-2">
                 {items.map((item, idx) => {
                   const styles = getCellStyles(item.status);

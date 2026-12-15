@@ -70,7 +70,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
               mode: 'input',
               statusFn: (rr, cc, v) =>
                 rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Καταχώρηση Α[${r}, ${c}] <- ${val}`,
+              statusText: `Καταχώρηση Α[${r}, ${c}] ← ${val}`,
             }),
           });
         }
@@ -163,7 +163,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
               mode: 'input',
               statusFn: (rr, cc, v) =>
                 rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Στήλη ${c}: Α[${r}, ${c}] <- ${val}`,
+              statusText: `Στήλη ${c}: Α[${r}, ${c}] ← ${val}`,
             }),
           });
         }
@@ -206,9 +206,9 @@ const INPUT_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
       '      ΑΝ i = j ΤΟΤΕ',
-      '        Ι[i, j] <- 1',
+      '        Ι[i, j] ← 1',
       '      ΑΛΛΙΩΣ',
-      '        Ι[i, j] <- 0',
+      '        Ι[i, j] ← 0',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -250,8 +250,8 @@ const INPUT_EXAMPLES: CodeExample[] = [
             vars: { i: r, j: c, 'Ι[i,j]': isDiag ? d : 0 },
             outputs: [],
             explanation: isDiag
-              ? `i = j (= ${r}) → Ι[${r}, ${c}] <- ${d}.`
-              : `i (${r}) <> j (${c}) → Ι[${r}, ${c}] <- 0.`,
+              ? `i = j (= ${r}) → Ι[${r}, ${c}] ← ${d}.`
+              : `i (${r}) <> j (${c}) → Ι[${r}, ${c}] ← 0.`,
             matrixState: buildMatrixState({
               arrayName: 'Ι',
               values: grid.map((row) => [...row]),
@@ -261,7 +261,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
               mode: 'input',
               statusFn: (rr, cc, v) =>
                 rr === r && cc === c ? (isDiag ? 'found' : 'active') : v !== '?' ? 'sorted' : 'default',
-              statusText: isDiag ? `Κύρια διαγώνιος: Ι[${r},${c}] <- ${d}` : `Εκτός διαγωνίου: Ι[${r},${c}] <- 0`,
+              statusText: isDiag ? `Κύρια διαγώνιος: Ι[${r},${c}] ← ${d}` : `Εκτός διαγωνίου: Ι[${r},${c}] ← 0`,
             }),
           });
         }
@@ -289,7 +289,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'mat-in-formula',
-    title: 'Υπολογισμός Α[i, j] <- i*10 + j',
+    title: 'Υπολογισμός Α[i, j] ← i*10 + j',
     summary: 'Αυτόματη συμπλήρωση στοιχείων από μαθηματικό τύπο των δεικτών i και j.',
     inputsSpec: [{ name: 'συντελ', min: 10, max: 20, step: 10 }],
     presets: [
@@ -304,7 +304,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '      Α[i, j] <- i * 10 + j',
+      '      Α[i, j] ← i * 10 + j',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -327,7 +327,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
             arrayName: 'Α',
             values: grid.map((r) => [...r]),
             mode: 'input',
-            statusText: `Τύπος: Α[i, j] <- i * ${k} + j`,
+            statusText: `Τύπος: Α[i, j] ← i * ${k} + j`,
           }),
         },
       ];
@@ -343,7 +343,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val },
             outputs: [],
-            explanation: `Α[${r}, ${c}] <- ${r} * ${k} + ${c} = ${val}.`,
+            explanation: `Α[${r}, ${c}] ← ${r} * ${k} + ${c} = ${val}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
               values: grid.map((row) => [...row]),
@@ -352,7 +352,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
               mode: 'input',
               statusFn: (rr, cc, v) =>
                 rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Α[${r}, ${c}] <- ${val}`,
+              statusText: `Α[${r}, ${c}] ← ${val}`,
             }),
           });
         }
@@ -380,7 +380,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-in-mult-table',
     title: 'Πίνακας προπαίδειας (i * j)',
-    summary: 'Δημιουργία πίνακα πολλαπλασιασμού Π[4, 4] όπου Π[i, j] <- i * j.',
+    summary: 'Δημιουργία πίνακα πολλαπλασιασμού Π[4, 4] όπου Π[i, j] ← i * j.',
     inputsSpec: [{ name: 'μετατόπ', min: 0, max: 5, step: 1 }],
     presets: [
       { label: 'κλασική (1..4)', values: { μετατόπ: 0 } },
@@ -394,12 +394,12 @@ const INPUT_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '      Π[i, j] <- i * j',
+      '      Π[i, j] ← i * j',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
-    labels: { kind: 'matrix-stage', input: 'Π[i, j] <- i * j', out: 'Π[4,4]' },
+    labels: { kind: 'matrix-stage', input: 'Π[i, j] ← i * j', out: 'Π[4,4]' },
     buildSteps(values) {
       const off = Math.trunc(values.μετατόπ ?? 0);
       const grid: Array<Array<number | string>> = Array.from({ length: 4 }, () => ['?', '?', '?', '?']);
@@ -433,7 +433,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Π[i,j]': val },
             outputs: [],
-            explanation: `Π[${r}, ${c}] <- ${r + off} * ${c + off} = ${val}.`,
+            explanation: `Π[${r}, ${c}] ← ${r + off} * ${c + off} = ${val}.`,
             matrixState: buildMatrixState({
               arrayName: 'Π',
               values: grid.map((row) => [...row]),
@@ -442,7 +442,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
               mode: 'input',
               statusFn: (rr, cc, v) =>
                 rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Π[${r}, ${c}] <- ${val}`,
+              statusText: `Π[${r}, ${c}] ← ${val}`,
             }),
           });
         }
@@ -606,7 +606,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      Α[i, j] <- 2 * Β[i, j]',
+      '      Α[i, j] ← 2 * Β[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -653,7 +653,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, παλιό: oldVal, νέο: newVal },
             outputs: [],
-            explanation: `Α[${r}, ${c}] <- ${mul} * ${oldVal} = ${newVal}.`,
+            explanation: `Α[${r}, ${c}] ← ${mul} * ${oldVal} = ${newVal}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
               values: grid.map((row) => [...row]),
@@ -662,7 +662,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
               mode: 'input',
               statusFn: (rr, cc) =>
                 rr === r && cc === c ? 'active' : done.has(`${rr}-${cc}`) ? 'found' : 'default',
-              statusText: `Α[${r}, ${c}] <- ${mul} * ${oldVal} = ${newVal}`,
+              statusText: `Α[${r}, ${c}] ← ${mul} * ${oldVal} = ${newVal}`,
             }),
           });
         }
@@ -689,7 +689,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'mat-in-transpose',
-    title: 'Ανάστροφος Β[j, i] <- Α[i, j]',
+    title: 'Ανάστροφος Β[j, i] ← Α[i, j]',
     summary: 'Αντιγραφή πίνακα Α[2, 3] στον ανάστροφο Β[3, 2] ανταλλάσσοντας δείκτες.',
     inputsSpec: [{ name: 'βάση', min: 1, max: 10, step: 1 }],
     presets: [
@@ -704,7 +704,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      Β[j, i] <- Α[i, j]',
+      '      Β[j, i] ← Α[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -730,7 +730,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { 'Α[1,1]': src[0][0], 'Α[2,3]': src[1][2] },
           outputs: [],
-          explanation: 'Το Α[2, 3] αναστρέφεται σε Β[3, 2] με Β[j, i] <- Α[i, j].',
+          explanation: 'Το Α[2, 3] αναστρέφεται σε Β[3, 2] με Β[j, i] ← Α[i, j].',
           matrixState: buildMatrixState({
             arrayName: 'Β',
             values: dest.map((r) => [...r]),
@@ -751,7 +751,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, [`Α[${r},${c}]`]: val, [`Β[${c},${r}]`]: val },
             outputs: [],
-            explanation: `Β[${c}, ${r}] <- Α[${r}, ${c}] (= ${val}). Οι δείκτες αντιστράφηκαν!`,
+            explanation: `Β[${c}, ${r}] ← Α[${r}, ${c}] (= ${val}). Οι δείκτες αντιστράφηκαν!`,
             matrixState: buildMatrixState({
               arrayName: 'Β',
               values: dest.map((row) => [...row]),
@@ -760,7 +760,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
               mode: 'input',
               statusFn: (rr, cc, v) =>
                 rr === c && cc === r ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Β[${c}, ${r}] <- Α[${r}, ${c}] = ${val}`,
+              statusText: `Β[${c}, ${r}] ← Α[${r}, ${c}] = ${val}`,
             }),
           });
         }
@@ -780,6 +780,172 @@ const INPUT_EXAMPLES: CodeExample[] = [
           mode: 'input',
           statusFn: () => 'sorted',
           statusText: 'Ανάστροφος Β[3, 2] έτοιμος',
+        }),
+      });
+      return steps;
+    },
+  },
+  {
+    id: 'mat-in-partial-row',
+    title: 'Μερική καταχώρηση γραμμών (-1)',
+    summary: 'Κάθε γραμμή δέχεται έως 4 τιμές μέχρι φρουρό -1· οι υπόλοιπες θέσεις συμπληρώνονται με 0.',
+    inputsSpec: [{ name: 'όριο1', min: 1, max: 4, step: 1 }],
+    presets: [
+      { label: '1η γραμμή: 2 τιμές', values: { όριο1: 2 } },
+      { label: '1η γραμμή: 3 τιμές', values: { όριο1: 3 } },
+      { label: '1η γραμμή: πλήρης (4)', values: { όριο1: 4 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Μερική_Καταχώρηση_Γραμμών',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[3, 4], i, j, k, x',
+      'ΑΡΧΗ',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '    j ← 1',
+      '    ΔΙΑΒΑΣΕ x',
+      '    ΟΣΟ j <= 4 ΚΑΙ x <> -1 ΕΠΑΝΑΛΑΒΕ',
+      '      Α[i, j] ← x',
+      '      j ← j + 1',
+      '      ΑΝ j <= 4 ΤΟΤΕ',
+      '        ΔΙΑΒΑΣΕ x',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    ΓΙΑ k ΑΠΟ j ΜΕΧΡΙ 4',
+      '      Α[i, k] ← 0',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: { kind: 'matrix-stage', input: 'Τιμή φρουρός -1', out: 'Α[3,4]' },
+    buildSteps(values) {
+      const lim1 = Math.max(1, Math.min(4, Math.trunc(values.όριο1 ?? 2)));
+      const rowStreams: number[][] = [
+        [15, 18, 16, 19].slice(0, lim1).concat(lim1 < 4 ? [-1] : []),
+        [12, 17, 14, -1],
+        [20, -1],
+      ];
+      const grid: Array<Array<number | string>> = Array.from({ length: 3 }, () => ['?', '?', '?', '?']);
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { i: '?', j: '?', x: '?' },
+          outputs: [],
+          explanation: 'Κάθε γραμμή διαβάζει τιμές έως ότου δοθεί -1 ή συμπληρωθούν οι 4 στήλες. Οι κενές θέσεις γεμίζουν με 0.',
+          matrixState: buildMatrixState({
+            arrayName: 'Α',
+            values: grid.map((r) => [...r]),
+            rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
+            mode: 'input',
+            statusText: 'Έναρξη μερικής καταχώρησης ανά γραμμή (φρουρός -1)',
+          }),
+        },
+      ];
+
+      for (let r = 1; r <= 3; r++) {
+        const stream = rowStreams[r - 1];
+        let j = 1;
+        let ptr = 0;
+        let x = stream[ptr++];
+
+        while (j <= 4 && x !== -1) {
+          grid[r - 1][j - 1] = x;
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: { i: r, j, x, [`Α[${r},${j}]`]: x },
+            outputs: [],
+            explanation: `Γραμμή ${r}: x=${x} <> -1 → Α[${r}, ${j}] ← ${x} και j ← ${j + 1}.`,
+            matrixState: buildMatrixState({
+              arrayName: 'Α',
+              values: grid.map((row) => [...row]),
+              rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
+              activeRow: r,
+              activeCol: j,
+              mode: 'input',
+              statusFn: (rr, cc, v) =>
+                rr === r && cc === j ? 'active' : v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default',
+              statusText: `Γραμμή ${r}: Α[${r}, ${j}] ← ${x}`,
+            }),
+          });
+          j++;
+          if (j <= 4 && ptr < stream.length) {
+            x = stream[ptr++];
+          }
+        }
+
+        if (j <= 4 && x === -1) {
+          steps.push({
+            lineIndex: 7,
+            stateKind: 'false',
+            activeNodeId: 'node-cond',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: { i: r, j, x: -1 },
+            outputs: [],
+            explanation: `Γραμμή ${r}: Δόθηκε ο φρουρός x = -1! Τερματίζει το ΟΣΟ και συμπληρώνονται με 0 οι στήλες ${j}..4.`,
+            matrixState: buildMatrixState({
+              arrayName: 'Α',
+              values: grid.map((row) => [...row]),
+              rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
+              activeRow: r,
+              activeCol: j,
+              mode: 'input',
+              statusFn: (rr, cc, v) =>
+                rr === r && cc >= j ? 'compare' : v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default',
+              statusText: `Φρουρός -1 στη γραμμή ${r}: συμπλήρωση θέσεων ${j}..4 με 0`,
+            }),
+          });
+
+          for (let k = j; k <= 4; k++) {
+            grid[r - 1][k - 1] = 0;
+            steps.push({
+              lineIndex: 15,
+              stateKind: 'neutral',
+              activeNodeId: 'node-fill',
+              condLabel: '',
+              path: MATRIX_DUMMY_PATH,
+              vars: { i: r, k, [`Α[${r},${k}]`]: 0 },
+              outputs: [],
+              explanation: `Μηδενισμός υπολοίπου: Α[${r}, ${k}] ← 0.`,
+              matrixState: buildMatrixState({
+                arrayName: 'Α',
+                values: grid.map((row) => [...row]),
+                rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
+                activeRow: r,
+                activeCol: k,
+                mode: 'input',
+                statusFn: (rr, cc, v) =>
+                  rr === r && cc === k ? 'active' : v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default',
+                statusText: `Α[${r}, ${k}] ← 0 (αχρησιμοποίητη θέση)`,
+              }),
+            });
+          }
+        }
+      }
+
+      steps.push({
+        lineIndex: 18,
+        stateKind: 'true',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { i: 3, Κατάσταση: 'Έτοιμος' },
+        outputs: [],
+        explanation: 'Ολοκληρώθηκε η μερική καταχώρηση: όλες οι κενές θέσεις κάθε γραμμής έχουν τιμή 0.',
+        matrixState: buildMatrixState({
+          arrayName: 'Α',
+          values: grid.map((row) => [...row]),
+          rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
+          mode: 'input',
+          statusFn: (_rr, _cc, v) => (v === 0 ? 'discarded' : 'sorted'),
+          statusText: 'Μερική καταχώρηση ολοκληρώθηκε (κενές θέσεις = 0)',
         }),
       });
       return steps;
@@ -814,11 +980,15 @@ export const MATRIX_INPUT_UNIT: UnitContent = {
         monoColumns: [1],
       },
       {
-        cells: ['Μοναδιαίος πίνακας', 'ΑΝ i = j ΤΟΤΕ Ι[i,j] <- 1 ΑΛΛΙΩΣ Ι[i,j] <- 0', 'Τετραγωνικός Ν×Ν με 1 στη διαγώνιο'],
+        cells: ['Μοναδιαίος πίνακας', 'Ι[i, j] ← 1 (όταν i = j) αλλιώς 0', 'Τετραγωνικός Ν×Ν με 1 στη διαγώνιο'],
         monoColumns: [1],
       },
       {
-        cells: ['Ανάστροφος πίνακας', 'Β[j, i] <- Α[i, j]', 'Μετατροπή πίνακα Μ×Ν σε Ν×Μ'],
+        cells: ['Ανάστροφος πίνακας', 'Β[j, i] ← Α[i, j]', 'Μετατροπή πίνακα Μ×Ν σε Ν×Μ'],
+        monoColumns: [1],
+      },
+      {
+        cells: ['Μερική καταχώρηση γραμμής', 'ΟΣΟ j <= Ν ΚΑΙ x <> -1 ... + ΓΙΑ k ΑΠΟ j ΜΕΧΡΙ Ν', 'Εισαγωγή έως Ν τιμών ανά γραμμή και μηδενισμός υπολοίπου'],
         monoColumns: [1],
       },
     ],
@@ -836,8 +1006,8 @@ export const MATRIX_INPUT_UNIT: UnitContent = {
       title: 'Παγίδα 2: Λανθασμένες διαστάσεις στον ανάστροφο πίνακα',
       description:
         'Αν ο Α έχει διαστάσεις Α[Μ, Ν], ο ανάστροφός του Β έχει διαστάσεις Β[Ν, Μ]. Ο βρόχος διατρέχει το Α και γράφει στο Β[j, i].',
-      badCode: `Β[3, 4] <- ανάστροφος του Α[3, 4] ! μόνο αν Μ=Ν\nΒ[i, j] <- Α[i, j]`,
-      goodCode: `! Α[2, 3] -> Β[3, 2]\nΒ[j, i] <- Α[i, j]`,
+      badCode: `Β[3, 4] ← ανάστροφος του Α[3, 4] ! μόνο αν Μ=Ν\nΒ[i, j] ← Α[i, j]`,
+      goodCode: `! Α[2, 3] -> Β[3, 2]\nΒ[j, i] ← Α[i, j]`,
     },
     {
       title: 'Παγίδα 3: Σύνταξη ελέγχου εγκυρότητας έξω από τους βρόχους',
@@ -849,16 +1019,16 @@ export const MATRIX_INPUT_UNIT: UnitContent = {
     {
       title: 'Παγίδα 4: Απώλεια αρχικοποίησης μη-διαγώνιων στοιχείων',
       description:
-        'Αν γεμίσουμε μόνο τη διαγώνιο Α[i, i] <- 1 χωρίς ΑΛΛΙΩΣ Α[i, j] <- 0, τα υπόλοιπα κελιά μένουν αόριστα.',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  Ι[i, i] <- 1\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ΑΝ i = j ΤΟΤΕ Ι[i, j] <- 1 ΑΛΛΙΩΣ Ι[i, j] <- 0 ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+        'Αν γεμίσουμε μόνο τη διαγώνιο Α[i, i] ← 1 χωρίς ΑΛΛΙΩΣ Α[i, j] ← 0, τα υπόλοιπα κελιά μένουν αόριστα.',
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  Ι[i, i] ← 1\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ΑΝ i = j ΤΟΤΕ\n      Ι[i, j] ← 1\n    ΑΛΛΙΩΣ\n      Ι[i, j] ← 0\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
-      title: 'Παγίδα 5: Συνολικές εντολές Α <- Β ή ΓΡΑΨΕ Α σε δισδιάστατο πίνακα',
+      title: 'Παγίδα 5: Συνολικές εντολές Α ← Β ή ΓΡΑΨΕ Α σε δισδιάστατο πίνακα',
       description:
-        'Απαγορεύεται στη ΓΛΩΣΣΑ η μαζική αντιγραφή, εκτύπωση ή πρόσθεση δισδιάστατων πινάκων (Β <- Α). Κάθε πράξη γίνεται κελί-κελί με εμφωλευμένους βρόχους i, j.',
-      badCode: `Β <- Α\nΓΡΑΨΕ Α`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    Β[i, j] <- Α[i, j]\n    ΓΡΑΨΕ Α[i, j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+        'Απαγορεύεται στη ΓΛΩΣΣΑ η μαζική αντιγραφή, εκτύπωση ή πρόσθεση δισδιάστατων πινάκων (Β ← Α). Κάθε πράξη γίνεται κελί-κελί με εμφωλευμένους βρόχους i, j.',
+      badCode: `Β ← Α\nΓΡΑΨΕ Α`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    Β[i, j] ← Α[i, j]\n    ΓΡΑΨΕ Α[i, j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
   ],
 };

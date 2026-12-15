@@ -39,7 +39,7 @@ function buildSwapEx(cfg: {
 const ROW_SWAP_EXAMPLES: CodeExample[] = [
   buildSwapEx({
     id: 'mat-swap-two-rows',
-    title: 'Αντιμετάθεση γραμμών γ1 <-> γ2',
+    title: 'Αντιμετάθεση γραμμών γ1 ↔ γ2',
     summary: 'Κλασική ανταλλαγή δύο γραμμών γ1 και γ2 με βρόχο j από 1 έως 4 και βοηθητική temp.',
     inputsSpec: [
       { name: 'γ1', min: 1, max: 3, step: 1 },
@@ -57,9 +57,9 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ γ1, γ2',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    temp <- Α[γ1, j]',
-      '    Α[γ1, j] <- Α[γ2, j]',
-      '    Α[γ2, j] <- temp',
+      '    temp ← Α[γ1, j]',
+      '    Α[γ1, j] ← Α[γ2, j]',
+      '    Α[γ2, j] ← temp',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -112,7 +112,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { γ1: r1, γ2: r2, j: c, temp: tVal },
             outputs: [],
-            explanation: `Στήλη j=${c}: temp <- ${tVal}, Α[${r1},${c}] ⇄ Α[${r2},${c}].`,
+            explanation: `Στήλη j=${c}: temp ← ${tVal}, Α[${r1},${c}] ⇄ Α[${r2},${c}].`,
             matrixState: {
               arrayName: 'Α',
               rows: 3,
@@ -174,9 +174,9 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[4, 3], j, temp',
       'ΑΡΧΗ',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    temp <- Α[1, j]',
-      '    Α[1, j] <- Α[4, j]',
-      '    Α[4, j] <- temp',
+      '    temp ← Α[1, j]',
+      '    Α[1, j] ← Α[4, j]',
+      '    Α[4, j] ← temp',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -269,7 +269,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
   buildSwapEx({
     id: 'mat-swap-reverse-all',
     title: 'Αντιστροφή όλων των γραμμών',
-    summary: 'Κάθετη αναστροφή πίνακα 4×3: i από 1 έως 4 DIV 2, ανταλλαγή i <-> 4 - i + 1.',
+    summary: 'Κάθετη αναστροφή πίνακα 4×3: i από 1 έως 4 DIV 2, ανταλλαγή i ↔ 4 - i + 1.',
     inputsSpec: [{ name: 'έξτρα', min: 0, max: 10, step: 5 }],
     presets: [
       { label: 'Αρχικές σειρές', values: { έξτρα: 0 } },
@@ -283,9 +283,9 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4 DIV 2',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      temp <- Α[i, j]',
-      '      Α[i, j] <- Α[4 - i + 1, j]',
-      '      Α[4 - i + 1, j] <- temp',
+      '      temp ← Α[i, j]',
+      '      Α[i, j] ← Α[4 - i + 1, j]',
+      '      Α[4 - i + 1, j] ← temp',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -311,7 +311,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: '?', j: '?' },
           outputs: [],
-          explanation: 'Το i φτάνει έως Μ DIV 2 (= 2) ώστε να ανταλλάξουμε 1<->4 και 2<->3 (όχι 2 φορές!).',
+          explanation: 'Το i φτάνει έως Μ DIV 2 (= 2) ώστε να ανταλλάξουμε 1↔4 και 2↔3 (όχι 2 φορές!).',
           matrixState: {
             arrayName: 'Α',
             rows: 4,
@@ -394,13 +394,21 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[3, 3], i, j, μεγ, θεσ_γρ, temp',
       'ΑΡΧΗ',
-      '  μεγ <- Α[1, 1]; θεσ_γρ <- 1',
-      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    ΑΝ Α[i, j] > μεγ ΤΟΤΕ μεγ <- Α[i, j]; θεσ_γρ <- i ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  μεγ ← Α[1, 1]',
+      '  θεσ_γρ ← 1',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      ΑΝ Α[i, j] > μεγ ΤΟΤΕ',
+      '        μεγ ← Α[i, j]',
+      '        θεσ_γρ ← i',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΑΝ θεσ_γρ <> 1 ΤΟΤΕ',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      temp <- Α[1, j]; Α[1, j] <- Α[θεσ_γρ, j]; Α[θεσ_γρ, j] <- temp',
+      '      temp ← Α[1, j]',
+      '      Α[1, j] ← Α[θεσ_γρ, j]',
+      '      Α[θεσ_γρ, j] ← temp',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΑΝ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -426,7 +434,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       }
       const steps: SimStep[] = [
         {
-          lineIndex: 7,
+          lineIndex: 13,
           stateKind: 'true',
           activeNodeId: 'node-prep',
           condLabel: '',
@@ -452,7 +460,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
           tokens[0][c - 1] = tokens[bestR - 1][c - 1];
           tokens[bestR - 1][c - 1] = sw;
           steps.push({
-            lineIndex: 10,
+            lineIndex: 16,
             stateKind: 'true',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -478,7 +486,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
         }
       } else {
         steps.push({
-          lineIndex: 8,
+          lineIndex: 14,
           stateKind: 'false',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -498,7 +506,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
         });
       }
       steps.push({
-        lineIndex: 13,
+        lineIndex: 21,
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: '',
@@ -537,9 +545,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2',
       '    ΑΝ Σ[i] > Σ[i + 1] ΤΟΤΕ',
       '      ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '        temp <- Α[i, j]; Α[i, j] <- Α[i + 1, j]; Α[i + 1, j] <- temp',
+      '        temp ← Α[i, j]',
+      '        Α[i, j] ← Α[i + 1, j]',
+      '        Α[i + 1, j] ← temp',
       '      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '      temp <- Σ[i]; Σ[i] <- Σ[i + 1]; Σ[i + 1] <- temp',
+      '      temp ← Σ[i]',
+      '      Σ[i] ← Σ[i + 1]',
+      '      Σ[i + 1] ← temp',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -613,7 +625,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
           [rowSums[r - 1], rowSums[r]] = [rowSums[r], rowSums[r - 1]];
           [rowIds[r - 1], rowIds[r]] = [rowIds[r], rowIds[r - 1]];
           steps.push({
-            lineIndex: 9,
+            lineIndex: 11,
             stateKind: 'true',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -638,7 +650,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
         }
       }
       steps.push({
-        lineIndex: 12,
+        lineIndex: 16,
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: '',
@@ -664,7 +676,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
   buildSwapEx({
     id: 'mat-swap-parallel-names',
     title: 'Παράλληλη ανταλλαγή ΟΝ[i]',
-    summary: 'Όταν ανταλλάσσονται οι γραμμές 1 και 2 του Α, ανταλλάσσονται και τα ονόματα ΟΝ[1] <-> ΟΝ[2].',
+    summary: 'Όταν ανταλλάσσονται οι γραμμές 1 και 2 του Α, ανταλλάσσονται και τα ονόματα ΟΝ[1] ↔ ΟΝ[2].',
     inputsSpec: [
       { name: 'γ1', min: 1, max: 3, step: 1 },
       { name: 'γ2', min: 2, max: 3, step: 1 },
@@ -682,9 +694,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ γ1, γ2',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    temp <- Α[γ1, j]; Α[γ1, j] <- Α[γ2, j]; Α[γ2, j] <- temp',
+      '    temp ← Α[γ1, j]',
+      '    Α[γ1, j] ← Α[γ2, j]',
+      '    Α[γ2, j] ← temp',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  t_ον <- ΟΝ[γ1]; ΟΝ[γ1] <- ΟΝ[γ2]; ΟΝ[γ2] <- t_ον',
+      '  t_ον ← ΟΝ[γ1]',
+      '  ΟΝ[γ1] ← ΟΝ[γ2]',
+      '  ΟΝ[γ2] ← t_ον',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     initMatrix: () => ({
@@ -754,7 +770,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
         [rowIds[r1 - 1], rowIds[r2 - 1]] = [rowIds[r2 - 1], rowIds[r1 - 1]];
       }
       steps.push({
-        lineIndex: 9,
+        lineIndex: 11,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -792,11 +808,21 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[3, 3], i, j, σ, μικ_σ, θεσ, temp',
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    σ <- 0; ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3 σ <- σ + Α[i, j] ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΑΝ i = 1 Ή σ < μικ_σ ΤΟΤΕ μικ_σ <- σ; θεσ <- i ΤΕΛΟΣ_ΑΝ',
+      '    σ ← 0',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      σ ← σ + Α[i, j]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    ΑΝ i = 1 Ή σ < μικ_σ ΤΟΤΕ',
+      '      μικ_σ ← σ',
+      '      θεσ ← i',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΑΝ θεσ <> 1 ΤΟΤΕ',
-      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3 temp <- Α[1, j]; Α[1, j] <- Α[θεσ, j]; Α[θεσ, j] <- temp ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      temp ← Α[1, j]',
+      '      Α[1, j] ← Α[θεσ, j]',
+      '      Α[θεσ, j] ← temp',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΑΝ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -818,7 +844,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       }
       const steps: SimStep[] = [
         {
-          lineIndex: 7,
+          lineIndex: 13,
           stateKind: 'true',
           activeNodeId: 'node-prep',
           condLabel: '',
@@ -848,7 +874,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
         [sums[0], sums[minR - 1]] = [sums[minR - 1], sums[0]];
         [rowIds[0], rowIds[minR - 1]] = [rowIds[minR - 1], rowIds[0]];
         steps.push({
-          lineIndex: 9,
+          lineIndex: 16,
           stateKind: 'true',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -872,7 +898,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
         });
       }
       steps.push({
-        lineIndex: 11,
+        lineIndex: 21,
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: '',
@@ -897,7 +923,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
   }),
   buildSwapEx({
     id: 'mat-swap-cols',
-    title: 'Σύγκριση: Αντιμετάθεση στηλών σ1 <-> σ2',
+    title: 'Σύγκριση: Αντιμετάθεση στηλών σ1 ↔ σ2',
     summary: 'Όταν ανταλλάσσουμε στήλες αντί γραμμών, ο βρόχος τρέχει στις γραμμές ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ.',
     inputsSpec: [
       { name: 'σ1', min: 1, max: 4, step: 1 },
@@ -915,9 +941,9 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ σ1, σ2',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    temp <- Α[i, σ1]',
-      '    Α[i, σ1] <- Α[i, σ2]',
-      '    Α[i, σ2] <- temp',
+      '    temp ← Α[i, σ1]',
+      '    Α[i, σ1] ← Α[i, σ2]',
+      '    Α[i, σ2] ← temp',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -1007,6 +1033,407 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       return steps;
     },
   }),
+  buildSwapEx({
+    id: 'mat-square-transpose-inplace',
+    title: 'Επιτόπια αναστροφή τετραγωνικού Α[3,3]',
+    summary: 'Ανταλλάσσει Α[i, j] ↔ Α[j, i] μόνο στο άνω τρίγωνο (j ΑΠΟ i + 1 ΜΕΧΡΙ Ν), χωρίς δεύτερο πίνακα.',
+    inputsSpec: [{ name: 'βάση', min: 1, max: 10, step: 1 }],
+    presets: [
+      { label: 'βάση = 1', values: { βάση: 1 } },
+      { label: 'βάση = 10', values: { βάση: 10 } },
+      { label: 'βάση = 5', values: { βάση: 5 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Επιτόπια_Αναστροφή',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[3, 3], i, j, temp',
+      'ΑΡΧΗ',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2',
+      '    ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ 3',
+      '      temp ← Α[i, j]',
+      '      Α[i, j] ← Α[j, i]',
+      '      Α[j, i] ← temp',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    initMatrix: (vals) => {
+      const b = Math.trunc(vals.βάση ?? 1);
+      return {
+        grid: [
+          [b, b + 1, b + 2],
+          [b + 10, b + 11, b + 12],
+          [b + 20, b + 21, b + 22],
+        ],
+      };
+    },
+    run(_vals, tokens, rowIds) {
+      const donePairs = new Set<string>();
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { i: '?', j: '?', temp: '?' },
+          outputs: [],
+          explanation: 'Για επιτόπια αναστροφή διατρέχουμε ΜΟΝΟ το άνω τρίγωνο (j > i), ώστε κάθε ζεύγος Α[i,j] ↔ Α[j,i] να ανταλλαχθεί ακριβώς μία φορά.',
+          matrixState: {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r === c ? 'sorted' : 'default')),
+            rowIds: [...rowIds],
+            highlightPattern: 'upper-tri',
+            mode: 'row-swap',
+            statusText: 'Η κύρια διαγώνιος μένει σταθερή· ανταλλάσσουμε μόνο ζεύγη με j > i',
+          },
+        },
+      ];
+
+      for (let i = 1; i <= 2; i++) {
+        for (let j = i + 1; j <= 3; j++) {
+          const aVal = tokens[i - 1][j - 1].value;
+          const bVal = tokens[j - 1][i - 1].value;
+          const sw = tokens[i - 1][j - 1];
+          tokens[i - 1][j - 1] = tokens[j - 1][i - 1];
+          tokens[j - 1][i - 1] = sw;
+          donePairs.add(`${i}-${j}`);
+          donePairs.add(`${j}-${i}`);
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: { i, j, temp: aVal, [`Α[${i},${j}]`]: bVal, [`Α[${j},${i}]`]: aVal },
+            outputs: [],
+            explanation: `i=${i}, j=${j}: temp ← ${aVal}, ανταλλαγή Α[${i}, ${j}] ⇄ Α[${j}, ${i}] (${aVal} ⇄ ${bVal}).`,
+            matrixState: {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) => {
+                if ((r === i && c === j) || (r === j && c === i)) return 'swap';
+                if (r === c || donePairs.has(`${r}-${c}`)) return 'found';
+                return 'default';
+              }),
+              rowIds: [...rowIds],
+              activeRow: i,
+              activeCol: j,
+              compareCells: [
+                [i, j],
+                [j, i],
+              ],
+              swapped: true,
+              highlightPattern: 'upper-tri',
+              mode: 'row-swap',
+              statusText: `Επιτόπια ανταλλαγή Α[${i},${j}] ⇄ Α[${j},${i}]`,
+            },
+          });
+        }
+      }
+
+      steps.push({
+        lineIndex: 11,
+        stateKind: 'true',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { i: 2, j: 3, Ζεύγη: 3 },
+        outputs: [],
+        explanation: 'Ο πίνακας Α[3, 3] αναστράφηκε επιτόπια με μόλις Ν*(Ν-1)/2 = 3 αντιμεταθέσεις!',
+        matrixState: {
+          arrayName: 'Α',
+          rows: 3,
+          cols: 3,
+          grid: snapshotTokens(tokens, () => 'sorted'),
+          rowIds: [...rowIds],
+          mode: 'row-swap',
+          statusText: 'Ολοκληρώθηκε η επιτόπια αναστροφή του Α[3, 3]',
+        },
+      });
+      return steps;
+    },
+  }),
+  buildSwapEx({
+    id: 'mat-square-symmetry',
+    title: 'Έλεγχος συμμετρικότητας (flag)',
+    summary: 'Ελέγχει αν Α[i, j] = Α[j, i] για κάθε j > i με flag ← ΑΛΗΘΗΣ και πρόωρο τερματισμό ΟΣΟ.',
+    inputsSpec: [{ name: 'α32', min: 1, max: 9, step: 1 }],
+    presets: [
+      { label: 'Συμμετρικός (Α[3,2]=6)', values: { α32: 6 } },
+      { label: 'Μη συμμετρικός (Α[3,2]=9)', values: { α32: 9 } },
+      { label: 'Μη συμμετρικός (Α[3,2]=1)', values: { α32: 1 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Συμμετρίας',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[3, 3], i, j',
+      '  ΛΟΓΙΚΕΣ: flag',
+      'ΑΡΧΗ',
+      '  flag ← ΑΛΗΘΗΣ',
+      '  i ← 1',
+      '  ΟΣΟ i <= 2 ΚΑΙ flag = ΑΛΗΘΗΣ ΕΠΑΝΑΛΑΒΕ',
+      '    j ← i + 1',
+      '    ΟΣΟ j <= 3 ΚΑΙ flag = ΑΛΗΘΗΣ ΕΠΑΝΑΛΑΒΕ',
+      '      ΑΝ Α[i, j] <> Α[j, i] ΤΟΤΕ',
+      '        flag ← ΨΕΥΔΗΣ',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '      j ← j + 1',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    i ← i + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΑΝ flag = ΑΛΗΘΗΣ ΤΟΤΕ',
+      '    ΓΡΑΨΕ \'Συμμετρικός\'',
+      '  ΑΛΛΙΩΣ',
+      '    ΓΡΑΨΕ \'Όχι\'',
+      '  ΤΕΛΟΣ_ΑΝ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    initMatrix: (vals) => ({
+      grid: [
+        [1, 4, 7],
+        [4, 2, 6],
+        [7, Math.trunc(vals.α32 ?? 6), 3],
+      ],
+    }),
+    run(_vals, tokens, rowIds) {
+      let flag = true;
+      const checked = new Set<string>();
+      const steps: SimStep[] = [
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { flag: 'ΑΛΗΘΗΣ', i: 1, j: '?' },
+          outputs: [],
+          explanation: 'Αρχικοποιούμε flag ← ΑΛΗΘΗΣ και συγκρίνουμε συμμετρικά ζεύγη (i, j) και (j, i) για j > i.',
+          matrixState: {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r === c ? 'discarded' : 'default')),
+            rowIds: [...rowIds],
+            highlightPattern: 'upper-tri',
+            mode: 'traversal',
+            statusText: 'Έναρξη ελέγχου συμμετρίας: flag ← ΑΛΗΘΗΣ',
+          },
+        },
+      ];
+
+      let i = 1;
+      while (i <= 2 && flag) {
+        let j = i + 1;
+        while (j <= 3 && flag) {
+          const v1 = Number(tokens[i - 1][j - 1].value);
+          const v2 = Number(tokens[j - 1][i - 1].value);
+          const equal = v1 === v2;
+          if (!equal) {
+            flag = false;
+          } else {
+            checked.add(`${i}-${j}`);
+            checked.add(`${j}-${i}`);
+          }
+          steps.push({
+            lineIndex: equal ? 10 : 11,
+            stateKind: equal ? 'true' : 'false',
+            activeNodeId: 'node-cond',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: {
+              i,
+              j,
+              [`Α[${i},${j}]`]: v1,
+              [`Α[${j},${i}]`]: v2,
+              flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ',
+            },
+            outputs: [],
+            explanation: equal
+              ? `Α[${i},${j}]=${v1} = Α[${j},${i}]=${v2} → Ισχύει η συμμετρία για το ζεύγος, συνεχίζουμε.`
+              : `Α[${i},${j}]=${v1} <> Α[${j},${i}]=${v2} → flag ← ΨΕΥΔΗΣ! Πρόωρος τερματισμός βρόχων ΟΣΟ.`,
+            matrixState: {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) => {
+                if ((r === i && c === j) || (r === j && c === i)) return equal ? 'found' : 'swap';
+                if (checked.has(`${r}-${c}`)) return 'sorted';
+                if (r === c) return 'discarded';
+                return 'default';
+              }),
+              rowIds: [...rowIds],
+              activeRow: i,
+              activeCol: j,
+              compareCells: [
+                [i, j],
+                [j, i],
+              ],
+              swapped: !equal,
+              highlightPattern: 'upper-tri',
+              mode: 'traversal',
+              statusText: equal
+                ? `Ίσα: Α[${i},${j}]=${v1} και Α[${j},${i}]=${v2}`
+                : `Διαφορά! Α[${i},${j}]=${v1} <> Α[${j},${i}]=${v2} → flag = ΨΕΥΔΗΣ`,
+            },
+          });
+          j++;
+        }
+        i++;
+      }
+
+      const outMsg = flag ? 'Συμμετρικός' : 'Όχι';
+      steps.push({
+        lineIndex: 17,
+        stateKind: flag ? 'true' : 'false',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+        outputs: [outMsg],
+        explanation: flag
+          ? 'Όλα τα συμμετρικά ζεύγη βρέθηκαν ίσα → ΓΡΑΨΕ \'Συμμετρικός\'.'
+          : 'Βρέθηκε ασυμφωνία → ΓΡΑΨΕ \'Όχι\'.',
+        matrixState: {
+          arrayName: 'Α',
+          rows: 3,
+          cols: 3,
+          grid: snapshotTokens(tokens, (r, c) =>
+            flag ? 'sorted' : checked.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'compare'
+          ),
+          rowIds: [...rowIds],
+          mode: 'traversal',
+          statusText: flag ? 'Αποτέλεσμα: Ο πίνακας είναι συμμετρικός' : 'Αποτέλεσμα: Ο πίνακας ΔΕΝ είναι συμμετρικός',
+        },
+      });
+      return steps;
+    },
+  }),
+  buildSwapEx({
+    id: 'mat-square-mirror-triangle',
+    title: 'Κατοπτρισμός κάτω τριγώνου στο άνω',
+    summary: 'Αντιγράφει τις αποστάσεις του κάτω τριγώνου στο άνω (Α[i, j] ← Α[j, i]) για δημιουργία συμμετρικού πίνακα.',
+    inputsSpec: [{ name: 'δ31', min: 10, max: 90, step: 10 }],
+    presets: [
+      { label: 'Α[3,1] = 45', values: { δ31: 45 } },
+      { label: 'Α[3,1] = 80', values: { δ31: 80 } },
+      { label: 'Α[3,1] = 25', values: { δ31: 25 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Κατοπτρισμός_Τριγώνου',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[3, 3], i, j',
+      'ΑΡΧΗ',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2',
+      '    ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ 3',
+      '      Α[i, j] ← Α[j, i]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    initMatrix: (vals) => ({
+      grid: [
+        [0, 0, 0],
+        [20, 0, 0],
+        [Math.trunc(vals.δ31 ?? 45), 35, 0],
+      ],
+    }),
+    run(_vals, tokens, rowIds) {
+      const mirrored = new Set<string>();
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { i: '?', j: '?' },
+          outputs: [],
+          explanation: 'Έχουν δοθεί οι αποστάσεις μόνο στο κάτω τρίγωνο (r > c). Θα τις αντιγράψουμε συμμετρικά στο άνω τρίγωνο.',
+          matrixState: {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r > c ? 'found' : r === c ? 'discarded' : 'default')),
+            rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+            colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+            rowIds: [...rowIds],
+            highlightPattern: 'lower-tri',
+            mode: 'traversal',
+            statusText: 'Κάτω τρίγωνο γεμάτο — Άνω τρίγωνο προς κατοπτρισμό',
+          },
+        },
+      ];
+
+      for (let i = 1; i <= 2; i++) {
+        for (let j = i + 1; j <= 3; j++) {
+          const val = tokens[j - 1][i - 1].value;
+          tokens[i - 1][j - 1] = { ...tokens[i - 1][j - 1], value: val };
+          mirrored.add(`${i}-${j}`);
+          steps.push({
+            lineIndex: 6,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: { i, j, [`Α[${j},${i}]`]: val, [`Α[${i},${j}]`]: val },
+            outputs: [],
+            explanation: `Αντιγραφή Α[${i}, ${j}] ← Α[${j}, ${i}] (= ${val}).`,
+            matrixState: {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) => {
+                if (r === i && c === j) return 'active';
+                if (r === j && c === i) return 'compare';
+                if (r > c || mirrored.has(`${r}-${c}`)) return 'found';
+                if (r === c) return 'discarded';
+                return 'default';
+              }),
+              rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+              colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+              rowIds: [...rowIds],
+              activeRow: i,
+              activeCol: j,
+              compareCells: [
+                [j, i],
+                [i, j],
+              ],
+              highlightPattern: 'upper-tri',
+              mode: 'traversal',
+              statusText: `Α[${i}, ${j}] ← Α[${j}, ${i}] = ${val}`,
+            },
+          });
+        }
+      }
+
+      steps.push({
+        lineIndex: 9,
+        stateKind: 'true',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { i: 2, j: 3 },
+        outputs: [],
+        explanation: 'Ο πίνακας αποστάσεων είναι πλέον πλήρης και συμμετρικός ως προς την κύρια διαγώνιο.',
+        matrixState: {
+          arrayName: 'Α',
+          rows: 3,
+          cols: 3,
+          grid: snapshotTokens(tokens, (r, c) => (r === c ? 'discarded' : 'sorted')),
+          rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+          colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+          rowIds: [...rowIds],
+          mode: 'traversal',
+          statusText: 'Ολοκληρώθηκε ο κατοπτρισμός κάτω → άνω τριγώνου',
+        },
+      });
+      return steps;
+    },
+  }),
 ];
 
 export const MATRIX_ROW_SWAP_UNIT: UnitContent = {
@@ -1014,25 +1441,25 @@ export const MATRIX_ROW_SWAP_UNIT: UnitContent = {
   shortTitle: 'Αντιμετάθεση γραμμών',
   title: 'Αντιμετάθεση Γραμμών (και Στηλών) Δισδιάστατου Πίνακα',
   subtitle:
-    'Ανταλλαγή δύο γραμμών γ1 <-> γ2 στοιχείο προς στοιχείο (ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν), αντιστροφή γραμμών, παράλληλη αντιμετάθεση και σύγκριση με αντιμετάθεση στηλών.',
-  syntaxTitle: '1. Κλασικός Αλγόριθμος Αντιμετάθεσης Γραμμών γ1 <-> γ2',
+    'Ανταλλαγή δύο γραμμών γ1 ↔ γ2 στοιχείο προς στοιχείο (ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν), αντιστροφή γραμμών, παράλληλη αντιμετάθεση και σύγκριση με αντιμετάθεση στηλών.',
+  syntaxTitle: '1. Κλασικός Αλγόριθμος Αντιμετάθεσης Γραμμών γ1 ↔ γ2',
   syntaxCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν          ! Διατρέχουμε ΟΛΕΣ τις στήλες!
-  temp <- Α[γ1, j]
-  Α[γ1, j] <- Α[γ2, j]
-  Α[γ2, j] <- temp
+  temp ← Α[γ1, j]
+  Α[γ1, j] ← Α[γ2, j]
+  Α[γ2, j] ← temp
 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
   syntaxDescription:
-    'Στη ΓΛΩΣΣΑ δεν μπορούμε να ανταλλάξουμε δύο ολόκληρες γραμμές με μία εντολή (π.χ. Α[1] <-> Α[2]). Αντιθέτως, χρησιμοποιούμε ΕΝΑ μονό βρόχο ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν (όπου Ν οι στήλες) και αντιμεταθέτουμε κάθε αντίστοιχο κελί Α[γ1, j] και Α[γ2, j] με τη βοήθεια μίας μεταβλητής temp. Εάν υπάρχουν παράλληλοι μονοδιάστατοι πίνακες (π.χ. ΟΝ[Μ], Σ[Μ]), πρέπει να αντιμετατεθούν και αυτοί!',
+    'Στη ΓΛΩΣΣΑ δεν μπορούμε να ανταλλάξουμε δύο ολόκληρες γραμμές με μία εντολή (π.χ. Α[1] ↔ Α[2]). Αντιθέτως, χρησιμοποιούμε ΕΝΑ μονό βρόχο ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν (όπου Ν οι στήλες) και αντιμεταθέτουμε κάθε αντίστοιχο κελί Α[γ1, j] και Α[γ2, j] με τη βοήθεια μίας μεταβλητής temp. Εάν υπάρχουν παράλληλοι μονοδιάστατοι πίνακες (π.χ. ΟΝ[Μ], Σ[Μ]), πρέπει να αντιμετατεθούν και αυτοί!',
   secondaryTheory: {
     title: '2. Αντιμετάθεση Γραμμών vs Αντιμετάθεση Στηλών',
     headers: ['Λειτουργία', 'Βρόχος Επανάληψης', 'Εντολές Ανταλλαγής'],
     rows: [
       {
-        cells: ['Ανταλλαγή γραμμών γ1 <-> γ2', 'ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν', 'temp<-Α[γ1,j]; Α[γ1,j]<-Α[γ2,j]; Α[γ2,j]<-temp'],
+        cells: ['Ανταλλαγή γραμμών γ1 ↔ γ2', 'ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν', 'Αντιμετάθεση Α[γ1, j] ↔ Α[γ2, j] με temp'],
         monoColumns: [1, 2],
       },
       {
-        cells: ['Ανταλλαγή στηλών σ1 <-> σ2', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ', 'temp<-Α[i,σ1]; Α[i,σ1]<-Α[i,σ2]; Α[i,σ2]<-temp'],
+        cells: ['Ανταλλαγή στηλών σ1 ↔ σ2', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ', 'Αντιμετάθεση Α[i, σ1] ↔ Α[i, σ2] με temp'],
         monoColumns: [1, 2],
       },
       {
@@ -1040,19 +1467,23 @@ export const MATRIX_ROW_SWAP_UNIT: UnitContent = {
         monoColumns: [1],
       },
       {
-        cells: ['Παράλληλος 1D πίνακας ΟΝ[Μ]', 'Μία φορά ΕΞΩ από το ΓΙΑ j', 't <- ΟΝ[γ1]; ΟΝ[γ1] <- ΟΝ[γ2]; ΟΝ[γ2] <- t'],
+        cells: ['Παράλληλος 1D πίνακας ΟΝ[Μ]', 'Μία φορά ΕΞΩ από το ΓΙΑ j', 'Αντιμετάθεση ΟΝ[γ1] ↔ ΟΝ[γ2] με t_ον'],
         monoColumns: [2],
+      },
+      {
+        cells: ['Επιτόπια αναστροφή & συμμετρία Α[Ν, Ν]', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν-1 / ΓΙΑ j ΑΠΟ i+1 ΜΕΧΡΙ Ν', 'Έλεγχος ή ανταλλαγή Α[i, j] με Α[j, i] μόνο στο άνω τρίγωνο'],
+        monoColumns: [1, 2],
       },
     ],
   },
   examples: ROW_SWAP_EXAMPLES,
   traps: [
     {
-      title: 'Παγίδα 1: Ανταλλαγή χωρίς βρόχο (Α[γ1] <-> Α[γ2])',
+      title: 'Παγίδα 1: Ανταλλαγή χωρίς βρόχο (Α[γ1] ↔ Α[γ2])',
       description:
         'Στη ΓΛΩΣΣΑ ο δισδιάστατος πίνακας απαιτεί ΠΑΝΤΑ δύο δείκτες [i, j]. Δεν υπάρχει εντολή αντιγραφής ολόκληρης γραμμής.',
-      badCode: `temp <- Α[1]\nΑ[1] <- Α[3]\nΑ[3] <- temp`,
-      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  temp <- Α[1, j]\n  Α[1, j] <- Α[3, j]\n  Α[3, j] <- temp\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      badCode: `temp ← Α[1]\nΑ[1] ← Α[3]\nΑ[3] ← temp`,
+      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  temp ← Α[1, j]\n  Α[1, j] ← Α[3, j]\n  Α[3, j] ← temp\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 2: Σύγχυση ορίων βρόχου (Μ αντί Ν)',
@@ -1065,22 +1496,22 @@ export const MATRIX_ROW_SWAP_UNIT: UnitContent = {
       title: 'Παγίδα 3: Επανάληψη μέχρι Μ αντί Μ DIV 2 στην αντιστροφή',
       description:
         'Αν στην αντιστροφή γραμμών το i πάει από 1 έως Μ, οι γραμμές θα ανταλλαχθούν ΔΥΟ φορές και ο πίνακας θα επιστρέψει στην αρχική του κατάσταση!',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ! Ανταλλαγή i <-> Μ - i + 1`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ DIV 2\n  ! Ανταλλαγή i <-> Μ - i + 1`,
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ! Ανταλλαγή i ↔ Μ - i + 1`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ DIV 2\n  ! Ανταλλαγή i ↔ Μ - i + 1`,
     },
     {
       title: 'Παγίδα 4: Παράλειψη παράλληλων πινάκων κατά την ανταλλαγή γραμμών',
       description:
-        'Αν κάθε γραμμή αντιστοιχεί σε ένα όνομα ΟΝ[i] ή άθροισμα Σ[i], όταν ανταλλάσσουμε τις γραμμές γ1, γ2 του Α πρέπει ΟΠΩΣΔΗΠΟΤΕ να ανταλλάξουμε και ΟΝ[γ1] <-> ΟΝ[γ2].',
+        'Αν κάθε γραμμή αντιστοιχεί σε ένα όνομα ΟΝ[i] ή άθροισμα Σ[i], όταν ανταλλάσσουμε τις γραμμές γ1, γ2 του Α πρέπει ΟΠΩΣΔΗΠΟΤΕ να ανταλλάξουμε και ΟΝ[γ1] ↔ ΟΝ[γ2].',
       badCode: `! Ανταλλάσσει μόνο τον Α[ , ]`,
-      goodCode: `! Ανταλλάσσει Α[γ1,j] <-> Α[γ2,j] ΚΑΙ ΟΝ[γ1] <-> ΟΝ[γ2]`,
+      goodCode: `! Ανταλλάσσει Α[γ1,j] ↔ Α[γ2,j] ΚΑΙ ΟΝ[γ1] ↔ ΟΝ[γ2]`,
     },
     {
       title: 'Παγίδα 5: Επιτόπια αναστροφή τετραγωνικού Α[Ν, Ν] σε όλο τον πίνακα',
       description:
-        'Για αναστροφή στον ίδιο πίνακα Α, ανταλλάσσουμε Α[i, j] <-> Α[j, i] ΜΟΝΟ για το άνω τρίγωνο (j ΑΠΟ i + 1 ΜΕΧΡΙ Ν). Αν διασχίσουμε j = 1..Ν ανταλλάσσονται διπλά και μένει ίδιος!',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! Α[i, j] <-> Α[j, i]`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν - 1\n  ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ Ν\n    ! Α[i, j] <-> Α[j, i]`,
+        'Για αναστροφή στον ίδιο πίνακα Α, ανταλλάσσουμε Α[i, j] ↔ Α[j, i] ΜΟΝΟ για το άνω τρίγωνο (j ΑΠΟ i + 1 ΜΕΧΡΙ Ν). Αν διασχίσουμε j = 1..Ν ανταλλάσσονται διπλά και μένει ίδιος!',
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! Α[i, j] ↔ Α[j, i]`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν - 1\n  ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ Ν\n    ! Α[i, j] ↔ Α[j, i]`,
     },
   ],
 };

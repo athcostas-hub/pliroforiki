@@ -2,10 +2,15 @@ export type FlowchartKind =
   | 'sequence'
   | 'simple-if'
   | 'compound-if'
+  | 'double-simple-if'
   | 'multi-if'
+  | 'multi-if-3'
+  | 'nested-if'
   | 'select-case'
+  | 'switch-fanout'
   | 'while-loop'
   | 'repeat-loop'
+  | 'guarded-repeat-loop'
   | 'for-loop'
   | 'array-animation'
   | 'matrix-stage'
@@ -13,6 +18,7 @@ export type FlowchartKind =
   | 'ds-stage';
 
 export type UnitId =
+  | 'basics'
   | 'sequence'
   | 'simple-if'
   | 'compound-if'
@@ -80,6 +86,19 @@ export interface ArrayVisState {
   items: ArrayVisItem[];
   secondaryArrayName?: string;
   secondaryItems?: ArrayVisItem[];
+  extraArrays?: Array<{
+    name: string;
+    items: ArrayVisItem[];
+    pointer?: ArrayPointer;
+  }>;
+  circularInfo?: {
+    capacity: number;
+    front: number;
+    rear: number;
+    count: number;
+    wrapped?: boolean;
+    formula?: string;
+  };
   pointers?: ArrayPointer[];
   comparePair?: [number, number]; // 1-based indices
   swapped?: boolean;
@@ -146,6 +165,14 @@ export interface SubprogramVarEntry {
   highlight?: boolean;
 }
 
+export interface SubprogramStackFrame {
+  name: string;
+  kind: 'program' | 'function' | 'procedure';
+  active?: boolean;
+  note?: string;
+  vars: SubprogramVarEntry[];
+}
+
 export interface SubprogramVisState {
   kind: 'function' | 'procedure';
   phase: 'caller' | 'call' | 'subprogram' | 'return';
@@ -162,6 +189,8 @@ export interface SubprogramVisState {
     name: string;
     items: Array<{ index: number; value: number | string; highlight?: boolean }>;
   };
+  callStack?: SubprogramStackFrame[];
+  errorNote?: string;
   callHistory?: string[];
   statusText?: string;
 }
@@ -227,6 +256,27 @@ export interface DSGraphEdge {
   status?: 'default' | 'active' | 'visited';
 }
 
+export interface DSArrayRepresentation {
+  title: string;
+  caption?: string;
+  kind: 'parallel-arrays' | 'adj-matrix';
+  pointers?: Array<{ label: string; value: number | string; tone?: 'sky' | 'emerald' | 'amber' | 'rose' }>;
+  arrays?: Array<{
+    name: string;
+    values: Array<string | number>;
+    cellStatuses?: Array<'default' | 'active' | 'highlight' | 'insert' | 'delete'>;
+  }>;
+  matrix?: {
+    name: string;
+    labels: string[];
+    isDirected: boolean;
+    isWeighted: boolean;
+    grid: Array<Array<number | string>>;
+    cellStatuses?: Array<Array<'default' | 'active' | 'visited'>>;
+    activeNodes?: number[]; // 0-based indices
+  };
+}
+
 export interface DataStructureVisState {
   mode: 'list' | 'tree' | 'graph';
   subtitle?: string;
@@ -248,6 +298,8 @@ export interface DataStructureVisState {
   graphEdges?: DSGraphEdge[];
   auxLabel?: string;
   auxItems?: Array<string | number>;
+  // Panhellenic array implementation view
+  arrayRepresentation?: DSArrayRepresentation;
   stats?: Array<{ label: string; value: string | number }>;
   highlights?: Array<{ label: string; text: string }>;
   statusText?: string;
@@ -288,6 +340,8 @@ export interface FlowchartLabels {
   cond1?: string;
   cond2?: string;
   cond3?: string;
+  guardCond?: string;
+  switchExpr?: string;
   trueBox?: string;
   trueShape?: BoxShape;
   falseBox?: string;
@@ -331,6 +385,24 @@ export interface InputPreset {
   values: Record<string, number>;
 }
 
+export type ConversionTarget =
+  | 'ΓΙΑ'
+  | 'ΟΣΟ'
+  | 'ΜΕΧΡΙΣ_ΟΤΟΥ'
+  | '2 Απλά ΑΝ'
+  | 'ΕΠΙΛΕΞΕ'
+  | 'Πολλαπλή ΑΝ'
+  | 'Εμφωλευμένη ΑΝ';
+
+export interface LoopConversion {
+  targetLoop: ConversionTarget;
+  title: string;
+  lines: string[];
+  note: string;
+  labels?: FlowchartLabels;
+  buildSteps?: (values: Record<string, number>) => SimStep[];
+}
+
 export interface CodeExample {
   id: string;
   title: string;
@@ -339,6 +411,7 @@ export interface CodeExample {
   presets: InputPreset[];
   lines: string[];
   getLines?: (values: Record<string, number>) => string[];
+  loopConversions?: LoopConversion[];
   labels: FlowchartLabels;
   buildSteps: (values: Record<string, number>) => SimStep[];
 }

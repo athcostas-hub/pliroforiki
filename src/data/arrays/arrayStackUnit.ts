@@ -5,7 +5,8 @@ function makeStackItems(
   slots: Array<number | string | null>,
   top: number,
   highlightSlot?: number,
-  highlightStatus: ArrayCellStatus = 'active'
+  highlightStatus: ArrayCellStatus = 'active',
+  forceValueAtSlot?: number
 ): ArrayVisItem[] {
   return slots.map((val, idx) => {
     const slot = idx + 1;
@@ -17,9 +18,10 @@ function makeStackItems(
     } else if (slot === top) {
       status = 'active';
     }
+    const showVal = slot <= top || forceValueAtSlot === slot;
     return {
       id: slot,
-      value: val !== null && slot <= top ? val : '—',
+      value: val !== null && showVal ? val : '—',
       status,
     };
   });
@@ -36,6 +38,7 @@ function makeStackStep(opts: {
   top: number;
   highlightSlot?: number;
   highlightStatus?: ArrayCellStatus;
+  forceValueAtSlot?: number;
   statusText: string;
   target?: number | string;
   opsCount?: number;
@@ -59,7 +62,8 @@ function makeStackStep(opts: {
         opts.slots,
         opts.top,
         opts.highlightSlot,
-        opts.highlightStatus
+        opts.highlightStatus,
+        opts.forceValueAtSlot
       ),
       pointers,
       statusText: opts.statusText,
@@ -77,7 +81,7 @@ const STACK_EXAMPLES: CodeExample[] = [
     id: 'stack-push-pop',
     title: 'Κλασικό Push & Pop (LIFO)',
     summary:
-      'Αρχικοποίηση top <- 0, τρεις ωθήσεις (Push) και μία απώθηση (Pop): το τελευταίο στοιχείο που μπαίνει βγαίνει πρώτο!',
+      'Αρχικοποίηση top ← 0, τρεις ωθήσεις (Push) και μία απώθηση (Pop): το τελευταίο στοιχείο που μπαίνει βγαίνει πρώτο!',
     inputsSpec: [{ name: 'χ', min: 10, max: 95, step: 5 }],
     presets: [
       { label: 'χ = 40', values: { χ: 40 } },
@@ -89,14 +93,18 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[6], top, χ, εξ',
       'ΑΡΧΗ',
-      '  top <- 0',
+      '  top ← 0',
       '  ! 3 διαδοχικές ωθήσεις (Push)',
-      '  top <- top + 1 ; ΣΤ[top] <- 10',
-      '  top <- top + 1 ; ΣΤ[top] <- 25',
-      '  top <- top + 1 ; ΣΤ[top] <- χ',
+      '  top ← top + 1',
+      '  ΣΤ[top] ← 10',
+      '  top ← top + 1',
+      '  ΣΤ[top] ← 25',
+      '  top ← top + 1',
+      '  ΣΤ[top] ← χ',
       '  ! Απώθηση (Pop) κορυφής',
       '  ΑΝ top > 0 ΤΟΤΕ',
-      '    εξ <- ΣΤ[top] ; top <- top - 1',
+      '    εξ ← ΣΤ[top]',
+      '    top ← top - 1',
       '  ΤΕΛΟΣ_ΑΝ',
       '  ΓΡΑΨΕ εξ, top',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -111,7 +119,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 4,
           stateKind: 'neutral',
           vars: { top: 0, χ: x, εξ: '-' },
-          explanation: 'Αρχικοποίηση: top <- 0. Η στοίβα ΣΤ[6] είναι κενή.',
+          explanation: 'Αρχικοποίηση: top ← 0. Η στοίβα ΣΤ[6] είναι κενή.',
           slots: [...slots],
           top,
           statusText: 'Άδεια στοίβα (top = 0)',
@@ -120,9 +128,9 @@ const STACK_EXAMPLES: CodeExample[] = [
       ];
 
       const toPush: Array<{ val: number; line: number }> = [
-        { val: 10, line: 6 },
-        { val: 25, line: 7 },
-        { val: x, line: 8 },
+        { val: 10, line: 7 },
+        { val: 25, line: 9 },
+        { val: x, line: 11 },
       ];
       toPush.forEach((p, idx) => {
         top += 1;
@@ -132,7 +140,7 @@ const STACK_EXAMPLES: CodeExample[] = [
             lineIndex: p.line,
             stateKind: 'true',
             vars: { top, χ: x, [`ΣΤ[${top}]`]: p.val },
-            explanation: `Push(${p.val}): Αύξηση top <- ${top} και τοποθέτηση ΣΤ[${top}] <- ${p.val}.`,
+            explanation: `Push(${p.val}): Αύξηση top ← ${top} και τοποθέτηση ΣΤ[${top}] ← ${p.val}.`,
             slots: [...slots],
             top,
             highlightSlot: top,
@@ -145,7 +153,7 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeStackStep({
-          lineIndex: 10,
+          lineIndex: 13,
           stateKind: 'true',
           vars: { top, χ: x },
           explanation: `Έλεγχος top > 0 (${top} > 0): ΑΛΗΘΗΣ, άρα υπάρχει στοιχείο για εξαγωγή.`,
@@ -162,14 +170,15 @@ const STACK_EXAMPLES: CodeExample[] = [
       top -= 1;
       steps.push(
         makeStackStep({
-          lineIndex: 11,
+          lineIndex: 15,
           stateKind: 'true',
           vars: { εξ: popped, top },
-          explanation: `Pop: εξ <- ΣΤ[${top + 1}] (= ${popped}) και top <- ${top}. Το ${popped} (που μπήκε τελευταίο) βγήκε πρώτο!`,
+          explanation: `Pop: εξ ← ΣΤ[${top + 1}] (= ${popped}) και top ← ${top}. Το ${popped} (που μπήκε τελευταίο) βγήκε πρώτο! (Η τιμή ${popped} μένει στη θέση ${top + 1} μέχρι να αντικατασταθεί.)`,
           slots: [...slots],
           top,
           highlightSlot: top + 1,
           highlightStatus: 'swap',
+          forceValueAtSlot: top + 1,
           statusText: `Εξαγωγή ${popped} (LIFO) · Νέο top = ${top}`,
           opsCount: 4,
         })
@@ -177,7 +186,7 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeStackStep({
-          lineIndex: 13,
+          lineIndex: 17,
           stateKind: 'true',
           vars: { εξ: popped, top },
           outputs: [`${popped} ${top}`],
@@ -207,11 +216,12 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, i, πλήθος, τιμή',
       'ΑΡΧΗ',
-      '  top <- 0',
+      '  top ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ πλήθος',
-      '    τιμή <- i * 15',
+      '    τιμή ← i * 15',
       '    ΑΝ top < 5 ΤΟΤΕ',
-      '      top <- top + 1 ; ΣΤ[top] <- τιμή',
+      '      top ← top + 1',
+      '      ΣΤ[top] ← τιμή',
       '    ΑΛΛΙΩΣ',
       '      ΓΡΑΨΕ \'Υπερχείλιση στοίβας!\'',
       '    ΤΕΛΟΣ_ΑΝ',
@@ -264,11 +274,11 @@ const STACK_EXAMPLES: CodeExample[] = [
           slots[top - 1] = val;
           steps.push(
             makeStackStep({
-              lineIndex: 8,
+              lineIndex: 9,
               stateKind: 'true',
               vars: { i: i, top, [`ΣΤ[${top}]`]: val },
               outputs: [...outs],
-              explanation: `top <- ${top} και ΣΤ[${top}] <- ${val}.`,
+              explanation: `top ← ${top} και ΣΤ[${top}] ← ${val}.`,
               slots: [...slots],
               top,
               highlightSlot: top,
@@ -281,7 +291,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           outs.push('Υπερχείλιση στοίβας!');
           steps.push(
             makeStackStep({
-              lineIndex: 10,
+              lineIndex: 11,
               stateKind: 'false',
               vars: { i: i, τιμή: val, top },
               outputs: [...outs],
@@ -318,7 +328,8 @@ const STACK_EXAMPLES: CodeExample[] = [
       '  ! Έστω ΣΤ = [12, 24, 36, 48] με top = 4',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ pop_πλήθος',
       '    ΑΝ top > 0 ΤΟΤΕ',
-      '      εξ <- ΣΤ[top] ; top <- top - 1',
+      '      εξ ← ΣΤ[top]',
+      '      top ← top - 1',
       '    ΑΛΛΙΩΣ',
       '      ΓΡΑΨΕ \'Υποχείλιση: άδεια στοίβα\'',
       '    ΤΕΛΟΣ_ΑΝ',
@@ -367,15 +378,16 @@ const STACK_EXAMPLES: CodeExample[] = [
           top -= 1;
           steps.push(
             makeStackStep({
-              lineIndex: 7,
+              lineIndex: 8,
               stateKind: 'true',
               vars: { i: i, εξ: val, top },
               outputs: [...outs],
-              explanation: `εξ <- ${val} και top <- ${top}.`,
+              explanation: `εξ ← ${val} και top ← ${top}.`,
               slots: [...slots],
               top,
               highlightSlot: top + 1,
               highlightStatus: 'swap',
+              forceValueAtSlot: top + 1,
               statusText: `Εξαγωγή ${val} · Νέο top = ${top}`,
               opsCount: i,
             })
@@ -384,7 +396,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           outs.push('Υποχείλιση: άδεια στοίβα');
           steps.push(
             makeStackStep({
-              lineIndex: 9,
+              lineIndex: 10,
               stateKind: 'false',
               vars: { i: i, top: 0 },
               outputs: [...outs],
@@ -508,12 +520,14 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], ΣΤ[5], Β[5], top, i',
       'ΑΡΧΗ',
-      '  top <- 0',
+      '  top ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
-      '    top <- top + 1 ; ΣΤ[top] <- Α[i]',
+      '    top ← top + 1',
+      '    ΣΤ[top] ← Α[i]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
-      '    Β[i] <- ΣΤ[top] ; top <- top - 1',
+      '    Β[i] ← ΣΤ[top]',
+      '    top ← top - 1',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -532,7 +546,8 @@ const STACK_EXAMPLES: CodeExample[] = [
         explanation: string,
         statusText: string,
         highlightSlot?: number,
-        highlightStatus?: ArrayCellStatus
+        highlightStatus?: ArrayCellStatus,
+        forceValueAtSlot?: number
       ): SimStep => {
         const base = makeStackStep({
           lineIndex,
@@ -543,6 +558,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           top,
           highlightSlot,
           highlightStatus,
+          forceValueAtSlot,
           statusText,
         });
         base.arrayState!.secondaryArrayName = 'Β';
@@ -559,7 +575,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           4,
           'neutral',
           { top: 0 },
-          `Αρχικός πίνακας Α = [${src.join(', ')}]. Εκκίνηση με top <- 0.`,
+          `Αρχικός πίνακας Α = [${src.join(', ')}]. Εκκίνηση με top ← 0.`,
           `Εισαγωγή Α = [${src.join(', ')}] στη στοίβα`
         ),
       ];
@@ -569,10 +585,10 @@ const STACK_EXAMPLES: CodeExample[] = [
         slots[top - 1] = src[i - 1];
         steps.push(
           makeWithSecondary(
-            6,
+            7,
             'true',
             { i: i, top, [`Α[${i}]`]: src[i - 1] },
-            `Push Α[${i}] = ${src[i - 1]} → ΣΤ[${top}] <- ${src[i - 1]}.`,
+            `Push Α[${i}] = ${src[i - 1]} → ΣΤ[${top}] ← ${src[i - 1]}.`,
             `Ώθηση ${src[i - 1]} στη θέση top = ${top}`,
             top,
             'found'
@@ -586,20 +602,21 @@ const STACK_EXAMPLES: CodeExample[] = [
         top -= 1;
         steps.push(
           makeWithSecondary(
-            9,
+            11,
             'true',
             { i: i, [`Β[${i}]`]: val, top },
-            `Pop από ΣΤ[${top + 1}] = ${val} → Β[${i}] <- ${val} (top = ${top}).`,
+            `Pop από ΣΤ[${top + 1}] = ${val} → Β[${i}] ← ${val} (top = ${top}).`,
             `Μεταφορά ${val} στο Β[${i}] · Νέο top = ${top}`,
             top + 1,
-            'swap'
+            'swap',
+            top + 1
           )
         );
       }
 
       steps.push(
         makeWithSecondary(
-          11,
+          13,
           'true',
           { top: 0 },
           `Ολοκληρώθηκε! Α = [${src.join(', ')}] → Β = [${outB.join(', ')}].`,
@@ -625,10 +642,11 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, άθρ, στοιχείο',
       'ΑΡΧΗ',
-      '  άθρ <- 0',
+      '  άθρ ← 0',
       '  ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ',
-      '    στοιχείο <- ΣΤ[top] ; top <- top - 1',
-      '    άθρ <- άθρ + στοιχείο',
+      '    στοιχείο ← ΣΤ[top]',
+      '    top ← top - 1',
+      '    άθρ ← άθρ + στοιχείο',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ άθρ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -645,7 +663,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 4,
           stateKind: 'neutral',
           vars: { top, άθρ: 0 },
-          explanation: `Αρχική στοίβα [15, 25, 35, 45, ${k}] (top = 5) και άθρ <- 0.`,
+          explanation: `Αρχική στοίβα [15, 25, 35, 45, ${k}] (top = 5) και άθρ ← 0.`,
           slots: [...slots],
           top,
           statusText: `άθρ = 0, top = ${top}`,
@@ -672,14 +690,15 @@ const STACK_EXAMPLES: CodeExample[] = [
         sum += el;
         steps.push(
           makeStackStep({
-            lineIndex: 7,
+            lineIndex: 8,
             stateKind: 'true',
             vars: { στοιχείο: el, top, άθρ: sum },
-            explanation: `Pop ${el} (top <- ${top}) και άθρ <- ${sum - el} + ${el} = ${sum}.`,
+            explanation: `Pop ${el} (top ← ${top}) και άθρ ← ${sum - el} + ${el} = ${sum}.`,
             slots: [...slots],
             top,
             highlightSlot: top + 1,
             highlightStatus: 'found',
+            forceValueAtSlot: top + 1,
             statusText: `Εξαγωγή ${el} → άθρ = ${sum} (top=${top})`,
           })
         );
@@ -687,7 +706,7 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeStackStep({
-          lineIndex: 9,
+          lineIndex: 10,
           stateKind: 'true',
           vars: { top: 0, άθρ: sum },
           outputs: [String(sum)],
@@ -716,13 +735,16 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[6], top, ν, bit',
       'ΑΡΧΗ',
-      '  top <- 0',
+      '  top ← 0',
       '  ΟΣΟ ν > 0 ΕΠΑΝΑΛΑΒΕ',
-      '    top <- top + 1 ; ΣΤ[top] <- ν MOD 2',
-      '    ν <- ν DIV 2',
+      '    top ← top + 1',
+      '    ΣΤ[top] ← ν MOD 2',
+      '    ν ← ν DIV 2',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ',
-      '    bit <- ΣΤ[top] ; top <- top - 1 ; ΓΡΑΨΕ bit',
+      '    bit ← ΣΤ[top]',
+      '    top ← top - 1',
+      '    ΓΡΑΨΕ bit',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -738,7 +760,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           lineIndex: 4,
           stateKind: 'neutral',
           vars: { ν: n, top: 0 },
-          explanation: `Αρχικός δεκαδικός ν = ${n}, top <- 0.`,
+          explanation: `Αρχικός δεκαδικός ν = ${n}, top ← 0.`,
           slots: [...slots],
           top,
           statusText: `Μετατροπή ν = ${n} σε δυαδικό (MOD 2 / DIV 2)`,
@@ -753,10 +775,10 @@ const STACK_EXAMPLES: CodeExample[] = [
         slots[top - 1] = rem;
         steps.push(
           makeStackStep({
-            lineIndex: 6,
+            lineIndex: 7,
             stateKind: 'true',
             vars: { ν: n, 'ν MOD 2': rem, 'ν DIV 2': nextN, top },
-            explanation: `${n} MOD 2 = ${rem} → Push(${rem}) στη θέση top=${top}, έπειτα ν <- ${nextN}.`,
+            explanation: `${n} MOD 2 = ${rem} → Push(${rem}) στη θέση top=${top}, έπειτα ν ← ${nextN}.`,
             slots: [...slots],
             top,
             highlightSlot: top,
@@ -777,7 +799,7 @@ const STACK_EXAMPLES: CodeExample[] = [
         top -= 1;
         steps.push(
           makeStackStep({
-            lineIndex: 10,
+            lineIndex: 13,
             stateKind: 'true',
             vars: { bit, top, Δυαδικό: bits.join('') },
             outputs: [...outs],
@@ -786,6 +808,7 @@ const STACK_EXAMPLES: CodeExample[] = [
             top,
             highlightSlot: top + 1,
             highlightStatus: 'swap',
+            forceValueAtSlot: top + 1,
             statusText: `Εξαγωγή bits με αντίστροφη σειρά: ${bits.join('')}`,
             target: origN,
           })
@@ -794,7 +817,7 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeStackStep({
-          lineIndex: 12,
+          lineIndex: 15,
           stateKind: 'true',
           vars: { ν: origN, Δυαδικό: bits.join('') },
           outputs: [...outs],
@@ -822,14 +845,22 @@ const STACK_EXAMPLES: CodeExample[] = [
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Παρενθέσεων',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: top, i ; ΧΑΡΑΚΤΗΡΕΣ: ΣΤ[6], Π[6] ; ΛΟΓΙΚΕΣ: έγκυρη',
+      '  ΑΚΕΡΑΙΕΣ: top, i, ν',
+      '  ΧΑΡΑΚΤΗΡΕΣ: ΣΤ[6], Π[6]',
+      '  ΛΟΓΙΚΕΣ: έγκυρη',
       'ΑΡΧΗ',
-      '  top <- 0 ; έγκυρη <- ΑΛΗΘΗΣ',
+      '  top ← 0',
+      '  έγκυρη ← ΑΛΗΘΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
       '    ΑΝ Π[i] = \'(\' ΤΟΤΕ',
-      '      top <- top + 1 ; ΣΤ[top] <- \'(\'',
+      '      top ← top + 1',
+      '      ΣΤ[top] ← \'(\'',
       '    ΑΛΛΙΩΣ_ΑΝ Π[i] = \')\' ΤΟΤΕ',
-      '      ΑΝ top > 0 ΤΟΤΕ top <- top - 1 ΑΛΛΙΩΣ έγκυρη <- ΨΕΥΔΗΣ ΤΕΛΟΣ_ΑΝ',
+      '      ΑΝ top > 0 ΤΟΤΕ',
+      '        top ← top - 1',
+      '      ΑΛΛΙΩΣ',
+      '        έγκυρη ← ΨΕΥΔΗΣ',
+      '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ έγκυρη ΚΑΙ (top = 0)',
@@ -850,10 +881,10 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         makeStackStep({
-          lineIndex: 4,
+          lineIndex: 7,
           stateKind: 'neutral',
-          vars: { top: 0, έγκυρη: 'ΑΛΗΘΗΣ', Παράσταση: expr.join(' ') },
-          explanation: `Έλεγχος παράστασης «${expr.join(' ')}». Αρχικοποίηση top <- 0.`,
+          vars: { ν: expr.length, top: 0, έγκυρη: 'ΑΛΗΘΗΣ', Παράσταση: expr.join(' ') },
+          explanation: `Έλεγχος παράστασης «${expr.join(' ')}» (ν = ${expr.length}). Αρχικοποίηση top ← 0.`,
           slots: [...slots],
           top,
           statusText: `Παράσταση: ${expr.join(' ')}`,
@@ -867,10 +898,10 @@ const STACK_EXAMPLES: CodeExample[] = [
           slots[top - 1] = '(';
           steps.push(
             makeStackStep({
-              lineIndex: 7,
+              lineIndex: 11,
               stateKind: 'true',
               vars: { i: i, 'Π[i]': '(', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-              explanation: `Π[${i}] = '(' → Push '(' στη στοίβα (top <- ${top}).`,
+              explanation: `Π[${i}] = '(' → Push '(' στη στοίβα (top ← ${top}).`,
               slots: [...slots],
               top,
               highlightSlot: top,
@@ -883,14 +914,15 @@ const STACK_EXAMPLES: CodeExample[] = [
             top -= 1;
             steps.push(
               makeStackStep({
-                lineIndex: 9,
+                lineIndex: 14,
                 stateKind: 'true',
                 vars: { i: i, 'Π[i]': ')', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-                explanation: `Π[${i}] = ')' και top > 0 → Κλείνει το ζεύγος, Pop (top <- ${top}).`,
+                explanation: `Π[${i}] = ')' και top > 0 → Κλείνει το ζεύγος, Pop (top ← ${top}).`,
                 slots: [...slots],
                 top,
                 highlightSlot: top + 1,
                 highlightStatus: 'swap',
+                forceValueAtSlot: top + 1,
                 statusText: `Θέση ${i}: Κλείσιμο ')' → Pop (top = ${top})`,
               })
             );
@@ -898,10 +930,10 @@ const STACK_EXAMPLES: CodeExample[] = [
             valid = false;
             steps.push(
               makeStackStep({
-                lineIndex: 9,
+                lineIndex: 16,
                 stateKind: 'false',
                 vars: { i: i, 'Π[i]': ')', top: 0, έγκυρη: 'ΨΕΥΔΗΣ' },
-                explanation: `Π[${i}] = ')' αλλά top = 0! Περισσεύει δεξιά παρένθεση → έγκυρη <- ΨΕΥΔΗΣ.`,
+                explanation: `Π[${i}] = ')' αλλά top = 0! Περισσεύει δεξιά παρένθεση → έγκυρη ← ΨΕΥΔΗΣ.`,
                 slots: [...slots],
                 top,
                 statusText: `Σφάλμα στη θέση ${i}: ')' χωρίς αντίστοιχο '('!`,
@@ -914,7 +946,7 @@ const STACK_EXAMPLES: CodeExample[] = [
       const ok = valid && top === 0;
       steps.push(
         makeStackStep({
-          lineIndex: 12,
+          lineIndex: 20,
           stateKind: ok ? 'true' : 'false',
           vars: { top, έγκυρη: ok ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
           outputs: [ok ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'],
@@ -940,33 +972,33 @@ export const ARRAY_STACK_UNIT: UnitContent = {
   subtitle:
     'Υλοποίηση στοίβας σε πίνακα ΣΤ[Ν] με δείκτη κορυφής top: ώθηση (Push), απώθηση (Pop), έλεγχος υπερχείλισης (top = Ν) / υποχείλισης (top = 0) και κλασικές εφαρμογές LIFO.',
   syntaxTitle: '1. Βασικές Λειτουργίες Στοίβας ΣΤ[Ν] (LIFO)',
-  syntaxCode: `! Αρχικοποίηση: top <- 0
+  syntaxCode: `! Αρχικοποίηση: top ← 0
 ! Ώθηση (Push):
 ΑΝ top < Ν ΤΟΤΕ
-  top <- top + 1
-  ΣΤ[top] <- στοιχείο
+  top ← top + 1
+  ΣΤ[top] ← στοιχείο
 ΑΛΛΙΩΣ
   ΓΡΑΨΕ 'Υπερχείλιση στοίβας'
 ΤΕΛΟΣ_ΑΝ
 
 ! Απώθηση (Pop):
-ΑΝ top > 0 ΤΟΤΕ
-  στοιχείο <- ΣΤ[top]
-  top <- top - 1
+ΑΝ top >= 1 ΤΟΤΕ   ! (ισοδύναμα: top > 0)
+  στοιχείο ← ΣΤ[top]
+  top ← top - 1
 ΑΛΛΙΩΣ
   ΓΡΑΨΕ 'Υποχείλιση στοίβας'
 ΤΕΛΟΣ_ΑΝ`,
   syntaxDescription:
-    'Η Στοίβα ακολουθεί την αρχή LIFO (Last-In, First-Out): το τελευταίο στοιχείο που εισάγεται (Push) στην κορυφή top είναι το πρώτο που εξάγεται (Pop). Όλες οι εισαγωγές και εξαγωγές γίνονται ΜΟΝΟ από το ένα άκρο (top).',
+    'Η Στοίβα ακολουθεί την αρχή LIFO (Last-In, First-Out): το τελευταίο στοιχείο που εισάγεται (Push) στην κορυφή top είναι το πρώτο που εξάγεται (Pop). Όλες οι εισαγωγές και εξαγωγές γίνονται ΜΟΝΟ από το ένα άκρο (top). Μετά από Pop, η παλιά τιμή παραμένει φυσικά στο κελί ΣΤ[top + 1] μέχρι να αντικατασταθεί, γι’ αυτό προσπελαύνουμε μόνο τις ενεργές θέσεις 1..top.',
   secondaryTheory: {
     title: '2. Καταστάσεις & Συνθήκες Ελέγχου Στοίβας ΣΤ[Ν]',
     headers: ['Κατάσταση / Πράξη', 'Συνθήκη στη ΓΛΩΣΣΑ', 'Μεταβολή δείκτη top'],
     rows: [
-      { cells: ['Άδεια στοίβα (Υποχείλιση)', 'top = 0', 'Δεν επιτρέπεται Pop (top > 0 ψευδής)'], monoColumns: [1] },
+      { cells: ['Άδεια στοίβα (Υποχείλιση)', 'top = 0', 'Δεν επιτρέπεται Pop (top >= 1 ψευδής)'], monoColumns: [1] },
       { cells: ['Γεμάτη στοίβα (Υπερχείλιση)', 'top = Ν', 'Δεν επιτρέπεται Push (top < Ν ψευδής)'], monoColumns: [1] },
-      { cells: ['Εισαγωγή (Push)', 'top < Ν', 'Πρώτα top <- top + 1, μετά ΣΤ[top] <- τιμή'], monoColumns: [1, 2] },
-      { cells: ['Εξαγωγή (Pop)', 'top > 0', 'Πρώτα τιμή <- ΣΤ[top], μετά top <- top - 1'], monoColumns: [1, 2] },
-      { cells: ['Κορυφή χωρίς εξαγωγή (Peek)', 'top > 0', 'Ανάγνωση ΣΤ[top], ο top δεν αλλάζει'], monoColumns: [1, 2] },
+      { cells: ['Εισαγωγή (Push)', 'top < Ν', 'Πρώτα top ← top + 1, μετά ΣΤ[top] ← τιμή'], monoColumns: [1, 2] },
+      { cells: ['Εξαγωγή (Pop)', 'top >= 1 (ή top > 0)', 'Πρώτα τιμή ← ΣΤ[top], μετά top ← top - 1'], monoColumns: [1, 2] },
+      { cells: ['Κορυφή χωρίς εξαγωγή (Peek)', 'top >= 1 (ή top > 0)', 'Ανάγνωση ΣΤ[top], ο top δεν αλλάζει'], monoColumns: [1, 2] },
       { cells: ['Χρονική πολυπλοκότητα', 'O(1) σε Push / Pop', 'Σταθερός χρόνος ανεξάρτητα από το Ν'], monoColumns: [1] },
     ],
   },
@@ -976,36 +1008,57 @@ export const ARRAY_STACK_UNIT: UnitContent = {
       title: 'Παγίδα 1: Ανάποδη σειρά εντολών στο Push ή στο Pop',
       description:
         'Στο Push πρέπει ΠΡΩΤΑ να αυξήσουμε τον top και ΜΕΤΑ να γράψουμε στο ΣΤ[top] (αλλιώς χάνεται το προηγούμενο top ή προσπελαύνουμε ΣΤ[0]). Στο Pop ΠΡΩΤΑ διαβάζουμε το ΣΤ[top] και ΜΕΤΑ μειώνουμε τον top.',
-      badCode: `! Λάθος Push:\nΣΤ[top] <- χ\ntop <- top + 1`,
-      goodCode: `! Σωστό Push:\ntop <- top + 1\nΣΤ[top] <- χ`,
+      badCode: `! Λάθος Push:
+ΣΤ[top] ← χ
+top ← top + 1`,
+      goodCode: `! Σωστό Push:
+top ← top + 1
+ΣΤ[top] ← χ`,
     },
     {
       title: 'Παγίδα 2: Έλεγχος top <= Ν στο Push (εκτός ορίων ΣΤ[Ν+1])',
       description:
-        'Αν top = Ν, η στοίβα είναι ήδη γεμάτη! Με top <= Ν θα γινόταν top <- Ν + 1 και σφάλμα εκτός ορίων πίνακα.',
-      badCode: `ΑΝ top <= Ν ΤΟΤΕ\n  top <- top + 1 ; ΣΤ[top] <- χ`,
-      goodCode: `ΑΝ top < Ν ΤΟΤΕ\n  top <- top + 1 ; ΣΤ[top] <- χ`,
+        'Αν top = Ν, η στοίβα είναι ήδη γεμάτη! Με top <= Ν θα γινόταν top ← Ν + 1 και σφάλμα εκτός ορίων πίνακα.',
+      badCode: `ΑΝ top <= Ν ΤΟΤΕ
+  top ← top + 1
+  ΣΤ[top] ← χ
+ΤΕΛΟΣ_ΑΝ`,
+      goodCode: `ΑΝ top < Ν ΤΟΤΕ
+  top ← top + 1
+  ΣΤ[top] ← χ
+ΤΕΛΟΣ_ΑΝ`,
     },
     {
-      title: 'Παγίδα 3: Εξαγωγή (Pop) χωρίς έλεγχο top > 0',
+      title: 'Παγίδα 3: Εξαγωγή (Pop) χωρίς έλεγχο top >= 1 (ή top > 0)',
       description:
-        'Αν η στοίβα είναι άδεια (top = 0), η εντολή χ <- ΣΤ[top] επιχειρεί ανάγνωση του ΣΤ[0] που δεν υπάρχει στη ΓΛΩΣΣΑ!',
-      badCode: `χ <- ΣΤ[top]\ntop <- top - 1 ! Αν top=0 -> ΣΤ[0]!`,
-      goodCode: `ΑΝ top > 0 ΤΟΤΕ\n  χ <- ΣΤ[top] ; top <- top - 1`,
+        'Αν η στοίβα είναι άδεια (top = 0), η εντολή χ ← ΣΤ[top] επιχειρεί ανάγνωση του ΣΤ[0] που δεν υπάρχει στη ΓΛΩΣΣΑ!',
+      badCode: `χ ← ΣΤ[top]
+top ← top - 1 ! Αν top=0 -> ΣΤ[0]!`,
+      goodCode: `ΑΝ top >= 1 ΤΟΤΕ
+  χ ← ΣΤ[top]
+  top ← top - 1
+ΤΕΛΟΣ_ΑΝ`,
     },
     {
       title: 'Παγίδα 4: Σύγχυση LIFO (Στοίβα) με FIFO (Ουρά)',
       description:
         'Στη Στοίβα (LIFO) βγαίνει πρώτο ό,τι μπήκε ΤΕΛΕΥΤΑΙΟ (από το top), ενώ στην Ουρά (FIFO) βγαίνει πρώτο ό,τι μπήκε ΠΡΩΤΟ (από το front).',
-      badCode: `! Λάθος έξοδος από ΣΤ[1]:\nΓΡΑΨΕ ΣΤ[1]`,
-      goodCode: `! Σωστή έξοδος κορυφής:\nΓΡΑΨΕ ΣΤ[top]`,
+      badCode: `! Λάθος έξοδος από ΣΤ[1]:
+ΓΡΑΨΕ ΣΤ[1]`,
+      goodCode: `! Σωστή έξοδος κορυφής:
+ΓΡΑΨΕ ΣΤ[top]`,
     },
     {
       title: 'Παγίδα 5: Εκκένωση στοίβας με ΓΙΑ αντί για ΟΣΟ top > 0',
       description:
-        'Για να αδειάσουμε και να εκτυπώσουμε μια στοίβα, χρησιμοποιούμε ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ (ώστε να ενημερωθεί και ο δείκτης top <- 0), όχι απλή ΓΙΑ χωρίς μείωση του top.',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ top\n  ΓΡΑΨΕ ΣΤ[i]  ! Λάθος σειρά & αφήνει top <> 0`,
-      goodCode: `ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ\n  ΓΡΑΨΕ ΣΤ[top]\n  top <- top - 1\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+        'Για να αδειάσουμε και να εκτυπώσουμε μια στοίβα, χρησιμοποιούμε ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ (ώστε να ενημερωθεί και ο δείκτης top ← 0), όχι απλή ΓΙΑ χωρίς μείωση του top. Επίσης, μετά το Pop η παλιά τιμή μένει στον πίνακα, γι’ αυτό δεν σαρώνουμε 1..Ν.',
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ top
+  ΓΡΑΨΕ ΣΤ[i]  ! Λάθος σειρά & αφήνει top <> 0
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ
+  ΓΡΑΨΕ ΣΤ[top]
+  top ← top - 1
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
   ],
 };

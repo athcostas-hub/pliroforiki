@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, CircleDot } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, CircleDot, GitFork, Grid3X3 } from 'lucide-react';
 import type {
   DSGraphEdge,
   DSGraphNode,
@@ -88,6 +88,8 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
   dsState,
   title,
 }) => {
+  const [viewMode, setViewMode] = useState<'conceptual' | 'arrays'>('conceptual');
+
   if (!dsState) {
     return (
       <div className="flex-1 flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-6 text-sm text-slate-500 dark:text-slate-400">
@@ -96,20 +98,259 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
     );
   }
 
+  const hasArrayRep = Boolean(dsState.arrayRepresentation);
+  const showArrays = hasArrayRep && viewMode === 'arrays';
+
+  const getParallelCellTone = (status?: 'default' | 'active' | 'highlight' | 'insert' | 'delete') => {
+    switch (status) {
+      case 'active':
+        return 'bg-sky-100/90 dark:bg-sky-950/60 text-sky-900 dark:text-sky-100 font-bold ring-1 ring-inset ring-sky-500/60';
+      case 'highlight':
+        return 'bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100 font-bold ring-1 ring-inset ring-emerald-500/50';
+      case 'insert':
+        return 'bg-amber-100/85 dark:bg-amber-950/50 text-amber-900 dark:text-amber-100 font-bold ring-1 ring-inset ring-amber-500/60';
+      case 'delete':
+        return 'bg-rose-100/80 dark:bg-rose-950/45 text-rose-800 dark:text-rose-200 line-through opacity-80';
+      default:
+        return 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100';
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-      {/* Header */}
+      {/* Header + Representation Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h2>
-        {dsState.subtitle && (
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {dsState.subtitle}
-          </span>
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h2>
+          {dsState.subtitle && (
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {dsState.subtitle}
+            </span>
+          )}
+        </div>
+        {hasArrayRep && (
+          <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 p-0.5 gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode('conceptual')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer ${
+                !showArrays
+                  ? 'bg-sky-200 text-slate-950 border-sky-400 dark:bg-sky-400 dark:text-slate-950 dark:border-sky-300 font-semibold'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium'
+              }`}
+            >
+              <GitFork className="w-3.5 h-3.5" />
+              Εννοιολογικό Σχήμα
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('arrays')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-colors cursor-pointer ${
+                showArrays
+                  ? 'bg-sky-200 text-slate-950 border-sky-400 dark:bg-sky-400 dark:text-slate-950 dark:border-sky-300 font-semibold'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium'
+              }`}
+            >
+              <Grid3X3 className="w-3.5 h-3.5" />
+              Υλοποίηση σε Πίνακες
+            </button>
+          </div>
         )}
       </div>
 
-      {/* Mode 1: LINKED LISTS (Textbook Abstract Diagrams, Zero Code) */}
-      {dsState.mode === 'list' && (
+      {/* Mode 0: PANHELLENIC ARRAY IMPLEMENTATION VIEW */}
+      {showArrays && dsState.arrayRepresentation && (
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/60 p-3.5 space-y-3 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                {dsState.arrayRepresentation.title}
+              </div>
+              {dsState.arrayRepresentation.caption && (
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {dsState.arrayRepresentation.caption}
+                </div>
+              )}
+            </div>
+            {dsState.arrayRepresentation.pointers && dsState.arrayRepresentation.pointers.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {dsState.arrayRepresentation.pointers.map((ptr) => (
+                  <span
+                    key={ptr.label}
+                    className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold ${getPointerToneClass(
+                      ptr.tone
+                    )}`}
+                  >
+                    {ptr.label} = {ptr.value}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {dsState.arrayRepresentation.kind === 'parallel-arrays' && dsState.arrayRepresentation.arrays && (
+            <div className="overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+              {dsState.arrayRepresentation.arrays[0]?.values.length === 0 ? (
+                <div className="px-4 py-6 text-center text-xs font-mono text-slate-500 dark:text-slate-400">
+                  Κενή δομή — ΚΕΦΑΛΗ = 0 (NULL)
+                </div>
+              ) : (
+                <table className="w-full border-collapse text-center font-mono text-xs tabular-nums">
+                  <thead>
+                    <tr className="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-300 dark:border-slate-700">
+                      <th className="px-3 py-2 text-left text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-slate-700">
+                        Δείκτης [i]
+                      </th>
+                      {dsState.arrayRepresentation.arrays[0].values.map((_, idx) => (
+                        <th
+                          key={idx}
+                          className="px-2.5 py-2 text-[11px] font-bold text-sky-700 dark:text-sky-300 border-r last:border-r-0 border-slate-200 dark:border-slate-700 min-w-[54px]"
+                        >
+                          [{idx + 1}]
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dsState.arrayRepresentation.arrays.map((arr) => (
+                      <tr
+                        key={arr.name}
+                        className="border-b last:border-b-0 border-slate-200 dark:border-slate-700/80"
+                      >
+                        <th className="px-3 py-2.5 text-left text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50/80 dark:bg-slate-950/50 border-r border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                          {arr.name}
+                        </th>
+                        {arr.values.map((val, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`px-2.5 py-2.5 border-r last:border-r-0 border-slate-200 dark:border-slate-700/70 transition-colors ${getParallelCellTone(
+                              arr.cellStatuses?.[cIdx]
+                            )}`}
+                          >
+                            {val}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
+
+          {dsState.arrayRepresentation.kind === 'adj-matrix' && dsState.arrayRepresentation.matrix && (() => {
+            const mat = dsState.arrayRepresentation!.matrix!;
+            return (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                  <span className="px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 font-semibold">
+                    {mat.name}[{mat.labels.length}, {mat.labels.length}]
+                  </span>
+                  <span>
+                    {mat.isDirected ? 'Κατευθυνόμενος (ασύμμετρος πίνακας)' : 'Μη κατευθυνόμενος (συμμετρικός: Γ[i,j] = Γ[j,i])'}
+                  </span>
+                  <span>·</span>
+                  <span>{mat.isWeighted ? 'Τιμή κελιού = Βάρος ακμής' : '1 = Υπάρχει ακμή, 0 = Δεν υπάρχει'}</span>
+                </div>
+                <div className="overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  <table className="w-full border-collapse text-center font-mono text-xs tabular-nums">
+                    <thead>
+                      <tr className="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-300 dark:border-slate-700">
+                        <th className="px-2.5 py-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-slate-700">
+                          i \ j
+                        </th>
+                        {mat.labels.map((lbl, cIdx) => {
+                          const isAct = mat.activeNodes?.includes(cIdx);
+                          return (
+                            <th
+                              key={`col-${lbl}-${cIdx}`}
+                              className={`px-2 py-2 text-[11px] font-bold border-r last:border-r-0 border-slate-200 dark:border-slate-700 min-w-[46px] ${
+                                isAct
+                                  ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200'
+                                  : 'text-slate-700 dark:text-slate-200'
+                              }`}
+                            >
+                              {lbl}
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mat.grid.map((row, rIdx) => {
+                        const isRowAct = mat.activeNodes?.includes(rIdx);
+                        return (
+                          <tr
+                            key={`row-${mat.labels[rIdx]}-${rIdx}`}
+                            className="border-b last:border-b-0 border-slate-200 dark:border-slate-700/80"
+                          >
+                            <th
+                              className={`px-2.5 py-2 text-[11px] font-bold border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${
+                                isRowAct
+                                  ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200'
+                                  : 'bg-slate-50 dark:bg-slate-950/50 text-slate-700 dark:text-slate-200'
+                              }`}
+                            >
+                              {mat.labels[rIdx]}
+                            </th>
+                            {row.map((cellVal, cIdx) => {
+                              const st = mat.cellStatuses?.[rIdx]?.[cIdx] ?? 'default';
+                              const hasEdge = cellVal !== 0 && cellVal !== '0' && cellVal !== '—';
+                              const cellClass =
+                                st === 'active'
+                                  ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-900 dark:text-sky-100 font-bold ring-1 ring-inset ring-sky-500'
+                                  : st === 'visited'
+                                    ? 'bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100 font-bold ring-1 ring-inset ring-emerald-500/60'
+                                    : hasEdge
+                                      ? 'bg-amber-50/70 dark:bg-amber-950/25 text-amber-900 dark:text-amber-200 font-bold'
+                                      : 'text-slate-400 dark:text-slate-600';
+                              return (
+                                <td
+                                  key={`c-${rIdx}-${cIdx}`}
+                                  className={`px-2 py-2 border-r last:border-r-0 border-slate-200 dark:border-slate-700/70 transition-colors ${cellClass}`}
+                                >
+                                  {cellVal}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })()}
+
+          {dsState.traversalOrder && (
+            <div className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {dsState.traversalLabel ?? 'Διαδρομή'}:
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                {dsState.traversalOrder.length === 0 ? (
+                  <span className="text-slate-400">—</span>
+                ) : (
+                  dsState.traversalOrder.map((v, idx) => (
+                    <React.Fragment key={`${v}-${idx}`}>
+                      <span className="px-2 py-0.5 rounded-md border border-emerald-500/35 bg-emerald-500/10">
+                        {v}
+                      </span>
+                      {idx < dsState.traversalOrder!.length - 1 && (
+                        <span className="text-slate-400">→</span>
+                      )}
+                    </React.Fragment>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Mode 1: LINKED LISTS (Abstract Diagrams) */}
+      {!showArrays && dsState.mode === 'list' && (
         <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/60 p-3.5 space-y-3 min-w-0">
           {dsState.diagramCaption && (
             <div className="text-xs font-medium text-slate-600 dark:text-slate-300 text-center">
@@ -273,7 +514,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
       )}
 
       {/* Mode 2: TREES */}
-      {dsState.mode === 'tree' && dsState.treeNodes && (
+      {!showArrays && dsState.mode === 'tree' && dsState.treeNodes && (
         <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/60 p-3 space-y-2.5">
           {dsState.treeBanner && (
             <div className="rounded-lg border border-amber-500/40 bg-amber-50/80 dark:bg-amber-950/35 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 text-center">
@@ -409,7 +650,7 @@ export const DataStructureStageView: React.FC<DataStructureStageViewProps> = ({
       )}
 
       {/* Mode 3: GRAPHS */}
-      {dsState.mode === 'graph' && dsState.graphNodes && (
+      {!showArrays && dsState.mode === 'graph' && dsState.graphNodes && (
         <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/60 p-3 space-y-2.5">
           <svg
             viewBox="0 0 560 280"

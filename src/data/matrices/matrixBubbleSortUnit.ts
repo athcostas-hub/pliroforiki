@@ -107,7 +107,7 @@ function makeMatrixBubbleEx(cfg: {
               const needSwap = isDesc ? a < b : a > b;
 
               steps.push({
-                lineIndex: cfg.variant === 'single-row-asc' ? 7 : 8,
+                lineIndex: 7,
                 stateKind: needSwap ? 'true' : 'false',
                 activeNodeId: 'node-body',
                 condLabel: '',
@@ -154,7 +154,7 @@ function makeMatrixBubbleEx(cfg: {
                 tokens[r - 1][j - 1] = sw;
 
                 steps.push({
-                  lineIndex: cfg.variant === 'single-row-asc' ? 8 : 9,
+                  lineIndex: 8,
                   stateKind: 'true',
                   activeNodeId: 'node-body',
                   condLabel: '',
@@ -216,7 +216,7 @@ function makeMatrixBubbleEx(cfg: {
               const needSwap = isDesc ? a < b : a > b;
 
               steps.push({
-                lineIndex: cfg.variant === 'single-col-asc' ? 7 : 8,
+                lineIndex: 7,
                 stateKind: needSwap ? 'true' : 'false',
                 activeNodeId: 'node-body',
                 condLabel: '',
@@ -263,7 +263,7 @@ function makeMatrixBubbleEx(cfg: {
                 tokens[i - 1][c - 1] = sw;
 
                 steps.push({
-                  lineIndex: cfg.variant === 'single-col-asc' ? 8 : 9,
+                  lineIndex: 8,
                   stateKind: 'true',
                   activeNodeId: 'node-body',
                   condLabel: '',
@@ -368,7 +368,7 @@ function makeMatrixBubbleEx(cfg: {
               }
               const newSums = rowSumsNow();
               steps.push({
-                lineIndex: 9,
+                lineIndex: 8,
                 stateKind: 'true',
                 activeNodeId: 'node-body',
                 condLabel: '',
@@ -469,7 +469,9 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '    ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 7',
       '      ΓΙΑ j ΑΠΟ 7 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '        ΑΝ Α[i, j - 1] > Α[i, j] ΤΟΤΕ',
-      '          temp <- Α[i, j - 1]; Α[i, j - 1] <- Α[i, j]; Α[i, j] <- temp',
+      '          temp ← Α[i, j - 1]',
+      '          Α[i, j - 1] ← Α[i, j]',
+      '          Α[i, j] ← temp',
       '        ΤΕΛΟΣ_ΑΝ',
       '      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -507,7 +509,9 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '    ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 7',
       '      ΓΙΑ j ΑΠΟ 7 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '        ΑΝ Α[i, j - 1] < Α[i, j] ΤΟΤΕ',
-      '          temp <- Α[i, j - 1]; Α[i, j - 1] <- Α[i, j]; Α[i, j] <- temp',
+      '          temp ← Α[i, j - 1]',
+      '          Α[i, j - 1] ← Α[i, j]',
+      '          Α[i, j] ← temp',
       '        ΤΕΛΟΣ_ΑΝ',
       '      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -545,7 +549,9 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '    ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 5',
       '      ΓΙΑ i ΑΠΟ 5 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '        ΑΝ Α[i - 1, j] > Α[i, j] ΤΟΤΕ',
-      '          temp <- Α[i - 1, j]; Α[i - 1, j] <- Α[i, j]; Α[i, j] <- temp',
+      '          temp ← Α[i - 1, j]',
+      '          Α[i - 1, j] ← Α[i, j]',
+      '          Α[i, j] ← temp',
       '        ΤΕΛΟΣ_ΑΝ',
       '      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -585,7 +591,9 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '    ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 5',
       '      ΓΙΑ i ΑΠΟ 5 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '        ΑΝ Α[i - 1, j] < Α[i, j] ΤΟΤΕ',
-      '          temp <- Α[i - 1, j]; Α[i - 1, j] <- Α[i, j]; Α[i, j] <- temp',
+      '          temp ← Α[i - 1, j]',
+      '          Α[i - 1, j] ← Α[i, j]',
+      '          Α[i, j] ← temp',
       '        ΤΕΛΟΣ_ΑΝ',
       '      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -625,7 +633,9 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 8',
       '    ΓΙΑ j ΑΠΟ 8 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[γ, j - 1] > Α[γ, j] ΤΟΤΕ',
-      '        temp <- Α[γ, j - 1]; Α[γ, j - 1] <- Α[γ, j]; Α[γ, j] <- temp',
+      '        temp ← Α[γ, j - 1]',
+      '        Α[γ, j - 1] ← Α[γ, j]',
+      '        Α[γ, j] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -659,7 +669,9 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 6',
       '    ΓΙΑ i ΑΠΟ 6 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[i - 1, στ] > Α[i, στ] ΤΟΤΕ',
-      '        temp <- Α[i - 1, στ]; Α[i - 1, στ] <- Α[i, στ]; Α[i, στ] <- temp',
+      '        temp ← Α[i - 1, στ]',
+      '        Α[i - 1, στ] ← Α[i, στ]',
+      '        Α[i, στ] ← temp',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -696,8 +708,14 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 5',
       '    ΓΙΑ i ΑΠΟ 5 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[i - 1, 1] > Α[i, 1] ΤΟΤΕ',
-      '        ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 6 temp<-Α[i-1,j]; Α[i-1,j]<-Α[i,j]; Α[i,j]<-temp ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '        t_ον <- ΟΝ[i - 1]; ΟΝ[i - 1] <- ΟΝ[i]; ΟΝ[i] <- t_ον',
+      '        ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 6',
+      '          temp ← Α[i - 1, j]',
+      '          Α[i - 1, j] ← Α[i, j]',
+      '          Α[i, j] ← temp',
+      '        ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '        t_ον ← ΟΝ[i - 1]',
+      '        ΟΝ[i - 1] ← ΟΝ[i]',
+      '        ΟΝ[i] ← t_ον',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -737,8 +755,14 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ 5',
       '    ΓΙΑ i ΑΠΟ 5 ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Σ[i - 1] > Σ[i] ΤΟΤΕ',
-      '        temp <- Σ[i - 1]; Σ[i - 1] <- Σ[i]; Σ[i] <- temp',
-      '        ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 6 temp<-Α[i-1,j]; Α[i-1,j]<-Α[i,j]; Α[i,j]<-temp ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '        temp ← Σ[i - 1]',
+      '        Σ[i - 1] ← Σ[i]',
+      '        Σ[i] ← temp',
+      '        ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 6',
+      '          temp ← Α[i - 1, j]',
+      '          Α[i - 1, j] ← Α[i, j]',
+      '          Α[i, j] ← temp',
+      '        ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -758,6 +782,243 @@ const MATRIX_BUBBLE_EXAMPLES: CodeExample[] = [
       };
     },
   }),
+  {
+    id: 'mat-bsort-flatten-2d-1d',
+    title: 'Μετατροπή 2D → 1D, ταξινόμηση & επαναφορά',
+    summary: 'Εξομάλυνση του Α[2, 3] στον Β[6], ταξινόμηση φυσαλίδας του Β και επαναφορά ταξινομημένου στον Α.',
+    inputsSpec: [{ name: 'κορυφή', min: 10, max: 90, step: 10 }],
+    presets: [
+      { label: 'κορυφή = 42', values: { κορυφή: 42 } },
+      { label: 'κορυφή = 90', values: { κορυφή: 90 } },
+      { label: 'κορυφή = 10', values: { κορυφή: 10 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Ολική_Ταξινόμηση_2D_Μέσω_1D',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[2, 3], Β[6], i, j, k, temp',
+      'ΑΡΧΗ',
+      '  k ← 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      k ← k + 1',
+      '      Β[k] ← Α[i, j]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 6',
+      '    ΓΙΑ j ΑΠΟ 6 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
+      '      ΑΝ Β[j - 1] > Β[j] ΤΟΤΕ',
+      '        temp ← Β[j - 1]',
+      '        Β[j - 1] ← Β[j]',
+      '        Β[j] ← temp',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  k ← 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      k ← k + 1',
+      '      Α[i, j] ← Β[k]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: { kind: 'matrix-stage', input: 'Α[2,3] ↔ Β[6]', out: 'Ολικά ταξινομημένος Α' },
+    buildSteps(values) {
+      const top = Math.trunc(values.κορυφή ?? 42);
+      const grid: number[][] = [
+        [top, 14, 31],
+        [25, 8, 19],
+      ];
+      const flat: Array<number | string> = ['?', '?', '?', '?', '?', '?'];
+      const toGridCells = (
+        statusFn?: (r: number, c: number) => ArrayCellStatus
+      ) =>
+        grid.map((row, ri) =>
+          row.map((val, ci) => ({
+            id: ri * 10 + ci + 1,
+            value: val,
+            status: statusFn ? statusFn(ri + 1, ci + 1) : ('default' as ArrayCellStatus),
+          }))
+        );
+      const toFlatItems = (
+        statusFn?: (idx1: number) => ArrayCellStatus
+      ) =>
+        flat.map((val, idx) => ({
+          id: idx + 1,
+          value: val,
+          status: statusFn ? statusFn(idx + 1) : ('default' as ArrayCellStatus),
+        }));
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { Φάση: '1/3 Εξομάλυνση', k: 0 },
+          outputs: [],
+          explanation: 'Φάση 1: Μεταφέρουμε όλα τα 6 στοιχεία του Α[2, 3] στον μονοδιάστατο πίνακα Β[6].',
+          matrixState: {
+            arrayName: 'Α',
+            rows: 2,
+            cols: 3,
+            grid: toGridCells(),
+            secondary1DName: 'Β',
+            secondary1DItems: toFlatItems(),
+            mode: 'bubble-sort',
+            statusText: 'Φάση 1/3: Αντιγραφή Α[2, 3] → Β[6]',
+          },
+        },
+      ];
+
+      // Phase 1: Flatten 2D -> 1D
+      let k = 0;
+      for (let r = 1; r <= 2; r++) {
+        for (let c = 1; c <= 3; c++) {
+          k++;
+          flat[k - 1] = grid[r - 1][c - 1];
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: { i: r, j: c, k, [`Β[${k}]`]: flat[k - 1] },
+            outputs: [],
+            explanation: `k ← ${k}: Β[${k}] ← Α[${r}, ${c}] (= ${flat[k - 1]}).`,
+            matrixState: {
+              arrayName: 'Α',
+              rows: 2,
+              cols: 3,
+              grid: toGridCells((rr, cc) => (rr === r && cc === c ? 'active' : (rr - 1) * 3 + cc < k ? 'found' : 'default')),
+              activeRow: r,
+              activeCol: c,
+              secondary1DName: 'Β',
+              secondary1DItems: toFlatItems((idx) => (idx === k ? 'active' : idx < k ? 'found' : 'default')),
+              mode: 'bubble-sort',
+              statusText: `Εξομάλυνση: Β[${k}] ← Α[${r}, ${c}] (${flat[k - 1]})`,
+            },
+          });
+        }
+      }
+
+      // Phase 2: Bubble sort 1D array Β (record swaps + pass summaries for crisp trace)
+      const nums = flat.map((v) => Number(v));
+      let swaps = 0;
+      for (let pass = 2; pass <= 6; pass++) {
+        for (let j = 6; j >= pass; j--) {
+          if (nums[j - 2] > nums[j - 1]) {
+            swaps++;
+            const tmp = nums[j - 2];
+            nums[j - 2] = nums[j - 1];
+            nums[j - 1] = tmp;
+            for (let t = 0; t < 6; t++) flat[t] = nums[t];
+            steps.push({
+              lineIndex: 14,
+              stateKind: 'true',
+              activeNodeId: 'node-swap',
+              condLabel: '',
+              path: MATRIX_DUMMY_PATH,
+              vars: { Φάση: '2/3 Φυσαλίδα Β', i: pass, j, Αντιμετ: swaps },
+              outputs: [],
+              explanation: `Φυσαλίδα στον Β: Β[${j - 1}] > Β[${j}] → Αντιμετάθεση (${nums[j - 1]} ⇄ ${nums[j - 2]}).`,
+              matrixState: {
+                arrayName: 'Α',
+                rows: 2,
+                cols: 3,
+                grid: toGridCells(() => 'discarded'),
+                secondary1DName: 'Β',
+                secondary1DItems: toFlatItems((idx) =>
+                  idx === j - 1 || idx === j ? 'swap' : idx < pass - 1 ? 'sorted' : 'default'
+                ),
+                swapped: true,
+                mode: 'bubble-sort',
+                statusText: `Φάση 2/3 (Bubble Sort στον Β): Αντιμετάθεση Β[${j - 1}] ⇄ Β[${j}]`,
+                stats: [{ label: 'Αντιμεταθέσεις Β', value: swaps }],
+              },
+            });
+          }
+        }
+      }
+
+      steps.push({
+        lineIndex: 20,
+        stateKind: 'true',
+        activeNodeId: 'node-mid',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { Φάση: '3/3 Επαναφορά', k: 0, Αντιμετ: swaps },
+        outputs: [],
+        explanation: `Ο μονοδιάστατος Β[6] ταξινομήθηκε αύξουσα: [${nums.join(', ')}]. Τώρα επαναφέρουμε κατά γραμμές στον Α[2, 3].`,
+        matrixState: {
+          arrayName: 'Α',
+          rows: 2,
+          cols: 3,
+          grid: toGridCells(),
+          secondary1DName: 'Β',
+          secondary1DItems: toFlatItems(() => 'sorted'),
+          mode: 'bubble-sort',
+          statusText: 'Ο Β[6] είναι ταξινομημένος — Έναρξη επαναφοράς στον Α[2, 3]',
+        },
+      });
+
+      // Phase 3: Restore 1D -> 2D
+      k = 0;
+      for (let r = 1; r <= 2; r++) {
+        for (let c = 1; c <= 3; c++) {
+          k++;
+          grid[r - 1][c - 1] = nums[k - 1];
+          steps.push({
+            lineIndex: 24,
+            stateKind: 'true',
+            activeNodeId: 'node-restore',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: { i: r, j: c, k, [`Α[${r},${c}]`]: nums[k - 1] },
+            outputs: [],
+            explanation: `Επαναφορά: k ← ${k}, Α[${r}, ${c}] ← Β[${k}] (= ${nums[k - 1]}).`,
+            matrixState: {
+              arrayName: 'Α',
+              rows: 2,
+              cols: 3,
+              grid: toGridCells((rr, cc) =>
+                rr === r && cc === c ? 'active' : (rr - 1) * 3 + cc < k ? 'sorted' : 'default'
+              ),
+              activeRow: r,
+              activeCol: c,
+              secondary1DName: 'Β',
+              secondary1DItems: toFlatItems((idx) => (idx === k ? 'active' : 'sorted')),
+              mode: 'bubble-sort',
+              statusText: `Επαναφορά: Α[${r}, ${c}] ← Β[${k}] (${nums[k - 1]})`,
+            },
+          });
+        }
+      }
+
+      steps.push({
+        lineIndex: 27,
+        stateKind: 'true',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { Αντιμετ: swaps, Αποτέλεσμα: 'Ολικά ταξινομημένος' },
+        outputs: [],
+        explanation: 'Όλα τα στοιχεία του Α[2, 3] είναι πλέον ολικά ταξινομημένα σε αύξουσα διάταξη κατά γραμμές!',
+        matrixState: {
+          arrayName: 'Α',
+          rows: 2,
+          cols: 3,
+          grid: toGridCells(() => 'sorted'),
+          secondary1DName: 'Β',
+          secondary1DItems: toFlatItems(() => 'sorted'),
+          mode: 'bubble-sort',
+          statusText: `Ολοκληρώθηκε! Α[2, 3] ολικά ταξινομημένος μέσω Β[6]`,
+        },
+      });
+      return steps;
+    },
+  },
 ];
 
 export const MATRIX_BUBBLE_SORT_UNIT: UnitContent = {
@@ -771,9 +1032,9 @@ export const MATRIX_BUBBLE_SORT_UNIT: UnitContent = {
   ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ Ν             ! Αριθμός περασμάτων φυσαλίδας
     ΓΙΑ j ΑΠΟ Ν ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1
       ΑΝ Α[i, j - 1] > Α[i, j] ΤΟΤΕ
-        temp <- Α[i, j - 1]
-        Α[i, j - 1] <- Α[i, j]
-        Α[i, j] <- temp
+        temp ← Α[i, j - 1]
+        Α[i, j - 1] ← Α[i, j]
+        Α[i, j] ← temp
       ΤΕΛΟΣ_ΑΝ
     ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
@@ -793,11 +1054,15 @@ export const MATRIX_BUBBLE_SORT_UNIT: UnitContent = {
         monoColumns: [2],
       },
       {
-        cells: ['Ολόκληρες γραμμές βάσει Σ[i]', 'Συγχρονισμένα Σ[i] + όλες οι στήλες του Α', 'Ανταλλαγή Σ[i-1]<->Σ[i] ΚΑΙ βρόχος ΓΙΑ j 1..Ν στο Α'],
+        cells: ['Ολόκληρες γραμμές βάσει Σ[i]', 'Συγχρονισμένα Σ[i] + όλες οι στήλες του Α', 'Ανταλλαγή Σ[i-1]↔Σ[i] ΚΑΙ βρόχος ΓΙΑ j 1..Ν στο Α'],
         monoColumns: [2],
       },
       {
         cells: ['Μόνο μία γραμμή γ / στήλη στ', 'Μία συγκεκριμένη γραμμή ή στήλη', '2 βρόχοι (όχι 3!), σταθερός δείκτης γ ή στ'],
+        monoColumns: [2],
+      },
+      {
+        cells: ['Ολική ταξινόμηση 2D → 1D → 2D', 'Όλα τα Μ×Ν στοιχεία συνολικά', 'Εξομάλυνση σε Β[Μ*Ν], φυσαλίδα στον Β, επαναφορά στον Α'],
         monoColumns: [2],
       },
     ],
@@ -808,8 +1073,8 @@ export const MATRIX_BUBBLE_SORT_UNIT: UnitContent = {
       title: 'Παγίδα 1: Μετακίνηση μόνο της 1ης στήλης αντί ολόκληρης γραμμής',
       description:
         'Όταν η εκφώνηση ζητά «να ταξινομηθεί ο πίνακας Α βάσει της 1ης στήλης (ή του Σ[i])», αν ανταλλάξουμε μόνο το Σ[i] ή το Α[i, 1], χαλάνε οι αντιστοιχίες των υπόλοιπων στηλών!',
-      badCode: `ΑΝ Σ[i - 1] > Σ[i] ΤΟΤΕ\n  temp <- Σ[i - 1]; Σ[i - 1] <- Σ[i]; Σ[i] <- temp\n  ! Ξεχάστηκε ο βρόχος ΓΙΑ j για το Α!`,
-      goodCode: `ΑΝ Σ[i - 1] > Σ[i] ΤΟΤΕ\n  ! Ανταλλαγή Σ[i-1] <-> Σ[i] ΚΑΙ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ... Α[i-1,j] <-> Α[i,j]`,
+      badCode: `ΑΝ Σ[i - 1] > Σ[i] ΤΟΤΕ\n  temp ← Σ[i - 1]\n  Σ[i - 1] ← Σ[i]\n  Σ[i] ← temp\n  ! Ξεχάστηκε ο βρόχος ΓΙΑ j για το Α!\nΤΕΛΟΣ_ΑΝ`,
+      goodCode: `ΑΝ Σ[i - 1] > Σ[i] ΤΟΤΕ\n  ! Ανταλλαγή Σ[i-1] ↔ Σ[i] ΚΑΙ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ... Α[i-1,j] ↔ Α[i,j]`,
     },
     {
       title: 'Παγίδα 2: Σύγχυση ορίων k και j στον πίνακα Μ × Ν',

@@ -5,7 +5,7 @@ const MAX_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-max-rows',
     title: 'Μέγιστο κάθε γραμμής',
-    summary: 'Αρχικοποίηση μεγ <- Α[i, 1] και έλεγχος από j = 2 έως 4 για κάθε γραμμή.',
+    summary: 'Αρχικοποίηση μεγ ← Α[i, 1] και έλεγχος από j = 2 έως 4 για κάθε γραμμή.',
     inputsSpec: [{ name: 'ενίσχυση', min: 0, max: 25, step: 5 }],
     presets: [
       { label: 'βασικά δεδομένα', values: { ενίσχυση: 0 } },
@@ -18,13 +18,13 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], ΜΧ[3], i, j, μεγ',
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    μεγ <- Α[i, 1]',
+      '    μεγ ← Α[i, 1]',
       '    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ 4',
       '      ΑΝ Α[i, j] > μεγ ΤΟΤΕ',
-      '        μεγ <- Α[i, j]',
+      '        μεγ ← Α[i, j]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΜΧ[i] <- μεγ',
+      '    ΜΧ[i] ← μεγ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ ΜΧ[1], ΜΧ[2], ΜΧ[3]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -70,7 +70,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: r, j: 1, 'Α[i,1]': curMax, μεγ: curMax },
           outputs: [],
-          explanation: `Γραμμή i=${r}: μεγ <- Α[${r}, 1] (= ${curMax}).`,
+          explanation: `Γραμμή i=${r}: μεγ ← Α[${r}, 1] (= ${curMax}).`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -80,7 +80,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             rowSummaries: [...maxArr],
             rowSummaryLabel: 'ΜΧ[i]',
             statusFn: (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'),
-            statusText: `Γραμμή ${r}: Αρχικό μεγ <- Α[${r}, 1] = ${curMax}`,
+            statusText: `Γραμμή ${r}: Αρχικό μεγ ← Α[${r}, 1] = ${curMax}`,
           }),
         });
         for (let c = 2; c <= 4; c++) {
@@ -100,7 +100,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             vars: { i: r, j: c, 'Α[i,j]': val, μεγ: curMax },
             outputs: [],
             explanation: beat
-              ? `Α[${r}, ${c}]=${val} > μεγ → Νέο μεγ <- ${curMax}!`
+              ? `Α[${r}, ${c}]=${val} > μεγ → Νέο μεγ ← ${curMax}!`
               : `Α[${r}, ${c}]=${val} <= ${curMax} → Παραμένει μεγ = ${curMax}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -146,7 +146,7 @@ const MAX_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-max-cols',
     title: 'Μέγιστο κάθε στήλης',
-    summary: 'Αρχικοποίηση μεγ <- Α[1, j] και σάρωση γραμμών i = 2..3 ανά στήλη.',
+    summary: 'Αρχικοποίηση μεγ ← Α[1, j] και σάρωση γραμμών i = 2..3 ανά στήλη.',
     inputsSpec: [{ name: 'έξτρα', min: 0, max: 20, step: 5 }],
     presets: [
       { label: 'βασικά δεδομένα', values: { έξτρα: 0 } },
@@ -159,13 +159,13 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], ΜΣ[4], i, j, μεγ',
       'ΑΡΧΗ',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    μεγ <- Α[1, j]',
+      '    μεγ ← Α[1, j]',
       '    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 3',
       '      ΑΝ Α[i, j] > μεγ ΤΟΤΕ',
-      '        μεγ <- Α[i, j]',
+      '        μεγ ← Α[i, j]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΜΣ[j] <- μεγ',
+      '    ΜΣ[j] ← μεγ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ ΜΣ[1], ΜΣ[2], ΜΣ[3], ΜΣ[4]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -188,7 +188,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { j: '?', i: '?', μεγ: '?' },
           outputs: [],
-          explanation: 'Σάρωση ανά στήλη j=1..4: μεγ <- Α[1, j] και έλεγχος i = 2..3.',
+          explanation: 'Σάρωση ανά στήλη j=1..4: μεγ ← Α[1, j] και έλεγχος i = 2..3.',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -211,7 +211,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { j: c, i: 1, 'Α[1,j]': curMax, μεγ: curMax },
           outputs: [],
-          explanation: `Στήλη ${c}: μεγ <- Α[1, ${c}] = ${curMax}.`,
+          explanation: `Στήλη ${c}: μεγ ← Α[1, ${c}] = ${curMax}.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -241,7 +241,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             vars: { j: c, i: r, 'Α[i,j]': val, μεγ: curMax },
             outputs: [],
             explanation: beat
-              ? `Α[${r}, ${c}]=${val} > ${curMax === val ? 'προηγούμενου' : curMax} → Νέο μεγ <- ${curMax}!`
+              ? `Α[${r}, ${c}]=${val} > ${curMax === val ? 'προηγούμενου' : curMax} → Νέο μεγ ← ${curMax}!`
               : `Α[${r}, ${c}]=${val} <= ${curMax}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -287,7 +287,7 @@ const MAX_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-max-global',
     title: 'Ολικό max & συντεταγμένες',
-    summary: 'Εύρεση συνολικού μεγίστου με αρχικοποίηση μεγ <- Α[1, 1], γρ <- 1, στ <- 1.',
+    summary: 'Εύρεση συνολικού μεγίστου με αρχικοποίηση μεγ ← Α[1, 1], γρ ← 1, στ ← 1.',
     inputsSpec: [{ name: 'κορυφή', min: 25, max: 99, step: 5 }],
     presets: [
       { label: 'κορυφή = 65', values: { κορυφή: 65 } },
@@ -299,12 +299,15 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], i, j, μεγ, γρ, στ',
       'ΑΡΧΗ',
-      '  μεγ <- Α[1, 1]',
-      '  γρ <- 1; στ <- 1',
+      '  μεγ ← Α[1, 1]',
+      '  γρ ← 1',
+      '  στ ← 1',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
       '      ΑΝ Α[i, j] > μεγ ΤΟΤΕ',
-      '        μεγ <- Α[i, j]; γρ <- i; στ <- j',
+      '        μεγ ← Α[i, j]',
+      '        γρ ← i',
+      '        στ ← j',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -331,7 +334,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { μεγ: maxVal, γρ: 1, στ: 1 },
           outputs: [],
-          explanation: `Αρχικοποίηση μεγ <- Α[1, 1] (${maxVal}), γρ <- 1, στ <- 1.`,
+          explanation: `Αρχικοποίηση μεγ ← Α[1, 1] (${maxVal}), γρ ← 1, στ ← 1.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -353,7 +356,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             bestC = c;
           }
           steps.push({
-            lineIndex: beat ? 9 : 8,
+            lineIndex: beat ? 10 : 9,
             stateKind: beat ? 'true' : 'false',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -384,7 +387,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         }
       }
       steps.push({
-        lineIndex: 13,
+        lineIndex: 16,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -408,7 +411,7 @@ const MAX_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-max-row-neg',
     title: 'Μέγιστο με αρνητικές τιμές',
-    summary: 'Η αρχικοποίηση μεγ <- Α[i, 1] λειτουργεί σωστά ακόμη και όταν όλα τα στοιχεία είναι αρνητικά.',
+    summary: 'Η αρχικοποίηση μεγ ← Α[i, 1] λειτουργεί σωστά ακόμη και όταν όλα τα στοιχεία είναι αρνητικά.',
     inputsSpec: [{ name: 'μετατόπ', min: -30, max: -5, step: 5 }],
     presets: [
       { label: 'θερμοκρασίες (-10..)', values: { μετατόπ: -10 } },
@@ -421,9 +424,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Θ[3, 3], i, j, μεγ',
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    μεγ <- Θ[i, 1]',
+      '    μεγ ← Θ[i, 1]',
       '    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ 3',
-      '      ΑΝ Θ[i, j] > μεγ ΤΟΤΕ μεγ <- Θ[i, j] ΤΕΛΟΣ_ΑΝ',
+      '      ΑΝ Θ[i, j] > μεγ ΤΟΤΕ',
+      '        μεγ ← Θ[i, j]',
+      '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    ΓΡΑΨΕ i, μεγ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -448,7 +453,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { μεγ: '?' },
           outputs: [],
-          explanation: 'Επειδή τα δεδομένα είναι αρνητικά, ΔΕΝ βάζουμε μεγ <- 0! Βάζουμε μεγ <- Θ[i, 1].',
+          explanation: 'Επειδή τα δεδομένα είναι αρνητικά, ΔΕΝ βάζουμε μεγ ← 0! Βάζουμε μεγ ← Θ[i, 1].',
           matrixState: buildMatrixState({
             arrayName: 'Θ',
             values: mat,
@@ -480,7 +485,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             vars: { i: r, j: c, 'Θ[i,j]': val, μεγ: curMax },
             outputs: [...outs],
             explanation: beat
-              ? `Θ[${r}, ${c}] (${val}) > μεγ → μεγ <- ${curMax}.`
+              ? `Θ[${r}, ${c}] (${val}) > μεγ → μεγ ← ${curMax}.`
               : `Θ[${r}, ${c}] (${val}) <= ${curMax}.`,
             matrixState: buildMatrixState({
               arrayName: 'Θ',
@@ -498,7 +503,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         }
         outs.push(`${r} ${curMax}`);
         steps.push({
-          lineIndex: 9,
+          lineIndex: 11,
           stateKind: 'true',
           activeNodeId: 'node-out',
           condLabel: '',
@@ -519,7 +524,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         });
       }
       steps.push({
-        lineIndex: 11,
+        lineIndex: 13,
         stateKind: 'true',
         activeNodeId: 'node-end',
         condLabel: '',
@@ -543,7 +548,7 @@ const MAX_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-max-diag',
     title: 'Μέγιστο κύριας διαγωνίου',
-    summary: 'Αρχικοποίηση μεγ <- Α[1, 1] και έλεγχος Α[i, i] για i = 2..4.',
+    summary: 'Αρχικοποίηση μεγ ← Α[1, 1] και έλεγχος Α[i, i] για i = 2..4.',
     inputsSpec: [{ name: 'τιμή33', min: 15, max: 90, step: 15 }],
     presets: [
       { label: 'Α[3,3] = 45', values: { τιμή33: 45 } },
@@ -555,10 +560,12 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[4, 4], i, μεγ, θεσ',
       'ΑΡΧΗ',
-      '  μεγ <- Α[1, 1]; θεσ <- 1',
+      '  μεγ ← Α[1, 1]',
+      '  θεσ ← 1',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 4',
       '    ΑΝ Α[i, i] > μεγ ΤΟΤΕ',
-      '      μεγ <- Α[i, i]; θεσ <- i',
+      '      μεγ ← Α[i, i]',
+      '      θεσ ← i',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ μεγ, θεσ',
@@ -584,7 +591,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { μεγ: maxVal, θεσ: 1 },
           outputs: [],
-          explanation: `μεγ <- Α[1, 1] (= ${maxVal}), θεσ <- 1.`,
+          explanation: `μεγ ← Α[1, 1] (= ${maxVal}), θεσ ← 1.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -605,7 +612,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           pos = i;
         }
         steps.push({
-          lineIndex: beat ? 7 : 6,
+          lineIndex: beat ? 8 : 7,
           stateKind: beat ? 'true' : 'false',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -629,7 +636,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         });
       }
       steps.push({
-        lineIndex: 10,
+        lineIndex: 12,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -664,11 +671,16 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Π[3, 4], i, j, σ, max_σ, καλ_στ',
       'ΑΡΧΗ',
-      '  max_σ <- -1',
+      '  max_σ ← -1',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    σ <- 0',
-      '    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 σ <- σ + Π[i, j] ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΑΝ σ > max_σ ΤΟΤΕ max_σ <- σ; καλ_στ <- j ΤΕΛΟΣ_ΑΝ',
+      '    σ ← 0',
+      '    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      σ ← σ + Π[i, j]',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    ΑΝ σ > max_σ ΤΟΤΕ',
+      '      max_σ ← σ',
+      '      καλ_στ ← j',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ καλ_στ, max_σ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -713,7 +725,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           bestCol = c;
         }
         steps.push({
-          lineIndex: 8,
+          lineIndex: 10,
           stateKind: beat ? 'true' : 'false',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -736,7 +748,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         });
       }
       steps.push({
-        lineIndex: 10,
+        lineIndex: 15,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -773,14 +785,22 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[3, 3], i, j, μεγ, πλ',
       'ΑΡΧΗ',
-      '  μεγ <- Α[1, 1]',
-      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    ΑΝ Α[i, j] > μεγ ΤΟΤΕ μεγ <- Α[i, j] ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  πλ <- 0',
-      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    ΑΝ Α[i, j] = μεγ ΤΟΤΕ πλ <- πλ + 1 ΤΕΛΟΣ_ΑΝ',
-      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  μεγ ← Α[1, 1]',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      ΑΝ Α[i, j] > μεγ ΤΟΤΕ',
+      '        μεγ ← Α[i, j]',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  πλ ← 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '      ΑΝ Α[i, j] = μεγ ΤΟΤΕ',
+      '        πλ ← πλ + 1',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ μεγ, πλ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -797,14 +817,14 @@ const MAX_EXAMPLES: CodeExample[] = [
       const ties = new Set<string>();
       const steps: SimStep[] = [
         {
-          lineIndex: 8,
+          lineIndex: 12,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: '',
           path: MATRIX_DUMMY_PATH,
           vars: { μεγ: maxVal, πλ: 0 },
           outputs: [],
-          explanation: `1ο Πέρασμα: Το ολικό μέγιστο είναι μεγ = ${maxVal}. Ξεκινάμε πλ <- 0 για καταμέτρηση ισοβαθμιών.`,
+          explanation: `1ο Πέρασμα: Το ολικό μέγιστο είναι μεγ = ${maxVal}. Ξεκινάμε πλ ← 0 για καταμέτρηση ισοβαθμιών.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -822,7 +842,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             ties.add(`${r}-${c}`);
           }
           steps.push({
-            lineIndex: 10,
+            lineIndex: isTie ? 16 : 15,
             stateKind: isTie ? 'true' : 'false',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -830,7 +850,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             vars: { μεγ: maxVal, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
             outputs: [],
             explanation: isTie
-              ? `Α[${r}, ${c}] = ${maxVal} → Ισοβαθμία! πλ <- ${cnt}.`
+              ? `Α[${r}, ${c}] = ${maxVal} → Ισοβαθμία! πλ ← ${cnt}.`
               : `Α[${r}, ${c}] = ${val} <> ${maxVal}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -850,7 +870,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         }
       }
       steps.push({
-        lineIndex: 12,
+        lineIndex: 20,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -885,10 +905,14 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Σ[3, 3], i, j, μεγ, θεσ_γρ',
       '  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[3]',
       'ΑΡΧΗ',
-      '  μεγ <- Σ[1, 1]; θεσ_γρ <- 1',
+      '  μεγ ← Σ[1, 1]',
+      '  θεσ_γρ ← 1',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      ΑΝ Σ[i, j] > μεγ ΤΟΤΕ μεγ <- Σ[i, j]; θεσ_γρ <- i ΤΕΛΟΣ_ΑΝ',
+      '      ΑΝ Σ[i, j] > μεγ ΤΟΤΕ',
+      '        μεγ ← Σ[i, j]',
+      '        θεσ_γρ ← i',
+      '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ ΟΝ[θεσ_γρ], μεγ',
@@ -914,7 +938,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { μεγ: maxVal, θεσ_γρ: 1, ΟΝ: names[0] },
           outputs: [],
-          explanation: `μεγ <- Σ[1, 1] (${maxVal}), θεσ_γρ <- 1 (${names[0]}).`,
+          explanation: `μεγ ← Σ[1, 1] (${maxVal}), θεσ_γρ ← 1 (${names[0]}).`,
           matrixState: buildMatrixState({
             arrayName: 'Σ',
             values: mat,
@@ -934,7 +958,7 @@ const MAX_EXAMPLES: CodeExample[] = [
             bestR = r;
           }
           steps.push({
-            lineIndex: 8,
+            lineIndex: 9,
             stateKind: beat ? 'true' : 'false',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -958,7 +982,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         }
       }
       steps.push({
-        lineIndex: 11,
+        lineIndex: 15,
         stateKind: 'true',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -986,37 +1010,37 @@ export const MATRIX_MAX_UNIT: UnitContent = {
   shortTitle: 'Εύρεση max γραμμής/στήλης',
   title: 'Εύρεση Μέγιστου (max) Γραμμής & Στήλης στη ΓΛΩΣΣΑ',
   subtitle:
-    'Εύρεση μέγιστου στοιχείου ανά γραμμή (μεγ <- Α[i, 1]), ανά στήλη (μεγ <- Α[1, j]), ολικού μεγίστου με συντεταγμένες και ισοβαθμιών.',
+    'Εύρεση μέγιστου στοιχείου ανά γραμμή (μεγ ← Α[i, 1]), ανά στήλη (μεγ ← Α[1, j]), ολικού μεγίστου με συντεταγμένες και ισοβαθμιών.',
   syntaxTitle: '1. Μέγιστο Κάθε Γραμμής vs Ολικό Μέγιστο',
   syntaxCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ
-  μεγ <- Α[i, 1]              ! ΠΡΩΤΟ στοιχείο της γραμμής i
+  μεγ ← Α[i, 1]              ! ΠΡΩΤΟ στοιχείο της γραμμής i
   ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν         ! Έλεγχος από τη 2η στήλη!
     ΑΝ Α[i, j] > μεγ ΤΟΤΕ
-      μεγ <- Α[i, j]
+      μεγ ← Α[i, j]
     ΤΕΛΟΣ_ΑΝ
   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
-  ΜΧ[i] <- μεγ
+  ΜΧ[i] ← μεγ
 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
   syntaxDescription:
-    'Για το μέγιστο κάθε γραμμής, η μεταβλητή μεγ αρχικοποιείται μέσα στον εξωτερικό βρόχο με το Α[i, 1] (ώστε να λειτουργεί σωστά και με αρνητικούς αριθμούς!) και ο εσωτερικός βρόχος ξεκινά από j = 2. Για το μέγιστο στήλης j, αρχικοποιούμε μεγ <- Α[1, j] και ελέγχουμε i = 2..Μ. Για ολικό max αρχικοποιούμε μεγ <- Α[1, 1] έξω από τους βρόχους.',
+    'Για το μέγιστο κάθε γραμμής, η μεταβλητή μεγ αρχικοποιείται μέσα στον εξωτερικό βρόχο με το Α[i, 1] (ώστε να λειτουργεί σωστά και με αρνητικούς αριθμούς!) και ο εσωτερικός βρόχος ξεκινά από j = 2. Για το μέγιστο στήλης j, αρχικοποιούμε μεγ ← Α[1, j] και ελέγχουμε i = 2..Μ. Για ολικό max αρχικοποιούμε μεγ ← Α[1, 1] έξω από τους βρόχους.',
   secondaryTheory: {
     title: '2. Αρχικοποίηση & Όρια Εσωτερικού Βρόχου για max',
     headers: ['Περίπτωση max', 'Αρχικοποίηση μεγ', 'Εσωτερικός Βρόχος'],
     rows: [
       {
-        cells: ['Μέγιστο γραμμής i', 'μεγ <- Α[i, 1]', 'ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν'],
+        cells: ['Μέγιστο γραμμής i', 'μεγ ← Α[i, 1]', 'ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν'],
         monoColumns: [1, 2],
       },
       {
-        cells: ['Μέγιστο στήλης j', 'μεγ <- Α[1, j]', 'ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Μ'],
+        cells: ['Μέγιστο στήλης j', 'μεγ ← Α[1, j]', 'ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Μ'],
         monoColumns: [1, 2],
       },
       {
-        cells: ['Ολικό μέγιστο Α[Μ, Ν]', 'μεγ <- Α[1, 1]; γρ<-1; στ<-1', 'Διπλός βρόχος 1..Μ, 1..Ν'],
+        cells: ['Ολικό μέγιστο Α[Μ, Ν]', 'μεγ ← Α[1, 1], γρ ← 1, στ ← 1', 'Διπλός βρόχος 1..Μ, 1..Ν'],
         monoColumns: [1, 2],
       },
       {
-        cells: ['Μέγιστο υπό συνθήκη', 'μεγ <- μικρότερη δυνατή τιμή (π.χ. -1) ή σημαία', 'Έλεγχος συνθήκης ΚΑΙ Α[i,j] > μεγ'],
+        cells: ['Μέγιστο υπό συνθήκη', 'μεγ ← μικρότερη δυνατή τιμή (π.χ. -1) ή σημαία', 'Έλεγχος συνθήκης ΚΑΙ Α[i,j] > μεγ'],
         monoColumns: [1],
       },
     ],
@@ -1024,39 +1048,39 @@ export const MATRIX_MAX_UNIT: UnitContent = {
   examples: MAX_EXAMPLES,
   traps: [
     {
-      title: 'Παγίδα 1: μεγ <- 0 σε πίνακα με αρνητικά στοιχεία',
+      title: 'Παγίδα 1: μεγ ← 0 σε πίνακα με αρνητικά στοιχεία',
       description:
-        'Αν όλα τα στοιχεία μίας γραμμής είναι αρνητικά (π.χ. θερμοκρασίες -5, -8, -3), η αρχικοποίηση μεγ <- 0 θα δώσει λανθασμένα 0 αντί -3. Αρχικοποιούμε πάντα με Α[i, 1].',
-      badCode: `μεγ <- 0\nΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν`,
-      goodCode: `μεγ <- Α[i, 1]\nΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν`,
+        'Αν όλα τα στοιχεία μίας γραμμής είναι αρνητικά (π.χ. θερμοκρασίες -5, -8, -3), η αρχικοποίηση μεγ ← 0 θα δώσει λανθασμένα 0 αντί -3. Αρχικοποιούμε πάντα με Α[i, 1].',
+      badCode: `μεγ ← 0\nΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν`,
+      goodCode: `μεγ ← Α[i, 1]\nΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν`,
     },
     {
       title: 'Παγίδα 2: Μη επανα-αρχικοποίηση του μεγ σε κάθε γραμμή',
       description:
-        'Αν θέσουμε μεγ <- Α[1, 1] έξω από το ΓΙΑ i και ξεχάσουμε μεγ <- Α[i, 1] μέσα, το ΜΧ[2] θα κληρονομήσει το μέγιστο της 1ης γραμμής!',
-      badCode: `μεγ <- Α[1, 1]\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  μεγ <- Α[i, 1]\n  ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν ...`,
+        'Αν θέσουμε μεγ ← Α[1, 1] έξω από το ΓΙΑ i και ξεχάσουμε μεγ ← Α[i, 1] μέσα, το ΜΧ[2] θα κληρονομήσει το μέγιστο της 1ης γραμμής!',
+      badCode: `μεγ ← Α[1, 1]\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  μεγ ← Α[i, 1]\n  ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν ...`,
     },
     {
       title: 'Παγίδα 3: Ξεχασμένες συντεταγμένες γρ, στ κατά την αρχικοποίηση',
       description:
-        'Αν το ολικό max βρίσκεται τελικά στο Α[1, 1], το ΑΝ Α[i, j] > μεγ δεν θα γίνει ποτέ ΑΛΗΘΗΣ. Άρα πρέπει από την αρχή να γράψουμε γρ <- 1; στ <- 1.',
-      badCode: `μεγ <- Α[1, 1]\n! Ξεχάστηκαν γρ <- 1, στ <- 1`,
-      goodCode: `μεγ <- Α[1, 1]\nγρ <- 1; στ <- 1`,
+        'Αν το ολικό max βρίσκεται τελικά στο Α[1, 1], το ΑΝ Α[i, j] > μεγ δεν θα γίνει ποτέ ΑΛΗΘΗΣ. Άρα πρέπει από την αρχή να αρχικοποιήσουμε γρ ← 1 και στ ← 1.',
+      badCode: `μεγ ← Α[1, 1]\n! Ξεχάστηκαν γρ ← 1, στ ← 1`,
+      goodCode: `μεγ ← Α[1, 1]\nγρ ← 1\nστ ← 1`,
     },
     {
       title: 'Παγίδα 4: Διατήρηση παλιού μεγ στο Α[i, 1] κατά το max στήλης',
       description:
         'Στο max στήλης j η αρχικοποίηση είναι Α[1, j] (σταθερή 1η γραμμή), ΟΧΙ Α[j, 1]!',
-      badCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ <- Α[j, 1] ! Λάθος!`,
-      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ <- Α[1, j]`,
+      badCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ ← Α[j, 1] ! Λάθος!`,
+      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ ← Α[1, j]`,
     },
     {
       title: 'Παγίδα 5: Μέγιστο υπό συνθήκη ανά γραμμή — επαναφορά σημαίας',
       description:
-        'Όταν ζητείται το μεγαλύτερο άρτιο (ή θετικό) στοιχείο ΚΑΘΕ γραμμής, η σημαία βρέθηκε <- ΨΕΥΔΗΣ πρέπει να μηδενίζεται στην αρχή ΚΑΘΕ γραμμής (μέσα στο ΓΙΑ i).',
-      badCode: `βρέθηκε <- ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  βρέθηκε <- ΨΕΥΔΗΣ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
+        'Όταν ζητείται το μεγαλύτερο άρτιο (ή θετικό) στοιχείο ΚΑΘΕ γραμμής, η σημαία βρέθηκε ← ΨΕΥΔΗΣ πρέπει να μηδενίζεται στην αρχή ΚΑΘΕ γραμμής (μέσα στο ΓΙΑ i).',
+      badCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  βρέθηκε ← ΨΕΥΔΗΣ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
     },
   ],
 };

@@ -1,10 +1,77 @@
 import type {
   CodeExample,
+  DSArrayRepresentation,
   DSGraphEdge,
   DSGraphNode,
   SimStep,
   UnitContent,
 } from '../../types/aepp';
+
+function buildGraphMatrixRep(
+  graphNodes: DSGraphNode[],
+  graphEdges: DSGraphEdge[]
+): DSArrayRepresentation {
+  const n = graphNodes.length;
+  const idToIdx = new Map<string, number>();
+  graphNodes.forEach((node, idx) => idToIdx.set(node.id, idx));
+
+  const isDirected = graphEdges.some((e) => Boolean(e.directed));
+  const isWeighted = graphEdges.some((e) => e.weight !== undefined);
+
+  const grid: Array<Array<number | string>> = Array.from({ length: n }, () =>
+    Array.from({ length: n }, () => 0)
+  );
+  const cellStatuses: Array<Array<'default' | 'active' | 'visited'>> = Array.from({ length: n }, () =>
+    Array.from({ length: n }, () => 'default')
+  );
+
+  const edgeCountMap = new Map<string, number>();
+  graphEdges.forEach((edge) => {
+    const u = idToIdx.get(edge.from);
+    const v = idToIdx.get(edge.to);
+    if (u === undefined || v === undefined) return;
+    const key = `${u}-${v}`;
+    const prevCount = edgeCountMap.get(key) ?? 0;
+    edgeCountMap.set(key, prevCount + 1);
+
+    const val = isWeighted ? (edge.weight ?? 1) : prevCount + 1;
+    const st: 'default' | 'active' | 'visited' =
+      edge.status === 'active' ? 'active' : edge.status === 'visited' ? 'visited' : 'default';
+
+    grid[u][v] = val;
+    if (st === 'active' || cellStatuses[u][v] === 'default') {
+      cellStatuses[u][v] = st;
+    }
+
+    if (!edge.directed) {
+      grid[v][u] = val;
+      if (st === 'active' || cellStatuses[v][u] === 'default') {
+        cellStatuses[v][u] = st;
+      }
+    }
+  });
+
+  const activeNodes = graphNodes
+    .map((node, idx) => (node.status === 'active' || node.status === 'found' ? idx : -1))
+    .filter((idx) => idx >= 0);
+
+  return {
+    title: 'Υλοποίηση Γράφου με Πίνακα Γειτνίασης Γ[Ν, Ν]',
+    caption: isWeighted
+      ? 'Το στοιχείο Γ[i, j] αποθηκεύει το βάρος/κόστος της ακμής από τον κόμβο i στον κόμβο j (0 αν δεν συνδέονται).'
+      : 'Το στοιχείο Γ[i, j] ισούται με 1 (ή το πλήθος παράλληλων ακμών) όταν υπάρχει ακμή i → j, αλλιώς 0.',
+    kind: 'adj-matrix',
+    matrix: {
+      name: 'Γ',
+      labels: graphNodes.map((node) => node.label ?? node.id),
+      isDirected,
+      isWeighted,
+      grid,
+      cellStatuses,
+      activeNodes,
+    },
+  };
+}
 
 function makeGraphStep(params: {
   condLabel: string;
@@ -41,6 +108,7 @@ function makeGraphStep(params: {
       auxItems: params.auxItems,
       traversalOrder: params.traversalOrder,
       traversalLabel: params.traversalLabel,
+      arrayRepresentation: buildGraphMatrixRep(params.graphNodes, params.graphEdges),
       highlights: params.highlights,
       stats: params.stats,
       statusText: params.statusText,
@@ -53,7 +121,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
     id: 'graph-vs-tree',
     title: 'Από Δένδρο σε Γράφο',
     summary:
-      'Σύγκριση Δένδρου και Γράφου (Σχ. 1.3.27): κάθε δένδρο είναι γράφος, αλλά ένας γράφος επιτρέπει κύκλους, πολλαπλές συνδέσεις και απουσία ρίζας.',
+      'Σύγκριση Δένδρου και Γράφου: κάθε δένδρο είναι γράφος, αλλά ένας γράφος επιτρέπει κύκλους, πολλαπλές συνδέσεις και απουσία ρίζας.',
     inputsSpec: [],
     presets: [
       { label: 'Δένδρο (Ιεραρχία)', values: { mode: 0 } },
@@ -162,7 +230,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
       return [
         makeGraphStep({
           condLabel: 'Χωρίς Ρίζα & Χωρίς Ιεραρχία',
-          subtitle: 'Γενικός Γράφος (Σχ. 1.3.27)',
+          subtitle: 'Γενικός Γράφος',
           diagramCaption: 'Κάθε κορυφή μπορεί να συνδέεται ελεύθερα με όσες άλλες κορυφές θέλει',
           graphNodes: nodes.map((n) => (n.id === 'Δ' ? { ...n, status: 'active' } : n)),
           graphEdges: edges.map((e) =>
@@ -190,7 +258,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
         }),
         makeGraphStep({
           condLabel: 'Παρουσία Κύκλου (A - B - Δ - A)',
-          subtitle: 'Γενικός Γράφος (Σχ. 1.3.27)',
+          subtitle: 'Γενικός Γράφος',
           diagramCaption: 'Σε έναν γράφο μπορούμε να ξεκινήσουμε από μια κορυφή και να επιστρέψουμε σε αυτήν (κύκλος)',
           graphNodes: nodes.map((n) =>
             n.id === 'A' || n.id === 'B' || n.id === 'Δ' ? { ...n, status: 'found' } : n
@@ -205,7 +273,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
           traversalLabel: 'Κλειστό μονοπάτι (Κύκλος)',
           traversalOrder: ['A', 'B', 'Δ', 'A'],
           stats: [
-            { label: 'Κύκλος', value: 'A → B → Δ → A' },
+            { label: 'Κύκλος', value: 'A — B — Δ — A' },
             { label: 'Είναι Δένδρο;', value: 'Όχι' },
           ],
           highlights: [
@@ -218,7 +286,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             'Κανόνας': 'Κάθε δένδρο είναι γράφος, όχι το αντίστροφο',
           },
           explanation:
-            'Η διαδρομή A → B → Δ → A σχηματίζει κύκλο. Ένα δένδρο δεν επιτρέπει ποτέ κύκλους, ενώ ένας γράφος τούς επιτρέπει.',
+            'Η διαδρομή A — B — Δ — A σχηματίζει κύκλο. Ένα δένδρο δεν επιτρέπει ποτέ κύκλους, ενώ ένας γράφος τούς επιτρέπει.',
         }),
       ];
     },
@@ -342,7 +410,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
     id: 'graph-directed-web-twitter',
     title: 'Κατευθυνόμενος (Twitter & WWW)',
     summary:
-      'Παραδείγματα από το βιβλίο (Σχ. 1.3.28–1.3.29): στο Twitter και στις ιστοσελίδες (WWW) οι σύνδεσμοι έχουν κατεύθυνση (προέλευση → προορισμός).',
+      'Στο Twitter και στις ιστοσελίδες (WWW) οι σύνδεσμοι έχουν κατεύθυνση (προέλευση → προορισμός).',
     inputsSpec: [],
     presets: [
       { label: 'Twitter (Follow)', values: { scene: 0 } },
@@ -394,7 +462,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             vars: {
               'Τύπος Γράφου': 'Κατευθυνόμενος',
               'Σύνδεση': 'Ελένη → Κώστας (μονόδρομος)',
-              'Ερώτηση Βιβλίου': 'Τι γίνεται αν ακολουθήσει πίσω;',
+              'Ερώτηση Κατανόησης': 'Τι γίνεται αν ακολουθήσει πίσω;',
             },
             explanation:
               'Στο Twitter η σχέση «ακολουθώ (follow)» είναι μονόδρομη. Τα βέλη φεύγουν από τον ακόλουθο και δείχνουν προς τον λογαριασμό που παρακολουθεί.',
@@ -419,7 +487,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
               { label: 'Αμοιβαίο Follow', value: '2 αντίθετα βέλη' },
             ],
             highlights: [
-              { label: 'Ερώτηση (β) Βιβλίου', text: 'Αν ο Κώστας ακολουθήσει πίσω την Ελένη, προσθέτουμε νέο βέλος Κώστας → Ελένη.' },
+              { label: 'Παρατήρηση', text: 'Αν ο Κώστας ακολουθήσει πίσω την Ελένη, προσθέτουμε νέο βέλος Κώστας → Ελένη.' },
             ],
             vars: {
               'Σύνδεση': 'Ελένη → Σοφία & Σοφία → Ελένη',
@@ -451,7 +519,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
       return [
         makeGraphStep({
           condLabel: 'Μονόδρομοι Υπερσύνδεσμοι (Links)',
-          subtitle: 'Παγκόσμιος Ιστός — WWW (Σχ. 1.3.29)',
+          subtitle: 'Παγκόσμιος Ιστός — WWW',
           diagramCaption: 'Κάθε ιστοσελίδα είναι κορυφή και κάθε υπερσύνδεσμος (link) είναι ένα κατευθυνόμενο τόξο',
           graphNodes: webNodes.map((n) =>
             n.id === 'R' || n.id === 'Q' ? { ...n, status: 'active' } : n
@@ -469,7 +537,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             { label: 'Μονόδρομος R → Q', text: 'Η σελίδα R έχει link προς την Q, αλλά η Q δεν έχει link επιστροφής προς την R.' },
           ],
           vars: {
-            'Παράδειγμα Βιβλίου': 'Σχ. 1.3.29 (WWW)',
+            'Παράδειγμα': 'Παγκόσμιος Ιστός (WWW)',
             'Ενεργός Σύνδεσμος': 'Σελίδα R → Σελίδα Q',
             'Επιστροφή Q → R': 'Δεν υπάρχει',
           },
@@ -478,7 +546,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
         }),
         makeGraphStep({
           condLabel: 'Αμφίδρομοι Σύνδεσμοι (C ↔ Z)',
-          subtitle: 'Παγκόσμιος Ιστός — WWW (Σχ. 1.3.29)',
+          subtitle: 'Παγκόσμιος Ιστός — WWW',
           diagramCaption: 'Οι σελίδες C και Z συνδέονται αμοιβαία με δύο αντίθετα βέλη (C → Z και Z → C)',
           graphNodes: webNodes.map((n) =>
             n.id === 'C' || n.id === 'Z' ? { ...n, status: 'found' } : n
@@ -511,7 +579,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
     id: 'graph-weighted-taxi',
     title: 'Βεβαρημένος Γράφος (Κέντρο Ταξί)',
     summary:
-      'Άσκηση Ε.13 του σχολικού βιβλίου: οι ακμές έχουν βάρη (αποστάσεις σε χιλιόμετρα) για να βρεθεί το πιο κοντινό ταξί στον επιβάτη.',
+      'Οι ακμές έχουν βάρη (αποστάσεις σε χιλιόμετρα) για να βρεθεί το πιο κοντινό ταξί στον επιβάτη.',
     inputsSpec: [],
     presets: [{ label: 'Κλήση Ταξί (Αποστάσεις σε km)', values: { t: 0 } }],
     lines: [],
@@ -542,7 +610,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
       return [
         makeGraphStep({
           condLabel: 'Μοντελοποίηση ως Βεβαρημένος Γράφος',
-          subtitle: 'Άσκηση Ε.13 Βιβλίου (Τηλεφωνικό Κέντρο Ταξί)',
+          subtitle: 'Τηλεφωνικό Κέντρο Ταξί',
           diagramCaption: 'Κάθε ακμή έχει ένα βάρος (αριθμό): την απόσταση του κάθε ταξί από τον επιβάτη',
           graphNodes: nodes.map((n) => (n.id === 'P' ? { ...n, status: 'active' } : n)),
           graphEdges: edges,
@@ -595,7 +663,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
         }),
         makeGraphStep({
           condLabel: 'Επιλογή Βέλτιστης Διαδρομής: Ταξί Β',
-          subtitle: 'Συμπέρασμα Άσκησης Ε.13',
+          subtitle: 'Επιλογή Κοντινότερου Οχήματος',
           diagramCaption: 'Το κέντρο στέλνει το Ταξί Β, διότι έχει το μικρότερο βάρος ακμής (5 km)',
           graphNodes: nodes.map((n) =>
             n.id === 'P' || n.id === 'B' ? { ...n, status: 'found' } : n
@@ -625,7 +693,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
     id: 'graph-konigsberg',
     title: 'Οι 7 Γέφυρες του Königsberg',
     summary:
-      'Το ιστορικό πρόβλημα του Euler (1736) από το βιβλίο (Σχ. 1.3.30): μπορούμε να περάσουμε από κάθε μία από τις 7 γέφυρες ακριβώς μία φορά;',
+      'Το ιστορικό πρόβλημα του Euler (1736): μπορούμε να περάσουμε από κάθε μία από τις 7 γέφυρες ακριβώς μία φορά;',
     inputsSpec: [],
     presets: [{ label: 'Πρόβλημα 7 Γεφυρών (Euler)', values: { k: 0 } }],
     lines: [],
@@ -658,7 +726,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
       return [
         makeGraphStep({
           condLabel: 'Μετατροπή Χάρτη σε Γράφο (Euler)',
-          subtitle: 'Ιστορικό Παράδειγμα Βιβλίου (Σχ. 1.3.30)',
+          subtitle: 'Ιστορικό Πρόβλημα Königsberg',
           diagramCaption: 'Οι 4 περιοχές ξηράς (A, B, C, D) γίνονται κορυφές και οι 7 γέφυρες γίνονται ακμές',
           graphNodes: nodes,
           graphEdges: edges,
@@ -733,16 +801,16 @@ export const DS_GRAPHS_UNIT: UnitContent = {
   shortTitle: 'Γράφοι',
   title: 'Δομές Δεδομένων: Γράφοι',
   subtitle:
-    'Κορυφές, ακμές, κατευθυνόμενοι και μη κατευθυνόμενοι γράφοι, βάρη και παραδείγματα από το βιβλίο (WWW, Facebook, Twitter, Königsberg).',
+    'Κορυφές, ακμές, κατευθυνόμενοι και μη κατευθυνόμενοι γράφοι, βάρη και χαρακτηριστικά παραδείγματα (WWW, Facebook, Twitter, Königsberg).',
   syntaxTitle: '1. Τι είναι ο Γράφος & Πού Χρησιμοποιείται',
   syntaxCode:
     'Σύνολο κορυφών (κόμβων) και ακμών (τόξων) που συνδέουν ζεύγη κορυφών.\n' +
-    'Γενικότερη δομή από το δένδρο: δεν υπάρχει ρίζα και επιτρέπονται κύκλοι.\n' +
+    'Γενικότερη μη γραμμική / μη ιεραρχική δομή από το δένδρο: δεν υπάρχει ρίζα και επιτρέπονται κύκλοι.\n' +
     'Μη κατευθυνόμενος γράφος: αμφίδρομες συνδέσεις (χωρίς βέλη, π.χ. φιλίες Facebook).\n' +
     'Κατευθυνόμενος γράφος: μονόδρομες συνδέσεις με βέλος προέλευση → προορισμός (π.χ. WWW, Twitter).\n' +
     'Βεβαρημένος γράφος: οι ακμές φέρουν αριθμητικό βάρος (π.χ. αποστάσεις, χρόνος, κόστος).',
   syntaxDescription:
-    'Ένας γράφος αποτελείται από ένα σύνολο κορυφών (n) και ένα σύνολο ακμών (m) που συνδέουν ζεύγη κορυφών. Κάθε δένδρο είναι ειδική περίπτωση συνεκτικού γράφου χωρίς κύκλους (m = n - 1), ενώ στους γράφους επιτρέπονται κύκλοι, ελεύθερες συνδέσεις και βάρη. Στο σχολικό βιβλίο μελετώνται χωρίς κώδικα, με έμφαση στη μοντελοποίηση δικτύων και στις διαδρομές Euler (7 Γέφυρες Königsberg).',
+    'Ένας γράφος αποτελείται από ένα σύνολο κορυφών (n) και ένα σύνολο ακμών (m) που συνδέουν ζεύγη κορυφών. Κάθε δένδρο είναι ειδική περίπτωση συνεκτικού γράφου χωρίς κύκλους (m = n - 1), ενώ στους γράφους επιτρέπονται κύκλοι, ελεύθερες συνδέσεις και βάρη, με έμφαση στη μοντελοποίηση δικτύων και στις διαδρομές Euler (7 Γέφυρες Königsberg).',
   secondaryTheory: {
     title: '2. Σύγκριση & Ιδιότητες: Δένδρα, Μη Κατευθυνόμενοι & Κατευθυνόμενοι Γράφοι',
     headers: ['Χαρακτηριστικό', 'Δένδρο', 'Μη Κατευθυνόμενος Γράφος', 'Κατευθυνόμενος Γράφος'],
@@ -757,13 +825,13 @@ export const DS_GRAPHS_UNIT: UnitContent = {
         cells: ['Κατεύθυνση Ακμών', 'Ιεραρχική (γονέας → παιδί)', 'Αμφίδρομη (χωρίς βέλη)', 'Μονόδρομη (με βέλος →)'],
       },
       {
-        cells: ['Πλήθος Ακμών (m)', 'Πάντα m = n - 1 (συνεκτικό)', 'Έως n * (n - 1) / 2 (απλός)', 'Έως n * (n - 1) (με αντίθετα βέλη)'],
+        cells: ['Πλήθος Ακμών (m)', 'Πάντα m = n - 1 (συνεκτικό)', 'Έως n * (n - 1) / 2 (απλός)', 'Έως n * (n - 1) (απλός, χωρίς βρόχους)'],
       },
       {
         cells: ['Βαθμός Κορυφής & Euler', 'Κάθε κόμβος έχει 1 γονέα (εκτός ρίζας)', 'Άθροισμα βαθμών = 2 * m · Euler: 0 ή 2 περιττές', 'Διάκριση εσωτερικού & εξωτερικού βαθμού'],
       },
       {
-        cells: ['Παράδειγμα από το Βιβλίο', 'Δένδρο φακέλων, Αποφάσεων, ΔΔΑ', 'Φιλίες Facebook, 7 Γέφυρες Euler', 'Παγκόσμιος Ιστός (WWW), Twitter'],
+        cells: ['Χαρακτηριστικά Παραδείγματα', 'Δένδρο φακέλων, Αποφάσεων, ΔΔΑ', 'Φιλίες Facebook, 7 Γέφυρες Euler', 'Παγκόσμιος Ιστός (WWW), Twitter'],
       },
       {
         cells: ['Με Βάρη στις Ακμές', 'Σπάνια (συνήθως σε γράφους)', 'Βεβαρημένος (π.χ. αποστάσεις χάρτη)', 'Βεβαρημένος (π.χ. μονόδρομοι πόλης)'],

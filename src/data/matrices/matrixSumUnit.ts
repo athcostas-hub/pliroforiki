@@ -5,7 +5,7 @@ const SUM_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-sum-rows',
     title: 'Άθροισμα κάθε γραμμής',
-    summary: 'Μηδενισμός του σ <- 0 πριν τον εσωτερικό βρόχο j και εμφάνιση/αποθήκευση ΣΓ[i].',
+    summary: 'Μηδενισμός του σ ← 0 πριν τον εσωτερικό βρόχο j και εμφάνιση/αποθήκευση ΣΓ[i].',
     inputsSpec: [{ name: 'πολλαπλ', min: 1, max: 5, step: 1 }],
     presets: [
       { label: 'βασικά δεδομένα (×1)', values: { πολλαπλ: 1 } },
@@ -18,11 +18,11 @@ const SUM_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], ΣΓ[3], i, j, σ',
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    σ <- 0',
+      '    σ ← 0',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '      σ <- σ + Α[i, j]',
+      '      σ ← σ + Α[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΣΓ[i] <- σ',
+      '    ΣΓ[i] ← σ',
       '    ΓΡΑΨΕ i, ΣΓ[i]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -69,7 +69,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: r, j: '?', σ: 0 },
           outputs: [...outs],
-          explanation: `Γραμμή i = ${r}: Υποχρεωτικός μηδενισμός σ <- 0 πριν ξεκινήσει το άθροισμα της γραμμής.`,
+          explanation: `Γραμμή i = ${r}: Υποχρεωτικός μηδενισμός σ ← 0 πριν ξεκινήσει το άθροισμα της γραμμής.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -78,7 +78,7 @@ const SUM_EXAMPLES: CodeExample[] = [
             rowSummaries: [...rowSums],
             rowSummaryLabel: 'ΣΓ[i]',
             statusFn: (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'),
-            statusText: `Μηδενισμός σ <- 0 για τη γραμμή ${r}`,
+            statusText: `Μηδενισμός σ ← 0 για τη γραμμή ${r}`,
           }),
         });
 
@@ -94,7 +94,7 @@ const SUM_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val, σ: s },
             outputs: [...outs],
-            explanation: `σ <- ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`,
+            explanation: `σ ← ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
               values: mat,
@@ -123,7 +123,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: r, [`ΣΓ[${r}]`]: s },
           outputs: [...outs],
-          explanation: `ΣΓ[${r}] <- ${s}. Εμφανίζεται το άθροισμα της γραμμής ${r}.`,
+          explanation: `ΣΓ[${r}] ← ${s}. Εμφανίζεται το άθροισμα της γραμμής ${r}.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -155,11 +155,11 @@ const SUM_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], ΣΣ[4], i, j, σ',
       'ΑΡΧΗ',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    σ <- 0',
+      '    σ ← 0',
       '    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      σ <- σ + Α[i, j]',
+      '      σ ← σ + Α[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΣΣ[j] <- σ',
+      '    ΣΣ[j] ← σ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ ΣΣ[1], ΣΣ[2], ΣΣ[3], ΣΣ[4]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -205,7 +205,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { j: c, i: '?', σ: 0 },
           outputs: [],
-          explanation: `Στήλη j = ${c}: Μηδενισμός σ <- 0.`,
+          explanation: `Στήλη j = ${c}: Μηδενισμός σ ← 0.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -214,7 +214,7 @@ const SUM_EXAMPLES: CodeExample[] = [
             colSummaries: [...colSums],
             colSummaryLabel: 'ΣΣ[j]',
             statusFn: (_rr, cc) => (cc < c ? 'sorted' : cc === c ? 'active' : 'default'),
-            statusText: `Μηδενισμός σ <- 0 για στήλη ${c}`,
+            statusText: `Μηδενισμός σ ← 0 για στήλη ${c}`,
           }),
         });
         for (let r = 1; r <= 3; r++) {
@@ -229,7 +229,7 @@ const SUM_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { j: c, i: r, 'Α[i,j]': val, σ: s },
             outputs: [],
-            explanation: `σ <- ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`,
+            explanation: `σ ← ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
               values: mat,
@@ -274,7 +274,7 @@ const SUM_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-sum-total',
     title: 'Γενικό άθροισμα πίνακα',
-    summary: 'Μηδενισμός του σ <- 0 ΜΙΑ φορά έξω από τους δύο βρόχους για συνολικό άθροισμα.',
+    summary: 'Μηδενισμός του σ ← 0 ΜΙΑ φορά έξω από τους δύο βρόχους για συνολικό άθροισμα.',
     inputsSpec: [{ name: 'βάση', min: 1, max: 10, step: 1 }],
     presets: [
       { label: 'βάση = 1', values: { βάση: 1 } },
@@ -286,10 +286,10 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[3, 3], i, j, σ',
       'ΑΡΧΗ',
-      '  σ <- 0',
+      '  σ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      σ <- σ + Α[i, j]',
+      '      σ ← σ + Α[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ σ',
@@ -314,12 +314,12 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { σ: 0 },
           outputs: [],
-          explanation: 'σ <- 0 έξω από τον εξωτερικό βρόχο (αθροίζει και τα 9 στοιχεία μαζί).',
+          explanation: 'σ ← 0 έξω από τον εξωτερικό βρόχο (αθροίζει και τα 9 στοιχεία μαζί).',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
             mode: 'aggregate',
-            statusText: 'σ <- 0 (συνολικός συσσωρευτής)',
+            statusText: 'σ ← 0 (συνολικός συσσωρευτής)',
             stats: [{ label: 'Συνολικό σ', value: 0 }],
           }),
         },
@@ -337,7 +337,7 @@ const SUM_EXAMPLES: CodeExample[] = [
             path: MATRIX_DUMMY_PATH,
             vars: { i: r, j: c, 'Α[i,j]': val, σ: sum },
             outputs: [],
-            explanation: `σ <- ${sum - val} + Α[${r}, ${c}] (${val}) = ${sum}.`,
+            explanation: `σ ← ${sum - val} + Α[${r}, ${c}] (${val}) = ${sum}.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
               values: mat,
@@ -388,9 +388,9 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[4, 4], i, σ',
       'ΑΡΧΗ',
-      '  σ <- 0',
+      '  σ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    σ <- σ + Α[i, i]',
+      '    σ ← σ + Α[i, i]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ σ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -414,7 +414,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { σ: 0, i: '?' },
           outputs: [],
-          explanation: 'σ <- 0: Αθροίζουμε μόνο τα 4 στοιχεία της κύριας διαγωνίου Α[i, i].',
+          explanation: 'σ ← 0: Αθροίζουμε μόνο τα 4 στοιχεία της κύριας διαγωνίου Α[i, i].',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -436,7 +436,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: i, 'Α[i,i]': val, σ: sum },
           outputs: [],
-          explanation: `σ <- ${sum - val} + Α[${i}, ${i}] (${val}) = ${sum}.`,
+          explanation: `σ ← ${sum - val} + Α[${i}, ${i}] (${val}) = ${sum}.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -488,9 +488,9 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[4, 4], i, σ',
       'ΑΡΧΗ',
-      '  σ <- 0',
+      '  σ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    σ <- σ + Α[i, 4 - i + 1]',
+      '    σ ← σ + Α[i, 4 - i + 1]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ σ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -514,7 +514,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { σ: 0 },
           outputs: [],
-          explanation: 'σ <- 0: Αθροίζονται τα στοιχεία όπου i + j = 5 (δηλ. j = 4 - i + 1).',
+          explanation: 'σ ← 0: Αθροίζονται τα στοιχεία όπου i + j = 5 (δηλ. j = 4 - i + 1).',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -589,11 +589,11 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], i, j, σ',
       'ΑΡΧΗ',
-      '  σ <- 0',
+      '  σ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
       '      ΑΝ i = 1 Ή i = 3 Ή j = 1 Ή j = 4 ΤΟΤΕ',
-      '        σ <- σ + Α[i, j]',
+      '        σ ← σ + Α[i, j]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -646,7 +646,7 @@ const SUM_EXAMPLES: CodeExample[] = [
             vars: { i: r, j: c, 'Α[i,j]': val, σ: sum },
             outputs: [],
             explanation: onBorder
-              ? `Α[${r}, ${c}] = ${val} στην περίμετρο → σ <- ${sum}.`
+              ? `Α[${r}, ${c}] = ${val} στην περίμετρο → σ ← ${sum}.`
               : `Α[${r}, ${c}] = ${val} εσωτερικό κελί → παραλείπεται.`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -707,13 +707,13 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ όριο',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '    σ <- 0',
+      '    σ ← 0',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
       '      ΑΝ Α[i, j] >= όριο ΤΟΤΕ',
-      '        σ <- σ + Α[i, j]',
+      '        σ ← σ + Α[i, j]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    Σ[i] <- σ',
+      '    Σ[i] ← σ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -813,7 +813,7 @@ const SUM_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-sum-both-1pass',
     title: 'Γραμμές & Στήλες σε 1 πέρασμα',
-    summary: 'Ταυτόχρονη ενημέρωση ΣΓ[i] <- ΣΓ[i] + Α[i, j] και ΣΣ[j] <- ΣΣ[j] + Α[i, j].',
+    summary: 'Ταυτόχρονη ενημέρωση ΣΓ[i] ← ΣΓ[i] + Α[i, j] και ΣΣ[j] ← ΣΣ[j] + Α[i, j].',
     inputsSpec: [{ name: 'πολλαπλ', min: 1, max: 3, step: 1 }],
     presets: [
       { label: '× 1', values: { πολλαπλ: 1 } },
@@ -825,11 +825,14 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[3, 3], ΣΓ[3], ΣΣ[3], i, j',
       'ΑΡΧΗ',
-      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 ΣΓ[i] <- 0; ΣΣ[i] <- 0 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '    ΣΓ[i] ← 0',
+      '    ΣΣ[i] ← 0',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
-      '      ΣΓ[i] <- ΣΓ[i] + Α[i, j]',
-      '      ΣΣ[j] <- ΣΣ[j] + Α[i, j]',
+      '      ΣΓ[i] ← ΣΓ[i] + Α[i, j]',
+      '      ΣΣ[j] ← ΣΣ[j] + Α[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -874,7 +877,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           ss[c - 1] += val;
           visited.add(`${r}-${c}`);
           steps.push({
-            lineIndex: 7,
+            lineIndex: 10,
             stateKind: 'true',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -900,7 +903,7 @@ const SUM_EXAMPLES: CodeExample[] = [
         }
       }
       steps.push({
-        lineIndex: 11,
+        lineIndex: 14,
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: '',
@@ -931,19 +934,19 @@ export const MATRIX_SUM_UNIT: UnitContent = {
   title: 'Άθροισμα Τιμών Γραμμής & Στήλης στη ΓΛΩΣΣΑ',
   subtitle:
     'Συσσώρευση αθροισμάτων ανά γραμμή (ΣΓ[i]), ανά στήλη (ΣΣ[j]), γενικού αθροίσματος, κύριας/δευτερεύουσας διαγωνίου και περιμέτρου.',
-  syntaxTitle: '1. Ο Χρυσός Κανόνας του Μηδενισμού (σ <- 0)',
+  syntaxTitle: '1. Ο Χρυσός Κανόνας του Μηδενισμού (σ ← 0)',
   syntaxCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ
-  σ <- 0                    ! ΜΕΣΑ στον εξωτερικό, ΕΞΩ από τον εσωτερικό
+  σ ← 0                    ! ΜΕΣΑ στον εξωτερικό, ΕΞΩ από τον εσωτερικό
   ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν
-    σ <- σ + Α[i, j]
+    σ ← σ + Α[i, j]
   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
-  ΣΓ[i] <- σ
+  ΣΓ[i] ← σ
 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
   syntaxDescription:
-    'Η θέση της εντολής σ <- 0 καθορίζει τι αθροίζουμε: (α) Για ΓΕΝΙΚΟ άθροισμα μπαίνει ΜΙΑ φορά έξω από τους δύο βρόχους. (β) Για άθροισμα ΑΝΑ ΓΡΑΜΜΗ μπαίνει μέσα στο ΓΙΑ i και πριν το ΓΙΑ j, ώστε να μηδενίζεται στην αρχή κάθε γραμμής. (γ) Για άθροισμα ΑΝΑ ΣΤΗΛΗ το ΓΙΑ j γίνεται εξωτερικός βρόχος και το σ <- 0 μπαίνει αμέσως μετά το ΓΙΑ j.',
+    'Η θέση της εντολής σ ← 0 καθορίζει τι αθροίζουμε: (α) Για ΓΕΝΙΚΟ άθροισμα μπαίνει ΜΙΑ φορά έξω από τους δύο βρόχους. (β) Για άθροισμα ΑΝΑ ΓΡΑΜΜΗ μπαίνει μέσα στο ΓΙΑ i και πριν το ΓΙΑ j, ώστε να μηδενίζεται στην αρχή κάθε γραμμής. (γ) Για άθροισμα ΑΝΑ ΣΤΗΛΗ το ΓΙΑ j γίνεται εξωτερικός βρόχος και το σ ← 0 μπαίνει αμέσως μετά το ΓΙΑ j.',
   secondaryTheory: {
-    title: '2. Σύγκριση Τοποθέτησης της Αρχικοποίησης σ <- 0',
-    headers: ['Ζητούμενο Άθροισμα', 'Εξωτερικός Βρόχος', 'Θέση του σ <- 0'],
+    title: '2. Σύγκριση Τοποθέτησης της Αρχικοποίησης σ ← 0',
+    headers: ['Ζητούμενο Άθροισμα', 'Εξωτερικός Βρόχος', 'Θέση του σ ← 0'],
     rows: [
       {
         cells: ['Συνολικό πίνακα', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ', 'Έξω και από τους δύο βρόχους'],
@@ -958,7 +961,7 @@ export const MATRIX_SUM_UNIT: UnitContent = {
         monoColumns: [1],
       },
       {
-        cells: ['Όλων ταυτόχρονα (ΣΓ, ΣΣ)', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ', 'Μηδενισμός πινάκων ΣΓ[i]<-0, ΣΣ[j]<-0 πριν το διπλό βρόχο'],
+        cells: ['Όλων ταυτόχρονα (ΣΓ, ΣΣ)', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ', 'Μηδενισμός πινάκων ΣΓ[i]←0, ΣΣ[j]←0 πριν το διπλό βρόχο'],
         monoColumns: [1],
       },
     ],
@@ -966,25 +969,25 @@ export const MATRIX_SUM_UNIT: UnitContent = {
   examples: SUM_EXAMPLES,
   traps: [
     {
-      title: 'Παγίδα 1: σ <- 0 έξω από το ΓΙΑ i σε άθροισμα γραμμής',
+      title: 'Παγίδα 1: σ ← 0 έξω από το ΓΙΑ i σε άθροισμα γραμμής',
       description:
         'Αν μηδενίσουμε το σ μόνο στην αρχή πριν το ΓΙΑ i, το σ θα συσσωρεύει και τις προηγούμενες γραμμές (αθροιστικό άθροισμα, όχι άθροισμα κάθε γραμμής).',
-      badCode: `σ <- 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ <- σ + Α[i, j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΣΓ[i] <- σ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ <- 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ <- σ + Α[i, j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΣΓ[i] <- σ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      badCode: `σ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ ← σ + Α[i, j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΣΓ[i] ← σ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ ← σ + Α[i, j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΣΓ[i] ← σ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
-      title: 'Παγίδα 2: σ <- 0 μέσα στον εσωτερικό βρόχο',
+      title: 'Παγίδα 2: σ ← 0 μέσα στον εσωτερικό βρόχο',
       description:
         'Αν μπει μέσα στο ΓΙΑ j, το σ μηδενίζεται σε κάθε κελί και χάνει όλα τα προηγούμενα στοιχεία της γραμμής.',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ <- 0\n    σ <- σ + Α[i, j]`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ <- 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ <- σ + Α[i, j]`,
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ ← 0\n    σ ← σ + Α[i, j]`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    σ ← σ + Α[i, j]`,
     },
     {
       title: 'Παγίδα 3: Μη αρχικοποίηση των ΣΓ[i] / ΣΣ[j] στον 1-pass αλγόριθμο',
       description:
-        'Όταν γράφουμε ΣΣ[j] <- ΣΣ[j] + Α[i, j], πρέπει ΟΠΩΣΔΗΠΟΤΕ πριν τον διπλό βρόχο να έχουμε θέσει ΣΣ[j] <- 0 για όλα τα j.',
-      badCode: `! Χωρίς ΣΣ[j] <- 0\nΣΣ[j] <- ΣΣ[j] + Α[i, j]`,
-      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ΣΣ[j] <- 0 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n...\nΣΣ[j] <- ΣΣ[j] + Α[i, j]`,
+        'Όταν γράφουμε ΣΣ[j] ← ΣΣ[j] + Α[i, j], πρέπει ΟΠΩΣΔΗΠΟΤΕ πριν τον διπλό βρόχο να έχουμε θέσει ΣΣ[j] ← 0 για όλα τα j.',
+      badCode: `! Χωρίς ΣΣ[j] ← 0\nΣΣ[j] ← ΣΣ[j] + Α[i, j]`,
+      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΣΣ[j] ← 0\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n...\nΣΣ[j] ← ΣΣ[j] + Α[i, j]`,
     },
     {
       title: 'Παγίδα 4: Λάθος συνθήκη περιμέτρου με ΚΑΙ αντί Ή',

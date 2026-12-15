@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Moon, Sun } from 'lucide-react';
+import { HomeView } from './components/HomeView';
 import { QuizView } from './components/QuizView';
 import { SimulatorView } from './components/SimulatorView';
 import { TheoryView } from './components/TheoryView';
@@ -8,7 +9,6 @@ import type { ModuleNavItem, UnitId, ViewTab } from './types/aepp';
 
 const THEME_STORAGE_KEY = 'aepp_theme_v1';
 const QUIZ_STORAGE_KEY = 'aepp_quiz_answers_v1';
-const ACTIVE_UNIT_STORAGE_KEY = 'aepp_active_unit_v1';
 
 const BTN_NEUTRAL =
   'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800';
@@ -22,22 +22,9 @@ export default function App() {
     return saved === 'light' ? 'light' : 'dark';
   });
 
-  const [activeUnitId, setActiveUnitId] = useState<UnitId>(() => {
-    if (typeof window === 'undefined') return 'sequence';
-    const saved = window.localStorage.getItem(ACTIVE_UNIT_STORAGE_KEY);
-    if (saved && saved in UNITS_MAP) {
-      return saved as UnitId;
-    }
-    return 'sequence';
-  });
+  const [activeUnitId, setActiveUnitId] = useState<UnitId | null>(null);
 
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => ({
-    selection: ['simple-if', 'compound-if', 'multi-if', 'select-case'].includes(activeUnitId),
-    loops: ['while-loop', 'repeat-loop', 'for-loop'].includes(activeUnitId),
-    'arrays-1d': activeUnitId.startsWith('array-'),
-    'arrays-2d': activeUnitId.startsWith('matrix-'),
-    subprograms: activeUnitId.startsWith('sub-'),
-  }));
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<ViewTab>('sim');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -65,10 +52,6 @@ export default function App() {
     }
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
-
-  useEffect(() => {
-    window.localStorage.setItem(ACTIVE_UNIT_STORAGE_KEY, activeUnitId);
-  }, [activeUnitId]);
 
   useEffect(() => {
     try {
@@ -133,11 +116,12 @@ export default function App() {
     }, 2600);
   };
 
-  const handleSelectModule = (mod: ModuleNavItem) => {
+  const handleSelectModule = (mod: ModuleNavItem, parentGroupId?: string) => {
     if (mod.children && mod.children.length > 0) {
-      setExpandedGroups((prev) => ({ ...prev, [mod.id]: !prev[mod.id] }));
+      setOpenGroupId((prev) => (prev === mod.id ? null : mod.id));
       return;
     }
+    setOpenGroupId(parentGroupId ?? null);
     if (mod.ready && mod.unitId) {
       setActiveUnitId(mod.unitId);
       setMobileMenuOpen(false);
@@ -160,12 +144,12 @@ export default function App() {
     });
   };
 
-  const activeUnit = UNITS_MAP[activeUnitId];
+  const activeUnit = activeUnitId ? UNITS_MAP[activeUnitId] : null;
 
   const navItems: Array<{ id: ViewTab; label: string }> = [
     {
       id: 'sim',
-      label: activeUnitId.startsWith('ds-') ? 'Παραδείγματα & Σχήματα' : 'Προσομοιωτής',
+      label: activeUnitId?.startsWith('ds-') ? 'Παραδείγματα & Σχήματα' : 'Προσομοιωτής',
     },
     { id: 'theory', label: 'Θεωρία & Παγίδες' },
     { id: 'quiz', label: 'Τεστ Πληροφορικής' },
@@ -183,8 +167,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => {
-                setActiveUnitId('sequence');
+                setActiveUnitId(null);
                 setActiveTab('sim');
+                setOpenGroupId(null);
+                setMobileMenuOpen(false);
               }}
               className="flex items-center gap-2 sm:gap-0 min-w-0 flex-1 text-left cursor-pointer overflow-hidden"
             >
@@ -235,13 +221,13 @@ export default function App() {
       <div className="flex-1 min-h-0 max-w-[1520px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-0.5 pb-1.5 sm:pb-2 flex flex-col sm:flex-row gap-1.5 items-stretch">
         {/* Locked Left Sidebar Navigation */}
         <aside
-          className="hidden sm:flex flex-col w-48 md:w-52 lg:w-56 shrink-0 h-full overflow-y-auto overflow-x-hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5"
+          className="hidden sm:flex flex-col w-48 md:w-52 lg:w-56 shrink-0 h-full overflow-y-auto overflow-x-hidden rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-1.5"
           aria-label="Ενότητες Γ' Λυκείου"
         >
           <nav className="flex flex-col gap-1.5" aria-label="Επιλογή ενότητας">
             {MODULES_NAV.map((mod, idx) => {
               const hasChildren = Boolean(mod.children && mod.children.length > 0);
-              const isGroupOpen = hasChildren && Boolean(expandedGroups[mod.id]);
+              const isGroupOpen = hasChildren && openGroupId === mod.id;
               const isChildActive = Boolean(
                 mod.children?.some((child) => child.ready && child.unitId === activeUnitId)
               );
@@ -298,7 +284,7 @@ export default function App() {
                           <button
                             key={child.id}
                             type="button"
-                            onClick={() => handleSelectModule(child)}
+                            onClick={() => handleSelectModule(child, mod.id)}
                             className={`w-full min-h-[34px] px-2 py-1.5 rounded-lg border text-left text-xs md:text-[13px] flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
                               childActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
                             }`}
@@ -321,16 +307,22 @@ export default function App() {
         </aside>
 
         {/* Scrollable Right Unit Page Stage */}
-        <main className="flex-1 min-w-0 w-full sm:h-full sm:overflow-y-auto overflow-x-hidden space-y-1.5">
+        <main
+          className={`flex-1 min-w-0 w-full sm:h-full sm:overflow-y-auto overflow-x-hidden ${
+            activeUnit ? 'space-y-1.5' : 'flex flex-col gap-2'
+          }`}
+        >
           {/* Mobile Module Selector (Phones < 640px) */}
-          <div className="sm:hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2">
+          <div className="sm:hidden rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm p-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((o) => !o)}
               className="w-full min-h-[42px] px-3 py-2 rounded-lg flex items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
               aria-expanded={mobileMenuOpen}
             >
-              <span className="truncate">Ενότητα: {activeUnit.shortTitle}</span>
+              <span className="truncate">
+                {activeUnit ? `Ενότητα: ${activeUnit.shortTitle}` : 'Επιλογή Ενότητας'}
+              </span>
               <ChevronDown
                 className={`w-4 h-4 shrink-0 text-slate-500 transition-transform ${
                   mobileMenuOpen ? 'rotate-180' : ''
@@ -342,7 +334,7 @@ export default function App() {
               <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700/70 grid grid-cols-1 gap-1.5">
                 {MODULES_NAV.map((mod, idx) => {
                   const hasChildren = Boolean(mod.children && mod.children.length > 0);
-                  const isGroupOpen = hasChildren && Boolean(expandedGroups[mod.id]);
+                  const isGroupOpen = hasChildren && openGroupId === mod.id;
                   const isChildActive = Boolean(
                     mod.children?.some((child) => child.ready && child.unitId === activeUnitId)
                   );
@@ -392,7 +384,7 @@ export default function App() {
                               <button
                                 key={child.id}
                                 type="button"
-                                onClick={() => handleSelectModule(child)}
+                                onClick={() => handleSelectModule(child, mod.id)}
                                 className={`min-h-[34px] px-3 py-1.5 rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                   childActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
                                 }`}
@@ -411,83 +403,100 @@ export default function App() {
             )}
           </div>
 
-          {/* Sticky Lesson Header + Unit Navigation Tabs in Unified Frame */}
-          <div
-            ref={unitStickyRef}
-            className="sticky top-[var(--unit-sticky-top,78px)] sm:top-0 z-20 pt-0 pb-0 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm"
-          >
-            <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-              {/* Lesson Header */}
-              <section
-                className={`px-3.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5 ${
-                  activeUnit.embedHtmlPath
-                    ? ''
-                    : 'border-b border-slate-200 dark:border-slate-700/70'
-                }`}
-              >
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
-                  {activeUnit.title}
-                </h1>
-              </section>
-
-              {/* Unit Navigation Tabs below subtle divider */}
-              {!activeUnit.embedHtmlPath && (
-                <nav
-                  className="p-2 flex flex-wrap md:grid md:grid-cols-3 gap-1.5"
-                  aria-label={`Καρτέλες ενότητας ${activeUnit.shortTitle}`}
-                >
-                  {navItems.map((item) => {
-                    const isActive = activeTab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setActiveTab(item.id)}
-                        className={`flex-1 basis-[130px] md:w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs border transition-colors text-center cursor-pointer ${
-                          isActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </nav>
-              )}
-            </div>
-          </div>
-
-          {/* Active View Content */}
-          {activeUnit.embedHtmlPath ? (
-            <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-[#070b14] overflow-hidden shadow-sm">
-              <iframe
-                key={activeUnit.id}
-                title={activeUnit.title}
-                src={`${import.meta.env.BASE_URL}${activeUnit.embedHtmlPath}`}
-                className="w-full h-[76vh] min-h-[640px] max-h-[860px] border-0 block"
-                allowFullScreen
-              />
-            </div>
-          ) : (
+          {activeUnit ? (
             <>
-              {activeTab === 'sim' && <SimulatorView key={activeUnit.id} unit={activeUnit} />}
-              {activeTab === 'theory' && <TheoryView unit={activeUnit} />}
-              {activeTab === 'quiz' && (
-                <QuizView
-                  unitId={activeUnit.id}
-                  unitShortTitle={activeUnit.shortTitle}
-                  questions={QUIZ_QUESTIONS}
-                  answers={quizAnswers}
-                  onSelectAnswer={handleSelectAnswer}
-                  onResetQuiz={handleResetQuiz}
-                />
+              {/* Sticky Lesson Header + Unit Navigation Tabs in Unified Frame */}
+              <div
+                ref={unitStickyRef}
+                className="sticky top-[var(--unit-sticky-top,78px)] sm:top-0 z-20 pt-0 pb-0 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm"
+              >
+                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  {/* Lesson Header */}
+                  <section
+                    className={`px-3.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5 ${
+                      activeUnit.embedHtmlPath
+                        ? ''
+                        : 'border-b border-slate-200 dark:border-slate-700/70'
+                    }`}
+                  >
+                    <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
+                      {activeUnit.title}
+                    </h1>
+                  </section>
+
+                  {/* Unit Navigation Tabs below subtle divider */}
+                  {!activeUnit.embedHtmlPath && (
+                    <nav
+                      className="p-2 flex flex-wrap md:grid md:grid-cols-3 gap-1.5"
+                      aria-label={`Καρτέλες ενότητας ${activeUnit.shortTitle}`}
+                    >
+                      {navItems.map((item) => {
+                        const isActive = activeTab === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setActiveTab(item.id)}
+                            className={`flex-1 basis-[130px] md:w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs border transition-colors text-center cursor-pointer ${
+                              isActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </nav>
+                  )}
+                </div>
+              </div>
+
+              {/* Active View Content */}
+              {activeUnit.embedHtmlPath ? (
+                <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-[#070b14] overflow-hidden shadow-sm">
+                  <iframe
+                    key={activeUnit.id}
+                    title={activeUnit.title}
+                    src={`${import.meta.env.BASE_URL}${activeUnit.embedHtmlPath}`}
+                    className="w-full h-[76vh] min-h-[640px] max-h-[860px] border-0 block"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <>
+                  {activeTab === 'sim' && <SimulatorView key={activeUnit.id} unit={activeUnit} />}
+                  {activeTab === 'theory' && <TheoryView unit={activeUnit} />}
+                  {activeTab === 'quiz' && (
+                    <QuizView
+                      unitId={activeUnit.id}
+                      unitShortTitle={activeUnit.shortTitle}
+                      questions={QUIZ_QUESTIONS}
+                      answers={quizAnswers}
+                      onSelectAnswer={handleSelectAnswer}
+                      onResetQuiz={handleResetQuiz}
+                    />
+                  )}
+                </>
               )}
             </>
+          ) : (
+            <HomeView
+              theme={theme}
+              onStartUnit={(unitId, tab) => {
+                setActiveUnitId(unitId);
+                if (tab) setActiveTab(tab);
+              }}
+            />
           )}
 
           {/* Clean Quiet Footer inside scrollable stage */}
-          <footer className="border-t border-slate-300 dark:border-slate-700 py-3 mt-1.5">
+          <footer
+            className={`border-t border-slate-300 dark:border-slate-700 shrink-0 ${
+              activeUnit ? 'py-3 mt-1.5' : 'py-2'
+            }`}
+          >
             <div className="text-center text-xs text-slate-500 dark:text-slate-400">
-              ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ <span aria-hidden="true">·</span> {activeUnit.shortTitle}{' '}
+              ΣΤΑΘΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ <span aria-hidden="true">·</span>{' '}
+              {activeUnit ? activeUnit.shortTitle : 'Αρχική'}{' '}
               <span aria-hidden="true">·</span> Πληροφορική Γ&apos; Λυκείου
             </div>
           </footer>

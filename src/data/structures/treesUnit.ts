@@ -1,10 +1,103 @@
 import type {
   CodeExample,
+  DSArrayRepresentation,
   DSTreeEdge,
   DSTreeNode,
   SimStep,
   UnitContent,
 } from '../../types/aepp';
+
+function buildTreeArrayRep(treeNodes: DSTreeNode[], treeEdges: DSTreeEdge[]): DSArrayRepresentation {
+  const idToIdx = new Map<number, number>();
+  treeNodes.forEach((n, i) => idToIdx.set(n.id, i + 1));
+
+  const childrenMap = new Map<number, DSTreeNode[]>();
+  const parentMap = new Map<number, number>();
+  treeNodes.forEach((n) => childrenMap.set(n.id, []));
+
+  treeEdges.forEach((e) => {
+    const child = treeNodes.find((n) => n.id === e.to);
+    if (child) {
+      childrenMap.get(e.from)?.push(child);
+      parentMap.set(e.to, e.from);
+    }
+  });
+
+  const maxDeg = Math.max(
+    0,
+    ...Array.from(childrenMap.values()).map((arr) => arr.length)
+  );
+  const isBinary = maxDeg <= 2;
+
+  const rootNode = treeNodes.find((n) => !parentMap.has(n.id)) ?? treeNodes[0];
+  const rootSlot = rootNode ? (idToIdx.get(rootNode.id) ?? 1) : 0;
+
+  const cellStatuses = treeNodes.map((n): 'default' | 'active' | 'highlight' | 'insert' | 'delete' => {
+    if (n.status === 'active') return 'active';
+    if (n.status === 'found' || n.status === 'visited') return 'highlight';
+    if (n.status === 'compare') return 'insert';
+    if (n.status === 'discarded') return 'delete';
+    return 'default';
+  });
+
+  const labels = treeNodes.map((n) => n.label);
+
+  if (isBinary) {
+    const leftArr: Array<string | number> = [];
+    const rightArr: Array<string | number> = [];
+    treeNodes.forEach((n) => {
+      const kids = [...(childrenMap.get(n.id) ?? [])].sort((a, b) => a.x - b.x);
+      if (kids.length === 0) {
+        leftArr.push(0);
+        rightArr.push(0);
+      } else if (kids.length === 1) {
+        if (kids[0].x <= n.x) {
+          leftArr.push(idToIdx.get(kids[0].id) ?? 0);
+          rightArr.push(0);
+        } else {
+          leftArr.push(0);
+          rightArr.push(idToIdx.get(kids[0].id) ?? 0);
+        }
+      } else {
+        leftArr.push(idToIdx.get(kids[0].id) ?? 0);
+        rightArr.push(idToIdx.get(kids[1].id) ?? 0);
+      }
+    });
+
+    return {
+      title: 'Υλοποίηση Δυαδικού Δένδρου με 3 Παράλληλους Πίνακες',
+      caption: 'Κάθε κόμβος i έχει δείκτες ΑΡΙΣΤΕΡΟ[i] και ΔΕΞΙΟ[i] (τιμή 0 σημαίνει NULL — δεν υπάρχει παιδί).',
+      kind: 'parallel-arrays',
+      pointers: [{ label: 'ΡΙΖΑ', value: rootSlot, tone: 'sky' }],
+      arrays: [
+        { name: 'ΚΟΜΒΟΣ[i]', values: labels, cellStatuses },
+        { name: 'ΑΡΙΣΤΕΡΟ[i]', values: leftArr, cellStatuses },
+        { name: 'ΔΕΞΙΟ[i]', values: rightArr, cellStatuses },
+      ],
+    };
+  }
+
+  const parentArr = treeNodes.map((n) => {
+    const pId = parentMap.get(n.id);
+    return pId !== undefined ? (idToIdx.get(pId) ?? 0) : '0 (Ρίζα)';
+  });
+  const kidsSummary = treeNodes.map((n) => {
+    const kids = childrenMap.get(n.id) ?? [];
+    return kids.length > 0 ? kids.map((k) => idToIdx.get(k.id)).join(', ') : '— (Φύλλο)';
+  });
+
+  return {
+    title: 'Υλοποίηση Γενικού Δένδρου σε Πίνακες (Πίνακας Γονέα)',
+    caption: 'Κάθε θέση i αποθηκεύει το όνομα του κόμβου και τη θέση ΓΟΝΕΑΣ[i] (η ρίζα έχει ΓΟΝΕΑΣ = 0).',
+    kind: 'parallel-arrays',
+    pointers: [{ label: 'ΡΙΖΑ', value: rootSlot, tone: 'sky' }],
+    arrays: [
+      { name: 'ΚΟΜΒΟΣ[i]', values: labels, cellStatuses },
+      { name: 'ΓΟΝΕΑΣ[i]', values: parentArr, cellStatuses },
+      { name: 'ΠΑΙΔΙΑ', values: kidsSummary, cellStatuses },
+    ],
+  };
+}
 
 function makeTreeStep(params: {
   condLabel: string;
@@ -37,6 +130,7 @@ function makeTreeStep(params: {
       treeEdges: params.treeEdges,
       traversalOrder: params.traversalOrder,
       traversalLabel: params.traversalLabel,
+      arrayRepresentation: buildTreeArrayRep(params.treeNodes, params.treeEdges),
       highlights: params.highlights,
       stats: params.stats,
       statusText: params.statusText,
@@ -49,7 +143,7 @@ const TREE_EXAMPLES: CodeExample[] = [
     id: 'tree-family-terminology',
     title: 'Ορολογία & Γενεαλογικό Δένδρο',
     summary:
-      'Αναγνώριση Ρίζας, Γονέων, Παιδιών, Αδελφιών, Φύλλων και Υποδένδρων πάνω στο γενεαλογικό δένδρο του σχολικού βιβλίου (Σχ. 1.3.10–1.3.12).',
+      'Αναγνώριση Ρίζας, Γονέων, Παιδιών, Αδελφιών, Φύλλων και Υποδένδρων σε ένα γενεαλογικό δένδρο.',
     inputsSpec: [],
     presets: [
       { label: 'Γενεαλογικό Δένδρο (Ειρήνη)', values: { σενάριο: 1 } },
@@ -100,7 +194,7 @@ const TREE_EXAMPLES: CodeExample[] = [
           vars: { Ρίζα: 'Ειρήνη', Επίπεδο: 0 },
           explanation:
             'Στην Πληροφορική τα δένδρα σχεδιάζονται ανεστραμμένα: η «Ρίζα» (Ειρήνη) βρίσκεται στην κορυφή και είναι ο μοναδικός κόμβος που δεν έχει γονέα.',
-          subtitle: 'Γενεαλογικό Δένδρο (Σχ. 1.3.12)',
+          subtitle: 'Γενεαλογικό Δένδρο',
           treeNodes: mapNodes({ 1: 'active' }, { 1: 'Ρίζα' }),
           treeEdges: mapEdges(),
           highlights: [
@@ -146,7 +240,7 @@ const TREE_EXAMPLES: CodeExample[] = [
           vars: { 'Ρίζα Υποδένδρου': 'Κώστας', Μέλη: 'Κώστας, Νίκος, Άννα' },
           explanation:
             'Κάθε κόμβος μαζί με όλους τους απογόνους του σχηματίζει ένα «Υποδένδρο» (αριστερό, μεσαίο ή δεξί υποδένδρο).',
-          subtitle: 'Έννοια Υποδένδρου (Σχ. 1.3.14)',
+          subtitle: 'Έννοια Υποδένδρου',
           treeNodes: mapNodes(
             { 1: 'default', 2: 'active', 5: 'visited', 6: 'visited', 3: 'discarded', 4: 'discarded', 7: 'discarded', 8: 'discarded' },
             { 2: 'Υποδένδρο' }
@@ -164,7 +258,7 @@ const TREE_EXAMPLES: CodeExample[] = [
     id: 'tree-vs-non-tree',
     title: 'Δένδρο vs Μη-Δένδρο',
     summary:
-      'Πότε ένα σχήμα ΔΕΝ είναι δένδρο (Σχ. 1.3.13 βιβλίου): όταν υπάρχει κόμβος με δύο γονείς / κύκλος ή περισσότερες από μία ρίζες.',
+      'Πότε ένα σχήμα ΔΕΝ είναι δένδρο: όταν υπάρχει κόμβος με δύο γονείς / κύκλος ή περισσότερες από μία ρίζες.',
     inputsSpec: [],
     presets: [
       { label: '1. Έγκυρο Δένδρο', values: { τύπος: 1 } },
@@ -216,7 +310,7 @@ const TREE_EXAMPLES: CodeExample[] = [
             vars: { Πρόβλημα: 'Ο κόμβος Δ έχει 2 γονείς (Β & Γ)' },
             explanation:
               'Σε ένα δένδρο κάθε κόμβος (εκτός της ρίζας) έχει αυστηρά έναν γονέα. Εδώ ο κόμβος Δ συνδέεται και με τον Β και με τον Γ, δημιουργώντας κλειστό βρόχο (Α-Β-Δ-Γ-Α)!',
-            subtitle: 'Σχ. 1.3.13 — Παραβίαση Κανόνα Δένδρου',
+            subtitle: 'Παραβίαση Κανόνα Δένδρου',
             treeBanner: '✕ Δεν είναι Δένδρο: Ο κόμβος Δ έχει 2 γονείς (δημιουργείται κύκλος)',
             treeNodes: nodes,
             treeEdges: [
@@ -243,7 +337,7 @@ const TREE_EXAMPLES: CodeExample[] = [
           vars: { Πρόβλημα: 'Υπάρχουν 2 κορυφές χωρίς γονέα (Α & Β)' },
           explanation:
             'Ένα δένδρο πρέπει να είναι ενιαίο και να έχει μία μόνο ρίζα. Εδώ υπάρχουν δύο ασύνδετα τμήματα (δάσος), άρα δεν είναι ένα δένδρο.',
-          subtitle: 'Σχ. 1.3.13 — Δύο Ρίζες',
+          subtitle: 'Δύο Ρίζες (Μη-Δένδρο)',
           treeBanner: '✕ Δεν είναι Δένδρο: Ένα δένδρο δεν μπορεί να έχει 2 ξεχωριστές ρίζες',
           treeNodes: nodes,
           treeEdges: [
@@ -260,7 +354,7 @@ const TREE_EXAMPLES: CodeExample[] = [
     id: 'tree-applications',
     title: 'Εφαρμογές: Αρχεία, Έκφραση & Απόφαση',
     summary:
-      'Πραγματικές εφαρμογές από το σχολικό βιβλίο: σύστημα αρχείων (/users/student), δένδρο αριθμητικής έκφρασης και δένδρο απόφασης (Σχ. 1.3.16, 1.3.20, 1.3.34).',
+      'Πραγματικές εφαρμογές: σύστημα αρχείων (/users/student), δένδρο αριθμητικής έκφρασης και δένδρο απόφασης.',
     inputsSpec: [],
     presets: [
       { label: 'Σύστημα Αρχείων', values: { εφαρμογή: 1 } },
@@ -287,7 +381,7 @@ const TREE_EXAMPLES: CodeExample[] = [
             vars: { Ρίζα: '/', Φάκελος: 'student' },
             explanation:
               'Το σύστημα φακέλων και αρχείων ενός υπολογιστή οργανώνεται ιεραρχικά ως δένδρο. Η διαδρομή /users/student ξεκινά από τη ρίζα «/», περνά από τον φάκελο «users» και καταλήγει στον φάκελο «student».',
-            subtitle: 'Ιεραρχία Φακέλων (Σχ. 1.3.16)',
+            subtitle: 'Ιεραρχία Φακέλων',
             treeNodes: nodes,
             treeEdges: [
               { from: 1, to: 2 },
@@ -316,8 +410,8 @@ const TREE_EXAMPLES: CodeExample[] = [
             condLabel: 'Έκφραση: (a + b) * c',
             vars: { 'Εσωτερικοί Κόμβοι': '+, * (Τελεστές)', Φύλλα: 'a, b, c (Τελεστέοι)' },
             explanation:
-              'Στα δένδρα εκφράσεων (Σχ. 1.3.20), οι αριθμοί/μεταβλητές (a, b, c) τοποθετούνται στα φύλλα και οι πράξεις (+, *) στους εσωτερικούς κόμβους. Πρώτα υπολογίζεται το κάτω υποδένδρο (a + b) και μετά πολλαπλασιάζεται με το c.',
-            subtitle: 'Δένδρο Αριθμητικής Έκφρασης (Σχ. 1.3.20)',
+              'Στα δένδρα εκφράσεων, οι αριθμοί/μεταβλητές (a, b, c) τοποθετούνται στα φύλλα και οι πράξεις (+, *) στους εσωτερικούς κόμβους. Πρώτα υπολογίζεται το κάτω υποδένδρο (a + b) και μετά πολλαπλασιάζεται με το c.',
+            subtitle: 'Δένδρο Αριθμητικής Έκφρασης',
             treeNodes: nodes,
             treeEdges: [
               { from: 1, to: 2, active: true },
@@ -344,7 +438,7 @@ const TREE_EXAMPLES: CodeExample[] = [
           condLabel: 'Δένδρο Απόφασης: Ταξινόμηση Φρούτου',
           vars: { Κριτήριο: 'Χρώμα -> Μέγεθος', Αποτέλεσμα: 'Τελική κατηγορία στο φύλλο' },
           explanation:
-            'Ένα Δένδρο Απόφασης (Σχ. 1.3.19 / 1.3.34) βοηθά στην επιλογή μέσα από διαδοχικές ερωτήσεις (εσωτερικοί κόμβοι). Οι απαντήσεις οδηγούν στις ακμές, μέχρι να φτάσουμε στο τελικό συμπέρασμα (φύλλο).',
+            'Ένα Δένδρο Απόφασης βοηθά στην επιλογή μέσα από διαδοχικές ερωτήσεις (εσωτερικοί κόμβοι). Οι απαντήσεις οδηγούν στις ακμές, μέχρι να φτάσουμε στο τελικό συμπέρασμα (φύλλο).',
           subtitle: 'Δένδρο Απόφασης',
           treeNodes: nodes,
           treeEdges: [
@@ -364,7 +458,7 @@ const TREE_EXAMPLES: CodeExample[] = [
     id: 'tree-bst-search',
     title: 'Δυαδικό Δένδρο Αναζήτησης (ΔΔΑ)',
     summary:
-      'Παράδειγμα βιβλίου (Σχ. 1.3.22–1.3.24): Στο ΔΔΑ, αριστερά βρίσκονται μικρότερες τιμές και δεξιά μεγαλύτερες — αναζητώντας το 5 απορρίπτουμε το μισό δένδρο σε κάθε βήμα!',
+      'Στο ΔΔΑ, αριστερά βρίσκονται μικρότερες τιμές και δεξιά μεγαλύτερες — αναζητώντας το 5 απορρίπτουμε το μισό δένδρο σε κάθε βήμα!',
     inputsSpec: [],
     presets: [
       { label: 'Αναζήτηση: 5 (βρίσκεται)', values: { key: 5 } },
@@ -415,7 +509,7 @@ const TREE_EXAMPLES: CodeExample[] = [
               condLabel: `Βρέθηκε το ${key}!`,
               vars: { Στόχος: key, Συγκρίσεις: trace.length, Αποτέλεσμα: 'Βρέθηκε' },
               explanation: `Συγκρίνοντας με τον κόμβο ${val}, βρήκαμε ακριβώς τον στόχο (${key}) σε μόλις ${trace.length} συγκρίσεις!`,
-              subtitle: 'Αναζήτηση σε ΔΔΑ (Σχ. 1.3.24)',
+              subtitle: 'Αναζήτηση σε ΔΔΑ',
               treeNodes: specs.map((s) => ({
                 ...s,
                 status: s.id === curr ? 'found' : discarded.has(s.id) ? 'discarded' : 'visited',
@@ -448,7 +542,7 @@ const TREE_EXAMPLES: CodeExample[] = [
             explanation: goLeft
               ? `Επειδή ${key} < ${val}, αγνοούμε όλο το δεξί υποδένδρο και συνεχίζουμε αριστερά.`
               : `Επειδή ${key} > ${val}, αγνοούμε όλο το αριστερό υποδένδρο και συνεχίζουμε δεξιά.`,
-            subtitle: 'Αναζήτηση σε ΔΔΑ (Σχ. 1.3.24)',
+            subtitle: 'Αναζήτηση σε ΔΔΑ',
             treeNodes: specs.map((s) => ({
               ...s,
               status: s.id === curr ? 'active' : discarded.has(s.id) ? 'discarded' : 'default',
@@ -493,7 +587,7 @@ const TREE_EXAMPLES: CodeExample[] = [
     id: 'tree-balanced-countries',
     title: 'Ισορροπημένο vs Μη Ισορροπημένο ΔΔΑ',
     summary:
-      'Παράδειγμα χωρών του βιβλίου (Σχ. 1.3.25 & 1.3.26): Πώς η σωστή επιλογή ρίζας (Ιταλία) μειώνει το ύψος σε 3 επίπεδα, ενώ η κακή σειρά φτιάχνει αργή «αλυσίδα».',
+      'Παράδειγμα χωρών: πώς η σωστή επιλογή ρίζας (Ιταλία) μειώνει το ύψος σε 3 επίπεδα, ενώ η κακή σειρά φτιάχνει αργή «αλυσίδα».',
     inputsSpec: [],
     presets: [
       { label: 'Ισορροπημένο (Ρίζα: Ιταλία)', values: { μορφή: 1 } },
@@ -520,7 +614,7 @@ const TREE_EXAMPLES: CodeExample[] = [
             vars: { 'Στοιχεία': 7, 'Μέγιστες Συγκρίσεις': 3, Αλφαβητικά: 'Αριστερά < Ρίζα < Δεξιά' },
             explanation:
               'Όπως στον ταξινομημένο πίνακα [Ινδία, Ινδονησία, Ισπανία, Ιταλία, Καναδάς, Κίνα, Λετονία], επιλέγοντας τη μεσαία χώρα «Ιταλία» ως ρίζα, κάθε υποδένδρο έχει ίσο βάρος και οποιαδήποτε χώρα βρίσκεται σε το πολύ 3 βήματα!',
-            subtitle: 'Ισορροπημένο Δένδρο Αναζήτησης (Σχ. 1.3.26)',
+            subtitle: 'Ισορροπημένο Δένδρο Αναζήτησης',
             treeNodes: nodes,
             treeEdges: [
               { from: 1, to: 2, active: true },
@@ -552,7 +646,7 @@ const TREE_EXAMPLES: CodeExample[] = [
           vars: { 'Μορφή': 'Μονόπλευρη αλυσίδα', Ταχύτητα: 'Ίδια με σειριακή αναζήτηση' },
           explanation:
             'Αν οι χώρες μπουν με αλφαβητική σειρά ξεκινώντας από το μικρότερο («Ινδία»), το δένδρο εκφυλίζεται σε ευθεία γραμμή! Χάνει το πλεονέκτημα της γρήγορης αναζήτησης.',
-          subtitle: 'Μη Ισορροπημένο ΔΔΑ (Σχ. 1.3.25)',
+          subtitle: 'Μη Ισορροπημένο ΔΔΑ',
           treeBanner: 'Προσοχή: Όταν το ΔΔΑ γέρνει μόνο από τη μία πλευρά, η αναζήτηση γίνεται αργή σαν απλή λίστα!',
           treeNodes: nodes,
           treeEdges: [
@@ -576,30 +670,30 @@ export const DS_TREES_UNIT: UnitContent = {
     'Μη γραμμική ιεραρχική δομή δεδομένων: Ρίζα, Κόμβοι, Ακμές, Φύλλα, Εφαρμογές και Δυαδικά Δένδρα Αναζήτησης (χωρίς κώδικα).',
   syntaxTitle: '1. Βασικές Έννοιες & Κανόνες Δένδρων (Ύλη Γ΄ Λυκείου)',
   syntaxCode: `• Ιεραρχική δομή (ανεστραμμένη): Η Ρίζα στην κορυφή, τα Φύλλα στο κάτω μέρος.
-• Κανόνες: Ακριβώς 1 Ρίζα (χωρίς γονέα), κάθε άλλος κόμβος έχει 1 γονέα, ΚΑΝΕΝΑΣ κύκλος.
-• Φύλλα: Οι κόμβοι που δεν έχουν κανένα παιδί.
-• Δυαδικό Δένδρο: Κάθε κόμβος έχει το πολύ 2 παιδιά (αριστερό και δεξί).
-• Δυαδικό Δένδρο Αναζήτησης (ΔΔΑ): Αριστερό υποδένδρο < Κόμβος < Δεξί υποδένδρο.`,
+• Κανόνες (μη κενού δένδρου): Ακριβώς 1 Ρίζα (το κενό δένδρο δεν έχει ρίζα), κάθε άλλος κόμβος έχει 1 γονέα, ΚΑΝΕΝΑΣ κύκλος.
+• Φύλλα: Οι κόμβοι που δεν έχουν κανένα παιδί (δένδρο 1 κόμβου = ταυτόχρονα ρίζα και φύλλο).
+• Δυαδικό Δένδρο: Κάθε κόμβος έχει το πολύ 2 παιδιά (αριστερό και δεξί· η αλλαγή θέσης τους δίνει άλλο δένδρο).
+• Δυαδικό Δένδρο Αναζήτησης (ΔΔΑ): Αριστερό υποδένδρο < Κόμβος <= Δεξί υποδένδρο (ή < και > για διακριτές τιμές).`,
   syntaxDescription:
-    'Στο σχολικό εγχειρίδιο (Γ΄ Λυκείου) τα δένδρα μελετώνται διαγραμματικά και αφαιρετικά (χωρίς κώδικα). Κάθε δένδρο με N κόμβους έχει ακριβώς N - 1 ακμές, ενώ χρησιμοποιείται σε συστήματα αρχείων, γενεαλογικά δένδρα, δένδρα απόφασης, δένδρα εκφράσεων και ταχύτατες αναζητήσεις (ΔΔΑ).',
+    'Τα δένδρα μελετώνται διαγραμματικά και αφαιρετικά. Κάθε μη κενό δένδρο με N κόμβους έχει ακριβώς N - 1 ακμές και μοναδικό μονοπάτι από τη ρίζα προς κάθε κόμβο, ενώ χρησιμοποιείται σε συστήματα αρχείων, γενεαλογικά δένδρα, δένδρα απόφασης, δένδρα εκφράσεων και ταχύτατες αναζητήσεις (ΔΔΑ).',
   secondaryTheory: {
     title: '2. Ορολογία, Ιδιότητες & Είδη Δένδρων',
     headers: ['Όρος / Ιδιότητα', 'Σημασία / Κανόνας', 'Παράδειγμα / Εξέταση'],
     rows: [
       {
-        cells: ['Ρίζα (Root)', 'Ο μοναδικός κόμβος στην κορυφή χωρίς γονέα (Επίπεδο 0)', 'Ο φάκελος «/» ή ο αρχικός κόμβος απόφασης'],
+        cells: ['Ρίζα (Root)', 'Ο μοναδικός κόμβος στην κορυφή χωρίς γονέα (σε μη κενό δένδρο· αν έχει 1 κόμβο είναι και φύλλο)', 'Ο φάκελος «/» ή ο αρχικός κόμβος απόφασης'],
       },
       {
         cells: ['Φύλλα (Τερματικοί)', 'Οι κόμβοι που δεν έχουν κανένα παιδί', 'Οι αριθμοί (τελεστέοι) σε δένδρο έκφρασης'],
       },
       {
-        cells: ['Σχέση Κόμβων - Ακμών', 'Σε κάθε δένδρο με N κόμβους: Ακμές = N - 1', 'Π.χ. δένδρο με 8 κόμβους έχει ακριβώς 7 ακμές'],
+        cells: ['Σχέση Κόμβων - Ακμών', 'Σε κάθε μη κενό δένδρο με N κόμβους: Ακμές = N - 1', 'Π.χ. δένδρο με 8 κόμβους έχει ακριβώς 7 ακμές'],
       },
       {
-        cells: ['Δυαδικό Δένδρο', 'Διατεταγμένο δένδρο με το πολύ 2 παιδιά ανά κόμβο', 'Δένδρο έκφρασης (a + b) * c (όχι ΔΔΑ)'],
+        cells: ['Δυαδικό Δένδρο', 'Διατεταγμένο δένδρο με το πολύ 2 παιδιά (αντιμετάθεση αριστερού-δεξιού = διαφορετικό δένδρο)', 'Δένδρο έκφρασης (a + b) * c (όχι ΔΔΑ)'],
       },
       {
-        cells: ['ΔΔΑ (BST) & Ισορροπία', 'Αριστερά < Κόμβος < Δεξιά (αναδρομικά σε υποδένδρα)', 'Ισορροπημένο: ~log2(N) συγκρίσεις · Εκφυλισμένο: N'],
+        cells: ['ΔΔΑ (BST) & Ισορροπία', 'Αριστερά < Κόμβος <= Δεξιά (αναδρομικά σε υποδένδρα)', 'Ισορροπημένο: ~log2(N) συγκρίσεις · Εκφυλισμένο: N'],
       },
     ],
   },
@@ -630,7 +724,7 @@ export const DS_TREES_UNIT: UnitContent = {
       badLabel: 'Συχνή Παρανόηση',
       goodLabel: 'Σωστή Ιδέα',
       badCode: 'Αρκεί το αριστερό παιδί < ρίζα και το δεξί παιδί > ρίζα.',
-      goodCode: 'Κάθε τιμή του αριστερού υποδένδρου είναι μικρότερη από τη ρίζα και κάθε τιμή του δεξιού μεγαλύτερη.',
+      goodCode: 'Κάθε τιμή του αριστερού υποδένδρου είναι μικρότερη (<) από τη ρίζα και κάθε τιμή του δεξιού μεγαλύτερη (ή ίση >=).',
     },
     {
       title: '4. Διάκριση Δυαδικού Δένδρου από ΔΔΑ',

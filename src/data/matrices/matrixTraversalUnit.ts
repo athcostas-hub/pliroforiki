@@ -301,7 +301,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[4, 4], i, j',
       'ΑΡΧΗ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
-      '    j <- 4 - i + 1',
+      '    j ← 4 - i + 1',
       '    ΓΡΑΨΕ Α[i, j]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -611,11 +611,11 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], i, j, όριο, πλ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ όριο',
-      '  πλ <- 0',
+      '  πλ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
       '      ΑΝ Α[i, j] >= όριο ΤΟΤΕ',
-      '        πλ <- πλ + 1',
+      '        πλ ← πλ + 1',
       '        ΓΡΑΨΕ i, j, Α[i, j]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -644,7 +644,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { όριο: limit, πλ: 0 },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ όριο = ${limit} και πλ <- 0.`,
+          explanation: `ΔΙΑΒΑΣΕ όριο = ${limit} και πλ ← 0.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: mat,
@@ -673,7 +673,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
             vars: { όριο: limit, i: r, j: c, 'Α[i,j]': val, πλ: count },
             outputs: [...outs],
             explanation: ok
-              ? `Α[${r}, ${c}] = ${val} >= ${limit} → ΑΛΗΘΗΣ! πλ <- ${count}.`
+              ? `Α[${r}, ${c}] = ${val} >= ${limit} → ΑΛΗΘΗΣ! πλ ← ${count}.`
               : `Α[${r}, ${c}] = ${val} >= ${limit} → ΨΕΥΔΗΣ (παραλείπεται).`,
             matrixState: buildMatrixState({
               arrayName: 'Α',
@@ -807,6 +807,297 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
       return steps;
     },
   },
+  {
+    id: 'mat-trav-first-k',
+    title: 'Πρώτοι k με κριτήριο (πρόωρη έξοδος)',
+    summary: 'Εντοπίζει μόνο τα πρώτα k στοιχεία του Α[3, 4] που υπερβαίνουν το όριο και σταματά αμέσως μόλις βρεθούν.',
+    inputsSpec: [
+      { name: 'k', min: 1, max: 4, step: 1 },
+      { name: 'όριο', min: 10, max: 18, step: 2 },
+    ],
+    presets: [
+      { label: 'Πρώτοι k=2 (> 14)', values: { k: 2, όριο: 14 } },
+      { label: 'Πρώτοι k=3 (> 12)', values: { k: 3, όριο: 12 } },
+      { label: 'Πρώτοι k=4 (> 18)', values: { k: 4, όριο: 18 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Πρώτοι_k_Με_Κριτήριο',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Α[3, 4], i, j, k, όριο, πλ',
+      'ΑΡΧΗ',
+      '  πλ ← 0',
+      '  i ← 1',
+      '  ΟΣΟ i <= 3 ΚΑΙ πλ < k ΕΠΑΝΑΛΑΒΕ',
+      '    j ← 1',
+      '    ΟΣΟ j <= 4 ΚΑΙ πλ < k ΕΠΑΝΑΛΑΒΕ',
+      '      ΑΝ Α[i, j] > όριο ΤΟΤΕ',
+      '        πλ ← πλ + 1',
+      '        ΓΡΑΨΕ \'Βρέθηκε:\', Α[i, j]',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '      j ← j + 1',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '    i ← i + 1',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: { kind: 'matrix-stage', input: 'Κριτήριο > όριο', out: 'Έως k τιμές' },
+    buildSteps(values) {
+      const k = Math.max(1, Math.min(4, Math.trunc(values.k ?? 2)));
+      const lim = Math.trunc(values.όριο ?? 14);
+      const mat = [
+        [11, 16, 13, 19],
+        [15, 9, 20, 12],
+        [17, 14, 18, 10],
+      ];
+      const foundSet = new Set<string>();
+      const scannedSet = new Set<string>();
+      const outs: string[] = [];
+      let pl = 0;
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { k, όριο: lim, πλ: 0, i: 1, j: '?' },
+          outputs: [],
+          explanation: `Αναζητούμε τα πρώτα k=${k} στοιχεία με Α[i, j] > ${lim}. Οι δύο βρόχοι ΟΣΟ σταματούν αμέσως μόλις πλ = ${k}.`,
+          matrixState: buildMatrixState({
+            arrayName: 'Α',
+            values: mat,
+            statusText: `Αναζήτηση πρώτων ${k} στοιχείων > ${lim}`,
+          }),
+        },
+      ];
+
+      let i = 1;
+      while (i <= 3 && pl < k) {
+        let j = 1;
+        while (j <= 4 && pl < k) {
+          const val = mat[i - 1][j - 1];
+          const hit = val > lim;
+          scannedSet.add(`${i}-${j}`);
+          if (hit) {
+            pl++;
+            foundSet.add(`${i}-${j}`);
+            outs.push(`Βρέθηκε: ${val} (θέση [${i},${j}])`);
+          }
+          steps.push({
+            lineIndex: hit ? 11 : 9,
+            stateKind: hit ? 'true' : 'false',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: { i, j, 'Α[i,j]': val, πλ: pl, k },
+            outputs: [...outs],
+            explanation: hit
+              ? `Α[${i}, ${j}] = ${val} > ${lim} → Επιτυχία #${pl}/${k}!${pl === k ? ' Συμπληρώθηκαν k στοιχεία — πρόωρη έξοδος!' : ''}`
+              : `Α[${i}, ${j}] = ${val} <= ${lim} → Δεν πληροί το κριτήριο.`,
+            matrixState: buildMatrixState({
+              arrayName: 'Α',
+              values: mat,
+              activeRow: i,
+              activeCol: j,
+              statusFn: (rr, cc) => {
+                if (rr === i && cc === j) return hit ? 'found' : 'active';
+                if (foundSet.has(`${rr}-${cc}`)) return 'sorted';
+                if (scannedSet.has(`${rr}-${cc}`)) return 'discarded';
+                return 'default';
+              },
+              statusText: hit
+                ? `Βρέθηκε #${pl}/${k}: Α[${i},${j}] = ${val}`
+                : `Έλεγχος Α[${i},${j}] = ${val} (<= ${lim})`,
+              stats: [{ label: 'Βρέθηκαν', value: `${pl}/${k}` }],
+            }),
+          });
+          j++;
+        }
+        i++;
+      }
+
+      steps.push({
+        lineIndex: 17,
+        stateKind: pl === k ? 'true' : 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { πλ: pl, k, Ελέγχθηκαν: scannedSet.size },
+        outputs: [...outs],
+        explanation:
+          pl === k
+            ? `Εξοικονομήθηκαν ${12 - scannedSet.size} περιττοί έλεγχοι χάρη στη συνθήκη πλ < k και στους δύο βρόχους ΟΣΟ!`
+            : `Σαρώθηκε όλος ο πίνακας· βρέθηκαν συνολικά ${pl} από τα ${k} ζητούμενα στοιχεία.`,
+        matrixState: buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          statusFn: (rr, cc) => (foundSet.has(`${rr}-${cc}`) ? 'found' : 'discarded'),
+          statusText: `Τέλος: Βρέθηκαν ${pl}/${k} (ελέγχθηκαν ${scannedSet.size}/12 κελιά)`,
+        }),
+      });
+      return steps;
+    },
+  },
+  {
+    id: 'mat-trav-match-standings',
+    title: 'Πίνακας αγώνων & βαθμολογία ομάδων',
+    summary: 'Κλασικό θέμα πρωταθλήματος: σάρωση πίνακα γκολ Γ[3, 3] (με i <> j) και υπολογισμός βαθμών Β[3] (Νίκη=3, Ισοπαλία=1).',
+    inputsSpec: [{ name: 'γκολ12', min: 0, max: 4, step: 1 }],
+    presets: [
+      { label: 'Ομ1-Ομ2: 2-1 (Νίκη)', values: { γκολ12: 2 } },
+      { label: 'Ομ1-Ομ2: 1-1 (Ισοπαλία)', values: { γκολ12: 1 } },
+      { label: 'Ομ1-Ομ2: 0-1 (Ήττα)', values: { γκολ12: 0 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Βαθμολογία_Πρωταθλήματος',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: Γ[3, 3], Β[3], i, j',
+      'ΑΡΧΗ',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+      '    Β[i] ← 0',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2',
+      '    ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ 3',
+      '      ΑΝ Γ[i, j] > Γ[j, i] ΤΟΤΕ',
+      '        Β[i] ← Β[i] + 3',
+      '      ΑΛΛΙΩΣ_ΑΝ Γ[i, j] < Γ[j, i] ΤΟΤΕ',
+      '        Β[j] ← Β[j] + 3',
+      '      ΑΛΛΙΩΣ',
+      '        Β[i] ← Β[i] + 1',
+      '        Β[j] ← Β[j] + 1',
+      '      ΤΕΛΟΣ_ΑΝ',
+      '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: { kind: 'matrix-stage', input: 'Γκολ Γ[i,j] vs Γ[j,i]', out: 'Βαθμοί Β[3]' },
+    buildSteps(values) {
+      const g12 = Math.max(0, Math.min(4, Math.trunc(values.γκολ12 ?? 2)));
+      const goals = [
+        [0, g12, 1],
+        [1, 0, 2],
+        [1, 0, 0],
+      ];
+      const pts = [0, 0, 0];
+      const labels = ['Ομ.Α', 'Ομ.Β', 'Ομ.Γ'];
+      const played = new Set<string>();
+      const outs: string[] = [];
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: '',
+          path: MATRIX_DUMMY_PATH,
+          vars: { 'Β[1]': 0, 'Β[2]': 0, 'Β[3]': 0 },
+          outputs: [],
+          explanation: 'Το κελί Γ[i, j] δείχνει τα γκολ της ομάδας i απέναντι στην j. Εξετάζουμε κάθε αγώνα μία φορά (j ΑΠΟ i + 1 ΜΕΧΡΙ 3).',
+          matrixState: buildMatrixState({
+            arrayName: 'Γ',
+            values: goals,
+            rowLabels: labels,
+            colLabels: labels,
+            rowSummaries: [...pts],
+            rowSummaryLabel: 'Βαθμ.',
+            highlightPattern: 'upper-tri',
+            statusFn: (r, c) => (r === c ? 'discarded' : 'default'),
+            statusText: 'Μηδενισμός βαθμολογίας Β[1..3] ← 0',
+          }),
+        },
+      ];
+
+      for (let i = 1; i <= 2; i++) {
+        for (let j = i + 1; j <= 3; j++) {
+          const gi = goals[i - 1][j - 1];
+          const gj = goals[j - 1][i - 1];
+          let lineIdx = 14;
+          let msg = '';
+          if (gi > gj) {
+            pts[i - 1] += 3;
+            lineIdx = 10;
+            msg = `${labels[i - 1]} - ${labels[j - 1]} (${gi}-${gj}): Νίκη ${labels[i - 1]} (+3 β.)`;
+          } else if (gi < gj) {
+            pts[j - 1] += 3;
+            lineIdx = 12;
+            msg = `${labels[i - 1]} - ${labels[j - 1]} (${gi}-${gj}): Νίκη ${labels[j - 1]} (+3 β.)`;
+          } else {
+            pts[i - 1] += 1;
+            pts[j - 1] += 1;
+            lineIdx = 14;
+            msg = `${labels[i - 1]} - ${labels[j - 1]} (${gi}-${gj}): Ισοπαλία (+1 β. σε κάθε ομάδα)`;
+          }
+          played.add(`${i}-${j}`);
+          played.add(`${j}-${i}`);
+          outs.push(msg);
+
+          steps.push({
+            lineIndex: lineIdx,
+            stateKind: gi === gj ? 'neutral' : 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: MATRIX_DUMMY_PATH,
+            vars: {
+              i,
+              j,
+              Σκορ: `${gi}-${gj}`,
+              'Β[1]': pts[0],
+              'Β[2]': pts[1],
+              'Β[3]': pts[2],
+            },
+            outputs: [...outs],
+            explanation: msg,
+            matrixState: {
+              ...buildMatrixState({
+                arrayName: 'Γ',
+                values: goals,
+                rowLabels: labels,
+                colLabels: labels,
+                rowSummaries: [...pts],
+                rowSummaryLabel: 'Βαθμ.',
+                activeRow: i,
+                activeCol: j,
+                statusFn: (r, c) => {
+                  if ((r === i && c === j) || (r === j && c === i)) return 'compare';
+                  if (played.has(`${r}-${c}`)) return 'found';
+                  if (r === c) return 'discarded';
+                  return 'default';
+                },
+                statusText: msg,
+              }),
+              compareCells: [
+                [i, j],
+                [j, i],
+              ],
+            },
+          });
+        }
+      }
+
+      steps.push({
+        lineIndex: 19,
+        stateKind: 'true',
+        activeNodeId: 'node-end',
+        condLabel: '',
+        path: MATRIX_DUMMY_PATH,
+        vars: { 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] },
+        outputs: [...outs],
+        explanation: `Τελική βαθμολογία: ${labels[0]}=${pts[0]}, ${labels[1]}=${pts[1]}, ${labels[2]}=${pts[2]}.`,
+        matrixState: buildMatrixState({
+          arrayName: 'Γ',
+          values: goals,
+          rowLabels: labels,
+          colLabels: labels,
+          rowSummaries: [...pts],
+          rowSummaryLabel: 'Βαθμ.',
+          statusFn: (r, c) => (r === c ? 'discarded' : 'sorted'),
+          statusText: `Τελική βαθμολογία: [${pts.join(', ')}]`,
+        }),
+      });
+      return steps;
+    },
+  },
 ];
 
 export const MATRIX_TRAVERSAL_UNIT: UnitContent = {
@@ -847,7 +1138,7 @@ export const MATRIX_TRAVERSAL_UNIT: UnitContent = {
         monoColumns: [1, 2],
       },
       {
-        cells: ['Μετατροπή 2D -> 1D (γραμμή-γραμμή)', 'θέση <- (i - 1) * Ν + j', 'Β[(i - 1) * Ν + j] <- Α[i, j] (Α[Μ, Ν] -> Β[Μ*Ν])'],
+        cells: ['Μετατροπή 2D -> 1D (γραμμή-γραμμή)', 'θέση ← (i - 1) * Ν + j', 'Β[(i - 1) * Ν + j] ← Α[i, j] (Α[Μ, Ν] -> Β[Μ*Ν])'],
         monoColumns: [1, 2],
       },
     ],
@@ -872,7 +1163,7 @@ export const MATRIX_TRAVERSAL_UNIT: UnitContent = {
       title: 'Παγίδα 3: Διπλός βρόχος αντί μονού στη διαγώνιο',
       description:
         'Για προσπέλαση της κύριας διαγωνίου Α[i, i] αρκεί ΕΝΑΣ βρόχος ΓΙΑ (Ν βήματα), όχι διπλός βρόχος με έλεγχο ΑΝ i = j (Ν² βήματα).',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ΑΝ i = j ΤΟΤΕ ΓΡΑΨΕ Α[i, j] ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ΑΝ i = j ΤΟΤΕ\n      ΓΡΑΨΕ Α[i, j]\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
       goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΡΑΨΕ Α[i, i]\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
@@ -885,9 +1176,9 @@ export const MATRIX_TRAVERSAL_UNIT: UnitContent = {
     {
       title: 'Παγίδα 5: Μετατροπή 2D -> 1D χωρίς σωστό τύπο θέσης',
       description:
-        'Για αποθήκευση πίνακα Α[Μ, Ν] κατά γραμμές σε μονοδιάστατο Β[Μ*Ν], ο δείκτης στον Β είναι (i - 1) * Ν + j (ή χρήση ανεξάρτητου μετρητή κ <- κ + 1).',
-      badCode: `Β[i * Ν + j] <- Α[i, j]  ! Ξεκινά από Ν+1 αντί 1`,
-      goodCode: `Β[(i - 1) * Ν + j] <- Α[i, j]  ! Ακριβής θέση 1..Μ*Ν`,
+        'Για αποθήκευση πίνακα Α[Μ, Ν] κατά γραμμές σε μονοδιάστατο Β[Μ*Ν], ο δείκτης στον Β είναι (i - 1) * Ν + j (ή χρήση ανεξάρτητου μετρητή κ ← κ + 1).',
+      badCode: `Β[i * Ν + j] ← Α[i, j]  ! Ξεκινά από Ν+1 αντί 1`,
+      goodCode: `Β[(i - 1) * Ν + j] ← Α[i, j]  ! Ακριβής θέση 1..Μ*Ν`,
     },
   ],
 };

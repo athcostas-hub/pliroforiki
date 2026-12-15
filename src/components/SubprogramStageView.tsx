@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, CornerDownLeft, Layers } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowLeftRight, ArrowRight, CornerDownLeft, Layers } from 'lucide-react';
 import type { SubprogramVisState } from '../types/aepp';
 
 interface SubprogramStageViewProps {
@@ -157,7 +157,99 @@ export const SubprogramStageView: React.FC<SubprogramStageViewProps> = ({ subSta
             </code>
           </div>
         )}
+
+        {subState.errorNote && (
+          <div className="rounded-lg border border-rose-400/70 dark:border-rose-700/80 bg-rose-50 dark:bg-rose-950/40 px-3 py-2.5 flex items-start gap-2 text-xs text-rose-800 dark:text-rose-200">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+            <div className="space-y-0.5 min-w-0">
+              <div className="font-bold">Σφάλμα Μεταβίβασης Παραμέτρου (Μη έγκυρη κλήση)</div>
+              <div>{subState.errorNote}</div>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Optional Nested Call Stack View */}
+      {subState.callStack && subState.callStack.length > 0 && (
+        <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 p-3 space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <Layers className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              Στοίβα Κλήσεων (Call Stack — Κορυφή προς Βάση)
+            </h3>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              Βάθος: {subState.callStack.length} {subState.callStack.length === 1 ? 'πλαίσιο' : 'πλαίσια'}
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            {[...subState.callStack].reverse().map((frame, revIdx) => {
+              const depth = subState.callStack!.length - 1 - revIdx;
+              const kindBadge =
+                frame.kind === 'program'
+                  ? 'ΠΡΟΓΡΑΜΜΑ'
+                  : frame.kind === 'function'
+                    ? 'ΣΥΝΑΡΤΗΣΗ'
+                    : 'ΔΙΑΔΙΚΑΣΙΑ';
+              return (
+                <div
+                  key={`${frame.name}-${depth}`}
+                  className={`rounded-lg border p-2.5 space-y-1.5 transition-all ${
+                    frame.active
+                      ? 'border-sky-500 bg-sky-50/75 dark:bg-sky-950/35 ring-1 ring-sky-500/25'
+                      : 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 opacity-85'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                          frame.active
+                            ? 'bg-sky-600 text-white dark:bg-sky-400 dark:text-slate-950'
+                            : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        Επ.{depth}
+                      </span>
+                      <span className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">
+                        {kindBadge}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {frame.name}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[10.5px] font-medium ${
+                        frame.active
+                          ? 'text-sky-700 dark:text-sky-300'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {frame.note ?? (frame.active ? 'Ενεργό πλαίσιο (κορυφή)' : 'Σε αναμονή')}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {frame.vars.map((v) => (
+                      <div
+                        key={v.name}
+                        className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-mono ${
+                          v.role === 'return'
+                            ? 'border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200'
+                            : v.highlight
+                              ? 'border-sky-500 bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-200 font-semibold'
+                              : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        <span className="text-slate-500 dark:text-slate-400">{v.name}:</span>
+                        <span className="font-bold tabular-nums">{v.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Parameter Binding Bridge */}
       {subState.bindings.length > 0 && (
