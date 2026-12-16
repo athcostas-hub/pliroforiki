@@ -1,15 +1,5 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
-import {
-  LOOP_BODY_PATH,
-  LOOP_COND_BACK_PATH,
-  LOOP_COND_ENTRY_PATH,
-  LOOP_END_PATH,
-  LOOP_EXIT_PATH,
-  LOOP_START_PATH,
-  LOOP_START_TO_PREP_PATH,
-  LOOP_STEP_PATH,
-  makeTraversalState,
-} from './arrayHelpers';
+import { makeTraversalState } from './arrayHelpers';
 
 function makeStdMaxEx(cfg: {
   id: string;
@@ -58,9 +48,43 @@ function makeStdMaxEx(cfg: {
         if (outMode === 'pos') return { θεσ: maxPos, [`${arrName}[θεσ]`]: maxVal, i: iVal };
         if (outMode === 'parallel') return { θεσ: maxPos, μεγ: maxVal, 'Κ[θεσ]': secArr ? secArr[maxPos - 1] : '-', i: iVal };
         if (outMode === 'count') return { μεγ: maxVal, πλ: tieCount, i: iVal };
-        if (outMode === 'second') return { μεγ1: maxVal, μεγ2: secMax === -9999 ? '?' : secMax, i: iVal };
+        if (outMode === 'second') return { μεγ1: maxVal, μεγ2: secMax, i: iVal };
         return { μεγ: maxVal, θεσ: maxPos, i: iVal };
       };
+
+      const isMulti = outMode === 'count' || outMode === 'second';
+      const loopCondLine = isMulti ? 7 : 6;
+      const P_START: [number, number][] = isMulti ? [[185, 22]] : [[190, 23]];
+      const P_PREP: [number, number][] = isMulti ? [[185, 22], [185, 70]] : [[190, 23], [190, 76]];
+      const P_ENTRY: [number, number][] = isMulti ? [[185, 70], [185, 140]] : [[190, 76], [190, 152]];
+      const P_BACK: [number, number][] = isMulti
+        ? [[185, 424], [185, 464], [42, 464], [42, 100], [185, 100], [185, 140]]
+        : [[190, 384], [190, 424], [46, 424], [46, 108], [190, 108], [190, 152]];
+      const P_EXIT: [number, number][] = isMulti
+        ? [[185, 140], [444, 140], [444, 486], [185, 486], [185, 522]]
+        : [[190, 152], [434, 152], [434, 448], [190, 448], [190, 488]];
+      const P_END: [number, number][] = isMulti ? [[185, 522], [185, 572]] : [[190, 488], [190, 542]];
+
+      const startVars: Record<string, string | number> =
+        outMode === 'count'
+          ? { μεγ: '?', πλ: '?', i: '?' }
+          : outMode === 'second'
+            ? { μεγ1: '?', μεγ2: '?', i: '?' }
+            : { μεγ: '?', θεσ: '?', i: '?' };
+
+      const prepCondLabel =
+        outMode === 'count'
+          ? `μεγ ← ${arrName}[1] (${maxVal}), πλ ← 1`
+          : outMode === 'second'
+            ? `μεγ1 ← ${arrName}[1] (${maxVal}), μεγ2 ← -9999`
+            : `μεγ ← ${arrName}[1] (${maxVal})`;
+
+      const prepExplanation =
+        outMode === 'count'
+          ? `Αρχικοποίηση: μεγ ← ${arrName}[1] (${maxVal}) και μετρητής πλ ← 1.`
+          : outMode === 'second'
+            ? `Αρχικοποίηση: μεγ1 ← ${arrName}[1] (${maxVal}) και μεγ2 ← -9999.`
+            : `Αρχικοποίηση με το 1ο στοιχείο: μεγ = ${maxVal} (θέση 1).`;
 
       const steps: SimStep[] = [
         {
@@ -68,8 +92,8 @@ function makeStdMaxEx(cfg: {
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
-          path: LOOP_START_PATH,
-          vars: { μεγ: '?', θεσ: '?', i: '?' },
+          path: P_START,
+          vars: startVars,
           outputs: [],
           explanation: 'ΑΡΧΗ: Εκκίνηση εύρεσης μέγιστου.',
           arrayState: makeTraversalState({ arrayName: arrName, values: arr, secondaryArrayName: secName, secondaryValues: secArr }),
@@ -78,11 +102,11 @@ function makeStdMaxEx(cfg: {
           lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
-          condLabel: `μεγ ← ${arrName}[1] (${maxVal})`,
-          path: LOOP_START_TO_PREP_PATH,
+          condLabel: prepCondLabel,
+          path: P_PREP,
           vars: buildVars(2),
           outputs: [],
-          explanation: `Αρχικοποίηση με το 1ο στοιχείο: μεγ = ${maxVal} (θέση 1).`,
+          explanation: prepExplanation,
           arrayState: makeTraversalState({
             arrayName: arrName,
             values: arr,
@@ -98,11 +122,11 @@ function makeStdMaxEx(cfg: {
       for (let i = 2; i <= n; i++) {
         const cur = arr[i - 1];
         steps.push({
-          lineIndex: 6,
+          lineIndex: loopCondLine,
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= ${n}`,
-          path: i === 2 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          path: i === 2 ? P_ENTRY : P_BACK,
           vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
           outputs: [],
           explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ. Εξετάζεται το ${arrName}[${i}] = ${cur}.`,
@@ -120,75 +144,248 @@ function makeStdMaxEx(cfg: {
           }),
         });
 
-        let updated = false;
-        let note = '';
+        let stepPath: [number, number][];
         if (outMode === 'second') {
-          if (cur > maxVal) {
+          const isGreater1 = cur > maxVal;
+          steps.push({
+            lineIndex: 8,
+            stateKind: isGreater1 ? 'true' : 'false',
+            activeNodeId: 'node-cond2',
+            condLabel: `${cur} > ${maxVal}: ${isGreater1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+            path: [[185, 140], [185, 232]],
+            vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+            outputs: [],
+            explanation: isGreater1
+              ? `ΑΝ ${arrName}[${i}] > μεγ1: ${cur} > ${maxVal} → ΑΛΗΘΗΣ.`
+              : `ΑΝ ${arrName}[${i}] > μεγ1: ${cur} <= ${maxVal} → ΨΕΥΔΗΣ. Έλεγχος μεγ2.`,
+            arrayState: makeTraversalState({
+              arrayName: arrName,
+              values: arr,
+              statusFn: (idx) => (idx === i ? 'compare' : idx === maxPos ? 'found' : idx < i ? 'sorted' : 'default'),
+              pointers: [
+                { label: 'max', index: maxPos, tone: 'emerald' },
+                { label: 'i', index: i, tone: isGreater1 ? 'emerald' : 'amber' },
+              ],
+            }),
+          });
+          if (isGreater1) {
             secMax = maxVal;
             maxVal = cur;
             maxPos = i;
-            updated = true;
-            note = `${cur} > μεγ1: Το 2ο μέγιστο γίνεται ${secMax} και νέο μεγ1 = ${maxVal}.`;
-          } else if (cur > secMax && cur < maxVal) {
-            secMax = cur;
-            updated = true;
-            note = `${cur} < μεγ1 αλλά > μεγ2: Νέο 2ο μέγιστο μεγ2 = ${secMax}.`;
+            steps.push({
+              lineIndex: 9,
+              stateKind: 'true',
+              activeNodeId: 'node-true',
+              condLabel: `μεγ2←${secMax}, μεγ1←${maxVal}`,
+              path: [[185, 232], [342, 232]],
+              vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+              outputs: [],
+              explanation: `Το 2ο μέγιστο γίνεται ${secMax} και νέο μεγ1 = ${maxVal}.`,
+              arrayState: makeTraversalState({
+                arrayName: arrName,
+                values: arr,
+                statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
+                pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
+                statusText: `μεγ1 = ${maxVal}, μεγ2 = ${secMax}`,
+              }),
+            });
+            stepPath = [[342, 232], [416, 232], [416, 386], [185, 386], [185, 424]];
           } else {
-            note = `Το ${cur} δεν αλλάζει τα μεγ1=${maxVal}, μεγ2=${secMax === -9999 ? '?' : secMax}.`;
+            const isGreater2 = cur > secMax && cur < maxVal;
+            steps.push({
+              lineIndex: 11,
+              stateKind: isGreater2 ? 'true' : 'false',
+              activeNodeId: 'node-cond3',
+              condLabel: `${cur} > ${secMax} ΚΑΙ ${cur} < ${maxVal}: ${isGreater2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+              path: [[185, 232], [185, 326]],
+              vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+              outputs: [],
+              explanation: isGreater2
+                ? `ΑΛΛΙΩΣ_ΑΝ ${arrName}[${i}] > μεγ2 ΚΑΙ ${arrName}[${i}] < μεγ1: ${cur} > ${secMax} ΚΑΙ ${cur} < ${maxVal} → ΑΛΗΘΗΣ.`
+                : `ΑΛΛΙΩΣ_ΑΝ ${arrName}[${i}] > μεγ2 ΚΑΙ ${arrName}[${i}] < μεγ1 → ΨΕΥΔΗΣ. Καμία αλλαγή.`,
+              arrayState: makeTraversalState({
+                arrayName: arrName,
+                values: arr,
+                statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
+                pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
+              }),
+            });
+            if (isGreater2) {
+              secMax = cur;
+              steps.push({
+                lineIndex: 12,
+                stateKind: 'true',
+                activeNodeId: 'node-c2',
+                condLabel: `μεγ2 ← ${secMax}`,
+                path: [[185, 326], [342, 326]],
+                vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+                outputs: [],
+                explanation: `Νέο 2ο μέγιστο: μεγ2 ← ${secMax}.`,
+                arrayState: makeTraversalState({
+                  arrayName: arrName,
+                  values: arr,
+                  statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
+                  pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
+                  statusText: `μεγ1 = ${maxVal}, μεγ2 = ${secMax}`,
+                }),
+              });
+              stepPath = [[342, 326], [416, 326], [416, 386], [185, 386], [185, 424]];
+            } else {
+              stepPath = [[185, 326], [185, 424]];
+            }
           }
         } else if (outMode === 'count') {
-          if (cur > maxVal) {
+          const isGreater = cur > maxVal;
+          steps.push({
+            lineIndex: 8,
+            stateKind: isGreater ? 'true' : 'false',
+            activeNodeId: 'node-cond2',
+            condLabel: `${cur} > ${maxVal}: ${isGreater ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+            path: [[185, 140], [185, 232]],
+            vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+            outputs: [],
+            explanation: isGreater
+              ? `ΑΝ ${arrName}[${i}] > μεγ: ${cur} > ${maxVal} → ΑΛΗΘΗΣ.`
+              : `ΑΝ ${arrName}[${i}] > μεγ: ${cur} <= ${maxVal} → ΨΕΥΔΗΣ. Έλεγχος ισοφάρισης.`,
+            arrayState: makeTraversalState({
+              arrayName: arrName,
+              values: arr,
+              statusFn: (idx) => (idx === i ? 'compare' : idx === maxPos ? 'found' : idx < i ? 'sorted' : 'default'),
+              pointers: [
+                { label: 'max', index: maxPos, tone: 'emerald' },
+                { label: 'i', index: i, tone: isGreater ? 'emerald' : 'amber' },
+              ],
+            }),
+          });
+          if (isGreater) {
             maxVal = cur;
             maxPos = i;
             tieCount = 1;
-            updated = true;
-            note = `Νέο μέγιστο ${cur}! Επαναφορά μετρητή πλ ← 1.`;
-          } else if (cur === maxVal) {
-            tieCount += 1;
-            updated = true;
-            note = `Ίσο με το μέγιστο (${cur}): Ο μετρητής γίνεται πλ = ${tieCount}.`;
+            steps.push({
+              lineIndex: 9,
+              stateKind: 'true',
+              activeNodeId: 'node-true',
+              condLabel: `μεγ ← ${maxVal}, πλ ← 1`,
+              path: [[185, 232], [342, 232]],
+              vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+              outputs: [],
+              explanation: `Νέο μέγιστο ${cur}! Επαναφορά μετρητή πλ ← 1.`,
+              arrayState: makeTraversalState({
+                arrayName: arrName,
+                values: arr,
+                statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
+                pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
+                statusText: `μεγ = ${maxVal}, πλ = ${tieCount}`,
+              }),
+            });
+            stepPath = [[342, 232], [416, 232], [416, 386], [185, 386], [185, 424]];
           } else {
-            note = `${cur} < ${maxVal}: Δεν αλλάζει το μέγιστο ούτε το πλήθος (${tieCount}).`;
+            const isEqual = cur === maxVal;
+            steps.push({
+              lineIndex: 11,
+              stateKind: isEqual ? 'true' : 'false',
+              activeNodeId: 'node-cond3',
+              condLabel: `${cur} = ${maxVal}: ${isEqual ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+              path: [[185, 232], [185, 326]],
+              vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+              outputs: [],
+              explanation: isEqual
+                ? `ΑΛΛΙΩΣ_ΑΝ ${arrName}[${i}] = μεγ: ${cur} = ${maxVal} → ΑΛΗΘΗΣ.`
+                : `ΑΛΛΙΩΣ_ΑΝ ${arrName}[${i}] = μεγ: ${cur} <> ${maxVal} → ΨΕΥΔΗΣ.`,
+              arrayState: makeTraversalState({
+                arrayName: arrName,
+                values: arr,
+                statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
+                pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
+              }),
+            });
+            if (isEqual) {
+              tieCount += 1;
+              steps.push({
+                lineIndex: 12,
+                stateKind: 'true',
+                activeNodeId: 'node-c2',
+                condLabel: `πλ ← ${tieCount}`,
+                path: [[185, 326], [342, 326]],
+                vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+                outputs: [],
+                explanation: `Ίσο με το μέγιστο (${cur}): Ο μετρητής γίνεται πλ = ${tieCount}.`,
+                arrayState: makeTraversalState({
+                  arrayName: arrName,
+                  values: arr,
+                  statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
+                  pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
+                  statusText: `μεγ = ${maxVal}, πλ = ${tieCount}`,
+                }),
+              });
+              stepPath = [[342, 326], [416, 326], [416, 386], [185, 386], [185, 424]];
+            } else {
+              stepPath = [[185, 326], [185, 424]];
+            }
           }
         } else {
           const cond = useGte ? cur >= maxVal : cur > maxVal;
+          const op = useGte ? '>=' : '>';
+          steps.push({
+            lineIndex: 7,
+            stateKind: cond ? 'true' : 'false',
+            activeNodeId: 'node-cond2',
+            condLabel: `${cur} ${op} ${maxVal}: ${cond ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+            path: [[190, 152], [190, 248]],
+            vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+            outputs: [],
+            explanation: cond
+              ? `ΑΝ ${arrName}[${i}] ${op} ${maxVal}: ${cur} ${op} ${maxVal} → ΑΛΗΘΗΣ.`
+              : `ΑΝ ${arrName}[${i}] ${op} ${maxVal}: ${cur} ${useGte ? '<' : '<='} ${maxVal} → ΨΕΥΔΗΣ (παραμένει μεγ = ${maxVal}).`,
+            arrayState: makeTraversalState({
+              arrayName: arrName,
+              values: arr,
+              statusFn: (idx) => (idx === i ? (cond ? 'found' : 'sorted') : idx === maxPos ? 'found' : idx < i ? 'sorted' : 'default'),
+              pointers: [
+                { label: 'max', index: maxPos, tone: 'emerald' },
+                { label: 'i', index: i, tone: cond ? 'emerald' : 'rose' },
+              ],
+              secondaryArrayName: secName,
+              secondaryValues: secArr,
+              secondaryStatusFn: (idx) => (idx === maxPos ? 'found' : 'default'),
+              statusText: `Τρέχον max = ${maxVal} (θέση ${maxPos})`,
+            }),
+          });
           if (cond) {
             maxVal = cur;
             maxPos = i;
-            updated = true;
-            note = `${cur} ${useGte ? '>=' : '>'} προηγ. μεγ: Ενημέρωση μεγ ← ${maxVal}, θεσ ← ${maxPos}.`;
+            steps.push({
+              lineIndex: 8,
+              stateKind: 'true',
+              activeNodeId: 'node-true',
+              condLabel: `Νέο max=${maxVal} [@${maxPos}]`,
+              path: [[190, 248], [342, 248], [342, 302]],
+              vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
+              outputs: [],
+              explanation: `Ενημέρωση: μεγ ← ${maxVal}, θεσ ← ${maxPos}.`,
+              arrayState: makeTraversalState({
+                arrayName: arrName,
+                values: arr,
+                statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
+                pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
+                secondaryArrayName: secName,
+                secondaryValues: secArr,
+                secondaryStatusFn: (idx) => (idx === maxPos ? 'found' : 'default'),
+                statusText: `Τρέχον max = ${maxVal} (θέση ${maxPos})`,
+              }),
+            });
+            stepPath = [[342, 302], [342, 348], [190, 348], [190, 384]];
           } else {
-            note = `${cur} ${useGte ? '<' : '<='} ${maxVal}: Παραμένει μεγ = ${maxVal} (θέση ${maxPos}).`;
+            stepPath = [[190, 248], [190, 384]];
           }
         }
-
-        steps.push({
-          lineIndex: 7,
-          stateKind: updated ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: updated ? `Νέο max=${maxVal} [@${maxPos}]` : `Μένει max=${maxVal}`,
-          path: LOOP_BODY_PATH,
-          vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
-          outputs: [],
-          explanation: note,
-          arrayState: makeTraversalState({
-            arrayName: arrName,
-            values: arr,
-            statusFn: (idx) => (idx === maxPos ? 'found' : idx <= i ? 'sorted' : 'default'),
-            pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
-            secondaryArrayName: secName,
-            secondaryValues: secArr,
-            secondaryStatusFn: (idx) => (idx === maxPos ? 'found' : 'default'),
-            statusText: `Τρέχον max = ${maxVal} (θέση ${maxPos})`,
-          }),
-        });
 
         steps.push({
           lineIndex: cfg.lines.length - 3,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
-          path: LOOP_STEP_PATH,
+          path: stepPath,
           vars: buildVars(i + 1),
           outputs: [],
           explanation: `Αύξηση i σε ${i + 1}.`,
@@ -219,11 +416,11 @@ function makeStdMaxEx(cfg: {
 
       steps.push(
         {
-          lineIndex: 6,
+          lineIndex: loopCondLine,
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: `i = ${n + 1} <= ${n}: ΨΕΥΔΗΣ`,
-          path: LOOP_COND_BACK_PATH,
+          path: P_BACK,
           vars: buildVars(n + 1),
           outputs: [],
           explanation: 'Τέλος επανάληψης.',
@@ -242,7 +439,7 @@ function makeStdMaxEx(cfg: {
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: `Έξοδος: ${finalOut}`,
-          path: LOOP_EXIT_PATH,
+          path: P_EXIT,
           vars: buildVars('-'),
           outputs: [finalOut],
           explanation: `ΓΡΑΨΕ: ${finalOut}.`,
@@ -261,7 +458,7 @@ function makeStdMaxEx(cfg: {
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
-          path: LOOP_END_PATH,
+          path: P_END,
           vars: buildVars('-'),
           outputs: [finalOut],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
@@ -323,10 +520,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
-      prepBox: 'μεγ←Α[1], i←2',
+      kind: 'for-if-loop',
+      prepBox: 'μεγ ← Α[1], i ← 2',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ Α[i]>μεγ: μεγ←Α[i]',
+      cond2: 'Α[i] > μεγ',
+      trueBox: 'μεγ ← Α[i]',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ μεγ',
     },
@@ -373,10 +571,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
+      kind: 'for-if-loop',
       prepBox: 'θεσ ← 1, i ← 2',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ Α[i]>Α[θεσ]: θεσ←i',
+      cond2: 'Α[i] > Α[θεσ]',
+      trueBox: 'θεσ ← i',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ θεσ',
     },
@@ -423,10 +622,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
-      prepBox: 'μεγ←Α[1], i←2',
+      kind: 'for-if-loop',
+      prepBox: 'μεγ ← Α[1], i ← 2',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ Α[i]>μεγ: μεγ←Α[i]',
+      cond2: 'Α[i] > μεγ',
+      trueBox: 'μεγ ← Α[i]',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ μεγ',
     },
@@ -458,10 +658,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
+      kind: 'for-if-loop',
       prepBox: 'θεσ ← 1, i ← 2',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ Β[i]>Β[θεσ]: θεσ←i',
+      cond2: 'Β[i] > Β[θεσ]',
+      trueBox: 'θεσ ← i',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ Κ[θεσ], Β[θεσ]',
     },
@@ -514,10 +715,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
+      kind: 'for-if-loop',
       prepBox: 'θεσ ← 1, i ← 2',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ Α[i]>=Α[θεσ]: θεσ←i',
+      cond2: 'Α[i] >= Α[θεσ]',
+      trueBox: 'θεσ ← i',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ Α[θεσ], θεσ',
     },
@@ -540,8 +742,14 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ! Έστω Α = [30, 12, 30, 30, 18]',
       '  μεγ ← Α[1]',
+      '  πλ ← 1',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
-      '    ΑΝ Α[i]>μεγ -> πλ←1, ΑΛΛΙΩΣ_ΑΝ Α[i]=μεγ -> πλ+1',
+      '    ΑΝ Α[i] > μεγ ΤΟΤΕ',
+      '      μεγ ← Α[i]',
+      '      πλ ← 1',
+      '    ΑΛΛΙΩΣ_ΑΝ Α[i] = μεγ ΤΟΤΕ',
+      '      πλ ← πλ + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ μεγ, πλ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -553,17 +761,26 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       `  ! Έστω Α = [30, 12, 30, ${Math.trunc(v.Α4 ?? 30)}, 18]`,
       '  μεγ ← Α[1]',
+      '  πλ ← 1',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
-      '    ΑΝ Α[i]>μεγ -> πλ←1, ΑΛΛΙΩΣ_ΑΝ Α[i]=μεγ -> πλ+1',
+      '    ΑΝ Α[i] > μεγ ΤΟΤΕ',
+      '      μεγ ← Α[i]',
+      '      πλ ← 1',
+      '    ΑΛΛΙΩΣ_ΑΝ Α[i] = μεγ ΤΟΤΕ',
+      '      πλ ← πλ + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ μεγ, πλ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
-      prepBox: 'μεγ←Α[1], πλ←1',
+      kind: 'for-multi-if-loop',
+      prepBox: 'μεγ ← Α[1], πλ ← 1, i ← 2',
       cond1: 'i <= 5',
-      bodyBox: 'Έλεγχος > ή = μεγ',
+      cond2: 'Α[i] > μεγ',
+      trueBox: 'μεγ ← Α[i], πλ ← 1',
+      cond3: 'Α[i] = μεγ',
+      c2Box: 'πλ ← πλ + 1',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ μεγ, πλ',
     },
@@ -586,8 +803,14 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ! Έστω Α = [20, 50, 45, 35, 15]',
       '  μεγ1 ← Α[1]',
+      '  μεγ2 ← -9999',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
-      '    Ενημέρωση μεγ1 και μεγ2 με Α[i]',
+      '    ΑΝ Α[i] > μεγ1 ΤΟΤΕ',
+      '      μεγ2 ← μεγ1',
+      '      μεγ1 ← Α[i]',
+      '    ΑΛΛΙΩΣ_ΑΝ Α[i] > μεγ2 ΚΑΙ Α[i] < μεγ1 ΤΟΤΕ',
+      '      μεγ2 ← Α[i]',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ μεγ2',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -599,17 +822,26 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       `  ! Έστω Α = [20, 50, ${Math.trunc(v.Α3 ?? 45)}, 35, 15]`,
       '  μεγ1 ← Α[1]',
+      '  μεγ2 ← -9999',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
-      '    Ενημέρωση μεγ1 και μεγ2 με Α[i]',
+      '    ΑΝ Α[i] > μεγ1 ΤΟΤΕ',
+      '      μεγ2 ← μεγ1',
+      '      μεγ1 ← Α[i]',
+      '    ΑΛΛΙΩΣ_ΑΝ Α[i] > μεγ2 ΚΑΙ Α[i] < μεγ1 ΤΟΤΕ',
+      '      μεγ2 ← Α[i]',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ μεγ2',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
-      prepBox: 'μεγ1←Α[1], i←2',
+      kind: 'for-multi-if-loop',
+      prepBox: 'μεγ1 ← Α[1], μεγ2 ← -9999, i ← 2',
       cond1: 'i <= 5',
-      bodyBox: 'Ενημέρωση μεγ1, μεγ2',
+      cond2: 'Α[i] > μεγ1',
+      trueBox: 'μεγ2 ← μεγ1, μεγ1 ← Α[i]',
+      cond3: 'Α[i] > μεγ2 ΚΑΙ\nΑ[i] < μεγ1',
+      c2Box: 'μεγ2 ← Α[i]',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ μεγ2',
     },
@@ -668,12 +900,16 @@ const MAX_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
-      prepBox: 'βρέθηκε ← ΨΕΥΔΗΣ',
+      kind: 'for-if-post-if-loop',
+      prepBox: 'βρέθηκε ← ΨΕΥΔΗΣ, i ← 1',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ άρτιος & > μεγ',
+      cond2: 'Α[i] MOD 2 = 0',
+      cond3: 'ΟΧΙ βρέθηκε Ή\nΑ[i] > μεγ',
+      trueBox: 'μεγ ← Α[i], βρέθηκε ← ΑΛΗΘΗΣ',
       stepBox: 'i ← i + 1',
-      out: 'ΓΡΑΨΕ μεγ',
+      postCond: 'βρέθηκε',
+      postTrueBox: 'ΓΡΑΨΕ μεγ',
+      out: '',
     },
     buildSteps(values) {
       const a2 = Math.trunc(values.Α2 ?? 28);
@@ -682,13 +918,23 @@ const MAX_EXAMPLES: CodeExample[] = [
       let maxVal: number | string = '?';
       let maxIdx = 0;
 
+      const ENTRY: [number, number][] = [[176, 64], [176, 130]];
+      const BACK: [number, number][] = [
+        [176, 414],
+        [176, 450],
+        [38, 450],
+        [38, 92],
+        [176, 92],
+        [176, 130],
+      ];
+
       const steps: SimStep[] = [
         {
           lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
-          path: LOOP_START_PATH,
+          path: [[176, 20]],
           vars: { βρέθηκε: '?', μεγ: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
@@ -698,8 +944,8 @@ const MAX_EXAMPLES: CodeExample[] = [
           lineIndex: 6,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
-          condLabel: 'βρέθηκε ← ΨΕΥΔΗΣ',
-          path: LOOP_START_TO_PREP_PATH,
+          condLabel: 'βρέθηκε ← ΨΕΥΔΗΣ, i ← 1',
+          path: [[176, 20], [176, 64]],
           vars: { βρέθηκε: 'ΨΕΥΔΗΣ', μεγ: '?', i: 1 },
           outputs: [],
           explanation: 'Αρχικοποίηση σημαίας βρέθηκε ← ΨΕΥΔΗΣ.',
@@ -715,7 +961,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= 5`,
-          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          path: i === 1 ? ENTRY : BACK,
           vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal, i: i, 'Α[i]': cur },
           outputs: [],
           explanation: `Έλεγχος ${i} <= 5 → ΑΛΗΘΗΣ.`,
@@ -727,39 +973,83 @@ const MAX_EXAMPLES: CodeExample[] = [
           }),
         });
 
-        let updated = false;
-        if (isEven && (!found || cur > Number(maxVal))) {
-          found = true;
-          maxVal = cur;
-          maxIdx = i;
-          updated = true;
-        }
         steps.push({
           lineIndex: 8,
-          stateKind: updated ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: isEven ? `${cur} άρτιος` : `${cur} περιττός`,
-          path: LOOP_BODY_PATH,
-          vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal, i: i },
+          stateKind: isEven ? 'true' : 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: `${cur} MOD 2 = ${cur % 2}: ${isEven ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+          path: [[176, 130], [176, 212]],
+          vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal, i: i, 'Α[i]': cur },
           outputs: [],
-          explanation: updated
-            ? `Το ${cur} είναι άρτιο & μεγαλύτερο → μεγ = ${maxVal}, βρέθηκε = ΑΛΗΘΗΣ.`
-            : isEven
-              ? `Το ${cur} είναι άρτιο αλλά <= ${maxVal}.`
-              : `Το ${cur} είναι περιττό → παραλείπεται.`,
+          explanation: isEven
+            ? `ΑΝ Α[${i}] MOD 2 = 0: ${cur} άρτιος → ΑΛΗΘΗΣ. Έλεγχος εσωτερικής ΑΝ.`
+            : `ΑΝ Α[${i}] MOD 2 = 0: ${cur} περιττός → ΨΕΥΔΗΣ (παραλείπεται).`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: arr,
-            statusFn: (idx) => (idx === maxIdx ? 'found' : idx <= i ? 'discarded' : 'default'),
-            pointers: maxIdx > 0 ? [{ label: 'max', index: maxIdx, tone: 'emerald' }] : [],
+            statusFn: (idx) => (idx === i ? (isEven ? 'compare' : 'discarded') : idx === maxIdx ? 'found' : idx < i ? 'discarded' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: isEven ? 'amber' : 'rose' }],
           }),
         });
+
+        let stepPath: [number, number][];
+        if (isEven) {
+          const shouldUpdate = !found || cur > Number(maxVal);
+          steps.push({
+            lineIndex: 9,
+            stateKind: shouldUpdate ? 'true' : 'false',
+            activeNodeId: 'node-cond3',
+            condLabel: shouldUpdate ? 'Νέο άρτιο max: ΑΛΗΘΗΣ' : `${cur} <= ${maxVal}: ΨΕΥΔΗΣ`,
+            path: [[176, 212], [336, 212], [336, 268]],
+            vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal, i: i, 'Α[i]': cur },
+            outputs: [],
+            explanation: shouldUpdate
+              ? !found
+                ? `ΟΧΙ βρέθηκε → ΑΛΗΘΗΣ (πρώτος άρτιος που συναντάμε!).`
+                : `Α[${i}] (${cur}) > μεγ (${maxVal}) → ΑΛΗΘΗΣ.`
+              : `ΟΧΙ βρέθηκε Ή ${cur} > ${maxVal} → ΨΕΥΔΗΣ (παραμένει μεγ = ${maxVal}).`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx === i ? (shouldUpdate ? 'found' : 'discarded') : idx === maxIdx ? 'found' : idx < i ? 'discarded' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: shouldUpdate ? 'emerald' : 'rose' }],
+            }),
+          });
+
+          if (shouldUpdate) {
+            found = true;
+            maxVal = cur;
+            maxIdx = i;
+            steps.push({
+              lineIndex: 10,
+              stateKind: 'true',
+              activeNodeId: 'node-true',
+              condLabel: `μεγ ← ${maxVal}, βρέθηκε ← ΑΛΗΘΗΣ`,
+              path: [[336, 268], [336, 348]],
+              vars: { βρέθηκε: 'ΑΛΗΘΗΣ', μεγ: maxVal, i: i },
+              outputs: [],
+              explanation: `Ενημέρωση: μεγ ← ${maxVal}, βρέθηκε ← ΑΛΗΘΗΣ.`,
+              arrayState: makeTraversalState({
+                arrayName: 'Α',
+                values: arr,
+                statusFn: (idx) => (idx === maxIdx ? 'found' : idx <= i ? 'discarded' : 'default'),
+                pointers: [{ label: 'max', index: maxIdx, tone: 'emerald' }],
+              }),
+            });
+            stepPath = [[336, 348], [336, 386], [176, 386], [176, 414]];
+          } else {
+            stepPath = [[336, 268], [216, 268], [216, 386], [176, 386], [176, 414]];
+          }
+        } else {
+          stepPath = [[176, 212], [176, 414]];
+        }
+
         steps.push({
           lineIndex: 14,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
-          path: LOOP_STEP_PATH,
+          path: stepPath,
           vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal, i: i + 1 },
           outputs: [],
           explanation: `i ← ${i + 1}.`,
@@ -777,35 +1067,54 @@ const MAX_EXAMPLES: CodeExample[] = [
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
-          path: LOOP_COND_BACK_PATH,
-          vars: { βρέθηκε: 'ΑΛΗΘΗΣ', μεγ: maxVal, i: 6 },
+          path: BACK,
+          vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal, i: 6 },
           outputs: [],
-          explanation: 'Τέλος.',
+          explanation: 'Τέλος επανάληψης.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'found' : 'discarded') }),
         },
         {
+          lineIndex: 15,
+          stateKind: found ? 'true' : 'false',
+          activeNodeId: 'node-post-cond',
+          condLabel: `βρέθηκε = ${found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+          path: [[176, 130], [454, 130], [454, 470], [176, 470], [176, 512]],
+          vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal },
+          outputs: [],
+          explanation: found
+            ? 'ΑΝ βρέθηκε → ΑΛΗΘΗΣ. Εμφάνιση του μέγιστου άρτιου.'
+            : 'ΑΝ βρέθηκε → ΨΕΥΔΗΣ. Δεν βρέθηκε κανένας άρτιος.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'found' : 'discarded') }),
+        }
+      );
+
+      if (found) {
+        steps.push({
           lineIndex: 16,
           stateKind: 'true',
-          activeNodeId: 'node-out',
+          activeNodeId: 'node-post-true',
           condLabel: `max άρτιος = ${maxVal}`,
-          path: LOOP_EXIT_PATH,
+          path: [[176, 512], [336, 512]],
           vars: { μεγ: maxVal },
           outputs: [String(maxVal)],
           explanation: `ΓΡΑΨΕ μεγ: ${maxVal}.`,
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'found' : 'discarded') }),
-        },
-        {
-          lineIndex: 18,
-          stateKind: 'neutral',
-          activeNodeId: 'node-end',
-          condLabel: 'ΤΕΛΟΣ',
-          path: LOOP_END_PATH,
-          vars: { μεγ: maxVal },
-          outputs: [String(maxVal)],
-          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'found' : 'discarded') }),
-        }
-      );
+        });
+      }
+
+      steps.push({
+        lineIndex: 18,
+        stateKind: 'neutral',
+        activeNodeId: 'node-end',
+        condLabel: 'ΤΕΛΟΣ',
+        path: found
+          ? [[336, 512], [336, 560], [176, 560], [176, 592]]
+          : [[176, 512], [176, 592]],
+        vars: { μεγ: maxVal },
+        outputs: found ? [String(maxVal)] : [],
+        explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+        arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'found' : 'discarded') }),
+      });
       return steps;
     },
   },

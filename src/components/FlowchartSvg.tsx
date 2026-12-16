@@ -294,9 +294,18 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
   const isRepeat = labels.kind === 'repeat-loop';
   const isGuardedRepeat = labels.kind === 'guarded-repeat-loop';
 
+  const forIfHasProc1 = labels.kind === 'for-if-loop' && Boolean(labels.proc1);
+  const forIfHasProc2 = labels.kind === 'for-if-loop' && Boolean(labels.proc2);
+  const forIfHasInput = Boolean(labels.input && labels.input.trim());
+  const forIfHasOut = Boolean(labels.out && labels.out.trim());
+  const forMultiOff = labels.kind === 'for-multi-if-loop' && labels.proc1 ? 52 : 0;
+  const forIfPostInOff = labels.kind === 'for-if-post-if-loop' && !labels.cond3 && forIfHasInput ? 44 : 0;
+
   const prepItems = splitAssignmentItems(labels.prepBox ?? '', labels.prepShape ?? 'rect');
   const bodyItems = splitAssignmentItems(labels.bodyBox ?? '', labels.bodyShape ?? 'rect');
   const stepItems = splitAssignmentItems(labels.stepBox ?? '', labels.stepShape ?? 'rect');
+  const trueItems = splitAssignmentItems(labels.trueBox ?? '', labels.trueShape ?? 'rect');
+  const c2Items = splitAssignmentItems(labels.c2Box ?? '', labels.c2Shape ?? 'rect');
 
   const loopSlots: VerticalSlot[] = isWhileOrFor
     ? [
@@ -316,7 +325,37 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
             { top: 282, bot: 322, extra: getStackExtra(bodyItems.length, 40) },
             { top: 340, bot: 380, extra: getStackExtra(stepItems.length, 40) },
           ]
-        : [];
+        : labels.kind === 'for-if-loop' && !forIfHasProc1 && forIfHasOut
+          ? [
+              { top: 58 + (forIfHasInput ? 50 : 0), bot: 94 + (forIfHasInput ? 50 : 0), extra: getStackExtra(prepItems.length, 36) },
+              { top: 283 + (forIfHasInput ? 50 : 0), bot: 321 + (forIfHasInput ? 50 : 0), extra: getStackExtra(trueItems.length, 38) },
+            ]
+          : labels.kind === 'for-if-loop' && forIfHasProc1 && !forIfHasProc2
+            ? [
+                { top: 57, bot: 91, extra: getStackExtra(prepItems.length, 34) },
+                { top: 330, bot: 366, extra: getStackExtra(trueItems.length, 36) },
+              ]
+            : labels.kind === 'for-multi-if-loop'
+              ? [
+                  { top: 53, bot: 87, extra: getStackExtra(prepItems.length, 34) },
+                  { top: 250 + forMultiOff, bot: 280 + forMultiOff, extra: trueItems.length > 1 ? 44 : 0 },
+                  { top: 344 + forMultiOff, bot: 374 + forMultiOff, extra: c2Items.length > 1 ? 44 : 0 },
+                ]
+              : labels.kind === 'for-double-if-loop'
+                ? [{ top: 53, bot: 87, extra: getStackExtra(prepItems.length, 34) }]
+                : labels.kind === 'for-if-post-if-loop' && !labels.cond3
+                  ? [
+                      { top: 47 + forIfPostInOff, bot: 81 + forIfPostInOff, extra: getStackExtra(prepItems.length, 34) },
+                      { top: 248 + forIfPostInOff, bot: 274 + forIfPostInOff, extra: trueItems.length > 1 ? 36 : 0 },
+                    ]
+                  : labels.kind === 'for-if-post-if-loop' && Boolean(labels.cond3)
+                    ? [
+                        { top: 47, bot: 81, extra: getStackExtra(prepItems.length, 34) },
+                        { top: 330, bot: 366, extra: getStackExtra(trueItems.length, 36) },
+                      ]
+                    : labels.kind === 'while-post-if-loop'
+                      ? [{ top: 55, bot: 89, extra: getStackExtra(prepItems.length, 34) }]
+                      : [];
 
   const { mapY, totalExtra } = createYMapper(loopSlots);
   const mappedPath: Array<[number, number]> =
@@ -456,7 +495,6 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
   const hasProc3 = labels.kind === 'sequence' && Boolean(labels.proc3);
   const switchHas3 = labels.kind === 'switch-fanout' && Boolean(labels.c3Box);
   const hasDoubleInit = labels.kind === 'double-simple-if' && Boolean(labels.proc1 && labels.proc2);
-  const forIfHasPreBody = labels.kind === 'for-if-loop' && Boolean(labels.proc1);
 
   const viewBox =
     labels.kind === 'sequence'
@@ -486,14 +524,30 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                       : labels.kind === 'guarded-repeat-loop'
                         ? `44 4 342 ${590 + totalExtra}`
                         : labels.kind === 'for-if-loop'
-                          ? forIfHasPreBody
+                          ? forIfHasProc1 && forIfHasProc2
                             ? '32 4 416 626'
-                            : '32 4 422 564'
-                          : labels.kind === 'for-repeat-loop'
-                            ? '30 4 386 592'
-                            : labels.kind === 'while-loop' || labels.kind === 'for-loop'
-                              ? `46 4 358 ${524 + totalExtra}`
-                              : '74 4 362 438';
+                            : forIfHasProc1
+                              ? `32 4 418 ${604 + totalExtra}`
+                              : forIfHasOut
+                                ? `32 4 422 ${562 + (forIfHasInput ? 50 : 0) + totalExtra}`
+                                : '32 4 422 564'
+                          : labels.kind === 'for-multi-if-loop'
+                            ? `28 4 432 ${592 + forMultiOff + totalExtra}`
+                            : labels.kind === 'for-double-if-loop'
+                              ? `28 4 418 ${586 + totalExtra}`
+                              : labels.kind === 'for-if-post-if-loop'
+                                ? labels.cond3
+                                  ? `24 2 446 ${612 + totalExtra}`
+                                  : labels.postFalseBox
+                                    ? `12 2 436 ${564 + forIfPostInOff + totalExtra}`
+                                    : `28 2 420 ${554 + forIfPostInOff + totalExtra}`
+                                : labels.kind === 'while-post-if-loop'
+                                  ? `32 4 398 ${548 + totalExtra}`
+                                  : labels.kind === 'for-repeat-loop'
+                                    ? '30 4 386 592'
+                                    : labels.kind === 'while-loop' || labels.kind === 'for-loop'
+                                      ? `46 4 358 ${524 + totalExtra}`
+                                      : '74 4 362 438';
 
   const ariaLabel =
     labels.kind === 'sequence'
@@ -518,11 +572,19 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                       ? 'Διάγραμμα ροής δομής ΑΝ με επανάληψη ΜΕΧΡΙΣ_ΟΤΟΥ'
                       : labels.kind === 'for-if-loop'
                         ? 'Διάγραμμα ροής δομής ΓΙΑ με εσωτερική επιλογή ΑΝ'
-                        : labels.kind === 'for-repeat-loop'
-                          ? 'Διάγραμμα ροής δομής ΓΙΑ με εσωτερική επανάληψη ΜΕΧΡΙΣ_ΟΤΟΥ'
-                          : labels.kind === 'for-loop'
-                            ? 'Διάγραμμα ροής δομής επανάληψης ΓΙΑ'
-                            : 'Διάγραμμα ροής απλής δομής επιλογής';
+                        : labels.kind === 'for-multi-if-loop'
+                          ? 'Διάγραμμα ροής βρόχου με εσωτερική πολλαπλή επιλογή ΑΝ / ΑΛΛΙΩΣ_ΑΝ'
+                          : labels.kind === 'for-double-if-loop'
+                            ? 'Διάγραμμα ροής βρόχου ΓΙΑ με δύο εσωτερικές επιλογές ΑΝ'
+                            : labels.kind === 'for-if-post-if-loop'
+                              ? 'Διάγραμμα ροής βρόχου ΓΙΑ με εσωτερική και τελική επιλογή ΑΝ'
+                              : labels.kind === 'while-post-if-loop'
+                                ? 'Διάγραμμα ροής βρόχου ΟΣΟ με τελική επιλογή ΑΝ'
+                                : labels.kind === 'for-repeat-loop'
+                                  ? 'Διάγραμμα ροής δομής ΓΙΑ με εσωτερική επανάληψη ΜΕΧΡΙΣ_ΟΤΟΥ'
+                                  : labels.kind === 'for-loop'
+                                    ? 'Διάγραμμα ροής δομής επανάληψης ΓΙΑ'
+                                    : 'Διάγραμμα ροής απλής δομής επιλογής';
 
   return (
     <div className="flex-1 flex flex-col gap-1.5 min-w-0">
@@ -1573,7 +1635,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
             );
           })()}
 
-          {labels.kind === 'for-if-loop' && !forIfHasPreBody && (
+          {labels.kind === 'for-if-loop' && !forIfHasProc1 && !forIfHasOut && (
             <>
               {labels.input && labels.input.trim() ? (
                 <>
@@ -1652,7 +1714,206 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
             </>
           )}
 
-          {labels.kind === 'for-if-loop' && forIfHasPreBody && (
+          {labels.kind === 'for-if-loop' && !forIfHasProc1 && forIfHasOut && (() => {
+            const inOff = forIfHasInput ? 50 : 0;
+            const prepTop = mapY(58 + inOff);
+            const prepBot = mapY(94 + inOff);
+            const prepCy = (prepTop + prepBot) / 2;
+            const loopY = mapY(108 + inOff);
+            const condTop = mapY(119 + inOff);
+            const condCy = mapY(152 + inOff);
+            const condBot = mapY(185 + inOff);
+            const cond2Top = mapY(212 + inOff);
+            const cond2Cy = mapY(248 + inOff);
+            const cond2Bot = mapY(284 + inOff);
+            const trueTop = mapY(283 + inOff);
+            const trueBot = mapY(321 + inOff);
+            const trueCy = (trueTop + trueBot) / 2;
+            const mergeY = mapY(348 + inOff);
+            const stepTop = mapY(365 + inOff);
+            const stepCy = mapY(384 + inOff);
+            const stepBot = mapY(403 + inOff);
+            const backY = mapY(424 + inOff);
+            const exitY = mapY(448 + inOff);
+            const outTop = mapY(469 + inOff);
+            const outCy = mapY(488 + inOff);
+            const outBot = mapY(507 + inOff);
+            const endTop = mapY(527 + inOff);
+            const endCy = mapY(542 + inOff);
+            return (
+              <>
+                {forIfHasInput ? (
+                  <>
+                    <line x1="190" y1="38" x2="190" y2="53" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <line x1="190" y1="93" x2="190" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                  </>
+                ) : (
+                  <line x1="190" y1="38" x2="190" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                )}
+                <line x1="190" y1={prepBot} x2="190" y2={condTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={condBot} x2="190" y2={cond2Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <polyline points={`274,${cond2Cy} 342,${cond2Cy} 342,${trueTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`342,${trueBot} 342,${mergeY} 190,${mergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <line x1="190" y1={cond2Bot} x2="190" y2={stepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <polyline points={`190,${stepBot} 190,${backY} 46,${backY} 46,${loopY} 186,${loopY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <polyline points={`264,${condCy} 434,${condCy} 434,${exitY} 190,${exitY} 190,${outTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={outBot} x2="190" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <text x="228" y={condBot + 13} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="318" y={condCy - 10} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="314" y={cond2Cy - 10} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="150" y={cond2Bot + 24} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                  ✕ Ψευδής
+                </text>
+
+                {renderTrail()}
+
+                <rect id="node-start" x="126" y="8" width="128" height="30" rx="15" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+                <text x="190" y="23" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΑΡΧΗ
+                </text>
+
+                {forIfHasInput && renderActionBox('node-input', 190, 74, 172, 38, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox('node-prep', 190, prepCy, 172, 36, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond" points={`190,${condTop} 264,${condCy} 190,${condBot} 116,${condCy}`} className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(190, condCy, labels.cond1 ?? '')}
+
+                <polygon id="node-cond2" points={`190,${cond2Top} 274,${cond2Cy} 190,${cond2Bot} 106,${cond2Cy}`} className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(190, cond2Cy, labels.cond2 ?? '')}
+
+                {renderActionBox('node-true', 342, trueCy, 122, 38, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox(
+                  'node-step',
+                  190,
+                  stepCy,
+                  160,
+                  38,
+                  labels.stepShape ?? 'rect',
+                  labels.stepBox ?? '',
+                  getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                  { dashed: labels.stepDashed !== false }
+                )}
+
+                {renderActionBox('node-out', 190, outCy, 176, 38, 'parallelogram', labels.out, getNodeClasses('node-out', step.activeNodeId, step.stateKind))}
+
+                <rect id="node-end" x="126" y={endTop} width="128" height="30" rx="15" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+                <text x="190" y={endCy} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΤΕΛΟΣ
+                </text>
+              </>
+            );
+          })()}
+
+          {labels.kind === 'for-if-loop' && forIfHasProc1 && !forIfHasProc2 && (() => {
+            const prepTop = mapY(57);
+            const prepBot = mapY(91);
+            const prepCy = (prepTop + prepBot) / 2;
+            const loopY = mapY(106);
+            const condTop = mapY(117);
+            const condCy = mapY(150);
+            const condBot = mapY(183);
+            const p1Top = mapY(204);
+            const p1Cy = mapY(222);
+            const p1Bot = mapY(240);
+            const cond2Top = mapY(262);
+            const cond2Cy = mapY(296);
+            const cond2Bot = mapY(330);
+            const trueTop = mapY(330);
+            const trueBot = mapY(366);
+            const trueCy = (trueTop + trueBot) / 2;
+            const mergeY = mapY(392);
+            const stepTop = mapY(410);
+            const stepCy = mapY(428);
+            const stepBot = mapY(446);
+            const backY = mapY(468);
+            const exitY = mapY(492);
+            const outTop = mapY(514);
+            const outCy = mapY(532);
+            const outBot = mapY(550);
+            const endTop = mapY(569);
+            const endCy = mapY(584);
+            return (
+              <>
+                <line x1="190" y1="38" x2="190" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={prepBot} x2="190" y2={condTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={condBot} x2="190" y2={p1Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={p1Bot} x2="190" y2={cond2Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <polyline points={`266,${cond2Cy} 340,${cond2Cy} 340,${trueTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`340,${trueBot} 340,${mergeY} 190,${mergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <line x1="190" y1={cond2Bot} x2="190" y2={stepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <polyline points={`190,${stepBot} 190,${backY} 46,${backY} 46,${loopY} 186,${loopY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`264,${condCy} 430,${condCy} 430,${exitY} 190,${exitY} 190,${outTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={outBot} x2="190" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <text x="228" y={condBot + 12} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="316" y={condCy - 10} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="310" y={cond2Cy - 10} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="150" y={cond2Bot + 24} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                  ✕ Ψευδής
+                </text>
+
+                {renderTrail()}
+
+                <rect id="node-start" x="126" y="8" width="128" height="30" rx="15" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+                <text x="190" y="23" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΑΡΧΗ
+                </text>
+
+                {renderActionBox('node-prep', 190, prepCy, 168, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond" points={`190,${condTop} 264,${condCy} 190,${condBot} 116,${condCy}`} className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(190, condCy, labels.cond1 ?? '')}
+
+                {renderActionBox('node-proc1', 190, p1Cy, 160, 36, labels.proc1Shape ?? 'rect', labels.proc1 ?? '', getNodeClasses('node-proc1', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond2" points={`190,${cond2Top} 266,${cond2Cy} 190,${cond2Bot} 114,${cond2Cy}`} className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(190, cond2Cy, labels.cond2 ?? '')}
+
+                {renderActionBox('node-true', 340, trueCy, 118, 36, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox(
+                  'node-step',
+                  190,
+                  stepCy,
+                  154,
+                  36,
+                  labels.stepShape ?? 'rect',
+                  labels.stepBox ?? '',
+                  getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                  { dashed: labels.stepDashed !== false }
+                )}
+
+                {renderActionBox('node-out', 190, outCy, 186, 36, 'parallelogram', labels.out, getNodeClasses('node-out', step.activeNodeId, step.stateKind))}
+
+                <rect id="node-end" x="126" y={endTop} width="128" height="30" rx="15" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+                <text x="190" y={endCy} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΤΕΛΟΣ
+                </text>
+              </>
+            );
+          })()}
+
+          {labels.kind === 'for-if-loop' && forIfHasProc1 && forIfHasProc2 && (
             <>
               <line x1="190" y1="38" x2="190" y2="53" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
               <line x1="190" y1="89" x2="190" y2="113" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
@@ -1730,6 +1991,613 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
               </text>
             </>
           )}
+
+          {labels.kind === 'for-multi-if-loop' && (() => {
+            const off = forMultiOff;
+            const prepTop = mapY(53);
+            const prepBot = mapY(87);
+            const prepCy = (prepTop + prepBot) / 2;
+            const loopY = mapY(100);
+            const condTop = mapY(110);
+            const condCy = mapY(140);
+            const condBot = mapY(170);
+            const p1Top = mapY(186);
+            const p1Cy = mapY(204);
+            const p1Bot = mapY(222);
+            const cond2Top = mapY(200 + off);
+            const cond2Cy = mapY(232 + off);
+            const cond2Bot = mapY(264 + off);
+            const trueBoxCy = trueItems.length > 1 ? cond2Cy + 22 : cond2Cy;
+            const trueExitY = trueItems.length > 1 ? cond2Cy + 44 : cond2Cy;
+            const cond3Top = mapY(294 + off);
+            const cond3Cy = mapY(326 + off);
+            const cond3Bot = mapY(358 + off);
+            const c2BoxCy = c2Items.length > 1 ? cond3Cy + 22 : cond3Cy;
+            const c2ExitY = c2Items.length > 1 ? cond3Cy + 44 : cond3Cy;
+            const mergeY = mapY(386 + off);
+            const stepTop = mapY(406 + off);
+            const stepCy = mapY(424 + off);
+            const stepBot = mapY(442 + off);
+            const backY = mapY(464 + off);
+            const exitY = mapY(486 + off);
+            const outTop = mapY(504 + off);
+            const outCy = mapY(522 + off);
+            const outBot = mapY(540 + off);
+            const endTop = mapY(557 + off);
+            const endCy = mapY(572 + off);
+            return (
+              <>
+                <line x1="185" y1="36" x2="185" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="185" y1={prepBot} x2="185" y2={condTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {labels.proc1 ? (
+                  <>
+                    <line x1="185" y1={condBot} x2="185" y2={p1Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <line x1="185" y1={p1Bot} x2="185" y2={cond2Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                  </>
+                ) : (
+                  <line x1="185" y1={condBot} x2="185" y2={cond2Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                )}
+
+                {/* Cond2 True -> node-true -> merge rail at x=416 */}
+                <line x1="259" y1={cond2Cy} x2="281" y2={cond2Cy} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`401,${trueExitY} 416,${trueExitY} 416,${mergeY} 185,${mergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+
+                {/* Cond2 False -> Cond3 */}
+                <line x1="185" y1={cond2Bot} x2="185" y2={cond3Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Cond3 True -> node-c2 -> merge rail at x=416 */}
+                <line x1="259" y1={cond3Cy} x2="281" y2={cond3Cy} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`401,${c2ExitY} 416,${c2ExitY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+
+                {/* Cond3 False -> step */}
+                <line x1="185" y1={cond3Bot} x2="185" y2={stepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Loop back */}
+                <polyline points={`185,${stepBot} 185,${backY} 42,${backY} 42,${loopY} 181,${loopY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Exit rail */}
+                <polyline points={`255,${condCy} 444,${condCy} 444,${exitY} 185,${exitY} 185,${outTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="185" y1={outBot} x2="185" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <text x="220" y={condBot + 11} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="318" y={condCy - 9} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="270" y={cond2Cy - 8} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓
+                </text>
+                <text x="166" y={cond2Bot + 14} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕
+                </text>
+                <text x="270" y={cond3Cy - 8} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓
+                </text>
+                <text x="166" y={cond3Bot + 15} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕
+                </text>
+
+                {renderTrail()}
+
+                <rect id="node-start" x="121" y="8" width="128" height="28" rx="14" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+                <text x="185" y="22" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΑΡΧΗ
+                </text>
+
+                {renderActionBox('node-prep', 185, prepCy, 174, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond" points={`185,${condTop} 255,${condCy} 185,${condBot} 115,${condCy}`} className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, condCy, labels.cond1 ?? '')}
+
+                {labels.proc1 && renderActionBox('node-proc1', 185, p1Cy, 152, 36, labels.proc1Shape ?? 'parallelogram', labels.proc1, getNodeClasses('node-proc1', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond2" points={`185,${cond2Top} 259,${cond2Cy} 185,${cond2Bot} 111,${cond2Cy}`} className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, cond2Cy, labels.cond2 ?? '')}
+
+                {renderActionBox('node-true', 342, trueBoxCy, 118, 36, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond3" points={`185,${cond3Top} 259,${cond3Cy} 185,${cond3Bot} 111,${cond3Cy}`} className={getNodeClasses('node-cond3', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, cond3Cy, labels.cond3 ?? '')}
+
+                {renderActionBox('node-c2', 342, c2BoxCy, 118, 36, labels.c2Shape ?? 'rect', labels.c2Box ?? '', getNodeClasses('node-c2', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox(
+                  'node-step',
+                  185,
+                  stepCy,
+                  154,
+                  36,
+                  labels.stepShape ?? 'rect',
+                  labels.stepBox ?? '',
+                  getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                  { dashed: labels.stepDashed !== false }
+                )}
+
+                {renderActionBox('node-out', 185, outCy, 174, 36, 'parallelogram', labels.out, getNodeClasses('node-out', step.activeNodeId, step.stateKind))}
+
+                <rect id="node-end" x="121" y={endTop} width="128" height="30" rx="15" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+                <text x="185" y={endCy} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΤΕΛΟΣ
+                </text>
+              </>
+            );
+          })()}
+
+          {labels.kind === 'for-double-if-loop' && (() => {
+            const prepTop = mapY(53);
+            const prepBot = mapY(87);
+            const prepCy = (prepTop + prepBot) / 2;
+            const loopY = mapY(100);
+            const condTop = mapY(110);
+            const condCy = mapY(140);
+            const condBot = mapY(170);
+            const cond2Top = mapY(196);
+            const cond2Cy = mapY(228);
+            const cond2Bot = mapY(260);
+            const trueBot = mapY(246);
+            const merge1Y = mapY(276);
+            const cond3Top = mapY(294);
+            const cond3Cy = mapY(326);
+            const cond3Bot = mapY(358);
+            const c2Bot = mapY(344);
+            const merge2Y = mapY(378);
+            const stepTop = mapY(398);
+            const stepCy = mapY(416);
+            const stepBot = mapY(434);
+            const backY = mapY(456);
+            const exitY = mapY(478);
+            const outTop = mapY(496);
+            const outCy = mapY(514);
+            const outBot = mapY(532);
+            const endTop = mapY(551);
+            const endCy = mapY(566);
+            return (
+              <>
+                <line x1="185" y1="36" x2="185" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="185" y1={prepBot} x2="185" y2={condTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="185" y1={condBot} x2="185" y2={cond2Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* First IF */}
+                <line x1="259" y1={cond2Cy} x2="280" y2={cond2Cy} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`338,${trueBot} 338,${merge1Y} 185,${merge1Y}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <line x1="185" y1={cond2Bot} x2="185" y2={cond3Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Second IF */}
+                <line x1="259" y1={cond3Cy} x2="280" y2={cond3Cy} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`338,${c2Bot} 338,${merge2Y} 185,${merge2Y}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <line x1="185" y1={cond3Bot} x2="185" y2={stepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Loop back & Exit */}
+                <polyline points={`185,${stepBot} 185,${backY} 42,${backY} 42,${loopY} 181,${loopY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`255,${condCy} 430,${condCy} 430,${exitY} 185,${exitY} 185,${outTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="185" y1={outBot} x2="185" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <text x="220" y={condBot + 11} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="316" y={condCy - 9} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="270" y={cond2Cy - 8} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓
+                </text>
+                <text x="166" y={cond2Bot + 14} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕
+                </text>
+                <text x="270" y={cond3Cy - 8} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓
+                </text>
+                <text x="166" y={cond3Bot + 15} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕
+                </text>
+
+                {renderTrail()}
+
+                <rect id="node-start" x="121" y="8" width="128" height="28" rx="14" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+                <text x="185" y="22" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΑΡΧΗ
+                </text>
+
+                {renderActionBox('node-prep', 185, prepCy, 174, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond" points={`185,${condTop} 255,${condCy} 185,${condBot} 115,${condCy}`} className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, condCy, labels.cond1 ?? '')}
+
+                <polygon id="node-cond2" points={`185,${cond2Top} 259,${cond2Cy} 185,${cond2Bot} 111,${cond2Cy}`} className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, cond2Cy, labels.cond2 ?? '')}
+
+                {renderActionBox('node-true', 338, cond2Cy, 112, 36, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond3" points={`185,${cond3Top} 259,${cond3Cy} 185,${cond3Bot} 111,${cond3Cy}`} className={getNodeClasses('node-cond3', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, cond3Cy, labels.cond3 ?? '')}
+
+                {renderActionBox('node-c2', 338, cond3Cy, 112, 36, labels.c2Shape ?? 'rect', labels.c2Box ?? '', getNodeClasses('node-c2', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox(
+                  'node-step',
+                  185,
+                  stepCy,
+                  154,
+                  36,
+                  labels.stepShape ?? 'rect',
+                  labels.stepBox ?? '',
+                  getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                  { dashed: true }
+                )}
+
+                {renderActionBox('node-out', 185, outCy, 174, 36, 'parallelogram', labels.out, getNodeClasses('node-out', step.activeNodeId, step.stateKind))}
+
+                <rect id="node-end" x="121" y={endTop} width="128" height="30" rx="15" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+                <text x="185" y={endCy} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΤΕΛΟΣ
+                </text>
+              </>
+            );
+          })()}
+
+          {labels.kind === 'for-if-post-if-loop' && !labels.cond3 && (() => {
+            const inOff = forIfPostInOff;
+            const prepTop = mapY(47 + inOff);
+            const prepBot = mapY(81 + inOff);
+            const prepCy = (prepTop + prepBot) / 2;
+            const loopY = mapY(92 + inOff);
+            const condTop = mapY(102 + inOff);
+            const condCy = mapY(132 + inOff);
+            const condBot = mapY(162 + inOff);
+            const cond2Top = mapY(184 + inOff);
+            const cond2Cy = mapY(216 + inOff);
+            const cond2Bot = mapY(248 + inOff);
+            const trueBoxCy = trueItems.length > 1 ? cond2Cy + 22 : cond2Cy;
+            const trueBotY = trueItems.length > 1 ? cond2Cy + 59 : cond2Cy + 19;
+            const mergeY = mapY(274 + inOff);
+            const stepTop = mapY(291 + inOff);
+            const stepCy = mapY(308 + inOff);
+            const stepBot = mapY(325 + inOff);
+            const backY = mapY(344 + inOff);
+            const exitY = mapY(366 + inOff);
+            const postTop = mapY(380 + inOff);
+            const postCy = mapY(410 + inOff);
+            const postBot = mapY(440 + inOff);
+            const hasPostFalse = Boolean(labels.postFalseBox);
+            const postBoxCy = mapY((hasPostFalse ? 474 : 464) + inOff);
+            const postBoxTop = postBoxCy - 18;
+            const postBoxBot = postBoxCy + 18;
+            const postMergeY = mapY((hasPostFalse ? 512 : 502) + inOff);
+            const endTop = mapY((hasPostFalse ? 528 : 518) + inOff);
+            const endCy = mapY((hasPostFalse ? 542 : 532) + inOff);
+            return (
+              <>
+                {forIfHasInput ? (
+                  <>
+                    <line x1="185" y1="34" x2="185" y2="45" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <line x1="185" y1="81" x2="185" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                  </>
+                ) : (
+                  <line x1="185" y1="34" x2="185" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                )}
+                <line x1="185" y1={prepBot} x2="185" y2={condTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="185" y1={condBot} x2="185" y2={cond2Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Inner IF */}
+                <line x1="261" y1={cond2Cy} x2="277" y2={cond2Cy} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`340,${trueBotY} 340,${mergeY} 185,${mergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <line x1="185" y1={cond2Bot} x2="185" y2={stepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Loop back & Exit to Post-IF */}
+                <polyline points={`185,${stepBot} 185,${backY} 42,${backY} 42,${loopY} 181,${loopY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`255,${condCy} 432,${condCy} 432,${exitY} 185,${exitY} 185,${postTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {hasPostFalse ? (
+                  <>
+                    <polyline points={`255,${postCy} 316,${postCy} 316,${postBoxTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <polyline points={`115,${postCy} 96,${postCy} 96,${postBoxTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <polyline points={`316,${postBoxBot} 316,${postMergeY} 185,${postMergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                    <polyline points={`96,${postBoxBot} 96,${postMergeY} 185,${postMergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                    <line x1="185" y1={postMergeY} x2="185" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <text x="292" y={postCy - 9} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                      ✓ Αληθής
+                    </text>
+                    <text x="90" y={postCy - 9} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                      ✕ Ψευδής
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    <polyline points={`255,${postCy} 334,${postCy} 334,${postBoxTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <polyline points={`334,${postBoxBot} 334,${postMergeY} 185,${postMergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                    <line x1="185" y1={postBot} x2="185" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                    <text x="298" y={postCy - 9} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                      ✓ Αληθής
+                    </text>
+                    <text x="148" y={postBot + 22} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                      ✕ Ψευδής
+                    </text>
+                  </>
+                )}
+
+                <text x="220" y={condBot + 11} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="316" y={condCy - 9} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="270" y={cond2Cy - 8} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓
+                </text>
+                <text x="166" y={cond2Bot + 15} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕
+                </text>
+
+                {renderTrail()}
+
+                <rect id="node-start" x="121" y="6" width="128" height="28" rx="14" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+                <text x="185" y="20" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΑΡΧΗ
+                </text>
+
+                {forIfHasInput && renderActionBox('node-input', 185, 64, 166, 34, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox('node-prep', 185, prepCy, 168, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond" points={`185,${condTop} 255,${condCy} 185,${condBot} 115,${condCy}`} className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, condCy, labels.cond1 ?? '')}
+
+                <polygon id="node-cond2" points={`185,${cond2Top} 261,${cond2Cy} 185,${cond2Bot} 109,${cond2Cy}`} className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, cond2Cy, labels.cond2 ?? '')}
+
+                {renderActionBox('node-true', 340, trueBoxCy, 122, 36, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox(
+                  'node-step',
+                  185,
+                  stepCy,
+                  154,
+                  34,
+                  labels.stepShape ?? 'rect',
+                  labels.stepBox ?? '',
+                  getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                  { dashed: true }
+                )}
+
+                <polygon id="node-post-cond" points={`185,${postTop} 255,${postCy} 185,${postBot} 115,${postCy}`} className={getNodeClasses('node-post-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(185, postCy, labels.postCond ?? '')}
+
+                {renderActionBox(
+                  'node-post-true',
+                  hasPostFalse ? 316 : 334,
+                  postBoxCy,
+                  134,
+                  36,
+                  labels.postTrueShape ?? 'parallelogram',
+                  labels.postTrueBox ?? '',
+                  getNodeClasses('node-post-true', step.activeNodeId, step.stateKind)
+                )}
+
+                {hasPostFalse &&
+                  renderActionBox(
+                    'node-post-false',
+                    96,
+                    postBoxCy,
+                    150,
+                    36,
+                    labels.postFalseShape ?? 'parallelogram',
+                    labels.postFalseBox ?? '',
+                    getNodeClasses('node-post-false', step.activeNodeId, step.stateKind)
+                  )}
+
+                <rect id="node-end" x="121" y={endTop} width="128" height="28" rx="14" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+                <text x="185" y={endCy} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΤΕΛΟΣ
+                </text>
+              </>
+            );
+          })()}
+
+          {labels.kind === 'for-if-post-if-loop' && Boolean(labels.cond3) && (() => {
+            const prepTop = mapY(47);
+            const prepBot = mapY(81);
+            const prepCy = (prepTop + prepBot) / 2;
+            const loopY = mapY(92);
+            const condTop = mapY(100);
+            const condCy = mapY(130);
+            const condBot = mapY(160);
+            const cond2Top = mapY(180);
+            const cond2Cy = mapY(212);
+            const cond2Bot = mapY(244);
+            const cond3Top = mapY(232);
+            const cond3Cy = mapY(268);
+            const cond3Bot = mapY(304);
+            const trueTop = mapY(330);
+            const trueBot = mapY(366);
+            const trueCy = (trueTop + trueBot) / 2;
+            const mergeY = mapY(386);
+            const stepTop = mapY(397);
+            const stepCy = mapY(414);
+            const stepBot = mapY(431);
+            const backY = mapY(450);
+            const exitY = mapY(470);
+            const postTop = mapY(484);
+            const postCy = mapY(512);
+            const postBot = mapY(540);
+            const postMergeY = mapY(560);
+            const endTop = mapY(578);
+            const endCy = mapY(592);
+            return (
+              <>
+                <line x1="176" y1="34" x2="176" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="176" y1={prepBot} x2="176" y2={condTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="176" y1={condBot} x2="176" y2={cond2Top - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Outer inner-IF (cond2) True -> cond3; False -> step */}
+                <polyline points={`254,${cond2Cy} 336,${cond2Cy} 336,${cond3Top - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="176" y1={cond2Bot} x2="176" y2={stepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Nested IF (cond3) True -> node-true -> merge; False -> inner rail -> merge */}
+                <line x1="336" y1={cond3Bot} x2="336" y2={trueTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`336,${trueBot} 336,${mergeY} 176,${mergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <polyline points={`248,${cond3Cy} 216,${cond3Cy} 216,${mergeY} 176,${mergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+
+                {/* Loop back & Exit to post-IF */}
+                <polyline points={`176,${stepBot} 176,${backY} 38,${backY} 38,${loopY} 172,${loopY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`246,${condCy} 454,${condCy} 454,${exitY} 176,${exitY} 176,${postTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                {/* Post-IF */}
+                <line x1="246" y1={postCy} x2="270" y2={postCy} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`336,${postCy + 18} 336,${postMergeY} 176,${postMergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <line x1="176" y1={postBot} x2="176" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <text x="212" y={condBot + 11} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="316" y={condCy - 9} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="296" y={cond2Cy - 9} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="144" y={cond2Bot + 24} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="356" y={cond3Bot + 14} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓
+                </text>
+                <text x="234" y={cond3Cy - 8} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕
+                </text>
+                <text x="258" y={postCy - 8} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11.5px] font-bold">
+                  ✓
+                </text>
+                <text x="158" y={postBot + 16} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                  ✕
+                </text>
+
+                {renderTrail()}
+
+                <rect id="node-start" x="112" y="6" width="128" height="28" rx="14" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+                <text x="176" y="20" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΑΡΧΗ
+                </text>
+
+                {renderActionBox('node-prep', 176, prepCy, 174, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond" points={`176,${condTop} 246,${condCy} 176,${condBot} 106,${condCy}`} className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(176, condCy, labels.cond1 ?? '')}
+
+                <polygon id="node-cond2" points={`176,${cond2Top} 254,${cond2Cy} 176,${cond2Bot} 98,${cond2Cy}`} className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(176, cond2Cy, labels.cond2 ?? '')}
+
+                <polygon id="node-cond3" points={`336,${cond3Top} 424,${cond3Cy} 336,${cond3Bot} 248,${cond3Cy}`} className={getNodeClasses('node-cond3', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(336, cond3Cy, labels.cond3 ?? '')}
+
+                {renderActionBox('node-true', 336, trueCy, 136, 36, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox(
+                  'node-step',
+                  176,
+                  stepCy,
+                  150,
+                  34,
+                  labels.stepShape ?? 'rect',
+                  labels.stepBox ?? '',
+                  getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                  { dashed: true }
+                )}
+
+                <polygon id="node-post-cond" points={`176,${postTop} 246,${postCy} 176,${postBot} 106,${postCy}`} className={getNodeClasses('node-post-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(176, postCy, labels.postCond ?? '')}
+
+                {renderActionBox('node-post-true', 336, postCy, 128, 36, labels.postTrueShape ?? 'parallelogram', labels.postTrueBox ?? '', getNodeClasses('node-post-true', step.activeNodeId, step.stateKind))}
+
+                <rect id="node-end" x="112" y={endTop} width="128" height="28" rx="14" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+                <text x="176" y={endCy} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΤΕΛΟΣ
+                </text>
+              </>
+            );
+          })()}
+
+          {labels.kind === 'while-post-if-loop' && (() => {
+            const prepTop = mapY(55);
+            const prepBot = mapY(89);
+            const prepCy = (prepTop + prepBot) / 2;
+            const loopY = mapY(102);
+            const condTop = mapY(112);
+            const condCy = mapY(146);
+            const condBot = mapY(180);
+            const bodyTop = mapY(210);
+            const bodyCy = mapY(228);
+            const bodyBot = mapY(246);
+            const stepTop = mapY(270);
+            const stepCy = mapY(288);
+            const stepBot = mapY(306);
+            const backY = mapY(330);
+            const exitY = mapY(354);
+            const postTop = mapY(372);
+            const postCy = mapY(404);
+            const postBot = mapY(436);
+            const postBoxTop = mapY(438);
+            const postBoxCy = mapY(456);
+            const postBoxBot = mapY(474);
+            const postMergeY = mapY(496);
+            const endTop = mapY(515);
+            const endCy = mapY(530);
+            return (
+              <>
+                <line x1="190" y1="36" x2="190" y2={prepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={prepBot} x2="190" y2={condTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={condBot} x2="190" y2={bodyTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <line x1="190" y1={bodyBot} x2="190" y2={stepTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <polyline points={`190,${stepBot} 190,${backY} 46,${backY} 46,${loopY} 186,${loopY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`276,${condCy} 408,${condCy} 408,${exitY} 190,${exitY} 190,${postTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <polyline points={`262,${postCy} 334,${postCy} 334,${postBoxTop - 2}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                <polyline points={`334,${postBoxBot} 334,${postMergeY} 190,${postMergeY}`} fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+                <line x1="190" y1={postBot} x2="190" y2={endTop - 2} className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+                <text x="228" y={condBot + 14} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="326" y={condCy - 10} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                  ✕ Ψευδής
+                </text>
+                <text x="304" y={postCy - 10} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                  ✓ Αληθής
+                </text>
+                <text x="150" y={postBot + 24} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                  ✕ Ψευδής
+                </text>
+
+                {renderTrail()}
+
+                <rect id="node-start" x="126" y="8" width="128" height="28" rx="14" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+                <text x="190" y="22" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΑΡΧΗ
+                </text>
+
+                {renderActionBox('node-prep', 190, prepCy, 168, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-cond" points={`190,${condTop} 276,${condCy} 190,${condBot} 104,${condCy}`} className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(190, condCy, labels.cond1 ?? '')}
+
+                {renderActionBox('node-body', 190, bodyCy, 168, 36, labels.bodyShape ?? 'rect', labels.bodyBox ?? '', getNodeClasses('node-body', step.activeNodeId, step.stateKind))}
+
+                {renderActionBox('node-step', 190, stepCy, 168, 36, labels.stepShape ?? 'rect', labels.stepBox ?? '', getNodeClasses('node-step', step.activeNodeId, step.stateKind))}
+
+                <polygon id="node-post-cond" points={`190,${postTop} 262,${postCy} 190,${postBot} 118,${postCy}`} className={getNodeClasses('node-post-cond', step.activeNodeId, step.stateKind)} />
+                {renderDiamondLabel(190, postCy, labels.postCond ?? '')}
+
+                {renderActionBox('node-post-true', 334, postBoxCy, 156, 36, labels.postTrueShape ?? 'parallelogram', labels.postTrueBox ?? '', getNodeClasses('node-post-true', step.activeNodeId, step.stateKind))}
+
+                <rect id="node-end" x="126" y={endTop} width="128" height="30" rx="15" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+                <text x="190" y={endCy} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                  ΤΕΛΟΣ
+                </text>
+              </>
+            );
+          })()}
 
           {labels.kind === 'for-repeat-loop' && (
             <>

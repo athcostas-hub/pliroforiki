@@ -15,6 +15,10 @@ export type FlowchartKind =
   | 'guarded-repeat-loop'
   | 'for-loop'
   | 'for-if-loop'
+  | 'for-multi-if-loop'
+  | 'for-double-if-loop'
+  | 'for-if-post-if-loop'
+  | 'while-post-if-loop'
   | 'for-repeat-loop'
   | 'array-animation'
   | 'matrix-stage'
@@ -375,6 +379,12 @@ export interface FlowchartLabels {
   bodyShape?: BoxShape;
   stepBox?: string;
   stepShape?: BoxShape;
+  stepDashed?: boolean;
+  postCond?: string;
+  postTrueBox?: string;
+  postTrueShape?: BoxShape;
+  postFalseBox?: string;
+  postFalseShape?: BoxShape;
   out: string;
 }
 

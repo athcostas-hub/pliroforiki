@@ -3152,15 +3152,19 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
-      input: 'Δείγμα 6 τιμών',
-      prepBox: 'max← -1, πλ←0, i←1',
+      kind: 'for-multi-if-loop',
+      prepBox: 'max ← -1, πλ ← 0, i ← 1',
       prepShape: 'rect',
       cond1: 'i <= 6',
-      bodyBox: 'Έλεγχος x > max / = max',
-      bodyShape: 'rect',
+      proc1: 'ΔΙΑΒΑΣΕ x',
+      proc1Shape: 'parallelogram',
+      cond2: 'x > max',
+      trueBox: 'max ← x, πλ ← 1',
+      cond3: 'x = max',
+      c2Box: 'πλ ← πλ + 1',
       stepBox: 'i ← i + 1 (αυτόματα)',
       stepShape: 'rect',
+      stepDashed: true,
       out: 'ΓΡΑΨΕ max, πλ',
     },
     buildSteps(values) {
@@ -3174,13 +3178,23 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
       let maxVal = -1;
       let cnt = 0;
 
+      const ENTRY: [number, number][] = [[185, 70], [185, 140]];
+      const BACK: [number, number][] = [
+        [185, 476],
+        [185, 516],
+        [42, 516],
+        [42, 100],
+        [185, 100],
+        [185, 140],
+      ];
+
       const steps: SimStep[] = [
         {
           lineIndex: 3,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Συνθήκη: Αναμονή',
-          path: [[225, 24]],
+          path: [[185, 22]],
           vars: { i: '?', x: '?', max: '?', πλ: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ: Εύρεση μεγίστου ΚΑΙ πλήθους εμφανίσεών του σε ένα μόνο πέρασμα.',
@@ -3190,10 +3204,10 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'Αρχικοποίηση',
-          path: [[225, 24], [225, 78], [225, 134]],
-          vars: { i: '?', x: '?', max: -1, πλ: 0 },
+          path: [[185, 22], [185, 70]],
+          vars: { i: 1, x: '?', max: -1, πλ: 0 },
           outputs: [],
-          explanation: 'max ← -1 (τιμή μικρότερη από κάθε βαθμό), πλ ← 0.',
+          explanation: 'max ← -1 (τιμή μικρότερη από κάθε βαθμό), πλ ← 0, i ← 1.',
         },
       ];
 
@@ -3204,42 +3218,104 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           lineIndex: 6,
           stateKind: 'true',
           activeNodeId: 'node-cond',
-          condLabel: `Επαν. ${i}: ΑΛΗΘΗΣ`,
-          path: fromLoop ? WHILE_LOOP_BACK_PATH : WHILE_LOOP_ENTRY_PATH,
-          vars: { i, x, max: maxVal, πλ: cnt },
+          condLabel: `Επαν. ${i}: i <= 6 ΑΛΗΘΗΣ`,
+          path: fromLoop ? BACK : ENTRY,
+          vars: { i, x: i === 1 ? '?' : data[i - 2], max: maxVal, πλ: cnt },
           outputs: [],
-          explanation: `i = ${i} <= 6 → ΑΛΗΘΗΣ. Είσοδος x = ${x}.`,
+          explanation: `i = ${i} <= 6 → ΑΛΗΘΗΣ. Είσοδος στο σώμα του βρόχου.`,
         });
-
-        let msg = '';
-        if (x > maxVal) {
-          maxVal = x;
-          cnt = 1;
-          msg = `${x} > προηγ. max → Νέο max = ${maxVal} και επαναφορά πλ ← 1!`;
-        } else if (x === maxVal) {
-          cnt += 1;
-          msg = `${x} = max (${maxVal}) → Ισοφάριση! Αύξηση πλ ← ${cnt}.`;
-        } else {
-          msg = `${x} < max (${maxVal}) → Καμία μεταβολή.`;
-        }
 
         steps.push({
-          lineIndex: x > maxVal ? 9 : x === maxVal ? 12 : 13,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: `x = ${x}`,
-          path: [[225, 214], [225, 298]],
+          lineIndex: 7,
+          stateKind: 'neutral',
+          activeNodeId: 'node-proc1',
+          condLabel: `ΔΙΑΒΑΣΕ x (${x})`,
+          path: [[185, 140], [185, 204]],
           vars: { i, x, max: maxVal, πλ: cnt },
           outputs: [],
-          explanation: msg,
+          explanation: `ΔΙΑΒΑΣΕ x: Ανάγνωση της ${i}ης τιμής x = ${x}.`,
         });
+
+        let stepPath: [number, number][];
+        if (x > maxVal) {
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-cond2',
+            condLabel: `${x} > ${maxVal} (ΑΛΗΘΗΣ)`,
+            path: [[185, 204], [185, 284]],
+            vars: { i, x, max: maxVal, πλ: cnt },
+            outputs: [],
+            explanation: `ΑΝ x > max: ${x} > ${maxVal} → ΑΛΗΘΗΣ. Νέο μέγιστο!`,
+          });
+          maxVal = x;
+          cnt = 1;
+          steps.push({
+            lineIndex: 9,
+            stateKind: 'true',
+            activeNodeId: 'node-true',
+            condLabel: `max ← ${maxVal}, πλ ← 1`,
+            path: [[185, 284], [342, 284]],
+            vars: { i, x, max: maxVal, πλ: cnt },
+            outputs: [],
+            explanation: `Ενημέρωση max ← ${maxVal} και επαναφορά μετρητή πλ ← 1.`,
+          });
+          stepPath = [[342, 284], [416, 284], [416, 438], [185, 438], [185, 476]];
+        } else {
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'false',
+            activeNodeId: 'node-cond2',
+            condLabel: `${x} > ${maxVal} (ΨΕΥΔΗΣ)`,
+            path: [[185, 204], [185, 284]],
+            vars: { i, x, max: maxVal, πλ: cnt },
+            outputs: [],
+            explanation: `ΑΝ x > max: ${x} > ${maxVal} → ΨΕΥΔΗΣ. Έλεγχος ισοφάρισης.`,
+          });
+          if (x === maxVal) {
+            steps.push({
+              lineIndex: 11,
+              stateKind: 'true',
+              activeNodeId: 'node-cond3',
+              condLabel: `${x} = ${maxVal} (ΑΛΗΘΗΣ)`,
+              path: [[185, 284], [185, 378]],
+              vars: { i, x, max: maxVal, πλ: cnt },
+              outputs: [],
+              explanation: `ΑΛΛΙΩΣ_ΑΝ x = max: ${x} = ${maxVal} → ΑΛΗΘΗΣ (ισοφάριση μεγίστου).`,
+            });
+            cnt += 1;
+            steps.push({
+              lineIndex: 12,
+              stateKind: 'true',
+              activeNodeId: 'node-c2',
+              condLabel: `πλ ← ${cnt}`,
+              path: [[185, 378], [342, 378]],
+              vars: { i, x, max: maxVal, πλ: cnt },
+              outputs: [],
+              explanation: `Αύξηση του πλήθους εμφανίσεων: πλ ← ${cnt}.`,
+            });
+            stepPath = [[342, 378], [416, 378], [416, 438], [185, 438], [185, 476]];
+          } else {
+            steps.push({
+              lineIndex: 11,
+              stateKind: 'false',
+              activeNodeId: 'node-cond3',
+              condLabel: `${x} = ${maxVal} (ΨΕΥΔΗΣ)`,
+              path: [[185, 284], [185, 378]],
+              vars: { i, x, max: maxVal, πλ: cnt },
+              outputs: [],
+              explanation: `ΑΛΛΙΩΣ_ΑΝ x = max: ${x} = ${maxVal} → ΨΕΥΔΗΣ. Καμία μεταβολή.`,
+            });
+            stepPath = [[185, 378], [185, 476]];
+          }
+        }
 
         steps.push({
           lineIndex: 14,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `Επαν. ${i}: Βήμα`,
-          path: [[225, 298], [225, 358]],
+          path: stepPath,
           vars: { i: i + 1, x, max: maxVal, πλ: cnt },
           outputs: [],
           explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: Ο μετρητής i αυξάνεται σε ${i + 1}.`,
@@ -3253,7 +3329,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: 'Συνθήκη: ΨΕΥΔΗΣ',
-          path: WHILE_LOOP_BACK_PATH,
+          path: BACK,
           vars: { i: 7, x: data[5], max: maxVal, πλ: cnt },
           outputs: [],
           explanation: 'i = 7 <= 6 → ΨΕΥΔΗΣ. Ολοκλήρωση σάρωσης.',
@@ -3263,7 +3339,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: 'Έξοδος Βρόχου',
-          path: WHILE_LOOP_EXIT_PATH,
+          path: [[185, 140], [444, 140], [444, 538], [185, 538], [185, 574]],
           vars: { i: 7, max: maxVal, πλ: cnt },
           outputs: [`${maxVal} ${cnt}`],
           explanation: `ΓΡΑΨΕ ${maxVal}, ${cnt}: Το μέγιστο ${maxVal} εμφανίστηκε ${cnt} ${cnt === 1 ? 'φορά' : 'φορές'}.`,
@@ -3273,7 +3349,7 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
-          path: [[225, 458], [225, 508]],
+          path: [[185, 574], [185, 624]],
           vars: { i: 7, max: maxVal, πλ: cnt },
           outputs: [`${maxVal} ${cnt}`],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
@@ -3309,15 +3385,19 @@ export const EXTRA_FOR_LOOP_EXAMPLES: CodeExample[] = [
         ],
         note: 'Αν τα δεδομένα διαβάζονταν μέχρι τιμή-φρουρό (π.χ. x = -1), ο βρόχος θα γινόταν ΟΣΟ x <> -1 με προκαταρκτική ΔΙΑΒΑΣΕ x έξω από τον βρόχο.',
         labels: {
-          kind: 'while-loop',
-          input: 'Δείγμα 6 τιμών',
+          kind: 'for-multi-if-loop',
           prepBox: 'max ← -1, πλ ← 0, i ← 1',
           prepShape: 'rect',
           cond1: 'i <= 6',
-          bodyBox: 'Έλεγχος x > max / = max',
-          bodyShape: 'rect',
+          proc1: 'ΔΙΑΒΑΣΕ x',
+          proc1Shape: 'parallelogram',
+          cond2: 'x > max',
+          trueBox: 'max ← x, πλ ← 1',
+          cond3: 'x = max',
+          c2Box: 'πλ ← πλ + 1',
           stepBox: 'i ← i + 1',
           stepShape: 'rect',
+          stepDashed: false,
           out: 'ΓΡΑΨΕ max, πλ',
         },
       },

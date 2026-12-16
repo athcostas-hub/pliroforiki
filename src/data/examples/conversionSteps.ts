@@ -2268,12 +2268,24 @@ function buildMaxCountWhileSteps(
   const startIdx = findLine(lines, (t) => t === 'ΑΡΧΗ');
   const prepIdx = findLine(lines, (t) => t.startsWith('max ←'));
   const whileIdx = findLine(lines, (t) => t.startsWith('ΟΣΟ '));
+  const readIdx = findLine(lines, (t) => t.startsWith('ΔΙΑΒΑΣΕ '));
+  const ifIdx = findLine(lines, (t) => t.startsWith('ΑΝ '));
   const newMaxLine = findLine(lines, (t) => t.startsWith('max ← x'));
+  const elifIdx = findLine(lines, (t) => t.startsWith('ΑΛΛΙΩΣ_ΑΝ '));
   const tieLine = findLine(lines, (t) => t.startsWith('πλ ← πλ + 1'));
-  const endIfLine = findLine(lines, (t) => t === 'ΤΕΛΟΣ_ΑΝ');
   const stepIdxLine = findLine(lines, (t) => t.startsWith('i ← i + 1'));
   const outIdx = findLastLine(lines, (t) => t.startsWith('ΓΡΑΨΕ '));
   const endIdx = lines.length - 1;
+
+  const ENTRY: [number, number][] = [[185, 70], [185, 140]];
+  const BACK: [number, number][] = [
+    [185, 476],
+    [185, 516],
+    [42, 516],
+    [42, 100],
+    [185, 100],
+    [185, 140],
+  ];
 
   return (values) => {
     const top = Math.trunc(values.κορυφή ?? 18);
@@ -2292,7 +2304,7 @@ function buildMaxCountWhileSteps(
         stateKind: 'neutral',
         activeNodeId: 'node-start',
         condLabel: 'Συνθήκη: Αναμονή',
-        path: [[225, 24]],
+        path: [[185, 22]],
         vars: { i: '?', x: '?', max: '?', πλ: '?' },
         outputs: [],
         explanation: 'ΑΡΧΗ: Εύρεση μεγίστου και πλήθους εμφανίσεων με ισοδύναμη ΟΣΟ.',
@@ -2302,7 +2314,7 @@ function buildMaxCountWhileSteps(
         stateKind: 'neutral',
         activeNodeId: 'node-prep',
         condLabel: 'Αρχικοποίηση',
-        path: [[225, 24], [225, 78], [225, 134]],
+        path: [[185, 22], [185, 70]],
         vars: { i: 1, x: '?', max: -1, πλ: 0 },
         outputs: [],
         explanation: 'Αρχικοποίηση max ← -1, πλ ← 0 και μετρητή i ← 1.',
@@ -2316,45 +2328,104 @@ function buildMaxCountWhileSteps(
         lineIndex: whileIdx,
         stateKind: 'true',
         activeNodeId: 'node-cond',
-        condLabel: `Επαν. ${i}: ΑΛΗΘΗΣ`,
-        path: fromLoop ? WHILE_BACK : WHILE_ENTRY,
-        vars: { i, x, max: maxVal, πλ: cnt },
+        condLabel: `Επαν. ${i}: i <= 6 ΑΛΗΘΗΣ`,
+        path: fromLoop ? BACK : ENTRY,
+        vars: { i, x: i === 1 ? '?' : data[i - 2], max: maxVal, πλ: cnt },
         outputs: [],
-        explanation: `Έλεγχος ΟΣΟ: i = ${i} <= 6 → ΑΛΗΘΗΣ. Είσοδος x = ${x}.`,
+        explanation: `Έλεγχος ΟΣΟ: i = ${i} <= 6 → ΑΛΗΘΗΣ. Είσοδος στο σώμα.`,
       });
-
-      let msg = '';
-      let bodyLine = endIfLine;
-      if (x > maxVal) {
-        maxVal = x;
-        cnt = 1;
-        bodyLine = newMaxLine;
-        msg = `${x} > προηγ. max → Νέο max = ${maxVal} και πλ ← 1.`;
-      } else if (x === maxVal) {
-        cnt += 1;
-        bodyLine = tieLine;
-        msg = `${x} = max (${maxVal}) → Ισοφάριση! πλ ← ${cnt}.`;
-      } else {
-        msg = `${x} < max (${maxVal}) → Καμία μεταβολή.`;
-      }
 
       steps.push({
-        lineIndex: bodyLine,
-        stateKind: 'true',
-        activeNodeId: 'node-body',
-        condLabel: `x = ${x}`,
-        path: [[225, 214], [225, 298]],
+        lineIndex: readIdx,
+        stateKind: 'neutral',
+        activeNodeId: 'node-proc1',
+        condLabel: `ΔΙΑΒΑΣΕ x (${x})`,
+        path: [[185, 140], [185, 204]],
         vars: { i, x, max: maxVal, πλ: cnt },
         outputs: [],
-        explanation: msg,
+        explanation: `ΔΙΑΒΑΣΕ x: Είσοδος της ${i}ης τιμής x = ${x}.`,
       });
+
+      let stepPath: [number, number][];
+      if (x > maxVal) {
+        steps.push({
+          lineIndex: ifIdx,
+          stateKind: 'true',
+          activeNodeId: 'node-cond2',
+          condLabel: `${x} > ${maxVal} (ΑΛΗΘΗΣ)`,
+          path: [[185, 204], [185, 284]],
+          vars: { i, x, max: maxVal, πλ: cnt },
+          outputs: [],
+          explanation: `ΑΝ x > max: ${x} > ${maxVal} → ΑΛΗΘΗΣ.`,
+        });
+        maxVal = x;
+        cnt = 1;
+        steps.push({
+          lineIndex: newMaxLine,
+          stateKind: 'true',
+          activeNodeId: 'node-true',
+          condLabel: `max ← ${maxVal}, πλ ← 1`,
+          path: [[185, 284], [342, 284]],
+          vars: { i, x, max: maxVal, πλ: cnt },
+          outputs: [],
+          explanation: `Νέο μέγιστο: max ← ${maxVal} και πλ ← 1.`,
+        });
+        stepPath = [[342, 284], [416, 284], [416, 438], [185, 438], [185, 476]];
+      } else {
+        steps.push({
+          lineIndex: ifIdx,
+          stateKind: 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: `${x} > ${maxVal} (ΨΕΥΔΗΣ)`,
+          path: [[185, 204], [185, 284]],
+          vars: { i, x, max: maxVal, πλ: cnt },
+          outputs: [],
+          explanation: `ΑΝ x > max: ${x} > ${maxVal} → ΨΕΥΔΗΣ. Έλεγχος ισοφάρισης.`,
+        });
+        if (x === maxVal) {
+          steps.push({
+            lineIndex: elifIdx,
+            stateKind: 'true',
+            activeNodeId: 'node-cond3',
+            condLabel: `${x} = ${maxVal} (ΑΛΗΘΗΣ)`,
+            path: [[185, 284], [185, 378]],
+            vars: { i, x, max: maxVal, πλ: cnt },
+            outputs: [],
+            explanation: `ΑΛΛΙΩΣ_ΑΝ x = max: ${x} = ${maxVal} → ΑΛΗΘΗΣ.`,
+          });
+          cnt += 1;
+          steps.push({
+            lineIndex: tieLine,
+            stateKind: 'true',
+            activeNodeId: 'node-c2',
+            condLabel: `πλ ← ${cnt}`,
+            path: [[185, 378], [342, 378]],
+            vars: { i, x, max: maxVal, πλ: cnt },
+            outputs: [],
+            explanation: `Ισοφάριση μεγίστου! Αύξηση πλ ← ${cnt}.`,
+          });
+          stepPath = [[342, 378], [416, 378], [416, 438], [185, 438], [185, 476]];
+        } else {
+          steps.push({
+            lineIndex: elifIdx,
+            stateKind: 'false',
+            activeNodeId: 'node-cond3',
+            condLabel: `${x} = ${maxVal} (ΨΕΥΔΗΣ)`,
+            path: [[185, 284], [185, 378]],
+            vars: { i, x, max: maxVal, πλ: cnt },
+            outputs: [],
+            explanation: `ΑΛΛΙΩΣ_ΑΝ x = max: ${x} = ${maxVal} → ΨΕΥΔΗΣ. Καμία μεταβολή.`,
+          });
+          stepPath = [[185, 378], [185, 476]];
+        }
+      }
 
       steps.push({
         lineIndex: stepIdxLine,
         stateKind: 'true',
         activeNodeId: 'node-step',
         condLabel: `i ← ${i + 1}`,
-        path: [[225, 298], [225, 358]],
+        path: stepPath,
         vars: { i: i + 1, x, max: maxVal, πλ: cnt },
         outputs: [],
         explanation: `i ← ${i + 1}. Επιστροφή στον έλεγχο ΟΣΟ.`,
@@ -2368,7 +2439,7 @@ function buildMaxCountWhileSteps(
         stateKind: 'false',
         activeNodeId: 'node-cond',
         condLabel: 'Συνθήκη: ΨΕΥΔΗΣ',
-        path: WHILE_BACK,
+        path: BACK,
         vars: { i: 7, x: data[5], max: maxVal, πλ: cnt },
         outputs: [],
         explanation: 'i = 7 <= 6 → ΨΕΥΔΗΣ. Ολοκλήρωση βρόχου ΟΣΟ.',
@@ -2378,7 +2449,7 @@ function buildMaxCountWhileSteps(
         stateKind: 'neutral',
         activeNodeId: 'node-out',
         condLabel: 'Έξοδος Βρόχου',
-        path: WHILE_EXIT,
+        path: [[185, 140], [444, 140], [444, 538], [185, 538], [185, 574]],
         vars: { i: 7, max: maxVal, πλ: cnt },
         outputs: [`${maxVal} ${cnt}`],
         explanation: `ΓΡΑΨΕ ${maxVal}, ${cnt}: Το μέγιστο ${maxVal} εμφανίστηκε ${cnt} ${cnt === 1 ? 'φορά' : 'φορές'}.`,
@@ -2388,7 +2459,7 @@ function buildMaxCountWhileSteps(
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: 'ΤΕΛΟΣ',
-        path: [[225, 458], [225, 508]],
+        path: [[185, 574], [185, 624]],
         vars: { i: 7, max: maxVal, πλ: cnt },
         outputs: [`${maxVal} ${cnt}`],
         explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εκτέλεση.',
