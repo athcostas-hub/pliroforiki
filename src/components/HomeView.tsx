@@ -45,7 +45,7 @@ const FEATURE_CARDS = [
 const SHOWCASE_TABS = [
   { id: 0, label: 'Κώδικας', icon: Code2 },
   { id: 1, label: 'Διάγραμμα', icon: GitBranch },
-  { id: 2, label: 'Θεωρία / Αξιολόγηση', icon: BookOpenCheck },
+  { id: 2, label: 'Θεωρία', icon: BookOpenCheck },
 ] as const;
 
 const SUM_CODE_LINES = [
