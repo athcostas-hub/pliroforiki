@@ -1,7 +1,6 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
 import {
   LOOP_BODY_PATH,
-  LOOP_BODY_STAY,
   LOOP_COND_BACK_PATH,
   LOOP_COND_ENTRY_PATH,
   LOOP_END_PATH,
@@ -347,11 +346,12 @@ const INPUT_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
+      kind: 'for-repeat-loop',
       prepBox: 'i ← 1',
       cond1: 'i <= 4',
-      bodyBox: 'Έλεγχος [0..20] Β[i]',
+      bodyBox: 'ΔΙΑΒΑΣΕ Β[i]',
       bodyShape: 'parallelogram',
+      cond2: 'Β[i] >= 0 ΚΑΙ\nΒ[i] <= 20',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ Β[1], Β[4]',
     },
@@ -361,13 +361,44 @@ const INPUT_EXAMPLES: CodeExample[] = [
       const fixed1 = b1 < 0 ? 12 : 18;
       const rest = [17, 14, 19];
       const arr: Array<number | string> = ['?', '?', '?', '?'];
+
+      const FR_START: Array<[number, number]> = [[225, 23]];
+      const FR_PREP: Array<[number, number]> = [[225, 23], [225, 72]];
+      const FR_COND_ENTRY: Array<[number, number]> = [[225, 72], [225, 146]];
+      const FR_COND_BACK: Array<[number, number]> = [
+        [225, 406],
+        [225, 448],
+        [42, 448],
+        [42, 104],
+        [225, 104],
+        [225, 146],
+      ];
+      const FR_BODY: Array<[number, number]> = [[225, 146], [225, 232]];
+      const FR_COND2: Array<[number, number]> = [[225, 232], [225, 312]];
+      const FR_RETRY_BODY: Array<[number, number]> = [
+        [225, 312],
+        [82, 312],
+        [82, 200],
+        [225, 200],
+        [225, 232],
+      ];
+      const FR_STEP: Array<[number, number]> = [[225, 312], [225, 406]];
+      const FR_EXIT: Array<[number, number]> = [
+        [225, 146],
+        [398, 146],
+        [398, 474],
+        [225, 474],
+        [225, 514],
+      ];
+      const FR_END: Array<[number, number]> = [[225, 514], [225, 572]];
+
       const steps: SimStep[] = [
         {
           lineIndex: 3,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
-          path: LOOP_START_PATH,
+          path: FR_START,
           vars: { i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
@@ -378,21 +409,21 @@ const INPUT_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'i ← 1',
-          path: LOOP_START_TO_PREP_PATH,
+          path: FR_PREP,
           vars: { i: 1 },
           outputs: [],
-          explanation: 'i ← 1.',
+          explanation: 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4: i ← 1.',
           arrayState: makeTraversalState({ arrayName: 'Β', values: [...arr], activeIndex: 1 }),
         },
       ];
 
-      // First element shows rejection when invalid
+      // First element shows rejection loop when invalid
       steps.push({
         lineIndex: 5,
         stateKind: 'true',
         activeNodeId: 'node-cond',
         condLabel: 'i = 1 <= 4',
-        path: LOOP_COND_ENTRY_PATH,
+        path: FR_COND_ENTRY,
         vars: { i: 1 },
         outputs: [],
         explanation: 'Έλεγχος 1 <= 4 → ΑΛΗΘΗΣ.',
@@ -400,16 +431,32 @@ const INPUT_EXAMPLES: CodeExample[] = [
       });
       arr[0] = b1;
       steps.push({
+        lineIndex: 7,
+        stateKind: 'neutral',
+        activeNodeId: 'node-body',
+        condLabel: `ΔΙΑΒΑΣΕ Β[1] = ${b1}`,
+        path: FR_BODY,
+        vars: { i: 1, 'Β[1]': b1 },
+        outputs: [],
+        explanation: `ΔΙΑΒΑΣΕ Β[1]: Δίνεται η τιμή ${b1}.`,
+        arrayState: makeTraversalState({
+          arrayName: 'Β',
+          values: [...arr],
+          statusFn: (idx) => (idx === 1 ? 'active' : 'default'),
+          pointers: [{ label: 'i', index: 1, tone: 'sky' }],
+        }),
+      });
+      steps.push({
         lineIndex: 8,
         stateKind: valid1 ? 'true' : 'false',
-        activeNodeId: 'node-body',
-        condLabel: valid1 ? `${b1} έγκυρο` : `${b1} εκτός ορίων!`,
-        path: LOOP_BODY_PATH,
+        activeNodeId: 'node-cond2',
+        condLabel: valid1 ? `${b1} έγκυρο: ΑΛΗΘΗΣ` : `${b1} εκτός ορίων: ΨΕΥΔΗΣ`,
+        path: FR_COND2,
         vars: { i: 1, 'Β[1]': b1 },
         outputs: [],
         explanation: valid1
-          ? `ΔΙΑΒΑΣΕ Β[1]=${b1}: Η συνθήκη 0 <= ${b1} <= 20 είναι ΑΛΗΘΗΣ.`
-          : `ΔΙΑΒΑΣΕ Β[1]=${b1}: Εκτός [0..20]! Ζητείται επανάληψη εισόδου.`,
+          ? `ΜΕΧΡΙΣ_ΟΤΟΥ 0 <= ${b1} <= 20 → ΑΛΗΘΗΣ (έξοδος από τον εσωτερικό βρόχο).`
+          : `ΜΕΧΡΙΣ_ΟΤΟΥ 0 <= ${b1} <= 20 → ΨΕΥΔΗΣ! Επιστροφή για νέα ανάγνωση του Β[1].`,
         arrayState: makeTraversalState({
           arrayName: 'Β',
           values: [...arr],
@@ -420,14 +467,30 @@ const INPUT_EXAMPLES: CodeExample[] = [
       if (!valid1) {
         arr[0] = fixed1;
         steps.push({
-          lineIndex: 8,
-          stateKind: 'true',
+          lineIndex: 7,
+          stateKind: 'neutral',
           activeNodeId: 'node-body',
-          condLabel: `Νέα είσοδος: ${fixed1}`,
-          path: LOOP_BODY_STAY,
+          condLabel: `Νέα είσοδος: Β[1] = ${fixed1}`,
+          path: FR_RETRY_BODY,
           vars: { i: 1, 'Β[1]': fixed1 },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ Β[1]=${fixed1}: Τώρα είναι έγκυρο [0..20] → ΑΛΗΘΗΣ.`,
+          explanation: `ΔΙΑΒΑΣΕ Β[1]: Επανάληψη εισόδου, δίνεται ${fixed1}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: [...arr],
+            statusFn: (idx) => (idx === 1 ? 'active' : 'default'),
+            pointers: [{ label: 'i', index: 1, tone: 'sky' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-cond2',
+          condLabel: `${fixed1} έγκυρο: ΑΛΗΘΗΣ`,
+          path: FR_COND2,
+          vars: { i: 1, 'Β[1]': fixed1 },
+          outputs: [],
+          explanation: `ΜΕΧΡΙΣ_ΟΤΟΥ 0 <= ${fixed1} <= 20 → ΑΛΗΘΗΣ.`,
           arrayState: makeTraversalState({
             arrayName: 'Β',
             values: [...arr],
@@ -441,7 +504,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
         stateKind: 'true',
         activeNodeId: 'node-step',
         condLabel: 'i ← 2',
-        path: LOOP_STEP_PATH,
+        path: FR_STEP,
         vars: { i: 2 },
         outputs: [],
         explanation: 'Αύξηση i σε 2.',
@@ -454,7 +517,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= 4`,
-          path: LOOP_COND_BACK_PATH,
+          path: FR_COND_BACK,
           vars: { i: i },
           outputs: [],
           explanation: `Έλεγχος ${i} <= 4 → ΑΛΗΘΗΣ.`,
@@ -468,13 +531,29 @@ const INPUT_EXAMPLES: CodeExample[] = [
         arr[i - 1] = rest[i - 2];
         steps.push({
           lineIndex: 7,
-          stateKind: 'true',
+          stateKind: 'neutral',
           activeNodeId: 'node-body',
-          condLabel: `Β[${i}] ← ${arr[i - 1]}`,
-          path: LOOP_BODY_PATH,
+          condLabel: `ΔΙΑΒΑΣΕ Β[${i}] = ${arr[i - 1]}`,
+          path: FR_BODY,
           vars: { i: i, [`Β[${i}]`]: arr[i - 1] },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ Β[${i}] = ${arr[i - 1]} (έγκυρο).`,
+          explanation: `ΔΙΑΒΑΣΕ Β[${i}] = ${arr[i - 1]}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Β',
+            values: [...arr],
+            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 8,
+          stateKind: 'true',
+          activeNodeId: 'node-cond2',
+          condLabel: `${arr[i - 1]} έγκυρο: ΑΛΗΘΗΣ`,
+          path: FR_COND2,
+          vars: { i: i, [`Β[${i}]`]: arr[i - 1] },
+          outputs: [],
+          explanation: `ΜΕΧΡΙΣ_ΟΤΟΥ 0 <= ${arr[i - 1]} <= 20 → ΑΛΗΘΗΣ.`,
           arrayState: makeTraversalState({
             arrayName: 'Β',
             values: [...arr],
@@ -487,7 +566,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
-          path: LOOP_STEP_PATH,
+          path: FR_STEP,
           vars: { i: i + 1 },
           outputs: [],
           explanation: `Αύξηση i σε ${i + 1}.`,
@@ -502,7 +581,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: 'i = 5 <= 4: ΨΕΥΔΗΣ',
-          path: LOOP_COND_BACK_PATH,
+          path: FR_COND_BACK,
           vars: { i: 5 },
           outputs: [],
           explanation: 'Τερματισμός.',
@@ -513,7 +592,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: 'Έξοδος',
-          path: LOOP_EXIT_PATH,
+          path: FR_EXIT,
           vars: { 'Β[1]': arr[0], 'Β[4]': arr[3] },
           outputs: [outText],
           explanation: `ΓΡΑΨΕ Β[1], Β[4]: ${outText}.`,
@@ -524,7 +603,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
-          path: LOOP_END_PATH,
+          path: FR_END,
           vars: { 'Β[1]': arr[0], 'Β[4]': arr[3] },
           outputs: [outText],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
@@ -1048,7 +1127,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       return steps;
     },
   },
-  makeForInputEx({
+  {
     id: 'inp-clamp-negative',
     title: 'Καταχώρηση με διόρθωση < 0',
     summary: 'Εισαγωγή τιμών στον πίνακα Α όπου κάθε αρνητική είσοδος καταχωρείται ως 0.',
@@ -1075,35 +1154,220 @@ const INPUT_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
+      kind: 'for-if-loop',
       prepBox: 'i ← 1',
       cond1: 'i <= 5',
-      bodyBox: 'Α[i] ← max(χ, 0)',
-      bodyShape: 'parallelogram',
+      proc1: 'ΔΙΑΒΑΣΕ χ',
+      proc1Shape: 'parallelogram',
+      proc2: 'Α[i] ← χ',
+      proc2Shape: 'rect',
+      cond2: 'Α[i] < 0',
+      trueBox: 'Α[i] ← 0',
+      trueShape: 'rect',
       stepBox: 'i ← i + 1',
       out: 'ΓΡΑΨΕ Α[2]',
     },
-    run(v) {
+    buildSteps(v) {
       const x2 = Math.trunc(v.χ2 ?? -5);
       const raw = [8, x2, 14, -3, 11];
-      return {
-        n: 5,
-        arrayName: 'Α',
-        initArr: Array(5).fill('?'),
-        stepValues: raw.map((val, idx) => {
-          const finalVal = val < 0 ? 0 : val;
-          return {
-            val: finalVal,
-            note:
-              val < 0
-                ? `Α[${idx + 1}]: Δόθηκε ${val} < 0, οπότε διορθώθηκε σε 0.`
-                : `Α[${idx + 1}] ← ${val} (μη αρνητικό).`,
-          };
-        }),
-        outText: String(x2 < 0 ? 0 : x2),
-      };
+      const arr: Array<number | string> = ['?', '?', '?', '?', '?'];
+
+      const FI_START: Array<[number, number]> = [[190, 23]];
+      const FI_PREP: Array<[number, number]> = [[190, 23], [190, 72]];
+      const FI_COND_ENTRY: Array<[number, number]> = [[190, 72], [190, 146]];
+      const FI_COND_BACK: Array<[number, number]> = [
+        [190, 461],
+        [190, 498],
+        [46, 498],
+        [46, 104],
+        [190, 104],
+        [190, 146],
+      ];
+      const FI_PROC1: Array<[number, number]> = [[190, 146], [190, 217]];
+      const FI_PROC2: Array<[number, number]> = [[190, 217], [190, 268]];
+      const FI_COND2: Array<[number, number]> = [[190, 268], [190, 333]];
+      const FI_TRUE: Array<[number, number]> = [[190, 333], [336, 333], [336, 385]];
+      const FI_STEP_TRUE: Array<[number, number]> = [[336, 385], [336, 426], [190, 426], [190, 461]];
+      const FI_STEP_FALSE: Array<[number, number]> = [[190, 333], [190, 461]];
+      const FI_EXIT: Array<[number, number]> = [
+        [190, 146],
+        [428, 146],
+        [428, 520],
+        [190, 520],
+        [190, 556],
+      ];
+      const FI_END: Array<[number, number]> = [[190, 556], [190, 607]];
+
+      const steps: SimStep[] = [
+        {
+          lineIndex: 3,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη',
+          path: FI_START,
+          vars: { χ: '?', i: '?' },
+          outputs: [],
+          explanation: 'ΑΡΧΗ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr] }),
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: 'i ← 1',
+          path: FI_PREP,
+          vars: { χ: '?', i: 1 },
+          outputs: [],
+          explanation: 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5: Αρχικοποίηση i ← 1.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], activeIndex: 1 }),
+        },
+      ];
+
+      for (let i = 1; i <= 5; i++) {
+        const val = raw[i - 1];
+        const isNeg = val < 0;
+        steps.push({
+          lineIndex: 5,
+          stateKind: 'true',
+          activeNodeId: 'node-cond',
+          condLabel: `i = ${i} <= 5`,
+          path: i === 1 ? FI_COND_ENTRY : FI_COND_BACK,
+          vars: { i: i },
+          outputs: [],
+          explanation: `Έλεγχος ${i} <= 5 → ΑΛΗΘΗΣ.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: [...arr],
+            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-proc1',
+          condLabel: `ΔΙΑΒΑΣΕ χ = ${val}`,
+          path: FI_PROC1,
+          vars: { i: i, χ: val },
+          outputs: [],
+          explanation: `ΔΙΑΒΑΣΕ χ: Ανάγνωση τιμής χ = ${val}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: [...arr],
+            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
+        });
+        arr[i - 1] = val;
+        steps.push({
+          lineIndex: 7,
+          stateKind: 'neutral',
+          activeNodeId: 'node-proc2',
+          condLabel: `Α[${i}] ← ${val}`,
+          path: FI_PROC2,
+          vars: { i: i, χ: val, [`Α[${i}]`]: val },
+          outputs: [],
+          explanation: `Α[${i}] ← ${val}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: [...arr],
+            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'amber' }],
+          }),
+        });
+        steps.push({
+          lineIndex: 8,
+          stateKind: isNeg ? 'true' : 'false',
+          activeNodeId: 'node-cond2',
+          condLabel: `${val} < 0: ${isNeg ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+          path: FI_COND2,
+          vars: { i: i, χ: val, [`Α[${i}]`]: val },
+          outputs: [],
+          explanation: isNeg
+            ? `ΑΝ Α[${i}] (${val}) < 0 → ΑΛΗΘΗΣ: Θα διορθωθεί σε 0.`
+            : `ΑΝ Α[${i}] (${val}) < 0 → ΨΕΥΔΗΣ: Διατηρείται το ${val}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: [...arr],
+            statusFn: (idx) => (idx === i ? (isNeg ? 'discarded' : 'found') : idx < i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: isNeg ? 'rose' : 'emerald' }],
+          }),
+        });
+        if (isNeg) {
+          arr[i - 1] = 0;
+          steps.push({
+            lineIndex: 9,
+            stateKind: 'true',
+            activeNodeId: 'node-true',
+            condLabel: `Α[${i}] ← 0`,
+            path: FI_TRUE,
+            vars: { i: i, χ: val, [`Α[${i}]`]: 0 },
+            outputs: [],
+            explanation: `Α[${i}] ← 0: Η αρνητική τιμή ${val} διορθώθηκε σε 0.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: [...arr],
+              statusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+            }),
+          });
+        }
+        steps.push({
+          lineIndex: 11,
+          stateKind: 'true',
+          activeNodeId: 'node-step',
+          condLabel: `i ← ${i + 1}`,
+          path: isNeg ? FI_STEP_TRUE : FI_STEP_FALSE,
+          vars: { i: i + 1 },
+          outputs: [],
+          explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: i ← ${i + 1}.`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: [...arr],
+            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+          }),
+        });
+      }
+
+      const outText = String(arr[1]);
+      steps.push(
+        {
+          lineIndex: 5,
+          stateKind: 'false',
+          activeNodeId: 'node-cond',
+          condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
+          path: FI_COND_BACK,
+          vars: { i: 6 },
+          outputs: [],
+          explanation: 'Έλεγχος 6 <= 5 → ΨΕΥΔΗΣ. Τερματισμός βρόχου.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: () => 'sorted' }),
+        },
+        {
+          lineIndex: 12,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `Έξοδος: ${outText}`,
+          path: FI_EXIT,
+          vars: { 'Α[2]': arr[1] },
+          outputs: [outText],
+          explanation: `ΓΡΑΨΕ Α[2]: Εμφανίζεται το ${outText}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: () => 'sorted' }),
+        },
+        {
+          lineIndex: 13,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'ΤΕΛΟΣ',
+          path: FI_END,
+          vars: { 'Α[2]': arr[1] },
+          outputs: [outText],
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: () => 'sorted' }),
+        }
+      );
+      return steps;
     },
-  }),
+  },
 ];
 
 export const ARRAY_INPUT_UNIT: UnitContent = {

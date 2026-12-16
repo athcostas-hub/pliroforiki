@@ -456,6 +456,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
   const hasProc3 = labels.kind === 'sequence' && Boolean(labels.proc3);
   const switchHas3 = labels.kind === 'switch-fanout' && Boolean(labels.c3Box);
   const hasDoubleInit = labels.kind === 'double-simple-if' && Boolean(labels.proc1 && labels.proc2);
+  const forIfHasPreBody = labels.kind === 'for-if-loop' && Boolean(labels.proc1);
 
   const viewBox =
     labels.kind === 'sequence'
@@ -484,9 +485,15 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                       ? `46 4 300 ${524 + totalExtra}`
                       : labels.kind === 'guarded-repeat-loop'
                         ? `44 4 342 ${590 + totalExtra}`
-                        : labels.kind === 'while-loop' || labels.kind === 'for-loop'
-                          ? `46 4 358 ${524 + totalExtra}`
-                          : '74 4 362 438';
+                        : labels.kind === 'for-if-loop'
+                          ? forIfHasPreBody
+                            ? '32 4 416 626'
+                            : '32 4 422 564'
+                          : labels.kind === 'for-repeat-loop'
+                            ? '30 4 386 592'
+                            : labels.kind === 'while-loop' || labels.kind === 'for-loop'
+                              ? `46 4 358 ${524 + totalExtra}`
+                              : '74 4 362 438';
 
   const ariaLabel =
     labels.kind === 'sequence'
@@ -509,9 +516,13 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
                     ? 'Διάγραμμα ροής δομής επανάληψης ΜΕΧΡΙΣ_ΟΤΟΥ'
                     : labels.kind === 'guarded-repeat-loop'
                       ? 'Διάγραμμα ροής δομής ΑΝ με επανάληψη ΜΕΧΡΙΣ_ΟΤΟΥ'
-                      : labels.kind === 'for-loop'
-                        ? 'Διάγραμμα ροής δομής επανάληψης ΓΙΑ'
-                        : 'Διάγραμμα ροής απλής δομής επιλογής';
+                      : labels.kind === 'for-if-loop'
+                        ? 'Διάγραμμα ροής δομής ΓΙΑ με εσωτερική επιλογή ΑΝ'
+                        : labels.kind === 'for-repeat-loop'
+                          ? 'Διάγραμμα ροής δομής ΓΙΑ με εσωτερική επανάληψη ΜΕΧΡΙΣ_ΟΤΟΥ'
+                          : labels.kind === 'for-loop'
+                            ? 'Διάγραμμα ροής δομής επανάληψης ΓΙΑ'
+                            : 'Διάγραμμα ροής απλής δομής επιλογής';
 
   return (
     <div className="flex-1 flex flex-col gap-1.5 min-w-0">
@@ -1561,6 +1572,237 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
               </>
             );
           })()}
+
+          {labels.kind === 'for-if-loop' && !forIfHasPreBody && (
+            <>
+              {labels.input && labels.input.trim() ? (
+                <>
+                  <line x1="190" y1="38" x2="190" y2="53" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                  <line x1="190" y1="93" x2="190" y2="110" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+                </>
+              ) : (
+                <line x1="190" y1="38" x2="190" y2="110" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              )}
+              <line x1="190" y1="148" x2="190" y2="173" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Cond1 True -> Cond2 */}
+              <line x1="190" y1="241" x2="190" y2="266" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Cond2 True -> Right action box -> Merge before step */}
+              <polyline points="272,304 342,304 342,337" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <polyline points="342,377 342,404 190,404" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+
+              {/* Cond2 False -> Straight down to step */}
+              <line x1="190" y1="340" x2="190" y2="419" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Outer Loop-back rail on left */}
+              <polyline points="190,459 190,480 46,480 46,164 186,164" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Cond1 False -> Right exit rail -> End */}
+              <polyline points="264,208 434,208 434,504 190,504 190,524" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              <text x="228" y="254" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                ✓ Αληθής
+              </text>
+              <text x="318" y="198" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                ✕ Ψευδής
+              </text>
+              <text x="312" y="294" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                ✓ Αληθής
+              </text>
+              <text x="150" y="366" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                ✕ Ψευδής
+              </text>
+
+              {renderTrail()}
+
+              <rect id="node-start" x="126" y="8" width="128" height="30" rx="15" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+              <text x="190" y="23" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                ΑΡΧΗ
+              </text>
+
+              {labels.input && labels.input.trim() && renderActionBox('node-input', 190, 74, 172, 38, 'parallelogram', labels.input, getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+
+              {renderActionBox('node-prep', 190, 130, 160, 36, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+              <polygon id="node-cond" points="190,175 264,208 190,241 116,208" className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(190, 208, labels.cond1 ?? '')}
+
+              <polygon id="node-cond2" points="190,268 272,304 190,340 108,304" className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(190, 304, labels.cond2 ?? '')}
+
+              {renderActionBox('node-true', 342, 358, 118, 38, labels.trueShape ?? 'parallelogram', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+              {renderActionBox(
+                'node-step',
+                190,
+                440,
+                160,
+                38,
+                labels.stepShape ?? 'rect',
+                labels.stepBox ?? '',
+                getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                { dashed: true }
+              )}
+
+              <rect id="node-end" x="126" y="526" width="128" height="32" rx="16" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+              <text x="190" y="542" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                ΤΕΛΟΣ
+              </text>
+            </>
+          )}
+
+          {labels.kind === 'for-if-loop' && forIfHasPreBody && (
+            <>
+              <line x1="190" y1="38" x2="190" y2="53" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="190" y1="89" x2="190" y2="113" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Cond1 True -> proc1 -> proc2 -> Cond2 */}
+              <line x1="190" y1="177" x2="190" y2="197" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="190" y1="235" x2="190" y2="249" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="190" y1="285" x2="190" y2="299" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Cond2 True -> Right action box -> Merge before step */}
+              <polyline points="264,333 336,333 336,365" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <polyline points="336,403 336,426 190,426" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+
+              {/* Cond2 False -> Straight down to step */}
+              <line x1="190" y1="365" x2="190" y2="441" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Outer Loop-back rail on left */}
+              <polyline points="190,479 190,498 46,498 46,104 186,104" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Cond1 False -> Right exit rail -> Out -> End */}
+              <polyline points="262,146 428,146 428,520 190,520 190,536" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="190" y1="574" x2="190" y2="590" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              <text x="228" y="189" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                ✓ Αληθής
+              </text>
+              <text x="314" y="136" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                ✕ Ψευδής
+              </text>
+              <text x="306" y="323" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                ✓ Αληθής
+              </text>
+              <text x="150" y="390" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                ✕ Ψευδής
+              </text>
+
+              {renderTrail()}
+
+              <rect id="node-start" x="126" y="8" width="128" height="30" rx="15" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+              <text x="190" y="23" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                ΑΡΧΗ
+              </text>
+
+              {renderActionBox('node-prep', 190, 72, 154, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+              <polygon id="node-cond" points="190,115 262,146 190,177 118,146" className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(190, 146, labels.cond1 ?? '')}
+
+              {renderActionBox('node-proc1', 190, 217, 154, 36, labels.proc1Shape ?? 'parallelogram', labels.proc1 ?? '', getNodeClasses('node-proc1', step.activeNodeId, step.stateKind))}
+
+              {renderActionBox('node-proc2', 190, 268, 154, 34, labels.proc2Shape ?? 'rect', labels.proc2 ?? '', getNodeClasses('node-proc2', step.activeNodeId, step.stateKind))}
+
+              <polygon id="node-cond2" points="190,301 264,333 190,365 116,333" className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(190, 333, labels.cond2 ?? '')}
+
+              {renderActionBox('node-true', 336, 385, 112, 36, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+              {renderActionBox(
+                'node-step',
+                190,
+                461,
+                154,
+                36,
+                labels.stepShape ?? 'rect',
+                labels.stepBox ?? '',
+                getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                { dashed: true }
+              )}
+
+              {renderActionBox('node-out', 190, 556, 160, 36, 'parallelogram', labels.out, getNodeClasses('node-out', step.activeNodeId, step.stateKind))}
+
+              <rect id="node-end" x="126" y="592" width="128" height="30" rx="15" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+              <text x="190" y="607" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                ΤΕΛΟΣ
+              </text>
+            </>
+          )}
+
+          {labels.kind === 'for-repeat-loop' && (
+            <>
+              <line x1="225" y1="38" x2="225" y2="53" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="225" y1="89" x2="225" y2="113" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Outer Cond True -> Inner Repeat Body -> Inner Cond2 */}
+              <line x1="225" y1="177" x2="225" y2="211" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="225" y1="251" x2="225" y2="269" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Inner Cond2 False -> Inner left loop-back rail above body */}
+              <polyline points="133,312 82,312 82,200 221,200" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Inner Cond2 True -> Outer Step */}
+              <line x1="225" y1="353" x2="225" y2="385" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Outer Step -> Outer far-left loop-back rail above Outer Cond */}
+              <polyline points="225,425 225,448 42,448 42,104 221,104" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* Outer Cond False -> Right exit rail -> Out -> End */}
+              <polyline points="299,146 398,146 398,474 225,474 225,493" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="225" y1="533" x2="225" y2="554" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              <text x="266" y="189" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                ✓ Αληθής
+              </text>
+              <text x="348" y="136" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12px] font-bold">
+                ✕ Ψευδής
+              </text>
+              <text x="120" y="297" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[11.5px] font-bold">
+                ✕ Ψευδής
+              </text>
+              <text x="266" y="372" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold">
+                ✓ Αληθής
+              </text>
+
+              {renderTrail()}
+
+              <rect id="node-start" x="160" y="8" width="130" height="30" rx="15" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+              <text x="225" y="23" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                ΑΡΧΗ
+              </text>
+
+              {renderActionBox('node-prep', 225, 72, 160, 34, labels.prepShape ?? 'rect', labels.prepBox ?? '', getNodeClasses('node-prep', step.activeNodeId, step.stateKind))}
+
+              <polygon id="node-cond" points="225,115 299,146 225,177 151,146" className={getNodeClasses('node-cond', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(225, 146, labels.cond1 ?? '')}
+
+              {renderActionBox('node-body', 225, 232, 172, 38, labels.bodyShape ?? 'parallelogram', labels.bodyBox ?? '', getNodeClasses('node-body', step.activeNodeId, step.stateKind))}
+
+              <polygon id="node-cond2" points="225,271 317,312 225,353 133,312" className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(225, 312, labels.cond2 ?? '')}
+
+              {renderActionBox(
+                'node-step',
+                225,
+                406,
+                160,
+                38,
+                labels.stepShape ?? 'rect',
+                labels.stepBox ?? '',
+                getNodeClasses('node-step', step.activeNodeId, step.stateKind),
+                { dashed: true }
+              )}
+
+              {renderActionBox('node-out', 225, 514, 180, 38, 'parallelogram', labels.out, getNodeClasses('node-out', step.activeNodeId, step.stateKind))}
+
+              <rect id="node-end" x="160" y="556" width="130" height="32" rx="16" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+              <text x="225" y="572" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[13.5px] font-semibold">
+                ΤΕΛΟΣ
+              </text>
+            </>
+          )}
 
           <circle
             ref={haloRef}

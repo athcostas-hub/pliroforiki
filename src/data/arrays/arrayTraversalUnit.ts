@@ -1,7 +1,6 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
 import {
   LOOP_BODY_PATH,
-  LOOP_BODY_STAY,
   LOOP_COND_BACK_PATH,
   LOOP_COND_ENTRY_PATH,
   LOOP_END_PATH,
@@ -13,6 +12,30 @@ import {
   LOOP_STEP_PATH,
   makeTraversalState,
 } from './arrayHelpers';
+
+const FOR_IF_START: Array<[number, number]> = [[190, 23]];
+const FOR_IF_INPUT: Array<[number, number]> = [[190, 23], [190, 74]];
+const FOR_IF_PREP: Array<[number, number]> = [[190, 74], [190, 130]];
+const FOR_IF_COND_ENTRY: Array<[number, number]> = [[190, 130], [190, 208]];
+const FOR_IF_COND_BACK: Array<[number, number]> = [
+  [190, 440],
+  [190, 480],
+  [46, 480],
+  [46, 164],
+  [190, 164],
+  [190, 208],
+];
+const FOR_IF_COND2: Array<[number, number]> = [[190, 208], [190, 304]];
+const FOR_IF_TRUE: Array<[number, number]> = [[190, 304], [342, 304], [342, 358]];
+const FOR_IF_STEP_FROM_TRUE: Array<[number, number]> = [[342, 358], [342, 404], [190, 404], [190, 440]];
+const FOR_IF_STEP_FROM_FALSE: Array<[number, number]> = [[190, 304], [190, 440]];
+const FOR_IF_EXIT_END: Array<[number, number]> = [
+  [190, 208],
+  [434, 208],
+  [434, 504],
+  [190, 504],
+  [190, 542],
+];
 
 const TRAV_EXAMPLES: CodeExample[] = [
   {
@@ -513,13 +536,15 @@ const TRAV_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
+      kind: 'for-if-loop',
       input: 'ΔΙΑΒΑΣΕ όριο',
       prepBox: 'i ← 1',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ Α[i]>=όριο -> ΓΡΑΨΕ',
+      cond2: 'Α[i] >= όριο',
+      trueBox: 'ΓΡΑΨΕ Α[i]',
+      trueShape: 'parallelogram',
       stepBox: 'i ← i + 1',
-      out: 'Τέλος ελέγχου',
+      out: '',
     },
     buildSteps(values) {
       const lim = Math.trunc(values.όριο ?? 25);
@@ -532,7 +557,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
-          path: LOOP_START_PATH,
+          path: FOR_IF_START,
           vars: { όριο: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
@@ -543,7 +568,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `όριο = ${lim}`,
-          path: LOOP_INPUT_PATH,
+          path: FOR_IF_INPUT,
           vars: { όριο: lim, i: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ όριο: Θα εκτυπωθούν τα Α[i] >= ${lim}.`,
@@ -554,7 +579,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'i ← 1',
-          path: LOOP_PREP_PATH,
+          path: FOR_IF_PREP,
           vars: { όριο: lim, i: 1 },
           outputs: [],
           explanation: 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5: i ← 1.',
@@ -570,7 +595,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= 5`,
-          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          path: i === 1 ? FOR_IF_COND_ENTRY : FOR_IF_COND_BACK,
           vars: { όριο: lim, i: i, 'Α[i]': val },
           outputs: [...out],
           explanation: `Έλεγχος βρόχου ${i} <= 5 → ΑΛΗΘΗΣ.`,
@@ -584,9 +609,9 @@ const TRAV_EXAMPLES: CodeExample[] = [
         steps.push({
           lineIndex: 6,
           stateKind: pass ? 'true' : 'false',
-          activeNodeId: 'node-body',
+          activeNodeId: 'node-cond2',
           condLabel: `${val} >= ${lim}: ${pass ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
-          path: LOOP_BODY_PATH,
+          path: FOR_IF_COND2,
           vars: { όριο: lim, i: i, 'Α[i]': val },
           outputs: [...out],
           explanation: `ΑΝ ${val} >= ${lim} → ${pass ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
@@ -603,9 +628,9 @@ const TRAV_EXAMPLES: CodeExample[] = [
           steps.push({
             lineIndex: 7,
             stateKind: 'true',
-            activeNodeId: 'node-body',
+            activeNodeId: 'node-true',
             condLabel: `Εκτύπωση ${val}`,
-            path: LOOP_BODY_STAY,
+            path: FOR_IF_TRUE,
             vars: { όριο: lim, i: i, 'Α[i]': val },
             outputs: [...out],
             explanation: `ΓΡΑΨΕ Α[${i}]: Εμφανίζεται το ${val}.`,
@@ -622,7 +647,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
-          path: LOOP_STEP_PATH,
+          path: pass ? FOR_IF_STEP_FROM_TRUE : FOR_IF_STEP_FROM_FALSE,
           vars: { όριο: lim, i: i + 1 },
           outputs: [...out],
           explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: i ← ${i + 1}.`,
@@ -640,7 +665,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
-          path: LOOP_COND_BACK_PATH,
+          path: FOR_IF_COND_BACK,
           vars: { όριο: lim, i: 6 },
           outputs: [...out],
           explanation: 'Έλεγχος 6 <= 5 → ΨΕΥΔΗΣ.',
@@ -649,23 +674,12 @@ const TRAV_EXAMPLES: CodeExample[] = [
         {
           lineIndex: 10,
           stateKind: 'neutral',
-          activeNodeId: 'node-out',
-          condLabel: 'Έξοδος',
-          path: LOOP_EXIT_PATH,
-          vars: { Βρέθηκαν: out.length },
-          outputs: [...out],
-          explanation: `Βρέθηκαν ${out.length} στοιχεία >= ${lim}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (matched.has(idx) ? 'found' : 'discarded') }),
-        },
-        {
-          lineIndex: 10,
-          stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
-          path: LOOP_END_PATH,
+          path: FOR_IF_EXIT_END,
           vars: { Βρέθηκαν: out.length },
           outputs: [...out],
-          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          explanation: `ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ. Βρέθηκαν ${out.length} στοιχεία >= ${lim}.`,
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (matched.has(idx) ? 'found' : 'discarded') }),
         }
       );
@@ -858,13 +872,15 @@ const TRAV_EXAMPLES: CodeExample[] = [
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
-      kind: 'for-loop',
+      kind: 'for-if-loop',
       input: 'ΔΙΑΒΑΣΕ όριο',
       prepBox: 'i ← 1',
       cond1: 'i <= 5',
-      bodyBox: 'ΑΝ Π[i]>=όριο -> Κ[i]',
+      cond2: 'Π[i] >= όριο',
+      trueBox: 'ΓΡΑΨΕ Κ[i]',
+      trueShape: 'parallelogram',
       stepBox: 'i ← i + 1',
-      out: 'Τέλος',
+      out: '',
     },
     buildSteps(values) {
       const lim = Math.trunc(values.όριο ?? 10);
@@ -878,7 +894,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
-          path: LOOP_START_PATH,
+          path: FOR_IF_START,
           vars: { όριο: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ: Παράλληλοι πίνακες Κ (κωδικοί) και Π (ποσότητες).',
@@ -894,7 +910,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `όριο = ${lim}`,
-          path: LOOP_INPUT_PATH,
+          path: FOR_IF_INPUT,
           vars: { όριο: lim, i: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ όριο: Αναζήτηση κωδικών με Π[i] >= ${lim}.`,
@@ -910,7 +926,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: 'i ← 1',
-          path: LOOP_PREP_PATH,
+          path: FOR_IF_PREP,
           vars: { όριο: lim, i: 1 },
           outputs: [],
           explanation: 'Αρχικοποίηση δείκτη i = 1.',
@@ -932,7 +948,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= 5`,
-          path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
+          path: i === 1 ? FOR_IF_COND_ENTRY : FOR_IF_COND_BACK,
           vars: { i: i, 'Κ[i]': codes[i - 1], 'Π[i]': qtys[i - 1] },
           outputs: [...out],
           explanation: `Έλεγχος ${i} <= 5 → ΑΛΗΘΗΣ.`,
@@ -949,9 +965,9 @@ const TRAV_EXAMPLES: CodeExample[] = [
         steps.push({
           lineIndex: 6,
           stateKind: pass ? 'true' : 'false',
-          activeNodeId: 'node-body',
+          activeNodeId: 'node-cond2',
           condLabel: `Π[${i}]=${qtys[i - 1]} >= ${lim}`,
-          path: LOOP_BODY_PATH,
+          path: FOR_IF_COND2,
           vars: { i: i, 'Κ[i]': codes[i - 1], 'Π[i]': qtys[i - 1] },
           outputs: [...out],
           explanation: `ΑΝ Π[${i}] (${qtys[i - 1]}) >= ${lim} → ${pass ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}.`,
@@ -971,9 +987,9 @@ const TRAV_EXAMPLES: CodeExample[] = [
           steps.push({
             lineIndex: 7,
             stateKind: 'true',
-            activeNodeId: 'node-body',
+            activeNodeId: 'node-true',
             condLabel: `ΓΡΑΨΕ Κ[${i}]`,
-            path: LOOP_BODY_STAY,
+            path: FOR_IF_TRUE,
             vars: { i: i, 'Κ[i]': codes[i - 1], 'Π[i]': qtys[i - 1] },
             outputs: [...out],
             explanation: `ΓΡΑΨΕ Κ[${i}]: Ο παράλληλος κωδικός είναι ${codes[i - 1]}.`,
@@ -993,7 +1009,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
-          path: LOOP_STEP_PATH,
+          path: pass ? FOR_IF_STEP_FROM_TRUE : FOR_IF_STEP_FROM_FALSE,
           vars: { i: i + 1 },
           outputs: [...out],
           explanation: `Αύξηση i σε ${i + 1}.`,
@@ -1014,7 +1030,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
-          path: LOOP_COND_BACK_PATH,
+          path: FOR_IF_COND_BACK,
           vars: { i: 6 },
           outputs: [...out],
           explanation: 'Τερματισμός βρόχου.',
@@ -1030,30 +1046,12 @@ const TRAV_EXAMPLES: CodeExample[] = [
         {
           lineIndex: 10,
           stateKind: 'neutral',
-          activeNodeId: 'node-out',
-          condLabel: 'Ολοκλήρωση',
-          path: LOOP_EXIT_PATH,
-          vars: { Σύνολο: out.length },
-          outputs: [...out],
-          explanation: 'Ολοκλήρωση ελέγχου παράλληλων πινάκων.',
-          arrayState: makeTraversalState({
-            arrayName: 'Κ',
-            values: codes,
-            statusFn: (idx) => (matched.has(idx) ? 'found' : 'discarded'),
-            secondaryArrayName: 'Π',
-            secondaryValues: qtys,
-            secondaryStatusFn: (idx) => (matched.has(idx) ? 'found' : 'discarded'),
-          }),
-        },
-        {
-          lineIndex: 10,
-          stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
-          path: LOOP_END_PATH,
+          path: FOR_IF_EXIT_END,
           vars: { Σύνολο: out.length },
           outputs: [...out],
-          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
+          explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ. Ολοκλήρωση ελέγχου παράλληλων πινάκων.',
           arrayState: makeTraversalState({
             arrayName: 'Κ',
             values: codes,

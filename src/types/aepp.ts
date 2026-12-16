@@ -14,6 +14,8 @@ export type FlowchartKind =
   | 'repeat-loop'
   | 'guarded-repeat-loop'
   | 'for-loop'
+  | 'for-if-loop'
+  | 'for-repeat-loop'
   | 'array-animation'
   | 'matrix-stage'
   | 'subprogram-stage'
