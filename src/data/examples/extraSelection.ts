@@ -1190,7 +1190,8 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
       '  ΧΑΡΑΚΤΗΡΕΣ: μεγ_ον',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ υ1, υ2, υ3',
-      "  μεγ ← υ1 ; μεγ_ον ← 'Άννα'",
+      '  μεγ ← υ1',
+      "  μεγ_ον ← 'Άννα'",
       '  ΑΝ υ2 > μεγ ΤΟΤΕ',
       '    μεγ ← υ2',
       "    μεγ_ον ← 'Νίκος'",
@@ -1204,11 +1205,13 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'double-simple-if',
-      input: "υ1, υ2, υ3 & αρχικ. 'Άννα'",
+      input: 'ΔΙΑΒΑΣΕ υ1, υ2, υ3',
+      proc1: 'μεγ ← υ1',
+      proc2: "μεγ_ον ← 'Άννα'",
       cond1: 'υ2 > μεγ',
-      trueBox: "μεγ ← υ2 ; 'Νίκος'",
+      trueBox: "μεγ ← υ2\nμεγ_ον ← 'Νίκος'",
       cond2: 'υ3 > μεγ',
-      falseBox: "μεγ ← υ3 ; 'Ελένη'",
+      falseBox: "μεγ ← υ3\nμεγ_ον ← 'Ελένη'",
       out: 'ΓΡΑΨΕ μεγ_ον, μεγ',
     },
     buildSteps: ({ υ1, υ2, υ3 }) => {
@@ -1228,26 +1231,52 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
             'Εύρεση μεγίστου από 3 άτομα με παράλληλη διατήρηση του ονόματος (αρχικοποίηση με το 1ο άτομο).',
         },
         {
-          lineIndex: 6,
+          lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-input',
-          condLabel: `Ανάγνωση υ1=${υ1}, υ2=${υ2}, υ3=${υ3} & αρχικοποίηση`,
+          condLabel: `ΔΙΑΒΑΣΕ υ1=${υ1}, υ2=${υ2}, υ3=${υ3}`,
           path: [
             [196, 25],
-            [196, 86],
+            [196, 80],
           ],
-          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          vars: { υ1, υ2, υ3 },
           outputs: [],
-          explanation: `Διαβάζονται τα ύψη και αρχικοποιούμε με το 1ο άτομο: μεγ ← ${υ1} και μεγ_ον ← 'Άννα'.`,
+          explanation: `Διαβάζονται τα ύψη των τριών μαθητών: υ1=${υ1}, υ2=${υ2}, υ3=${υ3}.`,
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-proc1',
+          condLabel: `μεγ ← ${υ1}`,
+          path: [
+            [196, 80],
+            [196, 135],
+          ],
+          vars: { υ1, υ2, υ3, μεγ: meg },
+          outputs: [],
+          explanation: `Αρχικοποιούμε το μέγιστο ύψος με το ύψος του 1ου μαθητή: μεγ ← ${υ1}.`,
         },
         {
           lineIndex: 7,
+          stateKind: 'neutral',
+          activeNodeId: 'node-proc2',
+          condLabel: "μεγ_ον ← 'Άννα'",
+          path: [
+            [196, 135],
+            [196, 187],
+          ],
+          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          outputs: [],
+          explanation: "Αρχικοποιούμε παράλληλα και το όνομα του 1ου μαθητή: μεγ_ον ← 'Άννα'.",
+        },
+        {
+          lineIndex: 8,
           stateKind: c1 ? 'true' : 'false',
           activeNodeId: 'node-cond1',
           condLabel: `υ2 > μεγ (${υ2} > ${meg}) → ${c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
           path: [
-            [196, 86],
-            [196, 172],
+            [196, 187],
+            [196, 264],
           ],
           vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
           outputs: [],
@@ -1260,14 +1289,14 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
         meg = υ2;
         megOn = 'Νίκος';
         steps.push({
-          lineIndex: 9,
+          lineIndex: 10,
           stateKind: 'true',
           activeNodeId: 'node-true',
           condLabel: `μεγ ← ${υ2} και μεγ_ον ← 'Νίκος'`,
           path: [
-            [196, 172],
-            [332, 172],
-            [332, 233],
+            [196, 264],
+            [332, 264],
+            [332, 339],
           ],
           vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
           outputs: [],
@@ -1276,23 +1305,23 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
       }
       const c2 = υ3 > meg;
       steps.push({
-        lineIndex: 11,
+        lineIndex: 12,
         stateKind: c2 ? 'true' : 'false',
         activeNodeId: 'node-cond2',
         condLabel: `υ3 > μεγ (${υ3} > ${meg}) → ${c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
         path: c1
           ? [
-              [332, 233],
-              [332, 286],
-              [196, 286],
-              [196, 350],
+              [332, 339],
+              [332, 404],
+              [196, 404],
+              [196, 464],
             ]
           : [
-              [196, 172],
-              [68, 172],
-              [68, 286],
-              [196, 286],
-              [196, 350],
+              [196, 264],
+              [68, 264],
+              [68, 404],
+              [196, 404],
+              [196, 464],
             ],
         vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
         outputs: [],
@@ -1304,14 +1333,14 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
         meg = υ3;
         megOn = 'Ελένη';
         steps.push({
-          lineIndex: 13,
+          lineIndex: 14,
           stateKind: 'true',
           activeNodeId: 'node-false',
           condLabel: `μεγ ← ${υ3} και μεγ_ον ← 'Ελένη'`,
           path: [
-            [196, 350],
-            [332, 350],
-            [332, 411],
+            [196, 464],
+            [332, 464],
+            [332, 539],
           ],
           vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
           outputs: [],
@@ -1320,36 +1349,36 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
       }
       steps.push(
         {
-          lineIndex: 15,
+          lineIndex: 16,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: `Έξοδος: ${megOn} ${meg}`,
           path: c2
             ? [
-                [332, 411],
-                [332, 464],
-                [196, 464],
-                [196, 511],
+                [332, 539],
+                [332, 604],
+                [196, 604],
+                [196, 646],
               ]
             : [
-                [196, 350],
-                [68, 350],
-                [68, 464],
                 [196, 464],
-                [196, 511],
+                [68, 464],
+                [68, 604],
+                [196, 604],
+                [196, 646],
               ],
           vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
           outputs: [`${megOn} ${meg}`],
           explanation: `Εμφανίζεται το όνομα του ψηλότερου μαθητή (${megOn}) μαζί με το ύψος του (${meg}).`,
         },
         {
-          lineIndex: 16,
+          lineIndex: 17,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'Τέλος προγράμματος',
           path: [
-            [196, 511],
-            [196, 583],
+            [196, 646],
+            [196, 705],
           ],
           vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
           outputs: [`${megOn} ${meg}`],

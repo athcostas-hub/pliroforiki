@@ -455,6 +455,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
 
   const hasProc3 = labels.kind === 'sequence' && Boolean(labels.proc3);
   const switchHas3 = labels.kind === 'switch-fanout' && Boolean(labels.c3Box);
+  const hasDoubleInit = labels.kind === 'double-simple-if' && Boolean(labels.proc1 && labels.proc2);
 
   const viewBox =
     labels.kind === 'sequence'
@@ -464,7 +465,9 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
       : labels.kind === 'compound-if'
         ? '-2 4 462 438'
         : labels.kind === 'double-simple-if'
-          ? '52 4 374 606'
+          ? hasDoubleInit
+            ? '52 4 374 726'
+            : '52 4 374 606'
           : labels.kind === 'multi-if'
             ? '40 4 440 528'
             : labels.kind === 'multi-if-3' || labels.kind === 'select-case'
@@ -667,7 +670,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
             </>
           )}
 
-          {labels.kind === 'double-simple-if' && (
+          {labels.kind === 'double-simple-if' && !hasDoubleInit && (
             <>
               <line x1="196" y1="42" x2="196" y2="62" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
               <line x1="196" y1="108" x2="196" y2="128" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
@@ -720,6 +723,70 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
 
               <rect id="node-end" x="127" y="566" width="138" height="34" rx="17" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
               <text x="196" y="583" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
+                ΤΕΛΟΣ
+              </text>
+            </>
+          )}
+
+          {labels.kind === 'double-simple-if' && hasDoubleInit && (
+            <>
+              <line x1="196" y1="42" x2="196" y2="58" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="196" y1="100" x2="196" y2="116" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="196" y1="152" x2="196" y2="168" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <line x1="196" y1="204" x2="196" y2="222" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              {/* First simple-if */}
+              <polyline points="270,264 332,264 332,300" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <polyline points="332,376 332,404 196,404 196,422" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <polyline points="122,264 68,264 68,404 196,404" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+
+              {/* Second simple-if */}
+              <polyline points="270,464 332,464 332,500" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <polyline points="332,576 332,604 196,604 196,624" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+              <polyline points="122,464 68,464 68,604 196,604" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" />
+
+              <line x1="196" y1="666" x2="196" y2="686" className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]" markerEnd="url(#aepp-arrow)" />
+
+              <text x="303" y="252" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12.5px] font-bold">
+                ✓ Αληθής
+              </text>
+              <text x="95" y="252" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12.5px] font-bold">
+                ✕ Ψευδής
+              </text>
+              <text x="303" y="452" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12.5px] font-bold">
+                ✓ Αληθής
+              </text>
+              <text x="95" y="452" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[12.5px] font-bold">
+                ✕ Ψευδής
+              </text>
+
+              {renderTrail()}
+
+              <rect id="node-start" x="127" y="8" width="138" height="34" rx="17" className={getNodeClasses('node-start', step.activeNodeId, step.stateKind)} />
+              <text x="196" y="25" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
+                ΑΡΧΗ
+              </text>
+
+              {renderActionBox('node-input', 196, 80, 186, 40, 'parallelogram', labels.input ?? '', getNodeClasses('node-input', step.activeNodeId, step.stateKind))}
+
+              {renderActionBox('node-proc1', 196, 135, 176, 34, 'rect', labels.proc1 ?? '', getNodeClasses('node-proc1', step.activeNodeId, step.stateKind))}
+
+              {renderActionBox('node-proc2', 196, 187, 176, 34, 'rect', labels.proc2 ?? '', getNodeClasses('node-proc2', step.activeNodeId, step.stateKind))}
+
+              <polygon id="node-cond1" points="196,224 270,264 196,304 122,264" className={getNodeClasses('node-cond1', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(196, 264, labels.cond1 ?? '')}
+
+              {renderActionBox('node-true', 332, 339, 170, 46, labels.trueShape ?? 'rect', labels.trueBox ?? '', getNodeClasses('node-true', step.activeNodeId, step.stateKind))}
+
+              <polygon id="node-cond2" points="196,424 270,464 196,504 122,464" className={getNodeClasses('node-cond2', step.activeNodeId, step.stateKind)} />
+              {renderDiamondLabel(196, 464, labels.cond2 ?? '')}
+
+              {renderActionBox('node-false', 332, 539, 170, 46, labels.falseShape ?? 'rect', labels.falseBox ?? '', getNodeClasses('node-false', step.activeNodeId, step.stateKind))}
+
+              {renderActionBox('node-out', 196, 646, 188, 40, 'parallelogram', labels.out, getNodeClasses('node-out', step.activeNodeId, step.stateKind))}
+
+              <rect id="node-end" x="127" y="688" width="138" height="34" rx="17" className={getNodeClasses('node-end', step.activeNodeId, step.stateKind)} />
+              <text x="196" y="705" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[14px] font-semibold">
                 ΤΕΛΟΣ
               </text>
             </>

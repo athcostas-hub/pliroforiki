@@ -130,6 +130,7 @@ interface GlossaCodeViewerProps {
   lines: string[];
   activeLineIndex?: number;
   stateKind?: StepStateKind;
+  maxFontPx?: number;
 }
 
 const FONT_STEPS = [
@@ -160,9 +161,15 @@ const FONT_STEPS = [
   { px: 10, cls: 'text-[10px]' },
 ] as const;
 
-function estimateFontIndex(maxLen: number, availWidth: number): number {
-  if (availWidth <= 0) return 6;
-  for (let i = 0; i < FONT_STEPS.length; i++) {
+function getMinFontIndex(maxFontPx: number): number {
+  const idx = FONT_STEPS.findIndex((step) => step.px <= maxFontPx);
+  return idx === -1 ? FONT_STEPS.length - 1 : idx;
+}
+
+function estimateFontIndex(maxLen: number, availWidth: number, maxFontPx: number): number {
+  const minIdx = getMinFontIndex(maxFontPx);
+  if (availWidth <= 0) return Math.max(minIdx, 6);
+  for (let i = minIdx; i < FONT_STEPS.length; i++) {
     const px = FONT_STEPS[i].px;
     // Slightly optimistic initial estimate; exact DOM text measurement below steps down synchronously before paint
     const estWidth = maxLen * px * 0.58 + 50;
@@ -175,6 +182,7 @@ export const GlossaCodeViewer: React.FC<GlossaCodeViewerProps> = ({
   lines,
   activeLineIndex = -1,
   stateKind = 'neutral',
+  maxFontPx = 22,
 }) => {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const innerRef = React.useRef<HTMLDivElement | null>(null);
@@ -183,7 +191,7 @@ export const GlossaCodeViewer: React.FC<GlossaCodeViewerProps> = ({
   const linesKey = lines.join('\n');
 
   const [containerWidth, setContainerWidth] = React.useState<number>(0);
-  const [fontIdx, setFontIdx] = React.useState<number>(0);
+  const [fontIdx, setFontIdx] = React.useState<number>(() => getMinFontIndex(maxFontPx));
   const [fontReadyTick, setFontReadyTick] = React.useState<number>(0);
 
   React.useEffect(() => {
@@ -218,8 +226,8 @@ export const GlossaCodeViewer: React.FC<GlossaCodeViewerProps> = ({
   // Re-estimate ideal largest font whenever program, panel width, or webfont readiness changes
   React.useLayoutEffect(() => {
     if (containerWidth <= 0) return;
-    setFontIdx(estimateFontIndex(maxLen, containerWidth));
-  }, [linesKey, maxLen, containerWidth, fontReadyTick]);
+    setFontIdx(estimateFontIndex(maxLen, containerWidth, maxFontPx));
+  }, [linesKey, maxLen, containerWidth, fontReadyTick, maxFontPx]);
 
   // Measure actual rendered code text right edge (independent of min-w-full row stretch)
   // and step down synchronously before paint so there is a small clean gap to the frame without wrapping.
