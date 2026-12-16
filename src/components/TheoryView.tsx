@@ -248,6 +248,76 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
     );
   }
 
+  if (unitId === 'nested-if') {
+    return (
+      <svg
+        viewBox="0 0 320 260"
+        className="w-full max-w-[300px] h-auto block mx-auto"
+        role="img"
+        aria-label="Σχηματικό διάγραμμα ροής εμφωλευμένης δομής επιλογής"
+      >
+        <defs>
+          <marker id="th-arrow-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
+          </marker>
+        </defs>
+        <line x1="126" y1="6" x2="126" y2="24" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-n)" />
+
+        {/* Outer True -> Inner Diamond */}
+        <polyline points="178,52 222,52 222,86" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-n)" />
+        {/* Outer False -> Left Box */}
+        <polyline points="74,52 46,52 46,118" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-n)" />
+        <polyline points="46,158 46,226 160,226" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" />
+
+        {/* Inner True -> Right Box */}
+        <polyline points="268,114 282,114 282,162" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-n)" />
+        <polyline points="282,200 282,226 160,226" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" />
+
+        {/* Inner False -> Mid Box */}
+        <polyline points="176,114 156,114 156,162" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-n)" />
+        <line x1="156" y1="200" x2="156" y2="250" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-n)" />
+
+        <text x="200" y="44" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9.5px] font-bold">
+          ✓ Αληθής
+        </text>
+        <text x="58" y="44" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9.5px] font-bold">
+          ✕ Ψευδής
+        </text>
+        <text x="284" y="106" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9px] font-bold">
+          ✓
+        </text>
+        <text x="160" y="106" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9px] font-bold">
+          ✕
+        </text>
+
+        <polygon points="126,24 178,52 126,80 74,52" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
+        <text x="126" y="52" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
+          συνθήκη_1
+        </text>
+
+        <rect x="8" y="120" width="76" height="38" className="fill-rose-50/70 dark:fill-rose-950/30 stroke-rose-600 dark:stroke-rose-400 stroke-2" />
+        <text x="46" y="139" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
+          εντολές_3
+        </text>
+
+        <polygon points="222,88 268,114 222,140 176,114" className="fill-sky-50/70 dark:fill-sky-950/40 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
+        <text x="222" y="114" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[9.5px] font-semibold">
+          συνθήκη_2
+        </text>
+
+        <rect x="118" y="164" width="76" height="36" className="fill-amber-50/70 dark:fill-amber-950/30 stroke-amber-500 stroke-2" />
+        <text x="156" y="182" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
+          εντολές_2
+        </text>
+
+        <rect x="242" y="164" width="72" height="36" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <text x="278" y="182" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
+          εντολές_1
+        </text>
+      </svg>
+    );
+  }
+
   if (unitId === 'while-loop') {
     return (
       <svg
@@ -1286,67 +1356,72 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
         </div>
       </section>
 
-      {/* Section 2: Unit-specific Reference Table */}
-      <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-3.5 min-w-0">
-        <div className="pb-2.5 border-b border-slate-200 dark:border-slate-700/70">
-          <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug">
-            {unit.secondaryTheory.title}
-          </h2>
-        </div>
+      {/* Section 2 (+ Optional Extra Reference Tables) */}
+      {[unit.secondaryTheory, ...(unit.extraTables ?? [])].map((table, tableIdx) => (
+        <section
+          key={`${table.title}-${tableIdx}`}
+          className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-3.5 min-w-0"
+        >
+          <div className="pb-2.5 border-b border-slate-200 dark:border-slate-700/70">
+            <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug">
+              {table.title}
+            </h2>
+          </div>
 
-        <div className="overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
-          <table className="w-full table-auto text-left text-[13px] sm:text-sm border-collapse">
-            <thead>
-              <tr className="bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-xs sm:text-[13px]">
-                {unit.secondaryTheory.headers.map((header) => (
-                  <th
-                    key={header}
-                    className="px-3 sm:px-4 py-2.5 border-b border-slate-300 dark:border-slate-700 font-semibold tracking-tight break-words"
-                  >
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-700/70 text-slate-700 dark:text-slate-300">
-              {unit.secondaryTheory.rows.map((row, rowIdx) => (
-                <tr
-                  key={rowIdx}
-                  className="odd:bg-white even:bg-slate-50/55 dark:odd:bg-slate-900 dark:even:bg-slate-950/40 hover:bg-sky-50/45 dark:hover:bg-sky-950/20 transition-colors"
-                >
-                  {row.cells.map((cell, cellIdx) => {
-                    const isMono = row.monoColumns?.includes(cellIdx);
-                    const cellClasses =
-                      cellIdx === 0
-                        ? isMono
-                          ? 'font-mono text-[12.5px] sm:text-[13px] font-semibold text-sky-700 dark:text-sky-300'
-                          : 'font-semibold text-slate-900 dark:text-slate-100'
-                        : isMono
-                          ? 'font-mono text-[12.5px] sm:text-[13px] font-medium text-sky-700 dark:text-sky-300'
-                          : 'text-[13px] sm:text-sm';
-                    return (
-                      <td
-                        key={cellIdx}
-                        className={`px-3 sm:px-4 py-2.5 align-top leading-relaxed break-words ${cellClasses}`}
-                      >
-                        {cell}
-                      </td>
-                    );
-                  })}
+          <div className="overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
+            <table className="w-full table-auto text-left text-[13px] sm:text-sm border-collapse">
+              <thead>
+                <tr className="bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-xs sm:text-[13px]">
+                  {table.headers.map((header) => (
+                    <th
+                      key={header}
+                      className="px-3 sm:px-4 py-2.5 border-b border-slate-300 dark:border-slate-700 font-semibold tracking-tight break-words"
+                    >
+                      {header}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-700/70 text-slate-700 dark:text-slate-300">
+                {table.rows.map((row, rowIdx) => (
+                  <tr
+                    key={rowIdx}
+                    className="odd:bg-white even:bg-slate-50/55 dark:odd:bg-slate-900 dark:even:bg-slate-950/40 hover:bg-sky-50/45 dark:hover:bg-sky-950/20 transition-colors"
+                  >
+                    {row.cells.map((cell, cellIdx) => {
+                      const isMono = row.monoColumns?.includes(cellIdx);
+                      const cellClasses =
+                        cellIdx === 0
+                          ? isMono
+                            ? 'font-mono text-[12.5px] sm:text-[13px] font-semibold text-sky-700 dark:text-sky-300'
+                            : 'font-semibold text-slate-900 dark:text-slate-100'
+                          : isMono
+                            ? 'font-mono text-[12.5px] sm:text-[13px] font-medium text-sky-700 dark:text-sky-300'
+                            : 'text-[13px] sm:text-sm';
+                      return (
+                        <td
+                          key={cellIdx}
+                          className={`px-3 sm:px-4 py-2.5 align-top leading-relaxed break-words ${cellClasses}`}
+                        >
+                          {cell}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
 
-      {/* Section 3: Panhellenic Exam Traps */}
+      {/* Final Section: Panhellenic Exam Traps */}
       <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-4 min-w-0">
         <div className="pb-2.5 border-b border-slate-200 dark:border-slate-700/70">
           <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug">
             {isDsUnit
-              ? '3. Συχνές Παρανοήσεις & Κρίσιμα Σημεία'
-              : `3. Οι ${unit.traps.length} Κλασικές Παγίδες Πανελλαδικών Εξετάσεων`}
+              ? `${3 + (unit.extraTables?.length ?? 0)}. Συχνές Παρανοήσεις & Κρίσιμα Σημεία`
+              : `${3 + (unit.extraTables?.length ?? 0)}. Οι ${unit.traps.length} Κλασικές Παγίδες Πανελλαδικών Εξετάσεων`}
           </h2>
           <p className="text-[13.5px] sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
             {isDsUnit

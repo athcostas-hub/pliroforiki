@@ -6,6 +6,8 @@ export type FlowchartKind =
   | 'multi-if'
   | 'multi-if-3'
   | 'nested-if'
+  | 'nested-if-then'
+  | 'nested-if-both'
   | 'select-case'
   | 'switch-fanout'
   | 'while-loop'
@@ -23,6 +25,7 @@ export type UnitId =
   | 'simple-if'
   | 'compound-if'
   | 'multi-if'
+  | 'nested-if'
   | 'select-case'
   | 'while-loop'
   | 'repeat-loop'
@@ -390,6 +393,8 @@ export type ConversionTarget =
   | 'ΟΣΟ'
   | 'ΜΕΧΡΙΣ_ΟΤΟΥ'
   | '2 Απλά ΑΝ'
+  | 'Απλά ΑΝ'
+  | 'Λογική Εκχώρηση'
   | 'ΕΠΙΛΕΞΕ'
   | 'Πολλαπλή ΑΝ'
   | 'Εμφωλευμένη ΑΝ';
@@ -443,6 +448,7 @@ export interface UnitContent {
   syntaxCode: string;
   syntaxDescription: string;
   secondaryTheory: TheoryTable;
+  extraTables?: TheoryTable[];
   examples: CodeExample[];
   traps: TheoryTrap[];
   embedHtmlPath?: string;

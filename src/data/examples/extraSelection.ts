@@ -538,6 +538,102 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
       ];
     },
   },
+  {
+    id: 'round-nearest',
+    title: 'Στρογγυλοποίηση (Α_Μ)',
+    summary: 'Κλασική τεχνική στρογγυλοποίησης θετικού πραγματικού αριθμού στον πλησιέστερο ακέραιο με Y ← Α_Μ(X + 0.5).',
+    inputsSpec: [{ name: 'X', min: 0, max: 20, step: 0.1 }],
+    presets: [
+      { label: 'X = 3.2 (→ 3)', values: { X: 3.2 } },
+      { label: 'X = 3.8 (→ 4)', values: { X: 3.8 } },
+      { label: 'X = 4.5 (→ 5)', values: { X: 4.5 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Στρογγυλοποίηση',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: X, σ',
+      '  ΑΚΕΡΑΙΕΣ: Y',
+      'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ X',
+      '  σ ← X + 0.5',
+      '  Y ← Α_Μ(σ)',
+      '  ΓΡΑΨΕ Y',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'sequence',
+      input: 'ΔΙΑΒΑΣΕ X',
+      proc1: 'σ ← X + 0.5',
+      proc2: 'Y ← Α_Μ(σ)',
+      out: 'ΓΡΑΨΕ Y',
+    },
+    buildSteps: ({ X = 3.8 }) => {
+      const shifted = Number((X + 0.5).toFixed(2));
+      const rounded = Math.trunc(shifted);
+      return [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Εκκίνηση προγράμματος',
+          path: [[200, 27]],
+          vars: { X: '—', σ: '—', Y: '—' },
+          outputs: [],
+          explanation: 'Εκκίνηση από την ΑΡΧΗ: η ΓΛΩΣΣΑ δεν διαθέτει έτοιμη συνάρτηση στρογγυλοποίησης, αλλά χρησιμοποιούμε Α_Μ(X + 0.5).',
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: `Είσοδος: X = ${X}`,
+          path: [[200, 27], [200, 92]],
+          vars: { X, σ: '—', Y: '—' },
+          outputs: [],
+          explanation: `ΔΙΑΒΑΣΕ X: Εισάγεται ο πραγματικός αριθμός X = ${X}.`,
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-proc1',
+          condLabel: `σ ← ${shifted}`,
+          path: [[200, 92], [200, 160]],
+          vars: { X, σ: shifted, Y: '—' },
+          outputs: [],
+          explanation: `Προσθέτουμε 0.5: σ ← ${X} + 0.5 = ${shifted}. Αν το δεκαδικό μέρος ήταν >= 0.5, το ακέραιο μέρος αυξάνεται κατά 1.`,
+        },
+        {
+          lineIndex: 7,
+          stateKind: 'neutral',
+          activeNodeId: 'node-proc2',
+          condLabel: `Y ← ${rounded}`,
+          path: [[200, 160], [200, 228]],
+          vars: { X, σ: shifted, Y: rounded },
+          outputs: [],
+          explanation: `Η Α_Μ(${shifted}) αποκόπτει το δεκαδικό μέρος και δίνει τον στρογγυλοποιημένο ακέραιο Y = ${rounded}.`,
+        },
+        {
+          lineIndex: 8,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `Έξοδος: ${rounded}`,
+          path: [[200, 228], [200, 296]],
+          vars: { X, σ: shifted, Y: rounded },
+          outputs: [`${rounded}`],
+          explanation: `ΓΡΑΨΕ Y: Εμφανίζεται ο στρογγυλοποιημένος αριθμός ${rounded}.`,
+        },
+        {
+          lineIndex: 9,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'Τέλος προγράμματος',
+          path: [[200, 296], [200, 358]],
+          vars: { X, σ: shifted, Y: rounded },
+          outputs: [`${rounded}`],
+          explanation: 'Ολοκλήρωση προγράμματος.',
+        },
+      ];
+    },
+  },
 ];
 
 export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
@@ -1072,6 +1168,197 @@ export const EXTRA_SIMPLE_IF_EXAMPLES: CodeExample[] = [
       return steps;
     },
   },
+  {
+    id: 'tallest-person-max',
+    title: 'Μέγιστο & Όνομα (Παράλληλα Δεδομένα)',
+    summary:
+      'Εύρεση του υψηλότερου από 3 μαθητές (Άννα, Νίκος, Ελένη) με ταυτόχρονη ενημέρωση ύψους και ονόματος (παράλληλη ενημέρωση μεταβλητών).',
+    inputsSpec: [
+      { name: 'υ1', min: 140, max: 210, step: 1 },
+      { name: 'υ2', min: 140, max: 210, step: 1 },
+      { name: 'υ3', min: 140, max: 210, step: 1 },
+    ],
+    presets: [
+      { label: 'υ1=170, υ2=182, υ3=175 (Νίκος)', values: { υ1: 170, υ2: 182, υ3: 175 } },
+      { label: 'υ1=165, υ2=172, υ3=188 (Ελένη)', values: { υ1: 165, υ2: 172, υ3: 188 } },
+      { label: 'υ1=185, υ2=170, υ3=178 (Άννα)', values: { υ1: 185, υ2: 170, υ3: 178 } },
+    ],
+    lines: [
+      'ΠΡΟΓΡΑΜΜΑ Υψηλότερος_Μαθητής',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: υ1, υ2, υ3, μεγ',
+      '  ΧΑΡΑΚΤΗΡΕΣ: μεγ_ον',
+      'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ υ1, υ2, υ3',
+      "  μεγ ← υ1 ; μεγ_ον ← 'Άννα'",
+      '  ΑΝ υ2 > μεγ ΤΟΤΕ',
+      '    μεγ ← υ2',
+      "    μεγ_ον ← 'Νίκος'",
+      '  ΤΕΛΟΣ_ΑΝ',
+      '  ΑΝ υ3 > μεγ ΤΟΤΕ',
+      '    μεγ ← υ3',
+      "    μεγ_ον ← 'Ελένη'",
+      '  ΤΕΛΟΣ_ΑΝ',
+      '  ΓΡΑΨΕ μεγ_ον, μεγ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    labels: {
+      kind: 'double-simple-if',
+      input: "υ1, υ2, υ3 & αρχικ. 'Άννα'",
+      cond1: 'υ2 > μεγ',
+      trueBox: "μεγ ← υ2 ; 'Νίκος'",
+      cond2: 'υ3 > μεγ',
+      falseBox: "μεγ ← υ3 ; 'Ελένη'",
+      out: 'ΓΡΑΨΕ μεγ_ον, μεγ',
+    },
+    buildSteps: ({ υ1, υ2, υ3 }) => {
+      let meg = υ1;
+      let megOn = 'Άννα';
+      const c1 = υ2 > meg;
+      const steps: SimStep[] = [
+        {
+          lineIndex: 4,
+          stateKind: 'neutral',
+          activeNodeId: 'node-start',
+          condLabel: 'Έναρξη προγράμματος',
+          path: [[196, 25]],
+          vars: {},
+          outputs: [],
+          explanation:
+            'Εύρεση μεγίστου από 3 άτομα με παράλληλη διατήρηση του ονόματος (αρχικοποίηση με το 1ο άτομο).',
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-input',
+          condLabel: `Ανάγνωση υ1=${υ1}, υ2=${υ2}, υ3=${υ3} & αρχικοποίηση`,
+          path: [
+            [196, 25],
+            [196, 86],
+          ],
+          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          outputs: [],
+          explanation: `Διαβάζονται τα ύψη και αρχικοποιούμε με το 1ο άτομο: μεγ ← ${υ1} και μεγ_ον ← 'Άννα'.`,
+        },
+        {
+          lineIndex: 7,
+          stateKind: c1 ? 'true' : 'false',
+          activeNodeId: 'node-cond1',
+          condLabel: `υ2 > μεγ (${υ2} > ${meg}) → ${c1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+          path: [
+            [196, 86],
+            [196, 172],
+          ],
+          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          outputs: [],
+          explanation: c1
+            ? `Ο Νίκος (${υ2}) είναι ψηλότερος από το τρέχον μέγιστο (${meg}): ενημερώνονται ΚΑΙ οι δύο μεταβλητές.`
+            : `Το ${υ2} > ${meg} είναι Ψευδές: παραμένει το τρέχον μέγιστο (${megOn}, ${meg}).`,
+        },
+      ];
+      if (c1) {
+        meg = υ2;
+        megOn = 'Νίκος';
+        steps.push({
+          lineIndex: 9,
+          stateKind: 'true',
+          activeNodeId: 'node-true',
+          condLabel: `μεγ ← ${υ2} και μεγ_ον ← 'Νίκος'`,
+          path: [
+            [196, 172],
+            [332, 172],
+            [332, 233],
+          ],
+          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          outputs: [],
+          explanation: `Ενημερώνουμε παράλληλα μεγ ← ${υ2} και μεγ_ον ← 'Νίκος' ώστε όνομα και ύψος να παραμένουν συγχρονισμένα.`,
+        });
+      }
+      const c2 = υ3 > meg;
+      steps.push({
+        lineIndex: 11,
+        stateKind: c2 ? 'true' : 'false',
+        activeNodeId: 'node-cond2',
+        condLabel: `υ3 > μεγ (${υ3} > ${meg}) → ${c2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+        path: c1
+          ? [
+              [332, 233],
+              [332, 286],
+              [196, 286],
+              [196, 350],
+            ]
+          : [
+              [196, 172],
+              [68, 172],
+              [68, 286],
+              [196, 286],
+              [196, 350],
+            ],
+        vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+        outputs: [],
+        explanation: c2
+          ? `Η Ελένη (${υ3}) ξεπερνά το τρέχον μέγιστο (${meg}): ενημερώνουμε πάλι και τις δύο μεταβλητές.`
+          : `Το ${υ3} > ${meg} είναι Ψευδές: το μέγιστο δεν αλλάζει.`,
+      });
+      if (c2) {
+        meg = υ3;
+        megOn = 'Ελένη';
+        steps.push({
+          lineIndex: 13,
+          stateKind: 'true',
+          activeNodeId: 'node-false',
+          condLabel: `μεγ ← ${υ3} και μεγ_ον ← 'Ελένη'`,
+          path: [
+            [196, 350],
+            [332, 350],
+            [332, 411],
+          ],
+          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          outputs: [],
+          explanation: `Ενημερώνουμε παράλληλα μεγ ← ${υ3} και μεγ_ον ← 'Ελένη'.`,
+        });
+      }
+      steps.push(
+        {
+          lineIndex: 15,
+          stateKind: 'neutral',
+          activeNodeId: 'node-out',
+          condLabel: `Έξοδος: ${megOn} ${meg}`,
+          path: c2
+            ? [
+                [332, 411],
+                [332, 464],
+                [196, 464],
+                [196, 511],
+              ]
+            : [
+                [196, 350],
+                [68, 350],
+                [68, 464],
+                [196, 464],
+                [196, 511],
+              ],
+          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          outputs: [`${megOn} ${meg}`],
+          explanation: `Εμφανίζεται το όνομα του ψηλότερου μαθητή (${megOn}) μαζί με το ύψος του (${meg}).`,
+        },
+        {
+          lineIndex: 16,
+          stateKind: 'neutral',
+          activeNodeId: 'node-end',
+          condLabel: 'Τέλος προγράμματος',
+          path: [
+            [196, 511],
+            [196, 583],
+          ],
+          vars: { υ1, υ2, υ3, μεγ: meg, μεγ_ον: `'${megOn}'` },
+          outputs: [`${megOn} ${meg}`],
+          explanation: 'Τέλος προγράμματος.',
+        }
+      );
+      return steps;
+    },
+  },
 ];
 
 export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
@@ -1312,7 +1599,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Εύρους',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΠΡΑΓΜΑΤΙΚΕΣ: x',
+      '  ΑΚΕΡΑΙΕΣ: x',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ x',
       '  ΑΝ x >= 10 ΚΑΙ x <= 20 ΤΟΤΕ',

@@ -6,6 +6,7 @@ import {
   Code2,
   GitBranch,
   Layers,
+  Pause,
   Play,
 } from 'lucide-react';
 import heroBackdropDarkUrl from '../assets/images/hero_algorithm_backdrop_1797365019382.jpg';
@@ -16,127 +17,6 @@ interface HomeViewProps {
   theme: 'light' | 'dark';
   onStartUnit: (unitId: UnitId, tab?: ViewTab) => void;
 }
-
-type SceneId = 'code' | 'flowchart' | 'theory-quiz';
-
-const SCENES: Array<{ id: SceneId; label: string }> = [
-  { id: 'code', label: 'Κώδικας' },
-  { id: 'flowchart', label: 'Διάγραμμα' },
-  { id: 'theory-quiz', label: 'Θεωρία / Αξιολόγηση' },
-];
-
-interface CodeFrame {
-  activeLine: number;
-  iVal: string;
-  sVal: string;
-  outVal: string;
-  caption: string;
-}
-
-const CODE_LINES = [
-  'ΠΡΟΓΡΑΜΜΑ Άθροισμα',
-  '  S ← 0',
-  '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
-  '    S ← S + i',
-  '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-  '  ΓΡΑΨΕ S',
-];
-
-const CODE_FRAMES: CodeFrame[] = [
-  {
-    activeLine: 1,
-    iVal: '—',
-    sVal: '0',
-    outVal: '—',
-    caption: 'Αρχικοποίηση μεταβλητής αθροίσματος: S ← 0',
-  },
-  {
-    activeLine: 3,
-    iVal: '1',
-    sVal: '1',
-    outVal: '—',
-    caption: '1η επανάληψη (i = 1): S ← 0 + 1 = 1',
-  },
-  {
-    activeLine: 3,
-    iVal: '2',
-    sVal: '3',
-    outVal: '—',
-    caption: '2η επανάληψη (i = 2): S ← 1 + 2 = 3',
-  },
-  {
-    activeLine: 3,
-    iVal: '3',
-    sVal: '6',
-    outVal: '—',
-    caption: '3η επανάληψη (i = 3): S ← 3 + 3 = 6',
-  },
-  {
-    activeLine: 5,
-    iVal: '3',
-    sVal: '6',
-    outVal: '6',
-    caption: 'Έξοδος από τον βρόχο · Εμφάνιση αποτελέσματος 6',
-  },
-];
-
-interface FlowchartFrame {
-  activeNode: 'init' | 'cond' | 'body' | 'output' | 'end';
-  caption: string;
-}
-
-const FLOWCHART_FRAMES: FlowchartFrame[] = [
-  {
-    activeNode: 'init',
-    caption: 'Αρχικοποίηση μεταβλητών: S ← 0 και i ← 1',
-  },
-  {
-    activeNode: 'cond',
-    caption: 'Έλεγχος συνθήκης βρόχου: i <= 3 → Αληθής',
-  },
-  {
-    activeNode: 'body',
-    caption: 'Σώμα βρόχου: S ← S + i, αύξηση i ← i + 1 και επιστροφή στον έλεγχο',
-  },
-  {
-    activeNode: 'output',
-    caption: 'Όταν i = 4 (Ψευδής): Έξοδος από τον βρόχο · ΓΡΑΨΕ S (6)',
-  },
-  {
-    activeNode: 'end',
-    caption: 'Ολοκλήρωση εκτέλεσης του προγράμματος (ΤΕΛΟΣ)',
-  },
-];
-
-interface TheoryQuizFrame {
-  stage: 'read' | 'select' | 'checked' | 'explain';
-  caption: string;
-}
-
-const THEORY_QUIZ_FRAMES: TheoryQuizFrame[] = [
-  {
-    stage: 'read',
-    caption: 'Ανασκόπηση βασικού κανόνα θεωρίας και εκφώνησης',
-  },
-  {
-    stage: 'select',
-    caption: 'Επιλογή απάντησης Β για την πράξη 17 DIV 5',
-  },
-  {
-    stage: 'checked',
-    caption: 'Άμεσος έλεγχος απάντησης: Σωστή επιλογή (3)',
-  },
-  {
-    stage: 'explain',
-    caption: 'Αιτιολόγηση: 17 = 5 × 3 + 2 (πηλίκο 3, υπόλοιπο 2)',
-  },
-];
-
-const QUIZ_DEMO_OPTIONS = [
-  { key: 'Α', text: '2' },
-  { key: 'Β', text: '3' },
-  { key: 'Γ', text: '3.4' },
-];
 
 const FEATURE_CARDS = [
   {
@@ -162,115 +42,242 @@ const FEATURE_CARDS = [
   },
 ];
 
+const SHOWCASE_TABS = [
+  { id: 0, label: 'Κώδικας', icon: Code2 },
+  { id: 1, label: 'Διάγραμμα', icon: GitBranch },
+  { id: 2, label: 'Θεωρία / Αξιολόγηση', icon: BookOpenCheck },
+] as const;
+
+const SUM_CODE_LINES = [
+  { num: 1, text: 'ΠΡΟΓΡΑΜΜΑ Άθροισμα' },
+  { num: 2, text: '  S ← 0' },
+  { num: 3, text: '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3' },
+  { num: 4, text: '    S ← S + i' },
+  { num: 5, text: '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ' },
+  { num: 6, text: '  ΓΡΑΨΕ S' },
+  { num: 7, text: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ' },
+];
+
+const EXECUTION_STEPS = [
+  {
+    lineIndex: 1,
+    flowNode: 'init' as const,
+    condBadge: '',
+    motionPath: 'M 110 17 L 110 54',
+    restPos: [110, 54] as const,
+    iVal: '—',
+    sVal: '0',
+    outVal: '—',
+    caption: 'Αρχικοποίηση αθροιστή · S ← 0',
+  },
+  {
+    lineIndex: 2,
+    flowNode: 'cond' as const,
+    condBadge: '1 ≤ 3 ✓',
+    motionPath: 'M 110 54 L 110 108',
+    restPos: [110, 108] as const,
+    iVal: '1',
+    sVal: '0',
+    outVal: '—',
+    caption: '1η επανάληψη · Έλεγχος i = 1 ≤ 3 (Αληθής)',
+  },
+  {
+    lineIndex: 3,
+    flowNode: 'body' as const,
+    condBadge: '1 ≤ 3 ✓',
+    motionPath: 'M 110 108 L 249 108',
+    restPos: [249, 108] as const,
+    iVal: '1',
+    sVal: '1',
+    outVal: '—',
+    caption: 'Σώμα βρόχου · S ← 0 + 1 = 1',
+  },
+  {
+    lineIndex: 4,
+    flowNode: 'inc' as const,
+    condBadge: '',
+    motionPath: 'M 249 108 L 249 144 L 306 144 L 306 75 L 110 75',
+    restPos: [249, 144] as const,
+    iVal: '1',
+    sVal: '1',
+    outVal: '—',
+    caption: 'Αύξηση i ← i + 1 · Επιστροφή στην αρχή του βρόχου',
+  },
+  {
+    lineIndex: 2,
+    flowNode: 'cond' as const,
+    condBadge: '2 ≤ 3 ✓',
+    motionPath: 'M 110 75 L 110 108',
+    restPos: [110, 108] as const,
+    iVal: '2',
+    sVal: '1',
+    outVal: '—',
+    caption: '2η επανάληψη · Έλεγχος i = 2 ≤ 3 (Αληθής)',
+  },
+  {
+    lineIndex: 3,
+    flowNode: 'body' as const,
+    condBadge: '2 ≤ 3 ✓',
+    motionPath: 'M 110 108 L 249 108',
+    restPos: [249, 108] as const,
+    iVal: '2',
+    sVal: '3',
+    outVal: '—',
+    caption: 'Σώμα βρόχου · S ← 1 + 2 = 3',
+  },
+  {
+    lineIndex: 4,
+    flowNode: 'inc' as const,
+    condBadge: '',
+    motionPath: 'M 249 108 L 249 144 L 306 144 L 306 75 L 110 75',
+    restPos: [249, 144] as const,
+    iVal: '2',
+    sVal: '3',
+    outVal: '—',
+    caption: 'Αύξηση i ← i + 1 · Επιστροφή στην αρχή του βρόχου',
+  },
+  {
+    lineIndex: 2,
+    flowNode: 'cond' as const,
+    condBadge: '3 ≤ 3 ✓',
+    motionPath: 'M 110 75 L 110 108',
+    restPos: [110, 108] as const,
+    iVal: '3',
+    sVal: '3',
+    outVal: '—',
+    caption: '3η επανάληψη · Έλεγχος i = 3 ≤ 3 (Αληθής)',
+  },
+  {
+    lineIndex: 3,
+    flowNode: 'body' as const,
+    condBadge: '3 ≤ 3 ✓',
+    motionPath: 'M 110 108 L 249 108',
+    restPos: [249, 108] as const,
+    iVal: '3',
+    sVal: '6',
+    outVal: '—',
+    caption: 'Σώμα βρόχου · S ← 3 + 3 = 6',
+  },
+  {
+    lineIndex: 4,
+    flowNode: 'inc' as const,
+    condBadge: '',
+    motionPath: 'M 249 108 L 249 144 L 306 144 L 306 75 L 110 75',
+    restPos: [249, 144] as const,
+    iVal: '3',
+    sVal: '6',
+    outVal: '—',
+    caption: 'Αύξηση i ← i + 1 · Επιστροφή για τελικό έλεγχο (4 ≤ 3 ✕)',
+  },
+  {
+    lineIndex: 5,
+    flowNode: 'out' as const,
+    condBadge: '4 ≤ 3 ✕',
+    motionPath: 'M 110 108 L 110 163',
+    restPos: [110, 163] as const,
+    iVal: '3',
+    sVal: '6',
+    outVal: '6',
+    caption: 'Έξοδος από τον βρόχο · Εμφάνιση αποτελέσματος 6',
+  },
+  {
+    lineIndex: 6,
+    flowNode: 'end' as const,
+    condBadge: '',
+    motionPath: 'M 110 163 L 110 199',
+    restPos: [110, 199] as const,
+    iVal: '3',
+    sVal: '6',
+    outVal: '6',
+    caption: 'Τερματισμός προγράμματος · ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+  },
+];
+
+const THEORY_PREVIEW_STEPS = [
+  {
+    badge: 'Κανόνας ΓΛΩΣΣΑΣ',
+    title: 'Αρχικοποίηση Αθροιστή',
+    body: 'Πριν από κάθε επαναληπτική άθροιση, η μεταβλητή αθροιστή μηδενίζεται (S ← 0) έξω από τον βρόχο.',
+    highlight: 'S ← 0  →  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν  →  S ← S + i',
+    caption: 'Θεωρία · Πίνακες αναφοράς & συντακτικοί κανόνες',
+  },
+  {
+    badge: 'Παγίδα Πανελληνίων',
+    title: 'Ο τελεστής / επιστρέφει ΠΡΑΓΜΑΤΙΚΗ',
+    body: 'Ακόμη και μεταξύ ακεραίων, το 7 / 2 δίνει 3.5. Για ακέραιο πηλίκο χρησιμοποιούμε πάντα DIV.',
+    highlight: '7 / 2 = 3.5   ·   7 DIV 2 = 3   ·   7 MOD 2 = 1',
+    caption: 'Παγίδες · Συγκριτικά παραδείγματα Λάθος vs Σωστό',
+  },
+  {
+    badge: 'Τεστ Αυτοαξιολόγησης',
+    title: 'Τι εμφανίζει το S μετά από i = 1..3;',
+    body: 'Σε κάθε επανάληψη προστίθεται ο μετρητής i: 0 + 1 = 1, 1 + 2 = 3, 3 + 3 = 6.',
+    highlight: 'Σωστή απάντηση: 6  ✓',
+    caption: 'Αυτοαξιολόγηση · Άμεση βαθμολόγηση με αιτιολόγηση',
+  },
+  {
+    badge: 'Μετατροπή Δομών',
+    title: 'Ισοδυναμία ΓΙΑ ↔ ΟΣΟ',
+    body: 'Κάθε βρόχος ΓΙΑ με γνωστό πλήθος επαναλήψεων μετατρέπεται ισοδύναμα σε ΟΣΟ με ρητή αύξηση i ← i + 1.',
+    highlight: 'i ← 1  ·  ΟΣΟ i <= 3 ΕΠΑΝΑΛΑΒΕ ... i ← i + 1',
+    caption: 'Μετατροπές · Σύγκριση ισοδύναμων δομών εκτέλεσης',
+  },
+  {
+    badge: 'Ολοκληρωμένη Προετοιμασία',
+    title: 'Κώδικας, Διάγραμμα & Εξάσκηση',
+    body: 'Συνδύασε βηματική εκτέλεση, θεωρία, παγίδες και ερωτήσεις πολλαπλής επιλογής σε κάθε ενότητα.',
+    highlight: 'Θεωρία  ·  Εκτέλεση  ·  Αυτοαξιολόγηση  ✓',
+    caption: 'Έτοιμο περιβάλλον μελέτης για τις Πανελλήνιες Εξετάσεις',
+  },
+];
+
 export function HomeView({ theme, onStartUnit }: HomeViewProps) {
-  const [scene, setScene] = useState<SceneId>('code');
-  const [step, setStep] = useState(0);
-  const [userPinnedScene, setUserPinnedScene] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
   const isDark = theme === 'dark';
+  const [activeTab, setActiveTab] = useState(0);
+  const [stepIdx, setStepIdx] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  const totalSteps =
-    scene === 'code'
-      ? CODE_FRAMES.length
-      : scene === 'flowchart'
-        ? FLOWCHART_FRAMES.length
-        : THEORY_QUIZ_FRAMES.length;
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const totalSteps = activeTab === 2 ? THEORY_PREVIEW_STEPS.length : EXECUTION_STEPS.length;
+  const safeStepIdx = Math.min(stepIdx, totalSteps - 1);
 
   useEffect(() => {
-    if (reducedMotion) return;
-    const intervalId = window.setInterval(() => {
-      setStep((prev) => {
-        if (prev + 1 >= totalSteps) {
-          if (!userPinnedScene) {
-            setScene((curr) =>
-              curr === 'code' ? 'flowchart' : curr === 'flowchart' ? 'theory-quiz' : 'code'
-            );
-          }
+    if (!isPlaying) return;
+    const intervalMs = activeTab === 2 ? 1900 : 950;
+    const timer = window.setInterval(() => {
+      setStepIdx((prev) => {
+        if (prev >= totalSteps - 1) {
+          setActiveTab((tab) => (tab + 1) % SHOWCASE_TABS.length);
           return 0;
         }
         return prev + 1;
       });
-    }, 1500);
-    return () => window.clearInterval(intervalId);
-  }, [reducedMotion, userPinnedScene, totalSteps]);
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, activeTab, totalSteps]);
 
-  const stepIndex = reducedMotion ? Math.min(2, totalSteps - 1) : step % totalSteps;
-  const codeFrame = CODE_FRAMES[Math.min(stepIndex, CODE_FRAMES.length - 1)];
-  const flowchartFrame = FLOWCHART_FRAMES[Math.min(stepIndex, FLOWCHART_FRAMES.length - 1)];
-  const theoryQuizFrame =
-    THEORY_QUIZ_FRAMES[Math.min(stepIndex, THEORY_QUIZ_FRAMES.length - 1)];
-
-  const handleSelectScene = (nextScene: SceneId) => {
-    setScene(nextScene);
-    setUserPinnedScene(true);
-    setStep(0);
+  const handleSelectTab = (idx: number) => {
+    setActiveTab(idx);
+    setStepIdx(0);
   };
 
-  const activeCaption =
-    scene === 'code'
-      ? codeFrame.caption
-      : scene === 'flowchart'
-        ? flowchartFrame.caption
-        : theoryQuizFrame.caption;
-
-  // Dual-theme SVG flowchart palette
-  const fc = isDark
-    ? {
-        arrowIdle: '#64748b',
-        arrowActive: '#87c4eb',
-        arrowOk: '#34d399',
-        lineIdle: '#475569',
-        lineMuted: '#334155',
-        nodeFill: '#18222a',
-        nodeMutedFill: '#131b22',
-        nodeStroke: '#475569',
-        nodeMutedStroke: '#334155',
-        activeFill: '#1b5068',
-        activeStroke: '#87c4eb',
-        okFill: '#064e3b',
-        okStroke: '#34d399',
-        textMain: '#f8fafc',
-        textEnd: '#e2e8f0',
-        textMuted: '#94a3b8',
-        labelTrue: '#6ee7b7',
-        labelFalse: '#94a3b8',
+  const handleTogglePlay = () => {
+    setIsPlaying((prev) => {
+      if (!prev && safeStepIdx >= totalSteps - 1) {
+        setStepIdx(0);
       }
-    : {
-        arrowIdle: '#64748b',
-        arrowActive: '#256480',
-        arrowOk: '#059669',
-        lineIdle: '#94a3b8',
-        lineMuted: '#cbd5e1',
-        nodeFill: '#ffffff',
-        nodeMutedFill: '#f1f5f9',
-        nodeStroke: '#94a3b8',
-        nodeMutedStroke: '#cbd5e1',
-        activeFill: '#d8eefc',
-        activeStroke: '#256480',
-        okFill: '#d1fae5',
-        okStroke: '#059669',
-        textMain: '#0f172a',
-        textEnd: '#1e293b',
-        textMuted: '#64748b',
-        labelTrue: '#047857',
-        labelFalse: '#64748b',
-      };
+      return !prev;
+    });
+  };
+
+  const execStep = EXECUTION_STEPS[Math.min(safeStepIdx, EXECUTION_STEPS.length - 1)];
+  const theoryStep = THEORY_PREVIEW_STEPS[Math.min(safeStepIdx, THEORY_PREVIEW_STEPS.length - 1)];
+  const footerCaption = activeTab === 2 ? theoryStep.caption : execStep.caption;
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-2.5">
-      {/* Section 1: Dual-Theme Atmospheric Editorial Hero + Live Interactive 3-Scene Visual */}
+      {/* Section 1: Dual-Theme Atmospheric Editorial Hero + Animated Live Showcase */}
       <section className="relative flex-1 min-h-[320px] flex flex-col justify-center overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-gradient-to-br from-[#f6fafd] via-[#ebf3f8] to-[#dceaf4] dark:from-[#0c1318] dark:via-[#12202a] dark:to-[#192f3e] text-slate-900 dark:text-slate-50 shadow-sm transition-colors">
-        {/* Theme-Adaptive Generated Atmospheric Backdrop Artwork & Scrims */}
+        {/* Theme-Adaptive Atmospheric Backdrop Artwork & Scrims */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <img
             src={isDark ? heroBackdropDarkUrl : heroBackdropLightUrl}
@@ -325,569 +332,502 @@ export function HomeView({ theme, onStartUnit }: HomeViewProps) {
             </p>
           </div>
 
-          {/* Right Column: Live Interactive 3-Scene Visual Stage */}
+          {/* Right Column: Original 3-Tab Animated Showcase Card */}
           <div className="lg:col-span-6">
-            <div className="rounded-xl border border-slate-300/90 dark:border-sky-200/20 bg-white/85 dark:bg-slate-950/75 backdrop-blur-md p-3.5 sm:p-4 shadow-[0_12px_32px_rgba(15,23,42,0.10)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.42)]">
-              {/* Interactive Scene Selector */}
-              <div
-                className="grid grid-cols-3 gap-1.5 mb-3"
-                role="tablist"
-                aria-label="Προεπισκόπηση περιβάλλοντος"
-              >
-                {SCENES.map((item) => {
-                  const isSelected = scene === item.id;
-                  const Icon =
-                    item.id === 'code'
-                      ? Code2
-                      : item.id === 'flowchart'
-                        ? GitBranch
-                        : BookOpenCheck;
+            <div className="rounded-xl border border-slate-300/90 dark:border-slate-700/80 bg-white/88 dark:bg-[#0d141a]/88 backdrop-blur-md p-3.5 sm:p-4 shadow-[0_12px_32px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_rgba(0,0,0,0.48)] flex flex-col gap-3">
+              {/* Top 3-Tab Switcher */}
+              <div className="grid grid-cols-3 gap-2">
+                {SHOWCASE_TABS.map((tab) => {
+                  const TabIcon = tab.icon;
+                  const isActive = activeTab === tab.id;
                   return (
                     <button
-                      key={item.id}
+                      key={tab.id}
                       type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => handleSelectScene(item.id)}
-                      className={`min-h-[34px] px-2 py-1.5 rounded-lg border text-[11px] sm:text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-sky-100 border-sky-400 text-sky-950 font-semibold dark:bg-sky-400/20 dark:border-sky-300/75 dark:text-sky-100 dark:shadow-[inset_0_1px_0_rgba(186,230,253,0.2)]'
-                          : 'bg-slate-100/90 border-slate-300 text-slate-700 hover:border-sky-400 hover:text-slate-950 dark:bg-slate-900/65 dark:border-slate-700/80 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:text-white'
+                      onClick={() => handleSelectTab(tab.id)}
+                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-all cursor-pointer min-w-0 ${
+                        isActive
+                          ? 'bg-sky-100/95 border-sky-600/70 text-sky-950 dark:bg-[#233b4b] dark:border-sky-300/70 dark:text-white shadow-xs'
+                          : 'bg-slate-100/80 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:bg-[#111920]/80 dark:border-slate-700/80 dark:text-slate-300 dark:hover:text-white'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <TabIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Animated Visual Viewport */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800/95 bg-slate-50/95 dark:bg-[#0a1015]/95 p-3 sm:h-[228px] xl:h-[242px] flex items-center justify-center overflow-hidden shadow-inner">
-                {/* Scene 1: Κώδικας ΓΛΩΣΣΑΣ + Πίνακας Μεταβλητών */}
-                {scene === 'code' && (
-                  <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                    <div className="sm:col-span-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-2.5 font-mono text-xs leading-relaxed flex flex-col justify-center">
-                      {CODE_LINES.map((line, i) => {
-                        const isCurrent = codeFrame.activeLine === i;
+              {/* Inner Stage Container */}
+              <div className="rounded-xl border border-slate-200/90 dark:border-slate-700/75 bg-slate-50/90 dark:bg-[#0b1116]/90 p-3 h-[244px] overflow-hidden flex flex-col justify-center">
+                {activeTab === 0 && (
+                  <div className="grid grid-cols-12 gap-2.5 items-stretch h-full">
+                    {/* Left: Glossa Code Box */}
+                    <div className="col-span-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10181f] p-2.5 font-mono text-[12px] sm:text-[12.5px] leading-relaxed flex flex-col justify-center gap-0.5">
+                      {SUM_CODE_LINES.map((line, idx) => {
+                        const isCurrent = execStep.lineIndex === idx;
                         return (
                           <div
-                            key={line}
-                            className={`flex items-center gap-2 px-2 py-0.5 rounded transition-colors ${
+                            key={line.num}
+                            className={`flex items-center gap-2 rounded-md px-2 py-0.5 transition-all duration-300 ${
                               isCurrent
-                                ? 'bg-sky-100 text-sky-950 font-semibold dark:bg-sky-400/20 dark:text-sky-100'
-                                : 'text-slate-600 dark:text-slate-400'
+                                ? 'bg-sky-100 text-sky-950 font-bold dark:bg-[#2a3f4e] dark:text-white'
+                                : 'text-slate-600 dark:text-slate-300/85'
                             }`}
                           >
-                            <span className="w-3 text-[10.5px] text-slate-400 dark:text-slate-500 select-none text-right shrink-0">
-                              {i + 1}
+                            <span className="w-3 text-right text-[11px] text-slate-400 dark:text-slate-500 select-none shrink-0">
+                              {line.num}
                             </span>
-                            <span
-                              className={`w-2.5 text-[10px] shrink-0 ${
-                                isCurrent ? 'text-sky-700 dark:text-sky-300' : 'text-transparent'
-                              }`}
-                              aria-hidden="true"
-                            >
-                              ▶
+                            <span className="w-2.5 flex items-center justify-center shrink-0">
+                              {isCurrent && (
+                                <Play className="w-2.5 h-2.5 fill-sky-600 text-sky-600 dark:fill-sky-300 dark:text-sky-300" />
+                              )}
                             </span>
-                            <span className="whitespace-pre truncate">{line}</span>
+                            <span className="whitespace-pre truncate">{line.text}</span>
                           </div>
                         );
                       })}
                     </div>
 
-                    <div className="sm:col-span-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-2.5 flex flex-col justify-between gap-2">
-                      <p className="text-[11.5px] font-semibold text-sky-700 dark:text-sky-300 border-b border-slate-200 dark:border-slate-800 pb-1.5">
+                    {/* Right: Variables & Output Panel */}
+                    <div className="col-span-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10181f] p-2.5 flex flex-col justify-between gap-2">
+                      <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300 px-0.5">
                         Μεταβλητές
-                      </p>
-                      <div className="space-y-1.5 font-mono text-xs">
-                        <div className="flex items-center justify-between rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/75 px-2.5 py-1.5">
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 font-mono text-xs">
+                        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1218] px-2.5 py-1.5 flex items-center justify-between">
                           <span className="text-slate-500 dark:text-slate-400">i</span>
-                          <span className="text-sky-800 dark:text-sky-200 font-bold">
-                            {codeFrame.iVal}
+                          <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                            {execStep.iVal}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/75 px-2.5 py-1.5">
+                        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1218] px-2.5 py-1.5 flex items-center justify-between">
                           <span className="text-slate-500 dark:text-slate-400">S</span>
-                          <span className="text-emerald-700 dark:text-emerald-300 font-bold">
-                            {codeFrame.sVal}
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                            {execStep.sVal}
                           </span>
                         </div>
                       </div>
-                      <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/75 px-2.5 py-1.5 flex items-center justify-between font-mono text-[11.5px]">
+
+                      <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1218] px-2.5 py-1.5 flex items-center justify-between text-[11px]">
                         <span className="text-slate-500 dark:text-slate-400">Έξοδος:</span>
-                        <span
-                          className={
-                            codeFrame.outVal !== '—'
-                              ? 'text-emerald-700 dark:text-emerald-300 font-bold'
-                              : 'text-slate-400 dark:text-slate-500'
-                          }
-                        >
-                          {codeFrame.outVal}
+                        <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          {execStep.outVal}
                         </span>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Scene 2: Διάγραμμα Ροής του ίδιου προγράμματος (Άθροισμα) */}
-                {scene === 'flowchart' && (
-                  <svg
-                    viewBox="0 0 380 212"
-                    className="w-full max-w-[380px] max-h-[214px] h-auto"
-                    role="img"
-                    aria-label="Ζωντανό διάγραμμα ροής του προγράμματος Άθροισμα"
-                  >
-                    <defs>
-                      <marker
-                        id="home-fc-arrow"
-                        viewBox="0 0 10 10"
-                        refX="8"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
+                {activeTab === 1 && (
+                  <div className="grid grid-cols-12 gap-2.5 items-stretch h-full">
+                    <div className="col-span-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10181f] py-1.5 px-2 overflow-hidden">
+                      <svg
+                        viewBox="0 0 322 216"
+                        className="w-full h-full max-w-[300px] max-h-[204px]"
+                        aria-label="Διάγραμμα ροής προγράμματος Άθροισμα"
                       >
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill={fc.arrowIdle} />
-                      </marker>
-                      <marker
-                        id="home-fc-arrow-active"
-                        viewBox="0 0 10 10"
-                        refX="8"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill={fc.arrowActive} />
-                      </marker>
-                      <marker
-                        id="home-fc-arrow-ok"
-                        viewBox="0 0 10 10"
-                        refX="8"
-                        refY="5"
-                        markerWidth="5"
-                        markerHeight="5"
-                        orient="auto-start-reverse"
-                      >
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill={fc.arrowOk} />
-                      </marker>
-                    </defs>
+                        <defs>
+                          <marker
+                            id="home-fc-arrow"
+                            viewBox="0 0 10 10"
+                            refX="8.5"
+                            refY="5"
+                            markerWidth="5.5"
+                            markerHeight="5.5"
+                            orient="auto-start-reverse"
+                          >
+                            <path d="M 0 1.5 L 10 5 L 0 8.5 z" className="fill-slate-400 dark:fill-slate-500" />
+                          </marker>
+                          <marker
+                            id="home-fc-arrow-sky"
+                            viewBox="0 0 10 10"
+                            refX="8.5"
+                            refY="5"
+                            markerWidth="5.5"
+                            markerHeight="5.5"
+                            orient="auto-start-reverse"
+                          >
+                            <path d="M 0 1.5 L 10 5 L 0 8.5 z" className="fill-sky-600 dark:fill-sky-400" />
+                          </marker>
+                          <marker
+                            id="home-fc-arrow-emerald"
+                            viewBox="0 0 10 10"
+                            refX="8.5"
+                            refY="5"
+                            markerWidth="5.5"
+                            markerHeight="5.5"
+                            orient="auto-start-reverse"
+                          >
+                            <path d="M 0 1.5 L 10 5 L 0 8.5 z" className="fill-emerald-600 dark:fill-emerald-400" />
+                          </marker>
+                        </defs>
 
-                    {/* ΑΡΧΗ -> init */}
-                    <line
-                      x1="155"
-                      y1="24"
-                      x2="155"
-                      y2="34"
-                      stroke={flowchartFrame.activeNode === 'init' ? fc.arrowActive : fc.lineIdle}
-                      strokeWidth="1.7"
-                      markerEnd={
-                        flowchartFrame.activeNode === 'init'
-                          ? 'url(#home-fc-arrow-active)'
-                          : 'url(#home-fc-arrow)'
-                      }
-                    />
+                        {/* ΑΡΧΗ -> Init */}
+                        <line
+                          x1="110"
+                          y1="28"
+                          x2="110"
+                          y2="40"
+                          className={`transition-colors duration-300 ${
+                            execStep.flowNode === 'init'
+                              ? 'stroke-sky-600 dark:stroke-sky-400'
+                              : 'stroke-slate-400 dark:stroke-slate-600'
+                          }`}
+                          strokeWidth={execStep.flowNode === 'init' ? '2.2' : '1.7'}
+                          markerEnd={execStep.flowNode === 'init' ? 'url(#home-fc-arrow-sky)' : 'url(#home-fc-arrow)'}
+                        />
 
-                    {/* init -> cond */}
-                    <line
-                      x1="155"
-                      y1="60"
-                      x2="155"
-                      y2="78"
-                      stroke={flowchartFrame.activeNode === 'cond' ? fc.arrowActive : fc.lineIdle}
-                      strokeWidth="1.7"
-                      markerEnd={
-                        flowchartFrame.activeNode === 'cond'
-                          ? 'url(#home-fc-arrow-active)'
-                          : 'url(#home-fc-arrow)'
-                      }
-                    />
+                        {/* Init -> Condition */}
+                        <line
+                          x1="110"
+                          y1="66"
+                          x2="110"
+                          y2="84"
+                          className={`transition-colors duration-300 ${
+                            execStep.flowNode === 'cond'
+                              ? 'stroke-sky-600 dark:stroke-sky-400'
+                              : 'stroke-slate-400 dark:stroke-slate-600'
+                          }`}
+                          strokeWidth={execStep.flowNode === 'cond' ? '2.2' : '1.7'}
+                          markerEnd={execStep.flowNode === 'cond' ? 'url(#home-fc-arrow-sky)' : 'url(#home-fc-arrow)'}
+                        />
 
-                    {/* cond -> body1 (Αληθής) */}
-                    <line
-                      x1="155"
-                      y1="128"
-                      x2="155"
-                      y2="142"
-                      stroke={flowchartFrame.activeNode === 'body' ? fc.arrowActive : fc.lineIdle}
-                      strokeWidth={flowchartFrame.activeNode === 'body' ? '2.1' : '1.6'}
-                      markerEnd={
-                        flowchartFrame.activeNode === 'body'
-                          ? 'url(#home-fc-arrow-active)'
-                          : 'url(#home-fc-arrow)'
-                      }
-                    />
+                        {/* Condition (Α) -> S ← S + i */}
+                        <line
+                          x1="156"
+                          y1="108"
+                          x2="202"
+                          y2="108"
+                          className={`transition-colors duration-300 ${
+                            execStep.flowNode === 'body'
+                              ? 'stroke-sky-600 dark:stroke-sky-400'
+                              : 'stroke-slate-400 dark:stroke-slate-600'
+                          }`}
+                          strokeWidth={execStep.flowNode === 'body' ? '2.2' : '1.7'}
+                          markerEnd={execStep.flowNode === 'body' ? 'url(#home-fc-arrow-sky)' : 'url(#home-fc-arrow)'}
+                        />
+                        <text x="176" y="101" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9.5px] font-bold">
+                          Α
+                        </text>
 
-                    {/* body1 -> body2 */}
-                    <line
-                      x1="155"
-                      y1="168"
-                      x2="155"
-                      y2="178"
-                      stroke={flowchartFrame.activeNode === 'body' ? fc.arrowActive : fc.lineIdle}
-                      strokeWidth={flowchartFrame.activeNode === 'body' ? '2.1' : '1.6'}
-                      markerEnd={
-                        flowchartFrame.activeNode === 'body'
-                          ? 'url(#home-fc-arrow-active)'
-                          : 'url(#home-fc-arrow)'
-                      }
-                    />
+                        {/* S ← S + i -> i ← i + 1 */}
+                        <line
+                          x1="249"
+                          y1="120"
+                          x2="249"
+                          y2="130"
+                          className={`transition-colors duration-300 ${
+                            execStep.flowNode === 'inc'
+                              ? 'stroke-sky-600 dark:stroke-sky-400'
+                              : 'stroke-slate-400 dark:stroke-slate-600'
+                          }`}
+                          strokeWidth={execStep.flowNode === 'inc' ? '2.2' : '1.7'}
+                          markerEnd={execStep.flowNode === 'inc' ? 'url(#home-fc-arrow-sky)' : 'url(#home-fc-arrow)'}
+                        />
 
-                    {/* Loop-back path: body2 -> above cond */}
-                    <path
-                      d="M 103 192 L 50 192 L 50 70 L 151 70"
-                      fill="none"
-                      stroke={flowchartFrame.activeNode === 'body' ? fc.arrowActive : fc.lineIdle}
-                      strokeWidth={flowchartFrame.activeNode === 'body' ? '2.1' : '1.5'}
-                      markerEnd={
-                        flowchartFrame.activeNode === 'body'
-                          ? 'url(#home-fc-arrow-active)'
-                          : 'url(#home-fc-arrow)'
-                      }
-                    />
+                        {/* Loop back: i ← i + 1 -> above diamond (y=75) */}
+                        <polyline
+                          points="294,144 306,144 306,75 113,75"
+                          fill="none"
+                          className={`transition-colors duration-300 ${
+                            execStep.flowNode === 'inc'
+                              ? 'stroke-sky-600 dark:stroke-sky-400'
+                              : 'stroke-slate-400 dark:stroke-slate-600'
+                          }`}
+                          strokeWidth={execStep.flowNode === 'inc' ? '2.2' : '1.7'}
+                          markerEnd={execStep.flowNode === 'inc' ? 'url(#home-fc-arrow-sky)' : 'url(#home-fc-arrow)'}
+                        />
 
-                    {/* False exit path: cond -> output */}
-                    <path
-                      d="M 205 104 L 303 104 L 303 142"
-                      fill="none"
-                      stroke={
-                        flowchartFrame.activeNode === 'output' ||
-                        flowchartFrame.activeNode === 'end'
-                          ? fc.arrowOk
-                          : fc.lineIdle
-                      }
-                      strokeWidth={
-                        flowchartFrame.activeNode === 'output' ||
-                        flowchartFrame.activeNode === 'end'
-                          ? '2.1'
-                          : '1.5'
-                      }
-                      markerEnd={
-                        flowchartFrame.activeNode === 'output' ||
-                        flowchartFrame.activeNode === 'end'
-                          ? 'url(#home-fc-arrow-ok)'
-                          : 'url(#home-fc-arrow)'
-                      }
-                    />
+                        {/* Condition (Ψ) -> ΓΡΑΨΕ S */}
+                        <line
+                          x1="110"
+                          y1="130"
+                          x2="110"
+                          y2="150"
+                          className={`transition-colors duration-300 ${
+                            execStep.flowNode === 'out'
+                              ? 'stroke-emerald-600 dark:stroke-emerald-400'
+                              : 'stroke-slate-400 dark:stroke-slate-600'
+                          }`}
+                          strokeWidth={execStep.flowNode === 'out' ? '2.2' : '1.7'}
+                          markerEnd={execStep.flowNode === 'out' ? 'url(#home-fc-arrow-emerald)' : 'url(#home-fc-arrow)'}
+                        />
+                        <text x="97" y="143" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[9.5px] font-bold">
+                          Ψ
+                        </text>
 
-                    {/* output -> ΤΕΛΟΣ */}
-                    <line
-                      x1="303"
-                      y1="168"
-                      x2="303"
-                      y2="180"
-                      stroke={flowchartFrame.activeNode === 'end' ? fc.arrowOk : fc.lineIdle}
-                      strokeWidth={flowchartFrame.activeNode === 'end' ? '2.1' : '1.6'}
-                      markerEnd={
-                        flowchartFrame.activeNode === 'end'
-                          ? 'url(#home-fc-arrow-ok)'
-                          : 'url(#home-fc-arrow)'
-                      }
-                    />
+                        {/* ΓΡΑΨΕ S -> ΤΕΛΟΣ */}
+                        <line
+                          x1="110"
+                          y1="174"
+                          x2="110"
+                          y2="186"
+                          className={`transition-colors duration-300 ${
+                            execStep.flowNode === 'end'
+                              ? 'stroke-emerald-600 dark:stroke-emerald-400'
+                              : 'stroke-slate-400 dark:stroke-slate-600'
+                          }`}
+                          strokeWidth={execStep.flowNode === 'end' ? '2.2' : '1.7'}
+                          markerEnd={execStep.flowNode === 'end' ? 'url(#home-fc-arrow-emerald)' : 'url(#home-fc-arrow)'}
+                        />
 
-                    {/* ΑΡΧΗ */}
-                    <rect
-                      x="119"
-                      y="4"
-                      width="72"
-                      height="20"
-                      rx="10"
-                      fill={fc.nodeFill}
-                      stroke={fc.nodeStroke}
-                      strokeWidth="1.2"
-                    />
-                    <text
-                      x="155"
-                      y="17.5"
-                      textAnchor="middle"
-                      fill={fc.textMain}
-                      fontSize="10"
-                      fontWeight="700"
-                    >
-                      ΑΡΧΗ
-                    </text>
+                        {/* ΑΡΧΗ oval */}
+                        <rect
+                          x="68"
+                          y="6"
+                          width="84"
+                          height="22"
+                          rx="11"
+                          className="fill-slate-50 stroke-slate-300 dark:fill-[#0c1218] dark:stroke-slate-700"
+                          strokeWidth="1.7"
+                        />
+                        <text x="110" y="20" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[9.5px] font-bold">
+                          ΑΡΧΗ
+                        </text>
 
-                    {/* S ← 0, i ← 1 */}
-                    <rect
-                      x="97"
-                      y="36"
-                      width="116"
-                      height="24"
-                      rx="5"
-                      fill={flowchartFrame.activeNode === 'init' ? fc.activeFill : fc.nodeFill}
-                      stroke={
-                        flowchartFrame.activeNode === 'init' ? fc.activeStroke : fc.nodeStroke
-                      }
-                      strokeWidth={flowchartFrame.activeNode === 'init' ? '2' : '1.2'}
-                    />
-                    <text
-                      x="155"
-                      y="51.5"
-                      textAnchor="middle"
-                      fill={fc.textMain}
-                      fontSize="10.2"
-                      fontWeight="600"
-                      className="font-mono"
-                    >
-                      S ← 0, i ← 1
-                    </text>
+                        {/* Init box: S ← 0, i ← 1 */}
+                        <rect
+                          x="50"
+                          y="42"
+                          width="120"
+                          height="24"
+                          rx="5"
+                          className={`transition-all duration-300 ${
+                            execStep.flowNode === 'init'
+                              ? 'fill-sky-100 stroke-sky-600 dark:fill-[#243d4d] dark:stroke-sky-300'
+                              : 'fill-slate-50 stroke-slate-300 dark:fill-[#0c1218] dark:stroke-slate-700'
+                          }`}
+                          strokeWidth="1.8"
+                        />
+                        <text x="110" y="57" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 font-mono text-[10px] font-semibold">
+                          S ← 0, i ← 1
+                        </text>
 
-                    {/* i <= 3; */}
-                    <polygon
-                      points="155,80 205,104 155,128 105,104"
-                      fill={flowchartFrame.activeNode === 'cond' ? fc.activeFill : fc.nodeFill}
-                      stroke={
-                        flowchartFrame.activeNode === 'cond' ? fc.activeStroke : fc.nodeStroke
-                      }
-                      strokeWidth={flowchartFrame.activeNode === 'cond' ? '2' : '1.2'}
-                    />
-                    <text
-                      x="155"
-                      y="108"
-                      textAnchor="middle"
-                      fill={fc.textMain}
-                      fontSize="10.5"
-                      fontWeight="700"
-                      className="font-mono"
-                    >
-                      i &lt;= 3;
-                    </text>
+                        {/* Condition diamond: i <= 3 */}
+                        <polygon
+                          points="110,86 156,108 110,130 64,108"
+                          className={`transition-all duration-300 ${
+                            execStep.flowNode === 'cond'
+                              ? 'fill-amber-100 stroke-amber-500 dark:fill-amber-500/25 dark:stroke-amber-400'
+                              : execStep.flowNode === 'out'
+                                ? 'fill-rose-100 stroke-rose-500 dark:fill-rose-500/20 dark:stroke-rose-400'
+                                : 'fill-slate-50 stroke-slate-300 dark:fill-[#0c1218] dark:stroke-slate-700'
+                          }`}
+                          strokeWidth="1.8"
+                        />
+                        <text x="110" y="111" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 font-mono text-[10px] font-bold">
+                          i &lt;= 3
+                        </text>
 
-                    {/* Branch Labels */}
-                    <text
-                      x="128"
-                      y="138"
-                      textAnchor="middle"
-                      fill={fc.labelTrue}
-                      fontSize="9.5"
-                      fontWeight="600"
-                    >
-                      Αληθής
-                    </text>
-                    <text
-                      x="254"
-                      y="98"
-                      textAnchor="middle"
-                      fill={fc.labelFalse}
-                      fontSize="9.5"
-                      fontWeight="600"
-                    >
-                      Ψευδής
-                    </text>
+                        {/* Live condition evaluation label on left of diamond */}
+                        {execStep.condBadge && (
+                          <text
+                            x="32"
+                            y="111"
+                            textAnchor="middle"
+                            className={`font-mono text-[9.5px] font-bold ${
+                              execStep.flowNode === 'out'
+                                ? 'fill-rose-600 dark:fill-rose-400'
+                                : 'fill-emerald-600 dark:fill-emerald-400'
+                            }`}
+                          >
+                            {execStep.condBadge}
+                          </text>
+                        )}
 
-                    {/* S ← S + i */}
-                    <rect
-                      x="103"
-                      y="144"
-                      width="104"
-                      height="24"
-                      rx="5"
-                      fill={flowchartFrame.activeNode === 'body' ? fc.activeFill : fc.nodeFill}
-                      stroke={
-                        flowchartFrame.activeNode === 'body' ? fc.activeStroke : fc.nodeStroke
-                      }
-                      strokeWidth={flowchartFrame.activeNode === 'body' ? '2' : '1.2'}
-                    />
-                    <text
-                      x="155"
-                      y="159.5"
-                      textAnchor="middle"
-                      fill={fc.textMain}
-                      fontSize="10.5"
-                      fontWeight="600"
-                      className="font-mono"
-                    >
-                      S ← S + i
-                    </text>
+                        {/* Loop body 1: S ← S + i */}
+                        <rect
+                          x="204"
+                          y="96"
+                          width="90"
+                          height="24"
+                          rx="5"
+                          className={`transition-all duration-300 ${
+                            execStep.flowNode === 'body'
+                              ? 'fill-sky-100 stroke-sky-600 dark:fill-[#243d4d] dark:stroke-sky-300'
+                              : 'fill-slate-50 stroke-slate-300 dark:fill-[#0c1218] dark:stroke-slate-700'
+                          }`}
+                          strokeWidth="1.8"
+                        />
+                        <text x="249" y="111" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 font-mono text-[10px] font-semibold">
+                          S ← S + i
+                        </text>
 
-                    {/* i ← i + 1 */}
-                    <rect
-                      x="103"
-                      y="180"
-                      width="104"
-                      height="24"
-                      rx="5"
-                      fill={flowchartFrame.activeNode === 'body' ? fc.activeFill : fc.nodeFill}
-                      stroke={
-                        flowchartFrame.activeNode === 'body' ? fc.activeStroke : fc.nodeStroke
-                      }
-                      strokeWidth={flowchartFrame.activeNode === 'body' ? '2' : '1.2'}
-                    />
-                    <text
-                      x="155"
-                      y="195.5"
-                      textAnchor="middle"
-                      fill={fc.textMain}
-                      fontSize="10.5"
-                      fontWeight="600"
-                      className="font-mono"
-                    >
-                      i ← i + 1
-                    </text>
+                        {/* Loop body 2: i ← i + 1 */}
+                        <rect
+                          x="204"
+                          y="132"
+                          width="90"
+                          height="24"
+                          rx="5"
+                          className={`transition-all duration-300 ${
+                            execStep.flowNode === 'inc'
+                              ? 'fill-sky-100 stroke-sky-600 dark:fill-[#243d4d] dark:stroke-sky-300'
+                              : 'fill-slate-50 stroke-slate-300 dark:fill-[#0c1218] dark:stroke-slate-700'
+                          }`}
+                          strokeWidth="1.8"
+                        />
+                        <text x="249" y="147" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 font-mono text-[10px] font-semibold">
+                          i ← i + 1
+                        </text>
 
-                    {/* ΓΡΑΨΕ S */}
-                    <polygon
-                      points="258,144 356,144 348,168 250,168"
-                      fill={flowchartFrame.activeNode === 'output' ? fc.okFill : fc.nodeFill}
-                      stroke={
-                        flowchartFrame.activeNode === 'output' ? fc.okStroke : fc.nodeStroke
-                      }
-                      strokeWidth={flowchartFrame.activeNode === 'output' ? '2' : '1.2'}
-                    />
-                    <text
-                      x="303"
-                      y="159.5"
-                      textAnchor="middle"
-                      fill={fc.textMain}
-                      fontSize="10.2"
-                      fontWeight="600"
-                    >
-                      ΓΡΑΨΕ S
-                    </text>
+                        {/* Output parallelogram: ΓΡΑΨΕ S */}
+                        <polygon
+                          points="64,152 164,152 156,174 56,174"
+                          className={`transition-all duration-300 ${
+                            execStep.flowNode === 'out'
+                              ? 'fill-emerald-100 stroke-emerald-600 dark:fill-emerald-500/25 dark:stroke-emerald-400'
+                              : 'fill-slate-50 stroke-slate-300 dark:fill-[#0c1218] dark:stroke-slate-700'
+                          }`}
+                          strokeWidth="1.8"
+                        />
+                        <text x="110" y="166" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 font-mono text-[10px] font-semibold">
+                          ΓΡΑΨΕ S
+                        </text>
 
-                    {/* ΤΕΛΟΣ */}
-                    <rect
-                      x="265"
-                      y="182"
-                      width="76"
-                      height="22"
-                      rx="11"
-                      fill={flowchartFrame.activeNode === 'end' ? fc.okFill : fc.nodeFill}
-                      stroke={flowchartFrame.activeNode === 'end' ? fc.okStroke : fc.nodeStroke}
-                      strokeWidth={flowchartFrame.activeNode === 'end' ? '2' : '1.2'}
-                    />
-                    <text
-                      x="303"
-                      y="196.5"
-                      textAnchor="middle"
-                      fill={fc.textEnd}
-                      fontSize="10"
-                      fontWeight="700"
-                    >
-                      ΤΕΛΟΣ
-                    </text>
-                  </svg>
-                )}
+                        {/* ΤΕΛΟΣ oval */}
+                        <rect
+                          x="68"
+                          y="188"
+                          width="84"
+                          height="22"
+                          rx="11"
+                          className={`transition-all duration-300 ${
+                            execStep.flowNode === 'end'
+                              ? 'fill-emerald-100 stroke-emerald-600 dark:fill-emerald-500/25 dark:stroke-emerald-400'
+                              : 'fill-slate-50 stroke-slate-300 dark:fill-[#0c1218] dark:stroke-slate-700'
+                          }`}
+                          strokeWidth="1.7"
+                        />
+                        <text x="110" y="202" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[9.5px] font-bold">
+                          ΤΕΛΟΣ
+                        </text>
 
-                {/* Scene 3: Θεωρία / Αξιολόγηση */}
-                {scene === 'theory-quiz' && (
-                  <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
-                    {/* Theory Quick Reference Card */}
-                    <div
-                      className={`sm:col-span-5 rounded-lg border p-2.5 flex flex-col justify-between gap-2 transition-colors ${
-                        theoryQuizFrame.stage === 'read'
-                          ? 'border-sky-400 bg-sky-50/85 dark:border-sky-400/70 dark:bg-sky-950/35'
-                          : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/85'
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-                          Κανόνας Θεωρίας
-                        </p>
-                        <p className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
-                          Ακέραια Διαίρεση &amp; Υπόλοιπο
-                        </p>
-                        <div className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/75 px-2.5 py-2 font-mono text-[11px] text-slate-800 dark:text-slate-200 space-y-1">
-                          <div>
-                            <span className="text-sky-700 dark:text-sky-300 font-semibold">
-                              DIV
-                            </span>{' '}
-                            → ακέραιο πηλίκο
-                          </div>
-                          <div>
-                            <span className="text-sky-700 dark:text-sky-300 font-semibold">
-                              MOD
-                            </span>{' '}
-                            → ακέραιο υπόλοιπο
-                          </div>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-amber-700 dark:text-amber-200/90 leading-snug">
-                        Παγίδα: Εφαρμόζονται μόνο σε ακέραιους τελεστέους.
-                      </p>
+                        {/* Animated flow token traveling along the exact step path when playing */}
+                        {isPlaying ? (
+                          <g key={`token-${safeStepIdx}`}>
+                            <circle
+                              r="5"
+                              className={
+                                execStep.flowNode === 'out' || execStep.flowNode === 'end'
+                                  ? 'fill-emerald-500 dark:fill-emerald-300'
+                                  : 'fill-sky-600 dark:fill-sky-300'
+                              }
+                            >
+                              <animateMotion
+                                dur="0.82s"
+                                fill="freeze"
+                                calcMode="linear"
+                                path={execStep.motionPath}
+                              />
+                            </circle>
+                          </g>
+                        ) : (
+                          <circle
+                            cx={execStep.restPos[0]}
+                            cy={execStep.restPos[1]}
+                            r="4"
+                            className={
+                              execStep.flowNode === 'out' || execStep.flowNode === 'end'
+                                ? 'fill-emerald-500/90 dark:fill-emerald-300/90'
+                                : 'fill-sky-600/90 dark:fill-sky-300/90'
+                            }
+                          />
+                        )}
+                      </svg>
                     </div>
 
-                    {/* Quiz Evaluation Card */}
-                    <div className="sm:col-span-7 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-2.5 flex flex-col justify-between gap-2">
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                          Ερώτηση Αυτοαξιολόγησης
-                        </p>
-                        <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                          Ποια είναι η τιμή της έκφρασης{' '}
-                          <span className="font-mono text-sky-700 dark:text-sky-300">17 DIV 5</span>;
-                        </p>
-
-                        <div className="grid grid-cols-3 gap-1.5 pt-0.5">
-                          {QUIZ_DEMO_OPTIONS.map((opt) => {
-                            const isTarget = opt.key === 'Β';
-                            const isSelected =
-                              isTarget && theoryQuizFrame.stage !== 'read';
-                            const isVerified =
-                              isTarget &&
-                              (theoryQuizFrame.stage === 'checked' ||
-                                theoryQuizFrame.stage === 'explain');
-                            return (
-                              <div
-                                key={opt.key}
-                                className={`rounded-md border px-2 py-1.5 text-xs font-mono flex items-center justify-between transition-colors ${
-                                  isVerified
-                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold dark:border-emerald-400/80 dark:bg-emerald-950/60 dark:text-emerald-200'
-                                    : isSelected
-                                      ? 'border-sky-500 bg-sky-50 text-sky-950 font-bold dark:border-sky-400/80 dark:bg-sky-950/60 dark:text-sky-100'
-                                      : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400'
-                                }`}
-                              >
-                                <span>
-                                  {opt.key}. {opt.text}
-                                </span>
-                                {isVerified && (
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300 shrink-0" />
-                                )}
-                              </div>
-                            );
-                          })}
+                    {/* Right: Synced Variables */}
+                    <div className="col-span-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10181f] p-2.5 flex flex-col justify-between gap-2 self-stretch">
+                      <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300 px-0.5">
+                        Μεταβλητές
+                      </div>
+                      <div className="flex flex-col gap-1.5 font-mono text-xs">
+                        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1218] px-2.5 py-1.5 flex items-center justify-between">
+                          <span className="text-slate-500 dark:text-slate-400">i</span>
+                          <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                            {execStep.iVal}
+                          </span>
+                        </div>
+                        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1218] px-2.5 py-1.5 flex items-center justify-between">
+                          <span className="text-slate-500 dark:text-slate-400">S</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                            {execStep.sVal}
+                          </span>
                         </div>
                       </div>
-
-                      <div
-                        className={`rounded-md border px-2.5 py-1.5 text-[11px] leading-snug transition-colors ${
-                          theoryQuizFrame.stage === 'explain' ||
-                          theoryQuizFrame.stage === 'checked'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-200'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400'
-                        }`}
-                      >
-                        {theoryQuizFrame.stage === 'explain'
-                          ? 'Σωστό! Επειδή 17 = 5 × 3 + 2, το ακέραιο πηλίκο είναι 3.'
-                          : theoryQuizFrame.stage === 'checked'
-                            ? 'Σωστή απάντηση: Β (3) — Έλεγχος επιβεβαιώθηκε.'
-                            : 'Επίλεξε απάντηση για άμεσο έλεγχο και αιτιολόγηση.'}
+                      <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1218] px-2.5 py-1.5 flex items-center justify-between text-[11px]">
+                        <span className="text-slate-500 dark:text-slate-400">Έξοδος:</span>
+                        <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          {execStep.outVal}
+                        </span>
                       </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 2 && (
+                  <div className="h-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#10181f] p-3.5 flex flex-col justify-between gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold tracking-wide text-sky-700 dark:text-sky-300">
+                        {theoryStep.badge}
+                      </span>
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        {theoryStep.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {theoryStep.body}
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#0c1218] px-3 py-2 font-mono text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      {theoryStep.highlight}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Explicit Live Caption + Dynamic Segmented Progress Bar */}
-              <div className="mt-2.5 space-y-2 px-0.5">
-                <div className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">
-                  <span className="truncate">{activeCaption}</span>
-                  <span className="font-mono text-[11px] text-sky-700 dark:text-sky-300/90 shrink-0">
-                    Βήμα {stepIndex + 1}/{totalSteps}
+              {/* Footer: Caption + Step Counter + 5-Segment Progress Bar */}
+              <div className="flex flex-col gap-2 px-0.5">
+                <div className="flex items-center justify-between gap-2.5 text-xs">
+                  <span className="font-medium text-slate-700 dark:text-slate-100 truncate">
+                    {footerCaption}
                   </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleTogglePlay}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-300/80 dark:border-slate-700/80 bg-white/80 dark:bg-[#111920]/90 hover:bg-sky-50 dark:hover:bg-[#1d303d] hover:border-sky-500/60 dark:hover:border-sky-400/60 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                      aria-label={isPlaying ? 'Παύση προεπισκόπησης' : 'Εκτέλεση προεπισκόπησης'}
+                    >
+                      {isPlaying ? (
+                        <>
+                          <Pause className="w-2.5 h-2.5 fill-current text-sky-600 dark:text-sky-300" />
+                          <span>Παύση</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-2.5 h-2.5 fill-current text-sky-600 dark:text-sky-300" />
+                          <span>Εκτέλεση</span>
+                        </>
+                      )}
+                    </button>
+                    <span className="font-mono text-[11px] font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
+                      Βήμα {safeStepIdx + 1}/{totalSteps}
+                    </span>
+                  </div>
                 </div>
-                <div
-                  className={`grid gap-1.5 ${totalSteps === 5 ? 'grid-cols-5' : 'grid-cols-4'}`}
-                  aria-hidden="true"
-                >
-                  {Array.from({ length: totalSteps }, (_, idx) => (
-                    <div
-                      key={idx}
-                      className={`h-1 rounded-full transition-colors duration-300 ${
-                        idx <= stepIndex
-                          ? 'bg-sky-600 dark:bg-sky-400/90'
+                <div className="flex gap-1.5" aria-hidden="true">
+                  {Array.from({ length: totalSteps }, (_, seg) => (
+                    <span
+                      key={seg}
+                      className={`flex-1 h-1 rounded-full transition-colors duration-300 ${
+                        seg <= safeStepIdx
+                          ? 'bg-sky-600 dark:bg-sky-300/85'
                           : 'bg-slate-200 dark:bg-slate-800'
                       }`}
                     />

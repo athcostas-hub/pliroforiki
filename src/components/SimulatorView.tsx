@@ -110,6 +110,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
     unit.id === 'simple-if' ||
     unit.id === 'compound-if' ||
     unit.id === 'multi-if' ||
+    unit.id === 'nested-if' ||
     unit.id === 'select-case';
   const conversionBarLabel = isSelectionUnit ? 'Μετατροπή επιλογής:' : 'Μετατροπή βρόχου:';
   const activeFlowchartLabels = activeConversion?.labels ?? activeExample.labels;
