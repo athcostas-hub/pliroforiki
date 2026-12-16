@@ -753,22 +753,22 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
   }
 
   if (unitId.startsWith('matrix-')) {
-    const matrixFooterText =
+    const matrixFooterLines: [string, string?] =
       unitId === 'matrix-input'
-        ? 'ΓΙΑ i=1..Μ / ΓΙΑ j=1..Ν : ΔΙΑΒΑΣΕ Α[i, j]'
+        ? ['ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ · ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν', 'ΔΙΑΒΑΣΕ Α[i, j]']
         : unitId === 'matrix-sum'
-          ? 'ΣΓ[i] ← ΣΓ[i] + Α[i, j] (μηδενισμός ανά γραμμή)'
+          ? ['ΣΓ[i] ← ΣΓ[i] + Α[i, j]', 'Μηδενισμός αθροιστή στην αρχή κάθε γραμμής']
           : unitId === 'matrix-avg'
-            ? 'ΜΟΓ[i] ← σ / Ν  |  ΜΟΣ[j] ← σ / Μ'
+            ? ['ΜΟΓ[i] ← σ / Ν   |   ΜΟΣ[j] ← σ / Μ', 'Μέσος όρος ανά γραμμή (÷ Ν) ή στήλη (÷ Μ)']
             : unitId === 'matrix-max'
-              ? 'ΜΧ[i] ← Α[i, 1] · ΑΝ Α[i, j] > ΜΧ[i]'
+              ? ['ΜΧ[i] ← Α[i, 1]', 'ΑΝ Α[i, j] > ΜΧ[i] ΤΟΤΕ ΜΧ[i] ← Α[i, j]']
               : unitId === 'matrix-min'
-                ? 'ΜΝ[i] ← Α[i, 1] · ΑΝ Α[i, j] < ΜΝ[i]'
+                ? ['ΜΝ[i] ← Α[i, 1]', 'ΑΝ Α[i, j] < ΜΝ[i] ΤΟΤΕ ΜΝ[i] ← Α[i, j]']
                 : unitId === 'matrix-row-swap'
-                  ? 'temp ← Α[γ1, j] : Α[γ1, j] ← Α[γ2, j] : Α[γ2, j] ← temp'
+                  ? ['temp ← Α[γ1, j] · Α[γ1, j] ← Α[γ2, j]', 'Α[γ2, j] ← temp  (για j = 1..Ν)']
                   : unitId === 'matrix-bubble-sort'
-                    ? 'ΓΙΑ κ=1..Μ: ΓΙΑ i=2..Ν: ΓΙΑ j=Ν..i σύγκριση & swap'
-                    : 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ / ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν';
+                    ? ['ΓΙΑ κ = 1..Μ · ΓΙΑ i = 2..Ν · ΓΙΑ j = Ν..i', 'Σύγκριση & αντιμετάθεση γειτονικών']
+                    : ['ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ', 'ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν → επεξεργασία Α[i, j]'];
 
     const sampleMatrix = [
       [14, 29, 8],
@@ -779,7 +779,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
     return (
       <svg
         viewBox="0 0 300 220"
-        className="w-full max-w-[290px] h-auto block mx-auto"
+        className="w-full max-w-[310px] h-auto block mx-auto"
         role="img"
         aria-label="Σχηματικό διάγραμμα δισδιάστατου πίνακα"
       >
@@ -856,10 +856,15 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         {unitId === 'matrix-row-swap' && (
           <path d="M 212 58 C 228 58, 228 126, 212 126" fill="none" className="stroke-amber-500 stroke-2" />
         )}
-        <rect x="16" y="156" width="268" height="48" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="150" y="180" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-mono font-semibold">
-          {matrixFooterText}
+        <rect x="12" y="156" width="276" height="48" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
+        <text x="150" y="173" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.2px] font-mono font-semibold">
+          {matrixFooterLines[0]}
         </text>
+        {matrixFooterLines[1] && (
+          <text x="150" y="190" textAnchor="middle" dominantBaseline="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.8px] font-medium">
+            {matrixFooterLines[1]}
+          </text>
+        )}
       </svg>
     );
   }
@@ -970,12 +975,12 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           αναφορά
         </text>
 
-        <rect x="18" y="152" width="264" height="50" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="150" y="171" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-mono font-semibold">
+        <rect x="10" y="152" width="280" height="50" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
+        <text x="150" y="171" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.2px] font-mono font-semibold">
           ΔΙΑΔΙΚΑΣΙΑ όνομα(π1, π2, ...)
         </text>
-        <text x="150" y="189" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[9.5px] font-mono">
-          ΚΑΛΕΣΕ όνομα(ο1, ο2, ...)  ·  ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ
+        <text x="150" y="189" textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 text-[8.8px] font-mono">
+          ΚΑΛΕΣΕ όνομα(ο1, ο2, ...) · ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ
         </text>
       </svg>
     );
@@ -1021,11 +1026,11 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         <text x="276" y="76" textAnchor="middle" dominantBaseline="middle" className="fill-slate-400 text-[9.5px] font-semibold">
           Τέλος
         </text>
-        <rect x="20" y="126" width="260" height="66" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="150" y="148" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-semibold">
+        <rect x="12" y="126" width="276" height="66" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
+        <text x="150" y="149" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.3px] font-semibold">
           Διάσπαρτοι κόμβοι στη μνήμη συνδεδεμένοι με δείκτες
         </text>
-        <text x="150" y="170" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[10px] font-semibold">
+        <text x="150" y="171" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[9.5px] font-semibold">
           Διπλή Λίστα: Κεφαλή ↔ Κόμβοι ↔ Ουρά
         </text>
       </svg>
@@ -1075,14 +1080,14 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
             </text>
           </g>
         ))}
-        <text x="195" y="48" className="fill-sky-600 dark:fill-sky-400 text-[9.5px] font-bold">
+        <text x="195" y="48" dominantBaseline="middle" className="fill-sky-600 dark:fill-sky-400 text-[9.5px] font-bold">
           ← Ρίζα
         </text>
-        <text x="20" y="140" className="fill-emerald-600 dark:fill-emerald-400 text-[9px] font-semibold">
+        <text x="14" y="140" dominantBaseline="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[9px] font-semibold">
           Φύλλα
         </text>
-        <rect x="20" y="168" width="260" height="42" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="150" y="189" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-semibold">
+        <rect x="12" y="168" width="276" height="42" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
+        <text x="150" y="189" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.3px] font-semibold">
           1 γονέας ανά κόμβο · ΔΔΑ: Αριστερά &lt; Ρίζα &lt; Δεξιά
         </text>
       </svg>
@@ -1149,8 +1154,8 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           </g>
         ))}
 
-        <rect x="18" y="164" width="264" height="44" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="150" y="186" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.5px] font-semibold">
+        <rect x="12" y="164" width="276" height="44" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
+        <text x="150" y="186" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[9.1px] font-semibold">
           Facebook (Αμφίδρομο) · Twitter &amp; WWW (Μονόδρομο →)
         </text>
       </svg>
@@ -1222,16 +1227,19 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
   const isDsUnit = unit.id.startsWith('ds-');
 
   return (
-    <div className="space-y-1.5 min-w-0">
-      {/* Section 1: General Syntax / Core Concepts + Schematic Side-by-Side */}
-      <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 min-w-0">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-          {unit.syntaxTitle}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-1.5 items-center">
-          <div className="md:col-span-7 min-w-0 space-y-3">
+    <div className="space-y-3 min-w-0">
+      {/* Section 1: General Syntax / Core Concepts + Aligned Schematic Panel */}
+      <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-4 min-w-0">
+        <div className="pb-2.5 border-b border-slate-200 dark:border-slate-700/70">
+          <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug">
+            {unit.syntaxTitle}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+          <div className="md:col-span-7 min-w-0 flex flex-col justify-between gap-3">
             {isDsUnit ? (
-              <ul className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/60 p-4 space-y-2.5 min-w-0">
+              <ul className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/60 p-4 space-y-2.5 min-w-0">
                 {unit.syntaxCode
                   .split('\n')
                   .map((line) => line.trim())
@@ -1239,10 +1247,10 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
                   .map((point, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200"
+                      className="flex items-start gap-2.5 text-[13.5px] sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200"
                     >
                       <span
-                        className="mt-2 w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"
+                        className="mt-2 w-1.5 h-1.5 rounded-full bg-sky-600 dark:bg-sky-400 shrink-0"
                         aria-hidden="true"
                       />
                       <span>{point}</span>
@@ -1250,14 +1258,17 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
                   ))}
               </ul>
             ) : (
-              <GlossaCodeViewer lines={unit.syntaxCode.split('\n')} />
+              <div className="flex-1 flex flex-col [&>div]:flex-1 [&>div]:flex [&>div]:flex-col [&>div]:justify-center">
+                <GlossaCodeViewer lines={unit.syntaxCode.split('\n')} />
+              </div>
             )}
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-3.5 py-2.5 text-[13.5px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {unit.syntaxDescription}
             </p>
           </div>
-          <div className="md:col-span-5 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 p-4">
-            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center mb-2">
+
+          <div className="md:col-span-5 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/85 dark:bg-slate-950/65 p-4 flex flex-col">
+            <div className="text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-400 text-center pb-2 mb-2 border-b border-slate-200 dark:border-slate-800">
               {isDsUnit
                 ? 'Σχηματική Αναπαράσταση Δομής'
                 : unit.id === 'basics'
@@ -1268,24 +1279,29 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
                       ? 'Σχηματική Αναπαράσταση Πίνακα'
                       : 'Σχηματικό Διάγραμμα Ροής'}
             </div>
-            <SchematicFlowchart unitId={unit.id} />
+            <div className="flex-1 flex items-center justify-center">
+              <SchematicFlowchart unitId={unit.id} />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Section 2: Unit-specific Reference Table */}
-      <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 min-w-0">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-          {unit.secondaryTheory.title}
-        </h2>
-        <div className="overflow-x-hidden rounded-lg border border-slate-300 dark:border-slate-700">
-          <table className="w-full table-auto text-left text-xs sm:text-sm border-collapse">
+      <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-3.5 min-w-0">
+        <div className="pb-2.5 border-b border-slate-200 dark:border-slate-700/70">
+          <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug">
+            {unit.secondaryTheory.title}
+          </h2>
+        </div>
+
+        <div className="overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
+          <table className="w-full table-auto text-left text-[13px] sm:text-sm border-collapse">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs">
+              <tr className="bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-xs sm:text-[13px]">
                 {unit.secondaryTheory.headers.map((header) => (
                   <th
                     key={header}
-                    className="px-2.5 sm:px-3.5 py-2 border-b border-slate-300 dark:border-slate-700 font-semibold break-words"
+                    className="px-3 sm:px-4 py-2.5 border-b border-slate-300 dark:border-slate-700 font-semibold tracking-tight break-words"
                   >
                     {header}
                   </th>
@@ -1294,19 +1310,24 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-700/70 text-slate-700 dark:text-slate-300">
               {unit.secondaryTheory.rows.map((row, rowIdx) => (
-                <tr key={rowIdx}>
+                <tr
+                  key={rowIdx}
+                  className="odd:bg-white even:bg-slate-50/55 dark:odd:bg-slate-900 dark:even:bg-slate-950/40 hover:bg-sky-50/45 dark:hover:bg-sky-950/20 transition-colors"
+                >
                   {row.cells.map((cell, cellIdx) => {
                     const isMono = row.monoColumns?.includes(cellIdx);
+                    const cellClasses =
+                      cellIdx === 0
+                        ? isMono
+                          ? 'font-mono text-[12.5px] sm:text-[13px] font-semibold text-sky-700 dark:text-sky-300'
+                          : 'font-semibold text-slate-900 dark:text-slate-100'
+                        : isMono
+                          ? 'font-mono text-[12.5px] sm:text-[13px] font-medium text-sky-700 dark:text-sky-300'
+                          : 'text-[13px] sm:text-sm';
                     return (
                       <td
                         key={cellIdx}
-                        className={`px-2.5 sm:px-3.5 py-2.5 break-words ${
-                          cellIdx === 0
-                            ? 'font-medium'
-                            : isMono
-                              ? 'font-mono text-xs text-sky-700 dark:text-sky-300'
-                              : 'text-xs sm:text-sm'
-                        }`}
+                        className={`px-3 sm:px-4 py-2.5 align-top leading-relaxed break-words ${cellClasses}`}
                       >
                         {cell}
                       </td>
@@ -1319,62 +1340,64 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
         </div>
       </section>
 
-      {/* Panhellenic Exam Traps */}
-      <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 min-w-0">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+      {/* Section 3: Panhellenic Exam Traps */}
+      <section className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-4 min-w-0">
+        <div className="pb-2.5 border-b border-slate-200 dark:border-slate-700/70">
+          <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-white leading-snug">
             {isDsUnit
               ? '3. Συχνές Παρανοήσεις & Κρίσιμα Σημεία'
               : `3. Οι ${unit.traps.length} Κλασικές Παγίδες Πανελλαδικών Εξετάσεων`}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-[13.5px] sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
             {isDsUnit
               ? 'Βασικά σημεία προσοχής και συνήθεις παρανοήσεις στις δομές δεδομένων.'
               : 'Συχνά συντακτικά και λογικά λάθη που κοστίζουν μονάδες στη ΓΛΩΣΣΑ.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
           {unit.traps.map((trap) => (
             <article
               key={trap.title}
-              className="min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-2.5"
+              className="min-w-0 h-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-950/55 p-4 flex flex-col justify-between gap-3"
             >
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                {trap.title}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {trap.description}
-              </p>
+              <div className="space-y-1.5">
+                <h3 className="font-display text-[15px] sm:text-base font-bold text-slate-950 dark:text-white leading-snug">
+                  {trap.title}
+                </h3>
+                <p className="text-[13.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {trap.description}
+                </p>
+              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
-                <div className="min-w-0 rounded-lg border border-rose-300 dark:border-rose-800/70 bg-rose-50/80 dark:bg-rose-950/30 p-3">
-                  <div className="inline-flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300 mb-1.5">
-                    <X className="w-3.5 h-3.5" />
-                    {trap.badLabel ?? 'Λάθος'}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5 items-stretch pt-1">
+                <div className="min-w-0 h-full flex flex-col rounded-lg border border-rose-300/90 dark:border-rose-800/75 bg-rose-50/85 dark:bg-rose-950/30 p-3">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 pb-1.5 mb-2 border-b border-rose-200/90 dark:border-rose-800/50">
+                    <X className="w-3.5 h-3.5 shrink-0" />
+                    <span>{trap.badLabel ?? 'Λάθος'}</span>
                   </div>
                   {isDsUnit ? (
-                    <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed break-words">
+                    <p className="text-[13px] text-slate-800 dark:text-slate-200 leading-relaxed break-words">
                       {trap.badCode}
                     </p>
                   ) : (
-                    <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words leading-relaxed">
+                    <pre className="font-mono text-[12.5px] text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-words leading-relaxed">
                       {trap.badCode}
                     </pre>
                   )}
                 </div>
 
-                <div className="min-w-0 rounded-lg border border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/30 p-3">
-                  <div className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-1.5">
-                    <Check className="w-3.5 h-3.5" />
-                    {trap.goodLabel ?? 'Σωστό'}
+                <div className="min-w-0 h-full flex flex-col rounded-lg border border-emerald-300/90 dark:border-emerald-800/75 bg-emerald-50/85 dark:bg-emerald-950/30 p-3">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 pb-1.5 mb-2 border-b border-emerald-200/90 dark:border-emerald-800/50">
+                    <Check className="w-3.5 h-3.5 shrink-0" />
+                    <span>{trap.goodLabel ?? 'Σωστό'}</span>
                   </div>
                   {isDsUnit ? (
-                    <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed break-words">
+                    <p className="text-[13px] text-slate-800 dark:text-slate-200 leading-relaxed break-words">
                       {trap.goodCode}
                     </p>
                   ) : (
-                    <pre className="font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words leading-relaxed">
+                    <pre className="font-mono text-[12.5px] text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-words leading-relaxed">
                       {trap.goodCode}
                     </pre>
                   )}
