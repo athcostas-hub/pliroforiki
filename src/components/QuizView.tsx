@@ -40,23 +40,38 @@ export const QuizView: React.FC<QuizViewProps> = ({
   }, [unitQuestions, answers]);
 
   return (
-    <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700/70">
-        <div className="min-w-0">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+    <div className="min-w-0">
+      {/* Sticky Quiz Header Bar above subtle divider */}
+      <div className="sticky top-[var(--controls-sticky-top,104px)] z-10 bg-slate-50 dark:bg-slate-950">
+        <div className="rounded-t-xl border-x border-t border-slate-300 dark:border-slate-700 border-b border-b-slate-200 dark:border-b-slate-700/70 bg-white dark:bg-slate-900 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 min-w-0">
             Τεστ Αυτοαξιολόγησης — {unitShortTitle}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Απάντησε στις {unitQuestions.length} ερωτήσεις Πανελλαδικών και έλεγξε την αιτιολόγηση.
-          </p>
-        </div>
 
-        <div className="text-sm font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums">
-          Βαθμολογία: {correctCount} / {unitQuestions.length}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onResetQuiz(unitQuestions.map((q) => q.id))}
+              className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Επανάληψη Τεστ
+            </button>
+
+            <div className="text-sm font-mono font-semibold text-sky-700 dark:text-sky-300 tabular-nums whitespace-nowrap">
+              Βαθμολογία: {correctCount} / {unitQuestions.length}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="space-y-1.5">
+      {/* Scrollable Quiz Subtitle & Questions Body */}
+      <div className="rounded-b-xl border-x border-b border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 sm:px-5 pt-3 pb-4 sm:pb-5 space-y-3.5 min-w-0">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Απάντησε στις {unitQuestions.length} ερωτήσεις Πανελλαδικών και έλεγξε την αιτιολόγηση.
+        </p>
+
+        <div className="space-y-1.5">
         {unitQuestions.map((item, idx) => {
           const userAns = answers[item.id];
           const isAnswered = userAns !== undefined;
@@ -137,18 +152,8 @@ export const QuizView: React.FC<QuizViewProps> = ({
         })}
       </div>
 
-      <div className="pt-4 border-t border-slate-200 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => onResetQuiz(unitQuestions.map((q) => q.id))}
-          className="min-h-[32px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 hover:border-sky-400/70 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Επανάληψη Τεστ
-        </button>
-
         {answeredCount === unitQuestions.length && unitQuestions.length > 0 && (
-          <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-700/70 text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
             {correctCount / unitQuestions.length >= 0.8
               ? `Άριστη επίδοση (${correctCount}/${unitQuestions.length})! Κατέχεις πλήρως την ενότητα.`
               : `Ολοκλήρωσες το τεστ (${correctCount}/${unitQuestions.length}). Διάβασε τις επεξηγήσεις και ξαναπροσπάθησε!`}
