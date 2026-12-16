@@ -131,3 +131,25 @@ export function buildMatrixState(opts: {
     stats,
   };
 }
+
+export function makeMatrixStep(
+  lineIndex: number,
+  stateKind: 'neutral' | 'true' | 'false',
+  vars: Record<string, string | number>,
+  outputs: string[],
+  explanation: string,
+  matrixState: MatrixVisState,
+  activeNodeId = 'node-body'
+) {
+  return {
+    lineIndex,
+    stateKind,
+    activeNodeId,
+    condLabel: '',
+    path: MATRIX_DUMMY_PATH,
+    vars,
+    outputs,
+    explanation,
+    matrixState,
+  };
+}

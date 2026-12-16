@@ -1,5 +1,5 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
-import { buildMatrixState, MATRIX_DUMMY_PATH } from './matrixHelpers';
+import { buildMatrixState, makeMatrixStep, MATRIX_DUMMY_PATH } from './matrixHelpers';
 
 const SUM_EXAMPLES: CodeExample[] = [
   {
@@ -58,84 +58,39 @@ const SUM_EXAMPLES: CodeExample[] = [
         },
       ];
 
+      const snap = (r?: number, c?: number, statusFn?: (rr: number, cc: number) => 'sorted' | 'active' | 'found' | 'compare' | 'default', text = 'Άθροισμα γραμμών') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow: r,
+          activeCol: c,
+          mode: 'aggregate',
+          rowSummaries: [...rowSums],
+          rowSummaryLabel: 'ΣΓ[i]',
+          statusFn,
+          statusText: text,
+        });
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?', σ: '?' }, [...outs], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, (rr) => (rr < r ? 'sorted' : 'default'), `Γραμμή i = ${r}`)));
         let s = 0;
         rowSums[r - 1] = 0;
-        steps.push({
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, j: '?', σ: 0 },
-          outputs: [...outs],
-          explanation: `Γραμμή i = ${r}: Υποχρεωτικός μηδενισμός σ ← 0 πριν ξεκινήσει το άθροισμα της γραμμής.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...rowSums],
-            rowSummaryLabel: 'ΣΓ[i]',
-            statusFn: (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'),
-            statusText: `Μηδενισμός σ ← 0 για τη γραμμή ${r}`,
-          }),
-        });
+        steps.push(makeMatrixStep(5, 'neutral', { i: r, j: '?', σ: 0 }, [...outs], `Γραμμή i = ${r}: Υποχρεωτικός μηδενισμός σ ← 0 πριν ξεκινήσει το άθροισμα της γραμμής.`, snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Μηδενισμός σ ← 0 για τη γραμμή ${r}`), 'node-prep'));
 
         for (let c = 1; c <= 4; c++) {
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, σ: s }, [...outs], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'compare' : rr === r && cc < c ? 'found' : 'default'), `Θέση Α[${r}, ${c}]`)));
           const val = mat[r - 1][c - 1];
           s += val;
           rowSums[r - 1] = s;
-          steps.push({
-            lineIndex: 7,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, σ: s },
-            outputs: [...outs],
-            explanation: `σ ← ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...rowSums],
-              rowSummaryLabel: 'ΣΓ[i]',
-              statusFn: (rr, cc) => {
-                if (rr < r) return 'sorted';
-                if (rr === r && cc === c) return 'active';
-                if (rr === r && cc < c) return 'found';
-                return 'default';
-              },
-              statusText: `Γραμμή ${r}: μερικό άθροισμα σ = ${s}`,
-            }),
-          });
+          steps.push(makeMatrixStep(7, 'true', { i: r, j: c, 'Α[i,j]': val, σ: s }, [...outs], `σ ← ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`, snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'active' : rr === r && cc < c ? 'found' : 'default'), `Γραμμή ${r}: μερικό άθροισμα σ = ${s}`)));
+          steps.push(makeMatrixStep(8, 'neutral', { i: r, j: c, σ: s }, [...outs], c < 4 ? `Τέλος βήματος j = ${c}.` : `Ολοκληρώθηκε το άθροισμα της γραμμής ${r}.`, snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc <= c ? 'found' : 'default'), `Γραμμή ${r}: σ = ${s}`)));
         }
 
+        steps.push(makeMatrixStep(9, 'true', { i: r, σ: s, [`ΣΓ[${r}]`]: s }, [...outs], `Αποθήκευση στον παράλληλο πίνακα: ΣΓ[${r}] ← ${s}.`, snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `ΣΓ[${r}] ← ${s}`)));
         outs.push(`${r} ${s}`);
-        steps.push({
-          lineIndex: 10,
-          stateKind: 'true',
-          activeNodeId: 'node-out',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, [`ΣΓ[${r}]`]: s },
-          outputs: [...outs],
-          explanation: `ΣΓ[${r}] ← ${s}. Εμφανίζεται το άθροισμα της γραμμής ${r}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...rowSums],
-            rowSummaryLabel: 'ΣΓ[i]',
-            statusFn: (rr) => (rr <= r ? 'sorted' : 'default'),
-            statusText: `Ολοκλήρωση γραμμής ${r}: ΣΓ[${r}] = ${s}`,
-          }),
-        });
+        steps.push(makeMatrixStep(10, 'true', { i: r, [`ΣΓ[${r}]`]: s }, [...outs], `ΓΡΑΨΕ ${r}, ΣΓ[${r}]: Εμφανίζεται το άθροισμα ${s}.`, snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Ολοκλήρωση γραμμής ${r}: ΣΓ[${r}] = ${s}`), 'node-out'));
+        steps.push(makeMatrixStep(11, 'neutral', { i: r, [`ΣΓ[${r}]`]: s }, [...outs], r < 3 ? `Τέλος γραμμής ${r}. Επόμενη γραμμή ${r + 1}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Τέλος γραμμής ${r}`)));
       }
+      steps.push(makeMatrixStep(12, 'neutral', { ΣΓ1: rowSums[0], ΣΓ2: rowSums[1], ΣΓ3: rowSums[2] }, [...outs], `ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Αθροίσματα γραμμών ΣΓ = [${rowSums.join(', ')}].`, snap(undefined, undefined, () => 'sorted', `Ολοκλήρωση ΣΓ = [${rowSums.join(', ')}]`), 'node-end'));
       return steps;
     },
   },
@@ -194,80 +149,36 @@ const SUM_EXAMPLES: CodeExample[] = [
         },
       ];
 
-      for (let c = 1; c <= 4; c++) {
-        let s = 0;
-        colSums[c - 1] = 0;
-        steps.push({
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: c, i: '?', σ: 0 },
-          outputs: [],
-          explanation: `Στήλη j = ${c}: Μηδενισμός σ ← 0.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeCol: c,
-            mode: 'aggregate',
-            colSummaries: [...colSums],
-            colSummaryLabel: 'ΣΣ[j]',
-            statusFn: (_rr, cc) => (cc < c ? 'sorted' : cc === c ? 'active' : 'default'),
-            statusText: `Μηδενισμός σ ← 0 για στήλη ${c}`,
-          }),
-        });
-        for (let r = 1; r <= 3; r++) {
-          const val = mat[r - 1][c - 1];
-          s += val;
-          colSums[c - 1] = s;
-          steps.push({
-            lineIndex: 7,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { j: c, i: r, 'Α[i,j]': val, σ: s },
-            outputs: [],
-            explanation: `σ ← ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              colSummaries: [...colSums],
-              colSummaryLabel: 'ΣΣ[j]',
-              statusFn: (rr, cc) => {
-                if (cc < c) return 'sorted';
-                if (cc === c && rr === r) return 'active';
-                if (cc === c && rr < r) return 'found';
-                return 'default';
-              },
-              statusText: `Στήλη ${c}: μερικό άθροισμα σ = ${s}`,
-            }),
-          });
-        }
-      }
-      steps.push({
-        lineIndex: 11,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΣΣ1: colSums[0], ΣΣ2: colSums[1], ΣΣ3: colSums[2], ΣΣ4: colSums[3] },
-        outputs: [colSums.join(' ')],
-        explanation: `ΓΡΑΨΕ ΣΣ: Τα αθροίσματα των 4 στηλών είναι ${colSums.join(', ')}.`,
-        matrixState: buildMatrixState({
+      const snap = (r?: number, c?: number, statusFn?: (rr: number, cc: number) => 'sorted' | 'active' | 'found' | 'compare' | 'default', text = 'Άθροισμα στηλών') =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow: r,
+          activeCol: c,
           mode: 'aggregate',
           colSummaries: [...colSums],
           colSummaryLabel: 'ΣΣ[j]',
-          statusFn: () => 'sorted',
-          statusText: `Ολοκλήρωση ΣΣ = [${colSums.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText: text,
+        });
+      for (let c = 1; c <= 4; c++) {
+        steps.push(makeMatrixStep(4, 'true', { j: c, i: '?', σ: '?' }, [], `Εξωτερικός βρόχος: j ← ${c}.`, snap(undefined, c, (_rr, cc) => (cc < c ? 'sorted' : 'default'), `Στήλη j = ${c}`)));
+        let s = 0;
+        colSums[c - 1] = 0;
+        steps.push(makeMatrixStep(5, 'neutral', { j: c, i: '?', σ: 0 }, [], `Στήλη j = ${c}: Μηδενισμός σ ← 0.`, snap(undefined, c, (_rr, cc) => (cc < c ? 'sorted' : cc === c ? 'active' : 'default'), `Μηδενισμός σ ← 0 για στήλη ${c}`), 'node-prep'));
+        for (let r = 1; r <= 3; r++) {
+          steps.push(makeMatrixStep(6, 'true', { j: c, i: r, σ: s }, [], `Εσωτερικός βρόχος: i ← ${r}.`, snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'compare' : cc === c && rr < r ? 'found' : 'default'), `Θέση Α[${r}, ${c}]`)));
+          const val = mat[r - 1][c - 1];
+          s += val;
+          colSums[c - 1] = s;
+          steps.push(makeMatrixStep(7, 'true', { j: c, i: r, 'Α[i,j]': val, σ: s }, [], `σ ← ${s - val} + Α[${r}, ${c}] (${val}) = ${s}.`, snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'active' : cc === c && rr < r ? 'found' : 'default'), `Στήλη ${c}: μερικό άθροισμα σ = ${s}`)));
+          steps.push(makeMatrixStep(8, 'neutral', { j: c, i: r, σ: s }, [], r < 3 ? `Τέλος βήματος i = ${r}.` : `Τέλος γραμμών στήλης ${c}.`, snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr <= r ? 'found' : 'default'), `Στήλη ${c}: σ = ${s}`)));
+        }
+        steps.push(makeMatrixStep(9, 'true', { j: c, σ: s, [`ΣΣ[${c}]`]: s }, [], `Αποθήκευση: ΣΣ[${c}] ← ${s}.`, snap(undefined, c, (_rr, cc) => (cc <= c ? 'sorted' : 'default'), `ΣΣ[${c}] ← ${s}`)));
+        steps.push(makeMatrixStep(10, 'neutral', { j: c, [`ΣΣ[${c}]`]: s }, [], c < 4 ? `Τέλος στήλης ${c}. Επόμενη στήλη ${c + 1}.` : 'Ολοκληρώθηκαν και οι 4 στήλες.', snap(undefined, c, (_rr, cc) => (cc <= c ? 'sorted' : 'default'), `Τέλος στήλης ${c}`)));
+      }
+      steps.push(makeMatrixStep(11, 'true', { ΣΣ1: colSums[0], ΣΣ2: colSums[1], ΣΣ3: colSums[2], ΣΣ4: colSums[3] }, [colSums.join(' ')], `ΓΡΑΨΕ ΣΣ: Τα αθροίσματα των 4 στηλών είναι ${colSums.join(', ')}.`, snap(undefined, undefined, () => 'sorted', `Ολοκλήρωση ΣΣ = [${colSums.join(', ')}]`), 'node-out'));
+      steps.push(makeMatrixStep(12, 'neutral', { ΣΣ1: colSums[0], ΣΣ2: colSums[1], ΣΣ3: colSums[2], ΣΣ4: colSums[3] }, [colSums.join(' ')], 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο υπολογισμός αθροισμάτων ανά στήλη ολοκληρώθηκε.', snap(undefined, undefined, () => 'sorted', `Ολοκλήρωση ΣΣ = [${colSums.join(', ')}]`), 'node-end'));
       return steps;
     },
   },
@@ -305,71 +216,35 @@ const SUM_EXAMPLES: CodeExample[] = [
       ];
       let sum = 0;
       const visited = new Set<string>();
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare', text = `Συνολικό σ = ${sum}`) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow: r,
+          activeCol: c,
+          mode: 'aggregate',
+          statusFn: (rr, cc) => (cellSt && rr === r && cc === c ? cellSt : visited.has(`${rr}-${cc}`) ? 'found' : 'default'),
+          statusText: text,
+          stats: [{ label: 'Συνολικό σ', value: sum }],
+        });
       const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ: 0 },
-          outputs: [],
-          explanation: 'σ ← 0 έξω από τον εξωτερικό βρόχο (αθροίζει και τα 9 στοιχεία μαζί).',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            statusText: 'σ ← 0 (συνολικός συσσωρευτής)',
-            stats: [{ label: 'Συνολικό σ', value: 0 }],
-          }),
-        },
+        makeMatrixStep(3, 'neutral', { σ: '?' }, [], 'ΑΡΧΗ: Εκκίνηση υπολογισμού γενικού αθροίσματος όλων των στοιχείων.', snap(undefined, undefined, undefined, 'Έναρξη προγράμματος'), 'node-start'),
+        makeMatrixStep(4, 'neutral', { σ: 0 }, [], 'σ ← 0 έξω από τον εξωτερικό βρόχο (αθροίζει και τα 9 στοιχεία μαζί).', snap(undefined, undefined, undefined, 'σ ← 0 (συνολικός συσσωρευτής)'), 'node-prep'),
       ];
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(5, 'true', { i: r, j: '?', σ: sum }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 3; c++) {
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, σ: sum }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'compare', `Θέση Α[${r}, ${c}]`)));
           const val = mat[r - 1][c - 1];
           sum += val;
           visited.add(`${r}-${c}`);
-          steps.push({
-            lineIndex: 7,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, σ: sum },
-            outputs: [],
-            explanation: `σ ← ${sum - val} + Α[${r}, ${c}] (${val}) = ${sum}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) =>
-                rr === r && cc === c ? 'active' : visited.has(`${rr}-${cc}`) ? 'found' : 'default',
-              statusText: `Προστέθηκε Α[${r},${c}]=${val} → σ = ${sum}`,
-              stats: [{ label: 'Συνολικό σ', value: sum }],
-            }),
-          });
+          steps.push(makeMatrixStep(7, 'true', { i: r, j: c, 'Α[i,j]': val, σ: sum }, [], `σ ← ${sum - val} + Α[${r}, ${c}] (${val}) = ${sum}.`, snap(r, c, 'active', `Προστέθηκε Α[${r},${c}]=${val} → σ = ${sum}`)));
+          steps.push(makeMatrixStep(8, 'neutral', { i: r, j: c, σ: sum }, [], c < 3 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών γραμμής ${r}.`, snap(r, c, undefined, `σ = ${sum}`)));
         }
+        steps.push(makeMatrixStep(9, 'neutral', { i: r, j: 3, σ: sum }, [], r < 3 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
-      steps.push({
-        lineIndex: 10,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { σ: sum },
-        outputs: [String(sum)],
-        explanation: `ΓΡΑΨΕ σ: Το γενικό άθροισμα όλων των στοιχείων είναι ${sum}.`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          mode: 'aggregate',
-          statusFn: () => 'sorted',
-          statusText: `Γενικό άθροισμα σ = ${sum}`,
-          stats: [{ label: 'Συνολικό σ', value: sum }],
-        }),
-      });
+      steps.push(makeMatrixStep(10, 'true', { σ: sum }, [String(sum)], `ΓΡΑΨΕ σ: Το γενικό άθροισμα όλων των στοιχείων είναι ${sum}.`, buildMatrixState({ arrayName: 'Α', values: mat, mode: 'aggregate', statusFn: () => 'sorted', statusText: `Γενικό άθροισμα σ = ${sum}`, stats: [{ label: 'Συνολικό σ', value: sum }] }), 'node-out'));
+      steps.push(makeMatrixStep(11, 'neutral', { σ: sum }, [String(sum)], 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ο υπολογισμός ολοκληρώθηκε.', buildMatrixState({ arrayName: 'Α', values: mat, mode: 'aggregate', statusFn: () => 'sorted', statusText: `Γενικό άθροισμα σ = ${sum}`, stats: [{ label: 'Συνολικό σ', value: sum }] }), 'node-end'));
       return steps;
     },
   },
@@ -405,71 +280,32 @@ const SUM_EXAMPLES: CodeExample[] = [
         [1, 2, 3, k * 8],
       ];
       let sum = 0;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ: 0, i: '?' },
-          outputs: [],
-          explanation: 'σ ← 0: Αθροίζουμε μόνο τα 4 στοιχεία της κύριας διαγωνίου Α[i, i].',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            highlightPattern: 'main-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) => (r === c ? 'default' : 'discarded'),
-            statusText: 'Κύρια διαγώνιος: Α[1,1], Α[2,2], Α[3,3], Α[4,4]',
-          }),
-        },
-      ];
-      for (let i = 1; i <= 4; i++) {
-        const val = mat[i - 1][i - 1];
-        sum += val;
-        steps.push({
-          lineIndex: 6,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: i, 'Α[i,i]': val, σ: sum },
-          outputs: [],
-          explanation: `σ ← ${sum - val} + Α[${i}, ${i}] (${val}) = ${sum}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: i,
-            activeCol: i,
-            highlightPattern: 'main-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) =>
-              r === i && c === i ? 'active' : r === c && r < i ? 'found' : r !== c ? 'discarded' : 'default',
-            statusText: `i=${i}: σ = ${sum}`,
-            stats: [{ label: 'Άθροισμα σ', value: sum }],
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 8,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { σ: sum },
-        outputs: [String(sum)],
-        explanation: `ΓΡΑΨΕ σ: Άθροισμα κύριας διαγωνίου = ${sum}.`,
-        matrixState: buildMatrixState({
+      const snap = (i?: number, cellSt?: 'active' | 'compare' | 'found', text = 'Κύρια διαγώνιος') =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow: i,
+          activeCol: i,
           highlightPattern: 'main-diag',
           mode: 'aggregate',
-          statusFn: (r, c) => (r === c ? 'sorted' : 'discarded'),
-          statusText: `Άθροισμα κύριας διαγωνίου σ = ${sum}`,
+          statusFn: (r, c) =>
+            i && cellSt && r === i && c === i ? cellSt : i && r === c && r < i ? 'found' : r !== c ? 'discarded' : 'default',
+          statusText: text,
           stats: [{ label: 'Άθροισμα σ', value: sum }],
-        }),
-      });
+        });
+      const steps: SimStep[] = [
+        makeMatrixStep(3, 'neutral', { σ: '?', i: '?' }, [], 'ΑΡΧΗ: Εκκίνηση αθροίσματος κύριας διαγωνίου Α[i, i].', snap(undefined, undefined, 'Έναρξη προγράμματος'), 'node-start'),
+        makeMatrixStep(4, 'neutral', { σ: 0, i: '?' }, [], 'σ ← 0: Αθροίζουμε μόνο τα 4 στοιχεία της κύριας διαγωνίου Α[i, i].', snap(undefined, undefined, 'Κύρια διαγώνιος: Α[1,1], Α[2,2], Α[3,3], Α[4,4]'), 'node-prep'),
+      ];
+      for (let i = 1; i <= 4; i++) {
+        steps.push(makeMatrixStep(5, 'true', { i, σ: sum }, [], `Βρόχος διαγωνίου: i ← ${i}.`, snap(i, 'compare', `Επιλογή Α[${i}, ${i}]`)));
+        const val = mat[i - 1][i - 1];
+        sum += val;
+        steps.push(makeMatrixStep(6, 'true', { i, 'Α[i,i]': val, σ: sum }, [], `σ ← ${sum - val} + Α[${i}, ${i}] (${val}) = ${sum}.`, snap(i, 'active', `i=${i}: σ = ${sum}`)));
+        steps.push(makeMatrixStep(7, 'neutral', { i, σ: sum }, [], i < 4 ? `Τέλος βήματος i = ${i}.` : 'Ολοκληρώθηκαν τα 4 στοιχεία της διαγωνίου.', snap(i, 'found', `σ = ${sum}`)));
+      }
+      steps.push(makeMatrixStep(8, 'true', { σ: sum }, [String(sum)], `ΓΡΑΨΕ σ: Άθροισμα κύριας διαγωνίου = ${sum}.`, buildMatrixState({ arrayName: 'Α', values: mat, highlightPattern: 'main-diag', mode: 'aggregate', statusFn: (r, c) => (r === c ? 'sorted' : 'discarded'), statusText: `Άθροισμα κύριας διαγωνίου σ = ${sum}`, stats: [{ label: 'Άθροισμα σ', value: sum }] }), 'node-out'));
+      steps.push(makeMatrixStep(9, 'neutral', { σ: sum }, [String(sum)], 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός.', buildMatrixState({ arrayName: 'Α', values: mat, highlightPattern: 'main-diag', mode: 'aggregate', statusFn: (r, c) => (r === c ? 'sorted' : 'discarded'), statusText: `Άθροισμα κύριας διαγωνίου σ = ${sum}`, stats: [{ label: 'Άθροισμα σ', value: sum }] }), 'node-end'));
       return steps;
     },
   },
@@ -505,72 +341,33 @@ const SUM_EXAMPLES: CodeExample[] = [
         [b * 5, 1, 2, 3],
       ];
       let sum = 0;
+      const snap = (i?: number, j?: number, cellSt?: 'active' | 'compare' | 'found', text = 'Δευτερεύουσα διαγώνιος') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow: i,
+          activeCol: j,
+          highlightPattern: 'sec-diag',
+          mode: 'aggregate',
+          statusFn: (r, c) =>
+            i && j && cellSt && r === i && c === j ? cellSt : i && r + c === 5 && r < i ? 'found' : r + c !== 5 ? 'discarded' : 'default',
+          statusText: text,
+          stats: [{ label: 'Άθροισμα σ', value: sum }],
+        });
       const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ: 0 },
-          outputs: [],
-          explanation: 'σ ← 0: Αθροίζονται τα στοιχεία όπου i + j = 5 (δηλ. j = 4 - i + 1).',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            highlightPattern: 'sec-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) => (r + c === 5 ? 'default' : 'discarded'),
-            statusText: 'Δευτερεύουσα διαγώνιος: j = 4 - i + 1',
-          }),
-        },
+        makeMatrixStep(3, 'neutral', { σ: '?' }, [], 'ΑΡΧΗ: Εκκίνηση αθροίσματος δευτερεύουσας διαγωνίου.', snap(undefined, undefined, undefined, 'Έναρξη προγράμματος'), 'node-start'),
+        makeMatrixStep(4, 'neutral', { σ: 0 }, [], 'σ ← 0: Αθροίζονται τα στοιχεία όπου i + j = 5 (δηλ. j = 4 - i + 1).', snap(undefined, undefined, undefined, 'Δευτερεύουσα διαγώνιος: j = 4 - i + 1'), 'node-prep'),
       ];
       for (let i = 1; i <= 4; i++) {
         const j = 5 - i;
+        steps.push(makeMatrixStep(5, 'true', { i, j, σ: sum }, [], `Βρόχος: i ← ${i} (αντίστοιχη στήλη 4 - ${i} + 1 = ${j}).`, snap(i, j, 'compare', `Επιλογή Α[${i}, ${j}]`)));
         const val = mat[i - 1][j - 1];
         sum += val;
-        steps.push({
-          lineIndex: 6,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: i, j, 'Α[i,j]': val, σ: sum },
-          outputs: [],
-          explanation: `i=${i} ⇒ Α[${i}, ${j}] = ${val}. Άθροισμα σ = ${sum}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: i,
-            activeCol: j,
-            highlightPattern: 'sec-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) =>
-              r === i && c === j ? 'active' : r + c === 5 && r < i ? 'found' : r + c !== 5 ? 'discarded' : 'default',
-            statusText: `Προστέθηκε Α[${i},${j}]=${val} → σ = ${sum}`,
-            stats: [{ label: 'Άθροισμα σ', value: sum }],
-          }),
-        });
+        steps.push(makeMatrixStep(6, 'true', { i, j, 'Α[i,j]': val, σ: sum }, [], `i=${i} ⇒ Α[${i}, ${j}] = ${val}. Άθροισμα σ = ${sum}.`, snap(i, j, 'active', `Προστέθηκε Α[${i},${j}]=${val} → σ = ${sum}`)));
+        steps.push(makeMatrixStep(7, 'neutral', { i, j, σ: sum }, [], i < 4 ? `Τέλος βήματος i = ${i}.` : 'Ολοκληρώθηκαν τα 4 στοιχεία της δευτερεύουσας διαγωνίου.', snap(i, j, 'found', `σ = ${sum}`)));
       }
-      steps.push({
-        lineIndex: 8,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { σ: sum },
-        outputs: [String(sum)],
-        explanation: `ΓΡΑΨΕ σ: Άθροισμα δευτερεύουσας διαγωνίου = ${sum}.`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          highlightPattern: 'sec-diag',
-          mode: 'aggregate',
-          statusFn: (r, c) => (r + c === 5 ? 'sorted' : 'discarded'),
-          statusText: `Συνολικό άθροισμα = ${sum}`,
-          stats: [{ label: 'Άθροισμα σ', value: sum }],
-        }),
-      });
+      steps.push(makeMatrixStep(8, 'true', { σ: sum }, [String(sum)], `ΓΡΑΨΕ σ: Άθροισμα δευτερεύουσας διαγωνίου = ${sum}.`, buildMatrixState({ arrayName: 'Α', values: mat, highlightPattern: 'sec-diag', mode: 'aggregate', statusFn: (r, c) => (r + c === 5 ? 'sorted' : 'discarded'), statusText: `Συνολικό άθροισμα = ${sum}`, stats: [{ label: 'Άθροισμα σ', value: sum }] }), 'node-out'));
+      steps.push(makeMatrixStep(9, 'neutral', { σ: sum }, [String(sum)], 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός.', buildMatrixState({ arrayName: 'Α', values: mat, highlightPattern: 'sec-diag', mode: 'aggregate', statusFn: (r, c) => (r + c === 5 ? 'sorted' : 'discarded'), statusText: `Συνολικό άθροισμα = ${sum}`, stats: [{ label: 'Άθροισμα σ', value: sum }] }), 'node-end'));
       return steps;
     },
   },
@@ -610,83 +407,45 @@ const SUM_EXAMPLES: CodeExample[] = [
       ];
       let sum = 0;
       const done = new Set<string>();
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare' | 'found' | 'discarded', text = 'Άθροισμα περιμέτρου') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow: r,
+          activeCol: c,
+          highlightPattern: 'border',
+          mode: 'aggregate',
+          statusFn: (rr, cc) => {
+            if (cellSt && rr === r && cc === c) return cellSt;
+            if (done.has(`${rr}-${cc}`)) return 'sorted';
+            if (r && c && rr === 2 && (cc === 2 || cc === 3) && (rr < r || (rr === r && cc < c))) return 'discarded';
+            return 'default';
+          },
+          statusText: text,
+          stats: [{ label: 'Περίμετρος σ', value: sum }],
+        });
       const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ: 0 },
-          outputs: [],
-          explanation: 'Η συνθήκη Ή εγγυάται ότι κάθε γωνιακό κελί προστίθεται ακριβώς 1 φορά.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            highlightPattern: 'border',
-            mode: 'aggregate',
-            statusText: 'Άθροισμα μόνο των περιμετρικών κελιών',
-          }),
-        },
+        makeMatrixStep(3, 'neutral', { σ: '?' }, [], 'ΑΡΧΗ: Εκκίνηση υπολογισμού αθροίσματος περιμέτρου.', snap(undefined, undefined, undefined, 'Έναρξη προγράμματος'), 'node-start'),
+        makeMatrixStep(4, 'neutral', { σ: 0 }, [], 'σ ← 0: Η συνθήκη Ή εγγυάται ότι κάθε γωνιακό κελί προστίθεται ακριβώς 1 φορά.', snap(undefined, undefined, undefined, 'Άθροισμα μόνο των περιμετρικών κελιών'), 'node-prep'),
       ];
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(5, 'true', { i: r, j: '?', σ: sum }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 4; c++) {
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, σ: sum }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'active', `Θέση Α[${r}, ${c}]`)));
           const onBorder = r === 1 || r === 3 || c === 1 || c === 4;
           const val = mat[r - 1][c - 1];
+          steps.push(makeMatrixStep(7, onBorder ? 'true' : 'false', { i: r, j: c, 'Α[i,j]': val, σ: sum }, [], onBorder ? `ΑΝ i=${r}, j=${c} στην περίμετρο → ΑΛΗΘΗΣ!` : `Α[${r}, ${c}] = ${val} εσωτερικό κελί → ΨΕΥΔΗΣ (παραλείπεται).`, snap(r, c, onBorder ? 'compare' : 'discarded', onBorder ? `Περιμετρικό κελί Α[${r},${c}]` : `Εσωτερικό κελί (${val}) αγνοείται`)));
           if (onBorder) {
             sum += val;
             done.add(`${r}-${c}`);
+            steps.push(makeMatrixStep(8, 'true', { i: r, j: c, 'Α[i,j]': val, σ: sum }, [], `Α[${r}, ${c}] = ${val} στην περίμετρο → σ ← ${sum}.`, snap(r, c, 'found', `Περίμετρος +${val} → σ = ${sum}`)));
           }
-          steps.push({
-            lineIndex: onBorder ? 8 : 7,
-            stateKind: onBorder ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, σ: sum },
-            outputs: [],
-            explanation: onBorder
-              ? `Α[${r}, ${c}] = ${val} στην περίμετρο → σ ← ${sum}.`
-              : `Α[${r}, ${c}] = ${val} εσωτερικό κελί → παραλείπεται.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              highlightPattern: 'border',
-              mode: 'aggregate',
-              statusFn: (rr, cc) => {
-                if (rr === r && cc === c) return onBorder ? 'found' : 'discarded';
-                if (done.has(`${rr}-${cc}`)) return 'sorted';
-                if (rr === 2 && (cc === 2 || cc === 3) && (rr < r || (rr === r && cc < c)))
-                  return 'discarded';
-                return 'default';
-              },
-              statusText: onBorder ? `Περίμετρος +${val} → σ = ${sum}` : `Εσωτερικό κελί (${val}) αγνοείται`,
-              stats: [{ label: 'Περίμετρος σ', value: sum }],
-            }),
-          });
+          steps.push(makeMatrixStep(10, 'neutral', { i: r, j: c, σ: sum }, [], c < 4 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών γραμμής ${r}.`, snap(r, c, undefined, `σ = ${sum}`)));
         }
+        steps.push(makeMatrixStep(11, 'neutral', { i: r, j: 4, σ: sum }, [], r < 3 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
-      steps.push({
-        lineIndex: 12,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { σ: sum },
-        outputs: [String(sum)],
-        explanation: `ΓΡΑΨΕ σ: Άθροισμα περιμέτρου = ${sum}.`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          highlightPattern: 'border',
-          mode: 'aggregate',
-          statusFn: (r, c) => (r === 1 || r === 3 || c === 1 || c === 4 ? 'sorted' : 'discarded'),
-          statusText: `Άθροισμα περιμέτρου = ${sum}`,
-          stats: [{ label: 'Περίμετρος σ', value: sum }],
-        }),
-      });
+      steps.push(makeMatrixStep(12, 'true', { σ: sum }, [String(sum)], `ΓΡΑΨΕ σ: Άθροισμα περιμέτρου = ${sum}.`, buildMatrixState({ arrayName: 'Α', values: mat, highlightPattern: 'border', mode: 'aggregate', statusFn: (r, c) => (r === 1 || r === 3 || c === 1 || c === 4 ? 'sorted' : 'discarded'), statusText: `Άθροισμα περιμέτρου = ${sum}`, stats: [{ label: 'Περίμετρος σ', value: sum }] }), 'node-out'));
+      steps.push(makeMatrixStep(13, 'neutral', { σ: sum }, [String(sum)], 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός περιμέτρου.', buildMatrixState({ arrayName: 'Α', values: mat, highlightPattern: 'border', mode: 'aggregate', statusFn: (r, c) => (r === 1 || r === 3 || c === 1 || c === 4 ? 'sorted' : 'discarded'), statusText: `Άθροισμα περιμέτρου = ${sum}`, stats: [{ label: 'Περίμετρος σ', value: sum }] }), 'node-end'));
       return steps;
     },
   },
@@ -727,66 +486,48 @@ const SUM_EXAMPLES: CodeExample[] = [
       ];
       const rowSums: Array<string | number> = ['?', '?', '?'];
       const accepted = new Set<string>();
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare' | 'found' | 'discarded', text = `Άθροισμα γραμμής για Α[i, j] >= ${limit}`) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow: r,
+          activeCol: c,
+          mode: 'aggregate',
+          rowSummaries: [...rowSums],
+          rowSummaryLabel: 'Σ[i]',
+          statusFn: (rr, cc) => {
+            if (cellSt && rr === r && cc === c) return cellSt;
+            if (accepted.has(`${rr}-${cc}`)) return 'sorted';
+            if (r && c && (rr < r || (rr === r && cc < c))) return 'discarded';
+            if (r && !c && rr < r) return 'discarded';
+            return 'default';
+          },
+          statusText: text,
+        });
       const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { όριο: limit },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ όριο = ${limit}: Προστίθενται ανά γραμμή μόνο όσα στοιχεία είναι >= ${limit}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...rowSums],
-            rowSummaryLabel: 'Σ[i]',
-            statusText: `Άθροισμα γραμμής για Α[i, j] >= ${limit}`,
-          }),
-        },
+        makeMatrixStep(3, 'neutral', { όριο: '?' }, [], 'ΑΡΧΗ: Εκκίνηση αθροίσματος γραμμής υπό συνθήκη.', snap(undefined, undefined, undefined, 'Έναρξη προγράμματος'), 'node-start'),
+        makeMatrixStep(4, 'neutral', { όριο: limit }, [], `ΔΙΑΒΑΣΕ όριο = ${limit}: Προστίθενται ανά γραμμή μόνο όσα στοιχεία είναι >= ${limit}.`, snap(undefined, undefined, undefined, `Άθροισμα γραμμής για Α[i, j] >= ${limit}`), 'node-input'),
       ];
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(5, 'true', { όριο: limit, i: r, j: '?', σ: '?' }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         let s = 0;
         rowSums[r - 1] = 0;
+        steps.push(makeMatrixStep(6, 'neutral', { όριο: limit, i: r, σ: 0 }, [], `Γραμμή ${r}: Μηδενισμός σ ← 0.`, snap(r, undefined, undefined, `Γραμμή ${r}: σ ← 0`)));
         for (let c = 1; c <= 4; c++) {
+          steps.push(makeMatrixStep(7, 'true', { όριο: limit, i: r, j: c, σ: s }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'active', `Θέση Α[${r}, ${c}]`)));
           const val = mat[r - 1][c - 1];
           const ok = val >= limit;
+          steps.push(makeMatrixStep(8, ok ? 'true' : 'false', { όριο: limit, i: r, j: c, 'Α[i,j]': val, σ: s }, [], ok ? `ΑΝ Α[${r}, ${c}] (${val}) >= ${limit} → ΑΛΗΘΗΣ!` : `ΑΝ Α[${r}, ${c}] (${val}) < ${limit} → ΨΕΥΔΗΣ (παραλείπεται).`, snap(r, c, ok ? 'compare' : 'discarded', `Έλεγχος Α[${r},${c}]=${val} >= ${limit}`)));
           if (ok) {
             s += val;
             accepted.add(`${r}-${c}`);
+            rowSums[r - 1] = s;
+            steps.push(makeMatrixStep(9, 'true', { όριο: limit, i: r, j: c, 'Α[i,j]': val, σ: s }, [], `σ ← ${s - val} + ${val} = ${s}.`, snap(r, c, 'found', `Γραμμή ${r}: σ = ${s}`)));
           }
-          rowSums[r - 1] = s;
-          steps.push({
-            lineIndex: ok ? 9 : 8,
-            stateKind: ok ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { όριο: limit, i: r, j: c, 'Α[i,j]': val, σ: s },
-            outputs: [],
-            explanation: ok
-              ? `Α[${r}, ${c}]=${val} >= ${limit} → προστίθεται (σ = ${s}).`
-              : `Α[${r}, ${c}]=${val} < ${limit} → παραλείπεται (σ μένει ${s}).`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...rowSums],
-              rowSummaryLabel: 'Σ[i]',
-              statusFn: (rr, cc) => {
-                if (rr === r && cc === c) return ok ? 'found' : 'discarded';
-                if (accepted.has(`${rr}-${cc}`)) return 'sorted';
-                if (rr < r || (rr === r && cc < c)) return 'discarded';
-                return 'default';
-              },
-              statusText: `Γραμμή ${r}: Σ[${r}] = ${s}`,
-            }),
-          });
+          steps.push(makeMatrixStep(11, 'neutral', { όριο: limit, i: r, j: c, σ: s }, [], c < 4 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών γραμμής ${r}.`, snap(r, c, undefined, `Γραμμή ${r}: σ = ${s}`)));
         }
+        steps.push(makeMatrixStep(12, 'true', { i: r, σ: s, [`Σ[${r}]`]: s }, [], `Αποθήκευση: Σ[${r}] ← ${s}.`, snap(r, undefined, undefined, `Σ[${r}] ← ${s}`)));
+        steps.push(makeMatrixStep(13, 'neutral', { i: r, [`Σ[${r}]`]: s }, [], r < 3 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
       steps.push({
         lineIndex: 14,
@@ -848,59 +589,46 @@ const SUM_EXAMPLES: CodeExample[] = [
       const sg = [0, 0, 0];
       const ss = [0, 0, 0];
       const visited = new Set<string>();
+      const sgInit: Array<string | number> = ['?', '?', '?'];
+      const ssInit: Array<string | number> = ['?', '?', '?'];
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare', rowSumArr: Array<string | number> = sg, colSumArr: Array<string | number> = ss, text = 'Αθροίσματα σε 1 πέρασμα') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow: r,
+          activeCol: c,
+          mode: 'aggregate',
+          rowSummaries: [...rowSumArr],
+          rowSummaryLabel: 'ΣΓ[i]',
+          colSummaries: [...colSumArr],
+          colSummaryLabel: 'ΣΣ[j]',
+          statusFn: (rr, cc) => (cellSt && rr === r && cc === c ? cellSt : visited.has(`${rr}-${cc}`) ? 'found' : 'default'),
+          statusText: text,
+        });
       const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { ΣΓ: '0,0,0', ΣΣ: '0,0,0' },
-          outputs: [],
-          explanation: 'Μηδενισμός όλων των ΣΓ[3] και ΣΣ[3] πριν τον διπλό βρόχο.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...sg],
-            rowSummaryLabel: 'ΣΓ[i]',
-            colSummaries: [...ss],
-            colSummaryLabel: 'ΣΣ[j]',
-            statusText: 'ΣΓ και ΣΣ αρχικοποιημένα στο 0',
-          }),
-        },
+        makeMatrixStep(3, 'neutral', { ΣΓ: '?,?,?', ΣΣ: '?,?,?' }, [], 'ΑΡΧΗ: Πρώτα μηδενίζουμε τους πίνακες ΣΓ[3] και ΣΣ[3].', snap(undefined, undefined, undefined, sgInit, ssInit, 'Έναρξη προγράμματος'), 'node-start'),
       ];
+      for (let i = 1; i <= 3; i++) {
+        steps.push(makeMatrixStep(4, 'true', { i, ΣΓ: sgInit.join(','), ΣΣ: ssInit.join(',') }, [], `Βρόχος μηδενισμού: i ← ${i}.`, snap(i, undefined, undefined, sgInit, ssInit, `Μηδενισμός θέσης ${i}`)));
+        sgInit[i - 1] = 0;
+        steps.push(makeMatrixStep(5, 'neutral', { i, [`ΣΓ[${i}]`]: 0 }, [], `Μηδενισμός ΣΓ[${i}] ← 0.`, snap(i, undefined, undefined, sgInit, ssInit, `ΣΓ[${i}] ← 0`)));
+        ssInit[i - 1] = 0;
+        steps.push(makeMatrixStep(6, 'neutral', { i, [`ΣΣ[${i}]`]: 0 }, [], `Μηδενισμός ΣΣ[${i}] ← 0.`, snap(undefined, i, undefined, sgInit, ssInit, `ΣΣ[${i}] ← 0`)));
+        steps.push(makeMatrixStep(7, 'neutral', { i }, [], i < 3 ? `Επόμενο i = ${i + 1}.` : 'Όλα τα ΣΓ και ΣΣ αρχικοποιήθηκαν στο 0.', snap(undefined, undefined, undefined, sgInit, ssInit, 'Τέλος μηδενισμού')));
+      }
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(8, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, sg, ss, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 3; c++) {
+          steps.push(makeMatrixStep(9, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'compare', sg, ss, `Θέση Α[${r}, ${c}]`)));
           const val = mat[r - 1][c - 1];
           sg[r - 1] += val;
+          steps.push(makeMatrixStep(10, 'true', { i: r, j: c, 'Α[i,j]': val, [`ΣΓ[${r}]`]: sg[r - 1], [`ΣΣ[${c}]`]: ss[c - 1] }, [], `Ενημέρωση γραμμής: ΣΓ[${r}] ← ΣΓ[${r}] + ${val} = ${sg[r - 1]}.`, snap(r, c, 'active', sg, ss, `ΣΓ[${r}] = ${sg[r - 1]}`)));
           ss[c - 1] += val;
           visited.add(`${r}-${c}`);
-          steps.push({
-            lineIndex: 10,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, [`ΣΓ[${r}]`]: sg[r - 1], [`ΣΣ[${c}]`]: ss[c - 1] },
-            outputs: [],
-            explanation: `Α[${r},${c}]=${val} προστίθεται ταυτόχρονα στο ΣΓ[${r}] (=${sg[r - 1]}) και στο ΣΣ[${c}] (=${ss[c - 1]}).`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...sg],
-              rowSummaryLabel: 'ΣΓ[i]',
-              colSummaries: [...ss],
-              colSummaryLabel: 'ΣΣ[j]',
-              statusFn: (rr, cc) =>
-                rr === r && cc === c ? 'active' : visited.has(`${rr}-${cc}`) ? 'found' : 'default',
-              statusText: `ΣΓ[${r}]=${sg[r - 1]} & ΣΣ[${c}]=${ss[c - 1]}`,
-            }),
-          });
+          steps.push(makeMatrixStep(11, 'true', { i: r, j: c, 'Α[i,j]': val, [`ΣΓ[${r}]`]: sg[r - 1], [`ΣΣ[${c}]`]: ss[c - 1] }, [], `Ενημέρωση στήλης: ΣΣ[${c}] ← ΣΣ[${c}] + ${val} = ${ss[c - 1]}.`, snap(r, c, 'active', sg, ss, `ΣΓ[${r}]=${sg[r - 1]} & ΣΣ[${c}]=${ss[c - 1]}`)));
+          steps.push(makeMatrixStep(12, 'neutral', { i: r, j: c }, [], c < 3 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών γραμμής ${r}.`, snap(r, c, undefined, sg, ss, `Ολοκλήρωση Α[${r}, ${c}]`)));
         }
+        steps.push(makeMatrixStep(13, 'neutral', { i: r, j: 3 }, [], r < 3 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, sg, ss, `Τέλος γραμμής ${r}`)));
       }
       steps.push({
         lineIndex: 14,

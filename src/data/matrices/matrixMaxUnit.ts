@@ -1,5 +1,5 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
-import { buildMatrixState, MATRIX_DUMMY_PATH } from './matrixHelpers';
+import { buildMatrixState, makeMatrixStep } from './matrixHelpers';
 
 const MAX_EXAMPLES: CodeExample[] = [
   {
@@ -38,108 +38,174 @@ const MAX_EXAMPLES: CodeExample[] = [
         [42, 25, 37, 28],
       ];
       const maxArr: Array<string | number> = ['?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: '?', j: '?', μεγ: '?' },
-          outputs: [],
-          explanation: 'ΑΡΧΗ: Σε κάθε γραμμή i ορίζουμε υποψήφιο μέγιστο το Α[i, 1] και ελέγχουμε j = 2..4.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...maxArr],
-            rowSummaryLabel: 'ΜΧ[i]',
-            statusText: 'Εύρεση μέγιστου στοιχείου ανά γραμμή',
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        let curMax = mat[r - 1][0];
-        let maxCol = 1;
-        maxArr[r - 1] = curMax;
-        steps.push({
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, j: 1, 'Α[i,1]': curMax, μεγ: curMax },
-          outputs: [],
-          explanation: `Γραμμή i=${r}: μεγ ← Α[${r}, 1] (= ${curMax}).`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: r,
-            activeCol: 1,
-            mode: 'aggregate',
-            rowSummaries: [...maxArr],
-            rowSummaryLabel: 'ΜΧ[i]',
-            statusFn: (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'),
-            statusText: `Γραμμή ${r}: Αρχικό μεγ ← Α[${r}, 1] = ${curMax}`,
-          }),
-        });
-        for (let c = 2; c <= 4; c++) {
-          const val = mat[r - 1][c - 1];
-          const beat = val > curMax;
-          if (beat) {
-            curMax = val;
-            maxCol = c;
-            maxArr[r - 1] = curMax;
-          }
-          steps.push({
-            lineIndex: beat ? 8 : 7,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, μεγ: curMax },
-            outputs: [],
-            explanation: beat
-              ? `Α[${r}, ${c}]=${val} > μεγ → Νέο μεγ ← ${curMax}!`
-              : `Α[${r}, ${c}]=${val} <= ${curMax} → Παραμένει μεγ = ${curMax}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...maxArr],
-              rowSummaryLabel: 'ΜΧ[i]',
-              statusFn: (rr, cc) => {
-                if (rr < r) return 'sorted';
-                if (rr === r && cc === maxCol) return 'found';
-                if (rr === r && cc === c) return 'compare';
-                return 'default';
-              },
-              statusText: `Γραμμή ${r}: τρέχον max = ${curMax}`,
-            }),
-          });
-        }
-      }
-      steps.push({
-        lineIndex: 13,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΜΧ: maxArr.join(', ') },
-        outputs: [maxArr.join(' ')],
-        explanation: `ΓΡΑΨΕ ΜΧ: Μέγιστα ανά γραμμή = [${maxArr.join(', ')}].`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Εύρεση μέγιστου ανά γραμμή'
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           rowSummaries: [...maxArr],
           rowSummaryLabel: 'ΜΧ[i]',
-          statusFn: (r, c) => (mat[r - 1][c - 1] === maxArr[r - 1] ? 'sorted' : 'default'),
-          statusText: `Μέγιστα γραμμών ΜΧ = [${maxArr.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { i: '?', j: '?', μεγ: '?' },
+          [],
+          'ΑΡΧΗ: Σε κάθε γραμμή i ορίζουμε υποψήφιο μέγιστο το Α[i, 1] και ελέγχουμε j = 2..4.',
+          snap(undefined, undefined, undefined, 'Εύρεση μέγιστου στοιχείου ανά γραμμή'),
+          'node-start'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { i: r, j: '?', μεγ: '?' },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+        let curMax = mat[r - 1][0];
+        let maxCol = 1;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { i: r, j: 1, 'Α[i,1]': curMax, μεγ: curMax },
+            [],
+            `Γραμμή i=${r}: μεγ ← Α[${r}, 1] (= ${curMax}).`,
+            snap(r, 1, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'), `Γραμμή ${r}: Αρχικό μεγ ← Α[${r}, 1] = ${curMax}`),
+            'node-prep'
+          )
+        );
+        for (let c = 2; c <= 4; c++) {
+          const val = mat[r - 1][c - 1];
+          const beat = val > curMax;
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, μεγ: curMax },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 2 μέχρι 4).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === maxCol ? 'found' : rr === r && cc === c ? 'active' : 'default'),
+                `Γραμμή ${r}: έλεγχος Α[${r}, ${c}] = ${val}`
+              ),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              7,
+              beat ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, μεγ: curMax },
+              [],
+              beat ? `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΨΕΥΔΗΣ.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === maxCol ? 'found' : rr === r && cc === c ? 'compare' : 'default'),
+                `Γραμμή ${r}: σύγκριση ${val} vs ${curMax}`
+              ),
+              'node-cond'
+            )
+          );
+          if (beat) {
+            curMax = val;
+            maxCol = c;
+            steps.push(
+              makeMatrixStep(
+                8,
+                'true',
+                { i: r, j: c, 'Α[i,j]': val, μεγ: curMax },
+                [],
+                `μεγ ← Α[${r}, ${c}] = ${curMax}.`,
+                snap(
+                  r,
+                  c,
+                  (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === maxCol ? 'found' : 'default'),
+                  `Γραμμή ${r}: νέο max = ${curMax}`
+                ),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              10,
+              'neutral',
+              { i: r, j: c, μεγ: curMax },
+              [],
+              c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκε η αναζήτηση στη γραμμή ${r}.`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === maxCol ? 'found' : 'default'), `Γραμμή ${r}: τρέχον max = ${curMax}`),
+              'node-loop-j'
+            )
+          );
+        }
+        maxArr[r - 1] = curMax;
+        steps.push(
+          makeMatrixStep(
+            11,
+            'true',
+            { i: r, μεγ: curMax, [`ΜΧ[${r}]`]: curMax },
+            [],
+            `ΜΧ[${r}] ← ${curMax}.`,
+            snap(r, maxCol, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === maxCol ? 'sorted' : 'default'), `ΜΧ[${r}] = ${curMax}`),
+            'node-prep'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            12,
+            'neutral',
+            { i: r, μεγ: curMax, [`ΜΧ[${r}]`]: curMax },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Ολοκλήρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          13,
+          'true',
+          { ΜΧ: maxArr.join(', ') },
+          [maxArr.join(' ')],
+          `ΓΡΑΨΕ ΜΧ: Μέγιστα ανά γραμμή = [${maxArr.join(', ')}].`,
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === maxArr[r - 1] ? 'sorted' : 'default'), `Μέγιστα γραμμών ΜΧ = [${maxArr.join(', ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          14,
+          'neutral',
+          { ΜΧ: maxArr.join(', ') },
+          [maxArr.join(' ')],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση μέγιστου γραμμών.',
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === maxArr[r - 1] ? 'sorted' : 'default'), `Μέγιστα γραμμών ΜΧ = [${maxArr.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -179,108 +245,174 @@ const MAX_EXAMPLES: CodeExample[] = [
         [27, 19, 30, 11],
       ];
       const maxCols: Array<string | number> = ['?', '?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: '?', i: '?', μεγ: '?' },
-          outputs: [],
-          explanation: 'Σάρωση ανά στήλη j=1..4: μεγ ← Α[1, j] και έλεγχος i = 2..3.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            colSummaries: [...maxCols],
-            colSummaryLabel: 'ΜΣ[j]',
-            statusText: 'Εύρεση μέγιστου κάθε στήλης',
-          }),
-        },
-      ];
-      for (let c = 1; c <= 4; c++) {
-        let curMax = mat[0][c - 1];
-        let maxRow = 1;
-        maxCols[c - 1] = curMax;
-        steps.push({
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: c, i: 1, 'Α[1,j]': curMax, μεγ: curMax },
-          outputs: [],
-          explanation: `Στήλη ${c}: μεγ ← Α[1, ${c}] = ${curMax}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: 1,
-            activeCol: c,
-            mode: 'aggregate',
-            colSummaries: [...maxCols],
-            colSummaryLabel: 'ΜΣ[j]',
-            statusFn: (rr, cc) => (cc < c ? 'sorted' : rr === 1 && cc === c ? 'found' : 'default'),
-            statusText: `Στήλη ${c}: Αρχικό μεγ = ${curMax}`,
-          }),
-        });
-        for (let r = 2; r <= 3; r++) {
-          const val = mat[r - 1][c - 1];
-          const beat = val > curMax;
-          if (beat) {
-            curMax = val;
-            maxRow = r;
-            maxCols[c - 1] = curMax;
-          }
-          steps.push({
-            lineIndex: beat ? 8 : 7,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { j: c, i: r, 'Α[i,j]': val, μεγ: curMax },
-            outputs: [],
-            explanation: beat
-              ? `Α[${r}, ${c}]=${val} > ${curMax === val ? 'προηγούμενου' : curMax} → Νέο μεγ ← ${curMax}!`
-              : `Α[${r}, ${c}]=${val} <= ${curMax}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              colSummaries: [...maxCols],
-              colSummaryLabel: 'ΜΣ[j]',
-              statusFn: (rr, cc) => {
-                if (cc < c) return 'sorted';
-                if (cc === c && rr === maxRow) return 'found';
-                if (cc === c && rr === r) return 'compare';
-                return 'default';
-              },
-              statusText: `Στήλη ${c}: ΜΣ[${c}] = ${curMax}`,
-            }),
-          });
-        }
-      }
-      steps.push({
-        lineIndex: 13,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΜΣ: maxCols.join(', ') },
-        outputs: [maxCols.join(' ')],
-        explanation: `ΓΡΑΨΕ ΜΣ: Μέγιστα στηλών = [${maxCols.join(', ')}].`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Εύρεση μέγιστου κάθε στήλης'
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           colSummaries: [...maxCols],
           colSummaryLabel: 'ΜΣ[j]',
-          statusFn: (r, c) => (mat[r - 1][c - 1] === maxCols[c - 1] ? 'sorted' : 'default'),
-          statusText: `Μέγιστα στηλών ΜΣ = [${maxCols.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { j: '?', i: '?', μεγ: '?' },
+          [],
+          'ΑΡΧΗ: Σάρωση ανά στήλη j=1..4: μεγ ← Α[1, j] και έλεγχος i = 2..3.',
+          snap(undefined, undefined, undefined, 'Εύρεση μέγιστου κάθε στήλης'),
+          'node-start'
+        )
+      );
+      for (let c = 1; c <= 4; c++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { j: c, i: '?', μεγ: '?' },
+            [],
+            `Εξωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+            snap(undefined, c, (_rr, cc) => (cc < c ? 'sorted' : cc === c ? 'active' : 'default'), `Έναρξη στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+        let curMax = mat[0][c - 1];
+        let maxRow = 1;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { j: c, i: 1, 'Α[1,j]': curMax, μεγ: curMax },
+            [],
+            `Στήλη ${c}: μεγ ← Α[1, ${c}] = ${curMax}.`,
+            snap(1, c, (rr, cc) => (cc < c ? 'sorted' : rr === 1 && cc === c ? 'found' : 'default'), `Στήλη ${c}: Αρχικό μεγ = ${curMax}`),
+            'node-prep'
+          )
+        );
+        for (let r = 2; r <= 3; r++) {
+          const val = mat[r - 1][c - 1];
+          const beat = val > curMax;
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { j: c, i: r, 'Α[i,j]': val, μεγ: curMax },
+              [],
+              `Εσωτερικός βρόχος: i = ${r} (από 2 μέχρι 3).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === maxRow ? 'found' : cc === c && rr === r ? 'active' : 'default'),
+                `Στήλη ${c}: έλεγχος Α[${r}, ${c}] = ${val}`
+              ),
+              'node-loop-i'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              7,
+              beat ? 'true' : 'false',
+              { j: c, i: r, 'Α[i,j]': val, μεγ: curMax },
+              [],
+              beat ? `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΨΕΥΔΗΣ.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === maxRow ? 'found' : cc === c && rr === r ? 'compare' : 'default'),
+                `Στήλη ${c}: σύγκριση ${val} vs ${curMax}`
+              ),
+              'node-cond'
+            )
+          );
+          if (beat) {
+            curMax = val;
+            maxRow = r;
+            steps.push(
+              makeMatrixStep(
+                8,
+                'true',
+                { j: c, i: r, 'Α[i,j]': val, μεγ: curMax },
+                [],
+                `μεγ ← Α[${r}, ${c}] = ${curMax}.`,
+                snap(
+                  r,
+                  c,
+                  (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === maxRow ? 'found' : 'default'),
+                  `Στήλη ${c}: νέο max = ${curMax}`
+                ),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              10,
+              'neutral',
+              { j: c, i: r, μεγ: curMax },
+              [],
+              r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): τέλος αναζήτησης στήλης ${c}.`,
+              snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === maxRow ? 'found' : 'default'), `Στήλη ${c}: τρέχον max = ${curMax}`),
+              'node-loop-i'
+            )
+          );
+        }
+        maxCols[c - 1] = curMax;
+        steps.push(
+          makeMatrixStep(
+            11,
+            'true',
+            { j: c, μεγ: curMax, [`ΜΣ[${c}]`]: curMax },
+            [],
+            `ΜΣ[${c}] ← ${curMax}.`,
+            snap(maxRow, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === maxRow ? 'sorted' : 'default'), `ΜΣ[${c}] = ${curMax}`),
+            'node-prep'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            12,
+            'neutral',
+            { j: c, μεγ: curMax, [`ΜΣ[${c}]`]: curMax },
+            [],
+            c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκαν όλες οι στήλες.`,
+            snap(undefined, c, (_rr, cc) => (cc <= c ? 'sorted' : 'default'), `Ολοκλήρωση στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          13,
+          'true',
+          { ΜΣ: maxCols.join(', ') },
+          [maxCols.join(' ')],
+          `ΓΡΑΨΕ ΜΣ: Μέγιστα στηλών = [${maxCols.join(', ')}].`,
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === maxCols[c - 1] ? 'sorted' : 'default'), `Μέγιστα στηλών ΜΣ = [${maxCols.join(', ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          14,
+          'neutral',
+          { ΜΣ: maxCols.join(', ') },
+          [maxCols.join(' ')],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση μέγιστου στηλών.',
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === maxCols[c - 1] ? 'sorted' : 'default'), `Μέγιστα στηλών ΜΣ = [${maxCols.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -325,86 +457,192 @@ const MAX_EXAMPLES: CodeExample[] = [
       let maxVal = mat[0][0];
       let bestR = 1;
       let bestC = 1;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μεγ: maxVal, γρ: 1, στ: 1 },
-          outputs: [],
-          explanation: `Αρχικοποίηση μεγ ← Α[1, 1] (${maxVal}), γρ ← 1, στ ← 1.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: 1,
-            activeCol: 1,
-            mode: 'aggregate',
-            statusFn: (r, c) => (r === 1 && c === 1 ? 'found' : 'default'),
-            statusText: `Αρχικό max = ${maxVal} στη θέση [1, 1]`,
-          }),
-        },
-      ];
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = `Τρέχον ολικό max = ${maxVal} στο [${bestR}, ${bestC}]`
+      ) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow,
+          activeCol,
+          mode: 'aggregate',
+          statusFn,
+          statusText,
+          stats: [
+            { label: 'μεγ', value: maxVal },
+            { label: 'Θέση', value: `[${bestR},${bestC}]` },
+          ],
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μεγ: '?', γρ: '?', στ: '?' },
+          [],
+          'ΑΡΧΗ: Αναζήτηση ολικού μεγίστου και των συντεταγμένων (γρ, στ).',
+          buildMatrixState({ arrayName: 'Α', values: mat, mode: 'aggregate', statusText: 'Έναρξη αναζήτησης ολικού max' }),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { μεγ: maxVal, γρ: '?', στ: '?' },
+          [],
+          `μεγ ← Α[1, 1] (= ${maxVal}).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχικό max = ${maxVal}`),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { μεγ: maxVal, γρ: 1, στ: '?' },
+          [],
+          'γρ ← 1.',
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχική γραμμή γρ = 1`),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          6,
+          'neutral',
+          { μεγ: maxVal, γρ: 1, στ: 1 },
+          [],
+          `στ ← 1 (αρχική θέση [1, 1]).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχικό max = ${maxVal} στη θέση [1, 1]`),
+          'node-prep'
+        )
+      );
       for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            7,
+            'true',
+            { i: r, j: '?', μεγ: maxVal, γρ: bestR, στ: bestC },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default'), `Σάρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
         for (let c = 1; c <= 4; c++) {
           const val = mat[r - 1][c - 1];
           const beat = val > maxVal;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, μεγ: maxVal, γρ: bestR, στ: bestC },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'active' : 'default'), `Έλεγχος Α[${r}, ${c}] = ${val}`),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              beat ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, μεγ: maxVal, γρ: bestR, στ: bestC },
+              [],
+              beat ? `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${maxVal}) → ΑΛΗΘΗΣ!` : `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${maxVal}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default')),
+              'node-cond'
+            )
+          );
           if (beat) {
             maxVal = val;
+            steps.push(
+              makeMatrixStep(
+                10,
+                'true',
+                { i: r, j: c, 'Α[i,j]': val, μεγ: maxVal, γρ: bestR, στ: bestC },
+                [],
+                `μεγ ← Α[${r}, ${c}] = ${maxVal}.`,
+                snap(r, c, (rr, cc) => (rr === r && cc === c ? 'found' : 'default'), `Νέο ολικό max = ${maxVal}`),
+                'node-body'
+              )
+            );
             bestR = r;
+            steps.push(
+              makeMatrixStep(
+                11,
+                'true',
+                { i: r, j: c, μεγ: maxVal, γρ: bestR, στ: bestC },
+                [],
+                `γρ ← ${bestR}.`,
+                snap(r, c, (rr, cc) => (rr === r && cc === c ? 'found' : 'default'), `Ενημέρωση γραμμής γρ = ${bestR}`),
+                'node-body'
+              )
+            );
             bestC = c;
+            steps.push(
+              makeMatrixStep(
+                12,
+                'true',
+                { i: r, j: c, μεγ: maxVal, γρ: bestR, στ: bestC },
+                [],
+                `στ ← ${bestC} (νέα θέση [${bestR}, ${bestC}]).`,
+                snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+                'node-body'
+              )
+            );
           }
-          steps.push({
-            lineIndex: beat ? 10 : 9,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, μεγ: maxVal, γρ: bestR, στ: bestC },
-            outputs: [],
-            explanation: beat
-              ? `Α[${r}, ${c}]=${val} > μεγ → Νέο ολικό μέγιστο ${maxVal} στη θέση [${r}, ${c}]!`
-              : `Α[${r}, ${c}]=${val} <= ${maxVal}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) => {
-                if (rr === bestR && cc === bestC) return 'found';
-                if (rr === r && cc === c) return 'compare';
-                return 'default';
-              },
-              statusText: `Τρέχον ολικό max = ${maxVal} στο [${bestR}, ${bestC}]`,
-              stats: [
-                { label: 'μεγ', value: maxVal },
-                { label: 'Θέση', value: `[${bestR},${bestC}]` },
-              ],
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              14,
+              'neutral',
+              { i: r, j: c, μεγ: maxVal, γρ: bestR, στ: bestC },
+              [],
+              c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+              'node-loop-j'
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            15,
+            'neutral',
+            { i: r, μεγ: maxVal, γρ: bestR, στ: bestC },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε η σάρωση όλου του πίνακα.`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 16,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μεγ: maxVal, γρ: bestR, στ: bestC },
-        outputs: [`${maxVal} ${bestR} ${bestC}`],
-        explanation: `ΓΡΑΨΕ μεγ, γρ, στ: Μέγιστο = ${maxVal} στη γραμμή ${bestR}, στήλη ${bestC}.`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          activeRow: bestR,
-          activeCol: bestC,
-          mode: 'aggregate',
-          statusFn: (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'),
-          statusText: `Ολικό max: ${maxVal} στη θέση [${bestR}, ${bestC}]`,
-        }),
-      });
+      steps.push(
+        makeMatrixStep(
+          16,
+          'true',
+          { μεγ: maxVal, γρ: bestR, στ: bestC },
+          [`${maxVal} ${bestR} ${bestC}`],
+          `ΓΡΑΨΕ μεγ, γρ, στ: Μέγιστο = ${maxVal} στη γραμμή ${bestR}, στήλη ${bestC}.`,
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ολικό max: ${maxVal} στη θέση [${bestR}, ${bestC}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          17,
+          'neutral',
+          { μεγ: maxVal, γρ: bestR, στ: bestC },
+          [`${maxVal} ${bestR} ${bestC}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση ολικού μεγίστου.',
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ολικό max: ${maxVal} στη θέση [${bestR}, ${bestC}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -444,104 +682,160 @@ const MAX_EXAMPLES: CodeExample[] = [
       ];
       const maxRows: Array<string | number> = ['?', '?', '?'];
       const outs: string[] = [];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μεγ: '?' },
-          outputs: [],
-          explanation: 'Επειδή τα δεδομένα είναι αρνητικά, ΔΕΝ βάζουμε μεγ ← 0! Βάζουμε μεγ ← Θ[i, 1].',
-          matrixState: buildMatrixState({
-            arrayName: 'Θ',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...maxRows],
-            rowSummaryLabel: 'max',
-            statusText: 'Αρνητικοί αριθμοί — ασφαλής αρχικοποίηση Θ[i, 1]',
-          }),
-        },
-      ];
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Αρνητικοί αριθμοί — ασφαλής αρχικοποίηση Θ[i, 1]'
+      ) =>
+        buildMatrixState({
+          arrayName: 'Θ',
+          values: mat,
+          activeRow,
+          activeCol,
+          mode: 'aggregate',
+          rowSummaries: [...maxRows],
+          rowSummaryLabel: 'max',
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { i: '?', j: '?', μεγ: '?' },
+          [],
+          'ΑΡΧΗ: Επειδή τα δεδομένα είναι αρνητικά, ΔΕΝ βάζουμε μεγ ← 0! Βάζουμε μεγ ← Θ[i, 1].',
+          snap(),
+          'node-start'
+        )
+      );
       for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { i: r, j: '?', μεγ: '?' },
+            [...outs],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
         let curMax = mat[r - 1][0];
         let bestC = 1;
         maxRows[r - 1] = curMax;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { i: r, j: 1, 'Θ[i,1]': curMax, μεγ: curMax },
+            [...outs],
+            `Γραμμή ${r}: μεγ ← Θ[${r}, 1] (= ${curMax}).`,
+            snap(r, 1, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'), `Γραμμή ${r}: αρχικό max = ${curMax}`),
+            'node-prep'
+          )
+        );
         for (let c = 2; c <= 3; c++) {
           const val = mat[r - 1][c - 1];
           const beat = val > curMax;
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { i: r, j: c, 'Θ[i,j]': val, μεγ: curMax },
+              [...outs],
+              `Εσωτερικός βρόχος: j = ${c} (από 2 μέχρι 3).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : rr === r && cc === c ? 'active' : 'default'),
+                `Έλεγχος Θ[${r}, ${c}] = ${val}`
+              ),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              7,
+              beat ? 'true' : 'false',
+              { i: r, j: c, 'Θ[i,j]': val, μεγ: curMax },
+              [...outs],
+              beat ? `ΑΝ Θ[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΑΛΗΘΗΣ.` : `ΑΝ Θ[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΨΕΥΔΗΣ.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default'),
+                `Γραμμή ${r}: σύγκριση ${val} vs ${curMax}`
+              ),
+              'node-cond'
+            )
+          );
           if (beat) {
             curMax = val;
             bestC = c;
             maxRows[r - 1] = curMax;
+            steps.push(
+              makeMatrixStep(
+                8,
+                'true',
+                { i: r, j: c, 'Θ[i,j]': val, μεγ: curMax },
+                [...outs],
+                `μεγ ← Θ[${r}, ${c}] = ${curMax}.`,
+                snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : 'default'), `Γραμμή ${r}: μεγαλύτερη τιμή = ${curMax}`),
+                'node-body'
+              )
+            );
           }
-          steps.push({
-            lineIndex: 7,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Θ[i,j]': val, μεγ: curMax },
-            outputs: [...outs],
-            explanation: beat
-              ? `Θ[${r}, ${c}] (${val}) > μεγ → μεγ ← ${curMax}.`
-              : `Θ[${r}, ${c}] (${val}) <= ${curMax}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Θ',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...maxRows],
-              rowSummaryLabel: 'max',
-              statusFn: (rr, cc) =>
-                rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default',
-              statusText: `Γραμμή ${r}: μεγαλύτερη τιμή = ${curMax}`,
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              10,
+              'neutral',
+              { i: r, j: c, μεγ: curMax },
+              [...outs],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : 'default'), `Γραμμή ${r}: μεγαλύτερη τιμή = ${curMax}`),
+              'node-loop-j'
+            )
+          );
         }
         outs.push(`${r} ${curMax}`);
-        steps.push({
-          lineIndex: 11,
-          stateKind: 'true',
-          activeNodeId: 'node-out',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, μεγ: curMax },
-          outputs: [...outs],
-          explanation: `ΓΡΑΨΕ ${r}, ${curMax}: Εκτύπωση μέγιστου γραμμής ${r}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Θ',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...maxRows],
-            rowSummaryLabel: 'max',
-            statusFn: (rr, cc) => (rr <= r && mat[rr - 1][cc - 1] === maxRows[rr - 1] ? 'sorted' : rr <= r ? 'default' : 'default'),
-            statusText: `Γραμμή ${r}: ΓΡΑΨΕ ${r}, ${curMax}`,
-          }),
-        });
+        steps.push(
+          makeMatrixStep(
+            11,
+            'true',
+            { i: r, μεγ: curMax },
+            [...outs],
+            `ΓΡΑΨΕ ${r}, ${curMax}: Εκτύπωση μέγιστου γραμμής ${r}.`,
+            snap(r, undefined, (rr, cc) => (rr <= r && mat[rr - 1][cc - 1] === maxRows[rr - 1] ? 'sorted' : 'default'), `Γραμμή ${r}: ΓΡΑΨΕ ${r}, ${curMax}`),
+            'node-out'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            12,
+            'neutral',
+            { i: r, μεγ: curMax },
+            [...outs],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr, cc) => (rr <= r && mat[rr - 1][cc - 1] === maxRows[rr - 1] ? 'sorted' : 'default'), `Ολοκλήρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 13,
-        stateKind: 'true',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { max: maxRows.join(', ') },
-        outputs: [...outs],
-        explanation: 'Εντοπίστηκαν με ακρίβεια τα μέγιστα κάθε γραμμής, παρότι όλες οι τιμές ήταν αρνητικές.',
-        matrixState: buildMatrixState({
-          arrayName: 'Θ',
-          values: mat,
-          mode: 'aggregate',
-          rowSummaries: [...maxRows],
-          rowSummaryLabel: 'max',
-          statusFn: (r, c) => (mat[r - 1][c - 1] === maxRows[r - 1] ? 'sorted' : 'default'),
-          statusText: `Μέγιστα: [${maxRows.join(', ')}]`,
-        }),
-      });
+      steps.push(
+        makeMatrixStep(
+          13,
+          'neutral',
+          { max: maxRows.join(', ') },
+          [...outs],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Εντοπίστηκαν με ακρίβεια τα μέγιστα κάθε γραμμής, παρότι όλες οι τιμές ήταν αρνητικές.',
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === maxRows[r - 1] ? 'sorted' : 'default'), `Μέγιστα: [${maxRows.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -582,77 +876,142 @@ const MAX_EXAMPLES: CodeExample[] = [
       ];
       let maxVal = mat[0][0];
       let pos = 1;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μεγ: maxVal, θεσ: 1 },
-          outputs: [],
-          explanation: `μεγ ← Α[1, 1] (= ${maxVal}), θεσ ← 1.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: 1,
-            activeCol: 1,
-            highlightPattern: 'main-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) => (r === 1 && c === 1 ? 'found' : r === c ? 'default' : 'discarded'),
-            statusText: `Κύρια διαγώνιος: αρχικό max = ${maxVal} (i=1)`,
-          }),
-        },
-      ];
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = `Διαγώνιος max = ${maxVal} (θέση [${pos}, ${pos}])`
+      ) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow,
+          activeCol,
+          highlightPattern: 'main-diag',
+          mode: 'aggregate',
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μεγ: '?', θεσ: '?' },
+          [],
+          'ΑΡΧΗ: Αναζήτηση μέγιστου στοιχείου στην κύρια διαγώνιο Α[i, i].',
+          snap(undefined, undefined, (r, c) => (r === c ? 'default' : 'discarded'), 'Κύρια διαγώνιος Α[i, i]'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { μεγ: maxVal, θεσ: '?' },
+          [],
+          `μεγ ← Α[1, 1] (= ${maxVal}).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : r === c ? 'default' : 'discarded'), `Αρχικό max = ${maxVal}`),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { μεγ: maxVal, θεσ: 1 },
+          [],
+          `θεσ ← 1 (θέση [1, 1]).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : r === c ? 'default' : 'discarded'), `Κύρια διαγώνιος: αρχικό max = ${maxVal} (i=1)`),
+          'node-prep'
+        )
+      );
       for (let i = 2; i <= 4; i++) {
         const val = mat[i - 1][i - 1];
         const beat = val > maxVal;
+        steps.push(
+          makeMatrixStep(
+            6,
+            'true',
+            { i, 'Α[i,i]': val, μεγ: maxVal, θεσ: pos },
+            [],
+            `Βρόχος ΓΙΑ: i = ${i} (από 2 μέχρι 4).`,
+            snap(i, i, (r, c) => (r === pos && c === pos ? 'found' : r === i && c === i ? 'active' : r !== c ? 'discarded' : 'default'), `Έλεγχος Α[${i}, ${i}] = ${val}`),
+            'node-loop-i'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            7,
+            beat ? 'true' : 'false',
+            { i, 'Α[i,i]': val, μεγ: maxVal, θεσ: pos },
+            [],
+            beat ? `ΑΝ Α[${i}, ${i}] (${val}) > μεγ (${maxVal}) → ΑΛΗΘΗΣ!` : `ΑΝ Α[${i}, ${i}] (${val}) > μεγ (${maxVal}) → ΨΕΥΔΗΣ.`,
+            snap(i, i, (r, c) => (r === pos && c === pos ? 'found' : r === i && c === i ? 'compare' : r !== c ? 'discarded' : 'default')),
+            'node-cond'
+          )
+        );
         if (beat) {
           maxVal = val;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i, 'Α[i,i]': val, μεγ: maxVal, θεσ: pos },
+              [],
+              `μεγ ← Α[${i}, ${i}] = ${maxVal}.`,
+              snap(i, i, (r, c) => (r === i && c === i ? 'found' : r !== c ? 'discarded' : 'default'), `Νέο max = ${maxVal}`),
+              'node-body'
+            )
+          );
           pos = i;
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { i, μεγ: maxVal, θεσ: pos },
+              [],
+              `θεσ ← ${pos}.`,
+              snap(i, i, (r, c) => (r === pos && c === pos ? 'found' : r !== c ? 'discarded' : 'default')),
+              'node-body'
+            )
+          );
         }
-        steps.push({
-          lineIndex: beat ? 8 : 7,
-          stateKind: beat ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: i, 'Α[i,i]': val, μεγ: maxVal, θεσ: pos },
-          outputs: [],
-          explanation: beat
-            ? `Α[${i}, ${i}] = ${val} > μεγ → Νέο max = ${maxVal} στη θέση [${i}, ${i}]!`
-            : `Α[${i}, ${i}] = ${val} <= ${maxVal}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: i,
-            activeCol: i,
-            highlightPattern: 'main-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) =>
-              r === pos && c === pos ? 'found' : r === i && c === i ? 'compare' : r !== c ? 'discarded' : 'default',
-            statusText: `Διαγώνιος max = ${maxVal} (θέση [${pos}, ${pos}])`,
-          }),
-        });
+        steps.push(
+          makeMatrixStep(
+            11,
+            'neutral',
+            { i, μεγ: maxVal, θεσ: pos },
+            [],
+            i < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενος δείκτης i = ${i + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκε όλη η διαγώνιος.`,
+            snap(i, i, (r, c) => (r === pos && c === pos ? 'found' : r !== c ? 'discarded' : 'default')),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 12,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μεγ: maxVal, θεσ: pos },
-        outputs: [`${maxVal} ${pos}`],
-        explanation: `ΓΡΑΨΕ μεγ, θεσ: Μέγιστο κύριας διαγωνίου = ${maxVal} στο Α[${pos}, ${pos}].`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          highlightPattern: 'main-diag',
-          mode: 'aggregate',
-          statusFn: (r, c) => (r === pos && c === pos ? 'sorted' : 'discarded'),
-          statusText: `Μέγιστο διαγωνίου: ${maxVal} στο [${pos}, ${pos}]`,
-        }),
-      });
+      steps.push(
+        makeMatrixStep(
+          12,
+          'true',
+          { μεγ: maxVal, θεσ: pos },
+          [`${maxVal} ${pos}`],
+          `ΓΡΑΨΕ μεγ, θεσ: Μέγιστο κύριας διαγωνίου = ${maxVal} στο Α[${pos}, ${pos}].`,
+          snap(pos, pos, (r, c) => (r === pos && c === pos ? 'sorted' : 'discarded'), `Μέγιστο διαγωνίου: ${maxVal} στο [${pos}, ${pos}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          13,
+          'neutral',
+          { μεγ: maxVal, θεσ: pos },
+          [`${maxVal} ${pos}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση μέγιστου διαγωνίου.',
+          snap(pos, pos, (r, c) => (r === pos && c === pos ? 'sorted' : 'discarded'), `Μέγιστο διαγωνίου: ${maxVal} στο [${pos}, ${pos}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -695,78 +1054,182 @@ const MAX_EXAMPLES: CodeExample[] = [
       ];
       const colSums: Array<string | number> = ['?', '?', '?', '?'];
       let maxSum = -1;
-      let bestCol = 1;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { max_σ: -1, καλ_στ: '?' },
-          outputs: [],
-          explanation: 'Υπολογίζουμε το άθροισμα κάθε στήλης και κρατάμε τη στήλη με το μεγαλύτερο.',
-          matrixState: buildMatrixState({
-            arrayName: 'Π',
-            values: mat,
-            mode: 'aggregate',
-            colSummaries: [...colSums],
-            colSummaryLabel: 'Σύνολο',
-            statusText: 'Αναζήτηση στήλης με το μέγιστο άθροισμα',
-          }),
-        },
-      ];
-      for (let c = 1; c <= 4; c++) {
-        const s = mat[0][c - 1] + mat[1][c - 1] + mat[2][c - 1];
-        colSums[c - 1] = s;
-        const beat = s > maxSum;
-        if (beat) {
-          maxSum = s;
-          bestCol = c;
-        }
-        steps.push({
-          lineIndex: 10,
-          stateKind: beat ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
-          outputs: [],
-          explanation: beat
-            ? `Στήλη ${c}: άθροισμα ${s} > προηγούμενου max → Νέα καλύτερη στήλη ${c}!`
-            : `Στήλη ${c}: άθροισμα ${s} <= ${maxSum}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Π',
-            values: mat,
-            activeCol: c,
-            mode: 'aggregate',
-            colSummaries: [...colSums],
-            colSummaryLabel: 'Σύνολο',
-            statusFn: (_rr, cc) => (cc === bestCol ? 'found' : cc === c ? 'compare' : 'default'),
-            statusText: `Στήλη ${c} (σ=${s}) · Κορυφαία: Στήλη ${bestCol} (${maxSum})`,
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 15,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { καλ_στ: bestCol, max_σ: maxSum },
-        outputs: [`${bestCol} ${maxSum}`],
-        explanation: `ΓΡΑΨΕ καλ_στ, max_σ: Νικήτρια είναι η στήλη ${bestCol} με σύνολο ${maxSum}.`,
-        matrixState: buildMatrixState({
+      let bestCol: number | string = '?';
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Αναζήτηση στήλης με το μέγιστο άθροισμα'
+      ) =>
+        buildMatrixState({
           arrayName: 'Π',
           values: mat,
-          activeCol: bestCol,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           colSummaries: [...colSums],
           colSummaryLabel: 'Σύνολο',
-          statusFn: (_r, c) => (c === bestCol ? 'sorted' : 'discarded'),
-          statusText: `Νικήτρια Στήλη ${bestCol} (Σύνολο = ${maxSum})`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { max_σ: '?', καλ_στ: '?' },
+          [],
+          'ΑΡΧΗ: Υπολογίζουμε το άθροισμα κάθε στήλης και κρατάμε τη στήλη με το μεγαλύτερο.',
+          snap(),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { max_σ: -1, καλ_στ: '?' },
+          [],
+          'max_σ ← -1: Αρχικοποίηση μέγιστου αθροίσματος στήλης.',
+          snap(undefined, undefined, undefined, 'max_σ ← -1'),
+          'node-prep'
+        )
+      );
+      for (let c = 1; c <= 4; c++) {
+        steps.push(
+          makeMatrixStep(
+            5,
+            'true',
+            { j: c, σ: '?', max_σ: maxSum, καλ_στ: bestCol },
+            [],
+            `Εξωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+            snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : cc === c ? 'active' : 'default'), `Έναρξη στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+        let s = 0;
+        steps.push(
+          makeMatrixStep(
+            6,
+            'neutral',
+            { j: c, σ: 0, max_σ: maxSum, καλ_στ: bestCol },
+            [],
+            `Στήλη ${c}: σ ← 0.`,
+            snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Στήλη ${c}: σ ← 0`),
+            'node-prep'
+          )
+        );
+        for (let r = 1; r <= 3; r++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { j: c, i: r, 'Π[i,j]': val, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              [],
+              `Εσωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+              snap(r, c, (rr, cc) => (rr === r && cc === c ? 'active' : cc === bestCol ? 'found' : 'default'), `Στήλη ${c}, γραμμή ${r}`),
+              'node-loop-i'
+            )
+          );
+          s += val;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { j: c, i: r, 'Π[i,j]': val, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              [],
+              `σ ← σ + Π[${r}, ${c}] (${val}) = ${s}.`,
+              snap(r, c, (rr, cc) => (rr === r && cc === c ? 'active' : cc === bestCol ? 'found' : 'default'), `Στήλη ${c}: μερικό σ = ${s}`),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              'neutral',
+              { j: c, i: r, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              [],
+              r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): σύνολο στήλης ${c} = ${s}.`,
+              snap(r, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Στήλη ${c}: σύνολο σ = ${s}`),
+              'node-loop-i'
+            )
+          );
+        }
+        colSums[c - 1] = s;
+        const beat = s > maxSum;
+        steps.push(
+          makeMatrixStep(
+            10,
+            beat ? 'true' : 'false',
+            { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+            [],
+            beat ? `ΑΝ σ (${s}) > max_σ (${maxSum}) → ΑΛΗΘΗΣ! Νέα καλύτερη στήλη.` : `ΑΝ σ (${s}) > max_σ (${maxSum}) → ΨΕΥΔΗΣ.`,
+            snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : cc === c ? 'compare' : 'default'), `Στήλη ${c} (σ=${s}) vs max_σ=${maxSum}`),
+            'node-cond'
+          )
+        );
+        if (beat) {
+          maxSum = s;
+          steps.push(
+            makeMatrixStep(
+              11,
+              'true',
+              { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              [],
+              `max_σ ← ${maxSum}.`,
+              snap(undefined, c, (_rr, cc) => (cc === c ? 'found' : 'default'), `Νέο max_σ = ${maxSum}`),
+              'node-body'
+            )
+          );
+          bestCol = c;
+          steps.push(
+            makeMatrixStep(
+              12,
+              'true',
+              { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              [],
+              `καλ_στ ← ${bestCol}.`,
+              snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Κορυφαία: Στήλη ${bestCol} (${maxSum})`),
+              'node-body'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            14,
+            'neutral',
+            { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+            [],
+            c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ελέγχθηκαν όλες οι στήλες.`,
+            snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Κορυφαία: Στήλη ${bestCol} (${maxSum})`),
+            'node-loop-j'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          15,
+          'true',
+          { καλ_στ: bestCol, max_σ: maxSum },
+          [`${bestCol} ${maxSum}`],
+          `ΓΡΑΨΕ καλ_στ, max_σ: Νικήτρια είναι η στήλη ${bestCol} με σύνολο ${maxSum}.`,
+          snap(undefined, Number(bestCol), (_r, c) => (c === bestCol ? 'sorted' : 'discarded'), `Νικήτρια Στήλη ${bestCol} (Σύνολο = ${maxSum})`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          16,
+          'neutral',
+          { καλ_στ: bestCol, max_σ: maxSum },
+          [`${bestCol} ${maxSum}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση καλύτερης στήλης.',
+          snap(undefined, Number(bestCol), (_r, c) => (c === bestCol ? 'sorted' : 'discarded'), `Νικήτρια Στήλη ${bestCol} (Σύνολο = ${maxSum})`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -812,80 +1275,280 @@ const MAX_EXAMPLES: CodeExample[] = [
         [v, 30, 40],
         [18, v, 22],
       ];
-      const maxVal = Math.max(...mat.flat());
+      let maxVal = mat[0][0];
+      let bestR = 1;
+      let bestC = 1;
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Εύρεση ολικού max και ισοβαθμιών'
+      ) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow,
+          activeCol,
+          mode: 'aggregate',
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μεγ: '?', πλ: '?' },
+          [],
+          'ΑΡΧΗ: 1ο πέρασμα για εύρεση ολικού max, 2ο πέρασμα για καταμέτρηση ισοβαθμιών.',
+          snap(),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { μεγ: maxVal, πλ: '?' },
+          [],
+          `μεγ ← Α[1, 1] (= ${maxVal}).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `1ο Πέρασμα: αρχικό μεγ = ${maxVal}`),
+          'node-prep'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            5,
+            'true',
+            { i: r, j: '?', μεγ: maxVal },
+            [],
+            `1ο Πέρασμα — ΓΙΑ i = ${r}.`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default'), `1ο Πέρασμα: γραμμή ${r}`),
+            'node-loop-i'
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const val = mat[r - 1][c - 1];
+          const beat = val > maxVal;
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, μεγ: maxVal },
+              [],
+              `1ο Πέρασμα — ΓΙΑ j = ${c}.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'active' : 'default'), `1ο Πέρασμα: Α[${r}, ${c}] = ${val}`),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              7,
+              beat ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, μεγ: maxVal },
+              [],
+              beat ? `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${maxVal}) → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${maxVal}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default'), `1ο Πέρασμα: ${val} vs ${maxVal}`),
+              'node-cond'
+            )
+          );
+          if (beat) {
+            maxVal = val;
+            bestR = r;
+            bestC = c;
+            steps.push(
+              makeMatrixStep(
+                8,
+                'true',
+                { i: r, j: c, 'Α[i,j]': val, μεγ: maxVal },
+                [],
+                `μεγ ← Α[${r}, ${c}] = ${maxVal}.`,
+                snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default'), `1ο Πέρασμα: νέο μεγ = ${maxVal}`),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              10,
+              'neutral',
+              { i: r, j: c, μεγ: maxVal },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default'), `1ο Πέρασμα: μεγ = ${maxVal}`),
+              'node-loop-j'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            11,
+            'neutral',
+            { i: r, μεγ: maxVal },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε το 1ο πέρασμα (μεγ = ${maxVal}).`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default'), `1ο Πέρασμα: ολικό max = ${maxVal}`),
+            'node-loop-i'
+          )
+        );
+      }
       let cnt = 0;
       const ties = new Set<string>();
-      const steps: SimStep[] = [
-        {
-          lineIndex: 12,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μεγ: maxVal, πλ: 0 },
-          outputs: [],
-          explanation: `1ο Πέρασμα: Το ολικό μέγιστο είναι μεγ = ${maxVal}. Ξεκινάμε πλ ← 0 για καταμέτρηση ισοβαθμιών.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            statusText: `Ολικό max = ${maxVal} — Αναζήτηση όλων των εμφανίσεων`,
-          }),
-        },
-      ];
+      steps.push(
+        makeMatrixStep(
+          12,
+          'neutral',
+          { μεγ: maxVal, πλ: 0 },
+          [],
+          `πλ ← 0: Ξεκινάμε το 2ο πέρασμα για καταμέτρηση εμφανίσεων του ${maxVal}.`,
+          snap(undefined, undefined, undefined, `Ολικό max = ${maxVal} — Αναζήτηση όλων των εμφανίσεων`),
+          'node-prep'
+        )
+      );
       for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            13,
+            'true',
+            { μεγ: maxVal, i: r, j: '?', πλ: cnt },
+            [],
+            `2ο Πέρασμα — ΓΙΑ i = ${r}.`,
+            snap(r, undefined, (rr, cc) => (ties.has(`${rr}-${cc}`) ? 'sorted' : rr < r ? 'discarded' : 'default'), `2ο Πέρασμα: γραμμή ${r}`),
+            'node-loop-i'
+          )
+        );
         for (let c = 1; c <= 3; c++) {
           const val = mat[r - 1][c - 1];
           const isTie = val === maxVal;
+          steps.push(
+            makeMatrixStep(
+              14,
+              'true',
+              { μεγ: maxVal, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
+              [],
+              `2ο Πέρασμα — ΓΙΑ j = ${c}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => {
+                  if (rr === r && cc === c) return 'active';
+                  if (ties.has(`${rr}-${cc}`)) return 'sorted';
+                  if (rr < r || (rr === r && cc < c)) return 'discarded';
+                  return 'default';
+                },
+                `Έλεγχος Α[${r}, ${c}] = ${val}`
+              ),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              15,
+              isTie ? 'true' : 'false',
+              { μεγ: maxVal, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
+              [],
+              isTie ? `ΑΝ Α[${r}, ${c}] (${val}) = μεγ (${maxVal}) → ΑΛΗΘΗΣ!` : `ΑΝ Α[${r}, ${c}] (${val}) = μεγ (${maxVal}) → ΨΕΥΔΗΣ.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => {
+                  if (rr === r && cc === c) return isTie ? 'found' : 'discarded';
+                  if (ties.has(`${rr}-${cc}`)) return 'sorted';
+                  if (rr < r || (rr === r && cc < c)) return 'discarded';
+                  return 'default';
+                },
+                `Εύρεση ισοβαθμιών (${maxVal}): πλ = ${cnt}`
+              ),
+              'node-cond'
+            )
+          );
           if (isTie) {
             cnt++;
             ties.add(`${r}-${c}`);
+            steps.push(
+              makeMatrixStep(
+                16,
+                'true',
+                { μεγ: maxVal, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
+                [],
+                `πλ ← πλ + 1 = ${cnt}.`,
+                snap(
+                  r,
+                  c,
+                  (rr, cc) => {
+                    if (rr === r && cc === c) return 'found';
+                    if (ties.has(`${rr}-${cc}`)) return 'sorted';
+                    if (rr < r || (rr === r && cc < c)) return 'discarded';
+                    return 'default';
+                  },
+                  `Ισοβαθμία στο [${r}, ${c}]! πλ = ${cnt}`
+                ),
+                'node-body'
+              )
+            );
           }
-          steps.push({
-            lineIndex: isTie ? 16 : 15,
-            stateKind: isTie ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { μεγ: maxVal, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
-            outputs: [],
-            explanation: isTie
-              ? `Α[${r}, ${c}] = ${maxVal} → Ισοβαθμία! πλ ← ${cnt}.`
-              : `Α[${r}, ${c}] = ${val} <> ${maxVal}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) => {
-                if (rr === r && cc === c) return isTie ? 'found' : 'discarded';
-                if (ties.has(`${rr}-${cc}`)) return 'sorted';
-                if (rr < r || (rr === r && cc < c)) return 'discarded';
-                return 'default';
-              },
-              statusText: `Εύρεση ισοβαθμιών (${maxVal}): πλ = ${cnt}`,
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              18,
+              'neutral',
+              { μεγ: maxVal, i: r, j: c, πλ: cnt },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => {
+                  if (ties.has(`${rr}-${cc}`)) return 'sorted';
+                  if (rr < r || (rr === r && cc <= c)) return 'discarded';
+                  return 'default';
+                },
+                `Εύρεση ισοβαθμιών (${maxVal}): πλ = ${cnt}`
+              ),
+              'node-loop-j'
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            19,
+            'neutral',
+            { μεγ: maxVal, i: r, πλ: cnt },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε το 2ο πέρασμα.`,
+            snap(
+              r,
+              undefined,
+              (rr, cc) => (ties.has(`${rr}-${cc}`) ? 'sorted' : rr <= r ? 'discarded' : 'default'),
+              `Μέγιστο ${maxVal} · Πλήθος: ${cnt}`
+            ),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 20,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μεγ: maxVal, πλ: cnt },
-        outputs: [`${maxVal} ${cnt}`],
-        explanation: `ΓΡΑΨΕ μεγ, πλ: Το μέγιστο ${maxVal} εμφανίστηκε ${cnt} φορές.`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          mode: 'aggregate',
-          statusFn: (r, c) => (ties.has(`${r}-${c}`) ? 'sorted' : 'discarded'),
-          statusText: `Μέγιστο ${maxVal} · Πλήθος: ${cnt}`,
-        }),
-      });
+      steps.push(
+        makeMatrixStep(
+          20,
+          'true',
+          { μεγ: maxVal, πλ: cnt },
+          [`${maxVal} ${cnt}`],
+          `ΓΡΑΨΕ μεγ, πλ: Το μέγιστο ${maxVal} εμφανίστηκε ${cnt} φορές.`,
+          snap(undefined, undefined, (r, c) => (ties.has(`${r}-${c}`) ? 'sorted' : 'discarded'), `Μέγιστο ${maxVal} · Πλήθος: ${cnt}`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          21,
+          'neutral',
+          { μεγ: maxVal, πλ: cnt },
+          [`${maxVal} ${cnt}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η καταμέτρηση ισοβαθμιών.',
+          snap(undefined, undefined, (r, c) => (ties.has(`${r}-${c}`) ? 'sorted' : 'discarded'), `Μέγιστο ${maxVal} · Πλήθος: ${cnt}`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -929,77 +1592,168 @@ const MAX_EXAMPLES: CodeExample[] = [
       ];
       let maxVal = mat[0][0];
       let bestR = 1;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μεγ: maxVal, θεσ_γρ: 1, ΟΝ: names[0] },
-          outputs: [],
-          explanation: `μεγ ← Σ[1, 1] (${maxVal}), θεσ_γρ ← 1 (${names[0]}).`,
-          matrixState: buildMatrixState({
-            arrayName: 'Σ',
-            values: mat,
-            rowLabels: names,
-            mode: 'aggregate',
-            statusFn: (r, c) => (r === 1 && c === 1 ? 'found' : 'default'),
-            statusText: `Αρχικό max = ${maxVal} (${names[0]})`,
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        for (let c = 1; c <= 3; c++) {
-          const val = mat[r - 1][c - 1];
-          const beat = val > maxVal;
-          if (beat) {
-            maxVal = val;
-            bestR = r;
-          }
-          steps.push({
-            lineIndex: 9,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Σ[i,j]': val, μεγ: maxVal, θεσ_γρ: bestR, Νικητής: names[bestR - 1] },
-            outputs: [],
-            explanation: beat
-              ? `Νέα κορυφαία επίδοση! Σ[${r}, ${c}]=${val} (${names[r - 1]}).`
-              : `Σ[${r}, ${c}]=${val} <= ${maxVal} (${names[bestR - 1]}).`,
-            matrixState: buildMatrixState({
-              arrayName: 'Σ',
-              values: mat,
-              rowLabels: names,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) => (rr === bestR && mat[rr - 1][cc - 1] === maxVal ? 'found' : rr === r && cc === c ? 'compare' : 'default'),
-              statusText: `Κορυφαίος έως τώρα: ${names[bestR - 1]} (${maxVal})`,
-            }),
-          });
-        }
-      }
-      steps.push({
-        lineIndex: 15,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { Νικητής: names[bestR - 1], μεγ: maxVal },
-        outputs: [`${names[bestR - 1]} ${maxVal}`],
-        explanation: `ΓΡΑΨΕ ΟΝ[θεσ_γρ], μεγ: Πρώτος/η ${names[bestR - 1]} με επίδοση ${maxVal}.`,
-        matrixState: buildMatrixState({
+      let bestC = 1;
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = `Κορυφαίος έως τώρα: ${names[bestR - 1]} (${maxVal})`
+      ) =>
+        buildMatrixState({
           arrayName: 'Σ',
           values: mat,
           rowLabels: names,
-          activeRow: bestR,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
-          statusFn: (r) => (r === bestR ? 'sorted' : 'discarded'),
-          statusText: `Νικητής: ${names[bestR - 1]} (${maxVal})`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { μεγ: '?', θεσ_γρ: '?' },
+          [],
+          'ΑΡΧΗ: Αναζήτηση καλύτερης επίδοσης και του παράλληλου ονόματος ΟΝ[θεσ_γρ].',
+          snap(undefined, undefined, undefined, 'Έναρξη αναζήτησης κορυφαίου αθλητή'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { μεγ: maxVal, θεσ_γρ: '?' },
+          [],
+          `μεγ ← Σ[1, 1] (= ${maxVal}).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχικό max = ${maxVal}`),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          6,
+          'neutral',
+          { μεγ: maxVal, θεσ_γρ: 1, ΟΝ: names[0] },
+          [],
+          `θεσ_γρ ← 1 (${names[0]}).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχικό max = ${maxVal} (${names[0]})`),
+          'node-prep'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            7,
+            'true',
+            { i: r, j: '?', μεγ: maxVal, θεσ_γρ: bestR, Νικητής: names[bestR - 1] },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (${names[r - 1]}).`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default'), `Αθλητής ${names[r - 1]}`),
+            'node-loop-i'
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const val = mat[r - 1][c - 1];
+          const beat = val > maxVal;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, j: c, 'Σ[i,j]': val, μεγ: maxVal, θεσ_γρ: bestR, Νικητής: names[bestR - 1] },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (προσπάθεια ${c}).`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'active' : 'default'), `Έλεγχος Σ[${r}, ${c}] = ${val}`),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              beat ? 'true' : 'false',
+              { i: r, j: c, 'Σ[i,j]': val, μεγ: maxVal, θεσ_γρ: bestR, Νικητής: names[bestR - 1] },
+              [],
+              beat ? `ΑΝ Σ[${r}, ${c}] (${val}) > μεγ (${maxVal}) → ΑΛΗΘΗΣ!` : `ΑΝ Σ[${r}, ${c}] (${val}) > μεγ (${maxVal}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default')),
+              'node-cond'
+            )
+          );
+          if (beat) {
+            maxVal = val;
+            bestC = c;
+            steps.push(
+              makeMatrixStep(
+                10,
+                'true',
+                { i: r, j: c, 'Σ[i,j]': val, μεγ: maxVal, θεσ_γρ: bestR },
+                [],
+                `μεγ ← Σ[${r}, ${c}] = ${maxVal}.`,
+                snap(r, c, (rr, cc) => (rr === r && cc === c ? 'found' : 'default'), `Νέα κορυφαία επίδοση: ${maxVal}`),
+                'node-body'
+              )
+            );
+            bestR = r;
+            steps.push(
+              makeMatrixStep(
+                11,
+                'true',
+                { i: r, j: c, μεγ: maxVal, θεσ_γρ: bestR, Νικητής: names[bestR - 1] },
+                [],
+                `θεσ_γρ ← ${bestR} (${names[bestR - 1]}).`,
+                snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              13,
+              'neutral',
+              { i: r, j: c, μεγ: maxVal, θεσ_γρ: bestR, Νικητής: names[bestR - 1] },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη προσπάθεια j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος προσπαθειών για ${names[r - 1]}.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+              'node-loop-j'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            14,
+            'neutral',
+            { i: r, μεγ: maxVal, θεσ_γρ: bestR, Νικητής: names[bestR - 1] },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενος αθλητής i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκαν όλοι οι αθλητές.`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          15,
+          'true',
+          { Νικητής: names[bestR - 1], μεγ: maxVal },
+          [`${names[bestR - 1]} ${maxVal}`],
+          `ΓΡΑΨΕ ΟΝ[θεσ_γρ], μεγ: Πρώτος/η ${names[bestR - 1]} με επίδοση ${maxVal}.`,
+          snap(bestR, undefined, (r) => (r === bestR ? 'sorted' : 'discarded'), `Νικητής: ${names[bestR - 1]} (${maxVal})`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          16,
+          'neutral',
+          { Νικητής: names[bestR - 1], μεγ: maxVal },
+          [`${names[bestR - 1]} ${maxVal}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση κορυφαίου αθλητή.',
+          snap(bestR, undefined, (r) => (r === bestR ? 'sorted' : 'discarded'), `Νικητής: ${names[bestR - 1]} (${maxVal})`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },

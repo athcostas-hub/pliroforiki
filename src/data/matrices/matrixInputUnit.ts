@@ -1,5 +1,5 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
-import { buildMatrixState, MATRIX_DUMMY_PATH } from './matrixHelpers';
+import { buildMatrixState, makeMatrixStep, MATRIX_DUMMY_PATH } from './matrixHelpers';
 
 const INPUT_EXAMPLES: CodeExample[] = [
   {
@@ -48,32 +48,35 @@ const INPUT_EXAMPLES: CodeExample[] = [
       ];
 
       let counter = 0;
+      const snap = (r?: number, c?: number, modeCell?: 'active' | 'compare') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: grid.map((row) => [...row]),
+          activeRow: r,
+          activeCol: c,
+          mode: 'input',
+          statusFn: (rr, cc, v) =>
+            modeCell && rr === r && cc === c ? modeCell : v !== '?' ? 'found' : 'default',
+          statusText:
+            modeCell === 'active' && r && c
+              ? `Καταχώρηση Α[${r}, ${c}] ← ${grid[r - 1][c - 1]}`
+              : r && c
+                ? `Θέση Α[${r}, ${c}]`
+                : r
+                  ? `Γραμμή i = ${r}`
+                  : 'Είσοδος κατά γραμμές',
+        });
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r} (γραμμή ${r} από 3).`, snap(r)));
         for (let c = 1; c <= 3; c++) {
+          steps.push(makeMatrixStep(5, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c} (στήλη ${c} από 3).`, snap(r, c, 'compare')));
           const val = s + counter * 2;
           counter++;
           grid[r - 1][c - 1] = val;
-          steps.push({
-            lineIndex: 6,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val },
-            outputs: [],
-            explanation: `ΔΙΑΒΑΣΕ Α[${r}, ${c}]: Καταχωρείται η τιμή ${val}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: grid.map((row) => [...row]),
-              activeRow: r,
-              activeCol: c,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Καταχώρηση Α[${r}, ${c}] ← ${val}`,
-            }),
-          });
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, 'Α[i,j]': val }, [], `ΔΙΑΒΑΣΕ Α[${r}, ${c}]: Καταχωρείται η τιμή ${val}.`, snap(r, c, 'active')));
+          steps.push(makeMatrixStep(7, 'neutral', { i: r, j: c }, [], c < 3 ? `Τέλος βήματος j = ${c}. Επόμενο j = ${c + 1}.` : `Ολοκληρώθηκαν οι 3 στήλες της γραμμής ${r}.`, snap(r, c)));
         }
+        steps.push(makeMatrixStep(8, 'neutral', { i: r, j: 3 }, [], r < 3 ? `Τέλος γραμμής ${r}. Μετάβαση στη γραμμή ${r + 1}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r)));
       }
 
       steps.push({
@@ -141,32 +144,35 @@ const INPUT_EXAMPLES: CodeExample[] = [
         },
       ];
       let stepCnt = 0;
+      const snap = (r?: number, c?: number, modeCell?: 'active' | 'compare') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: grid.map((row) => [...row]),
+          activeRow: r,
+          activeCol: c,
+          mode: 'input',
+          statusFn: (rr, cc, v) =>
+            modeCell && rr === r && cc === c ? modeCell : v !== '?' ? 'found' : 'default',
+          statusText:
+            modeCell === 'active' && r && c
+              ? `Στήλη ${c}: Α[${r}, ${c}] ← ${grid[r - 1][c - 1]}`
+              : r && c
+                ? `Στήλη ${c}, γραμμή ${r}`
+                : c
+                  ? `Στήλη j = ${c}`
+                  : 'Είσοδος κατά στήλες',
+        });
       for (let c = 1; c <= 3; c++) {
+        steps.push(makeMatrixStep(4, 'true', { j: c, i: '?' }, [], `Εξωτερικός βρόχος: j ← ${c} (στήλη ${c} από 3).`, snap(undefined, c)));
         for (let r = 1; r <= 3; r++) {
+          steps.push(makeMatrixStep(5, 'true', { j: c, i: r }, [], `Εσωτερικός βρόχος: i ← ${r} (γραμμή ${r} της στήλης ${c}).`, snap(r, c, 'compare')));
           const val = s + stepCnt * 3;
           stepCnt++;
           grid[r - 1][c - 1] = val;
-          steps.push({
-            lineIndex: 6,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { j: c, i: r, 'Α[i,j]': val },
-            outputs: [],
-            explanation: `Στήλη j=${c}, γραμμή i=${r}: ΔΙΑΒΑΣΕ Α[${r}, ${c}] → ${val}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: grid.map((row) => [...row]),
-              activeRow: r,
-              activeCol: c,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Στήλη ${c}: Α[${r}, ${c}] ← ${val}`,
-            }),
-          });
+          steps.push(makeMatrixStep(6, 'true', { j: c, i: r, 'Α[i,j]': val }, [], `Στήλη j=${c}, γραμμή i=${r}: ΔΙΑΒΑΣΕ Α[${r}, ${c}] → ${val}.`, snap(r, c, 'active')));
+          steps.push(makeMatrixStep(7, 'neutral', { j: c, i: r }, [], r < 3 ? `Τέλος βήματος i = ${r}.` : `Ολοκληρώθηκαν οι 3 γραμμές της στήλης ${c}.`, snap(r, c)));
         }
+        steps.push(makeMatrixStep(8, 'neutral', { j: c, i: 3 }, [], c < 3 ? `Τέλος στήλης ${c}. Μετάβαση στη στήλη ${c + 1}.` : 'Ολοκληρώθηκαν και οι 3 στήλες.', snap(undefined, c)));
       }
       steps.push({
         lineIndex: 9,
@@ -237,34 +243,47 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
       ];
+      const snap = (r?: number, c?: number, cellSt?: 'found' | 'active' | 'compare', text = 'Σχηματισμός πίνακα Ι') =>
+        buildMatrixState({
+          arrayName: 'Ι',
+          values: grid.map((row) => [...row]),
+          activeRow: r,
+          activeCol: c,
+          highlightPattern: 'main-diag',
+          mode: 'input',
+          statusFn: (rr, cc, v) =>
+            cellSt && rr === r && cc === c ? cellSt : v !== '?' ? 'sorted' : 'default',
+          statusText: text,
+        });
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 3; c++) {
+          steps.push(makeMatrixStep(5, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'compare', `Θέση Ι[${r}, ${c}]`)));
           const isDiag = r === c;
+          steps.push(
+            makeMatrixStep(
+              6,
+              isDiag ? 'true' : 'false',
+              { i: r, j: c },
+              [],
+              isDiag ? `ΑΝ i = j (${r} = ${c}) → ΑΛΗΘΗΣ! Στοιχείο κύριας διαγωνίου.` : `ΑΝ i = j (${r} = ${c}) → ΨΕΥΔΗΣ! Μετάβαση στο ΑΛΛΙΩΣ.`,
+              snap(r, c, 'compare', `Έλεγχος i (${r}) = j (${c})`)
+            )
+          );
           grid[r - 1][c - 1] = isDiag ? d : 0;
-          steps.push({
-            lineIndex: isDiag ? 7 : 9,
-            stateKind: isDiag ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Ι[i,j]': isDiag ? d : 0 },
-            outputs: [],
-            explanation: isDiag
-              ? `i = j (= ${r}) → Ι[${r}, ${c}] ← ${d}.`
-              : `i (${r}) <> j (${c}) → Ι[${r}, ${c}] ← 0.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Ι',
-              values: grid.map((row) => [...row]),
-              activeRow: r,
-              activeCol: c,
-              highlightPattern: 'main-diag',
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc === c ? (isDiag ? 'found' : 'active') : v !== '?' ? 'sorted' : 'default',
-              statusText: isDiag ? `Κύρια διαγώνιος: Ι[${r},${c}] ← ${d}` : `Εκτός διαγωνίου: Ι[${r},${c}] ← 0`,
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              isDiag ? 7 : 9,
+              isDiag ? 'true' : 'false',
+              { i: r, j: c, 'Ι[i,j]': isDiag ? d : 0 },
+              [],
+              isDiag ? `i = j (= ${r}) → Ι[${r}, ${c}] ← ${d}.` : `i (${r}) <> j (${c}) → Ι[${r}, ${c}] ← 0.`,
+              snap(r, c, isDiag ? 'found' : 'active', isDiag ? `Κύρια διαγώνιος: Ι[${r},${c}] ← ${d}` : `Εκτός διαγωνίου: Ι[${r},${c}] ← 0`)
+            )
+          );
+          steps.push(makeMatrixStep(11, 'neutral', { i: r, j: c }, [], c < 3 ? `Τέλος βήματος j = ${c}.` : `Τέλος εσωτερικού βρόχου για i = ${r}.`, snap(r, c, undefined, `Ολοκλήρωση Ι[${r}, ${c}]`)));
         }
+        steps.push(makeMatrixStep(12, 'neutral', { i: r, j: 3 }, [], r < 3 ? `Τέλος γραμμής i = ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
       steps.push({
         lineIndex: 13,
@@ -331,31 +350,26 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
       ];
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare', text = 'Καταχώρηση με τύπο') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: grid.map((row) => [...row]),
+          activeRow: r,
+          activeCol: c,
+          mode: 'input',
+          statusFn: (rr, cc, v) => (cellSt && rr === r && cc === c ? cellSt : v !== '?' ? 'found' : 'default'),
+          statusText: text,
+        });
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 4; c++) {
+          steps.push(makeMatrixStep(5, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'compare', `Υπολογισμός Α[${r}, ${c}]`)));
           const val = r * k + c;
           grid[r - 1][c - 1] = val;
-          steps.push({
-            lineIndex: 6,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val },
-            outputs: [],
-            explanation: `Α[${r}, ${c}] ← ${r} * ${k} + ${c} = ${val}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: grid.map((row) => [...row]),
-              activeRow: r,
-              activeCol: c,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Α[${r}, ${c}] ← ${val}`,
-            }),
-          });
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, 'Α[i,j]': val }, [], `Α[${r}, ${c}] ← ${r} * ${k} + ${c} = ${val}.`, snap(r, c, 'active', `Α[${r}, ${c}] ← ${val}`)));
+          steps.push(makeMatrixStep(7, 'neutral', { i: r, j: c }, [], c < 4 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών της γραμμής ${r}.`, snap(r, c, undefined, `Ολοκλήρωση Α[${r}, ${c}]`)));
         }
+        steps.push(makeMatrixStep(8, 'neutral', { i: r, j: 4 }, [], r < 3 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
       steps.push({
         lineIndex: 9,
@@ -421,31 +435,26 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
       ];
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare', text = 'Προπαίδεια Π[4, 4]') =>
+        buildMatrixState({
+          arrayName: 'Π',
+          values: grid.map((row) => [...row]),
+          activeRow: r,
+          activeCol: c,
+          mode: 'input',
+          statusFn: (rr, cc, v) => (cellSt && rr === r && cc === c ? cellSt : v !== '?' ? 'found' : 'default'),
+          statusText: text,
+        });
       for (let r = 1; r <= 4; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 4; c++) {
+          steps.push(makeMatrixStep(5, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'compare', `Θέση Π[${r}, ${c}]`)));
           const val = (r + off) * (c + off);
           grid[r - 1][c - 1] = val;
-          steps.push({
-            lineIndex: 6,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Π[i,j]': val },
-            outputs: [],
-            explanation: `Π[${r}, ${c}] ← ${r + off} * ${c + off} = ${val}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Π',
-              values: grid.map((row) => [...row]),
-              activeRow: r,
-              activeCol: c,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc === c ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Π[${r}, ${c}] ← ${val}`,
-            }),
-          });
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, 'Π[i,j]': val }, [], `Π[${r}, ${c}] ← ${r + off} * ${c + off} = ${val}.`, snap(r, c, 'active', `Π[${r}, ${c}] ← ${val}`)));
+          steps.push(makeMatrixStep(7, 'neutral', { i: r, j: c }, [], c < 4 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών της γραμμής ${r}.`, snap(r, c, undefined, `Ολοκλήρωση Π[${r}, ${c}]`)));
         }
+        steps.push(makeMatrixStep(8, 'neutral', { i: r, j: 4 }, [], r < 4 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 4 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
       steps.push({
         lineIndex: 9,
@@ -520,54 +529,34 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
       ];
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare' | 'found', text = 'Είσοδος με έλεγχο') =>
+        buildMatrixState({
+          arrayName: 'Β',
+          values: grid.map((row) => [...row]),
+          activeRow: r,
+          activeCol: c,
+          mode: 'input',
+          statusFn: (rr, cc, v) => (cellSt && rr === r && cc === c ? cellSt : v !== '?' ? 'sorted' : 'default'),
+          statusText: text,
+        });
       for (let r = 1; r <= 2; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 3; c++) {
+          steps.push(makeMatrixStep(5, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'active', `Είσοδος για Β[${r}, ${c}]`)));
           if (r === 1 && c === 2) {
+            steps.push(makeMatrixStep(6, 'neutral', { i: 1, j: 2 }, [], 'ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ: 1η προσπάθεια για Β[1, 2].', snap(1, 2, 'active', 'Έλεγχος εγκυρότητας Β[1, 2]')));
             grid[0][1] = badVal;
-            steps.push({
-              lineIndex: 8,
-              stateKind: 'false',
-              activeNodeId: 'node-body',
-              condLabel: '',
-              path: MATRIX_DUMMY_PATH,
-              vars: { i: 1, j: 2, 'Β[1,2]': badVal },
-              outputs: [],
-              explanation: `ΔΙΑΒΑΣΕ Β[1, 2] = ${badVal}: Εκτός [0..20] → ΨΕΥΔΗΣ η συνθήκη ΜΕΧΡΙΣ_ΟΤΟΥ! Ξαναδιαβάζει.`,
-              matrixState: buildMatrixState({
-                arrayName: 'Β',
-                values: grid.map((row) => [...row]),
-                activeRow: 1,
-                activeCol: 2,
-                mode: 'input',
-                statusFn: (rr, cc, v) =>
-                  rr === 1 && cc === 2 ? 'compare' : v !== '?' ? 'found' : 'default',
-                statusText: `Μη έγκυρη τιμή ${badVal} στο Β[1, 2] — Επανάληψη!`,
-              }),
-            });
+            steps.push(makeMatrixStep(7, 'neutral', { i: 1, j: 2, 'Β[1,2]': badVal }, [], `ΔΙΑΒΑΣΕ Β[1, 2]: Δίνεται η τιμή ${badVal}.`, snap(1, 2, 'compare', `ΔΙΑΒΑΣΕ Β[1, 2] ← ${badVal}`)));
+            steps.push(makeMatrixStep(8, 'false', { i: 1, j: 2, 'Β[1,2]': badVal }, [], `ΜΕΧΡΙΣ_ΟΤΟΥ: ${badVal} εκτός [0..20] → ΨΕΥΔΗΣ! Επανάληψη ανάγνωσης.`, snap(1, 2, 'compare', `Μη έγκυρη τιμή ${badVal} στο Β[1, 2] — Επανάληψη!`)));
           }
+          steps.push(makeMatrixStep(6, 'neutral', { i: r, j: c }, [], r === 1 && c === 2 ? 'ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ: Νέα προσπάθεια για Β[1, 2].' : `ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ: Ανάγνωση για Β[${r}, ${c}].`, snap(r, c, 'active', `Ανάγνωση Β[${r}, ${c}]`)));
           const okVal = valid[r - 1][c - 1];
           grid[r - 1][c - 1] = okVal;
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Β[i,j]': okVal },
-            outputs: [],
-            explanation: `ΔΙΑΒΑΣΕ Β[${r}, ${c}] = ${okVal}: Έγκυρος βαθμός (0..20) → Αποδεκτό!`,
-            matrixState: buildMatrixState({
-              arrayName: 'Β',
-              values: grid.map((row) => [...row]),
-              activeRow: r,
-              activeCol: c,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc === c ? 'found' : v !== '?' ? 'sorted' : 'default',
-              statusText: `Αποδεκτός βαθμός Β[${r}, ${c}] = ${okVal}`,
-            }),
-          });
+          steps.push(makeMatrixStep(7, 'neutral', { i: r, j: c, 'Β[i,j]': okVal }, [], `ΔΙΑΒΑΣΕ Β[${r}, ${c}]: Δίνεται η τιμή ${okVal}.`, snap(r, c, 'active', `ΔΙΑΒΑΣΕ Β[${r}, ${c}] ← ${okVal}`)));
+          steps.push(makeMatrixStep(8, 'true', { i: r, j: c, 'Β[i,j]': okVal }, [], `ΜΕΧΡΙΣ_ΟΤΟΥ: Β[${r}, ${c}] = ${okVal} ∈ [0..20] → ΑΛΗΘΗΣ! Αποδεκτό.`, snap(r, c, 'found', `Αποδεκτός βαθμός Β[${r}, ${c}] = ${okVal}`)));
+          steps.push(makeMatrixStep(9, 'neutral', { i: r, j: c }, [], c < 3 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών γραμμής ${r}.`, snap(r, c, undefined, `Ολοκλήρωση Β[${r}, ${c}]`)));
         }
+        steps.push(makeMatrixStep(10, 'neutral', { i: r, j: 3 }, [], r < 2 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 2 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
       steps.push({
         lineIndex: 11,
@@ -639,33 +628,28 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
       ];
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare', text = 'Μετασχηματισμός') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: grid.map((row) => [...row]),
+          activeRow: r,
+          activeCol: c,
+          mode: 'input',
+          statusFn: (rr, cc) => (cellSt && rr === r && cc === c ? cellSt : done.has(`${rr}-${cc}`) ? 'found' : 'default'),
+          statusText: text,
+        });
       for (let r = 1; r <= 3; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r}.`, snap(r, undefined, undefined, `Γραμμή i = ${r}`)));
         for (let c = 1; c <= 3; c++) {
+          steps.push(makeMatrixStep(5, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(r, c, 'compare', `Θέση Α[${r}, ${c}]`)));
           const oldVal = src[r - 1][c - 1];
           const newVal = oldVal * mul;
           grid[r - 1][c - 1] = newVal;
           done.add(`${r}-${c}`);
-          steps.push({
-            lineIndex: 6,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, παλιό: oldVal, νέο: newVal },
-            outputs: [],
-            explanation: `Α[${r}, ${c}] ← ${mul} * ${oldVal} = ${newVal}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: grid.map((row) => [...row]),
-              activeRow: r,
-              activeCol: c,
-              mode: 'input',
-              statusFn: (rr, cc) =>
-                rr === r && cc === c ? 'active' : done.has(`${rr}-${cc}`) ? 'found' : 'default',
-              statusText: `Α[${r}, ${c}] ← ${mul} * ${oldVal} = ${newVal}`,
-            }),
-          });
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, παλιό: oldVal, νέο: newVal }, [], `Α[${r}, ${c}] ← ${mul} * ${oldVal} = ${newVal}.`, snap(r, c, 'active', `Α[${r}, ${c}] ← ${mul} * ${oldVal} = ${newVal}`)));
+          steps.push(makeMatrixStep(7, 'neutral', { i: r, j: c }, [], c < 3 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών γραμμής ${r}.`, snap(r, c, undefined, `Ολοκλήρωση Α[${r}, ${c}]`)));
         }
+        steps.push(makeMatrixStep(8, 'neutral', { i: r, j: 3 }, [], r < 3 ? `Τέλος γραμμής ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
       steps.push({
         lineIndex: 9,
@@ -739,31 +723,26 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
       ];
+      const snap = (br?: number, bc?: number, cellSt?: 'active' | 'compare', text = 'Ανάστροφος Β[3, 2]') =>
+        buildMatrixState({
+          arrayName: 'Β',
+          values: dest.map((row) => [...row]),
+          activeRow: br,
+          activeCol: bc,
+          mode: 'input',
+          statusFn: (rr, cc, v) => (cellSt && rr === br && cc === bc ? cellSt : v !== '?' ? 'found' : 'default'),
+          statusText: text,
+        });
       for (let r = 1; r <= 2; r++) {
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?' }, [], `Εξωτερικός βρόχος: i ← ${r} (γραμμή ${r} του Α → στήλη ${r} του Β).`, snap(undefined, r, undefined, `Γραμμή i = ${r} του Α`)));
         for (let c = 1; c <= 3; c++) {
+          steps.push(makeMatrixStep(5, 'true', { i: r, j: c }, [], `Εσωτερικός βρόχος: j ← ${c}.`, snap(c, r, 'compare', `Προορισμός Β[${c}, ${r}]`)));
           const val = src[r - 1][c - 1];
           dest[c - 1][r - 1] = val;
-          steps.push({
-            lineIndex: 6,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, [`Α[${r},${c}]`]: val, [`Β[${c},${r}]`]: val },
-            outputs: [],
-            explanation: `Β[${c}, ${r}] ← Α[${r}, ${c}] (= ${val}). Οι δείκτες αντιστράφηκαν!`,
-            matrixState: buildMatrixState({
-              arrayName: 'Β',
-              values: dest.map((row) => [...row]),
-              activeRow: c,
-              activeCol: r,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === c && cc === r ? 'active' : v !== '?' ? 'found' : 'default',
-              statusText: `Β[${c}, ${r}] ← Α[${r}, ${c}] = ${val}`,
-            }),
-          });
+          steps.push(makeMatrixStep(6, 'true', { i: r, j: c, [`Α[${r},${c}]`]: val, [`Β[${c},${r}]`]: val }, [], `Β[${c}, ${r}] ← Α[${r}, ${c}] (= ${val}). Οι δείκτες αντιστράφηκαν!`, snap(c, r, 'active', `Β[${c}, ${r}] ← Α[${r}, ${c}] = ${val}`)));
+          steps.push(makeMatrixStep(7, 'neutral', { i: r, j: c }, [], c < 3 ? `Τέλος βήματος j = ${c}.` : `Τέλος στηλών για i = ${r}.`, snap(c, r, undefined, `Ολοκλήρωση Β[${c}, ${r}]`)));
         }
+        steps.push(makeMatrixStep(8, 'neutral', { i: r, j: 3 }, [], r < 2 ? `Τέλος γραμμής i = ${r}.` : 'Ολοκληρώθηκαν και οι 2 γραμμές του Α.', snap(undefined, r, undefined, `Τέλος στήλης ${r} του Β`)));
       }
       steps.push({
         lineIndex: 9,
@@ -845,89 +824,68 @@ const INPUT_EXAMPLES: CodeExample[] = [
         },
       ];
 
+      const rowLabels = ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'];
+      const baseSt = (v: number | string) => (v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default');
+      const snap = (r?: number, c?: number, statusFn?: (rr: number, cc: number, v: number | string) => 'active' | 'compare' | 'found' | 'discarded' | 'default', text = 'Μερική καταχώρηση') =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: grid.map((row) => [...row]),
+          rowLabels,
+          activeRow: r,
+          activeCol: c,
+          mode: 'input',
+          statusFn: statusFn ?? ((_rr, _cc, v) => baseSt(v)),
+          statusText: text,
+        });
+
       for (let r = 1; r <= 3; r++) {
         const stream = rowStreams[r - 1];
-        let j = 1;
         let ptr = 0;
+        steps.push(makeMatrixStep(4, 'true', { i: r, j: '?', x: '?' }, [], `Εξωτερικός βρόχος: i ← ${r} (${rowLabels[r - 1]}).`, snap(r, undefined, undefined, `Επεξεργασία γραμμής ${r}`)));
+        let j = 1;
+        steps.push(makeMatrixStep(5, 'neutral', { i: r, j: 1, x: '?' }, [], `Γραμμή ${r}: Αρχικοποίηση j ← 1.`, snap(r, 1, undefined, `Γραμμή ${r}: j ← 1`)));
         let x = stream[ptr++];
+        steps.push(makeMatrixStep(6, 'neutral', { i: r, j, x }, [], `ΔΙΑΒΑΣΕ x: Πρώτη τιμή γραμμής ${r} είναι x = ${x}.`, snap(r, j, (rr, cc, v) => (rr === r && cc === j ? 'compare' : baseSt(v)), `Διαβάστηκε x = ${x}`)));
 
         while (j <= 4 && x !== -1) {
+          steps.push(makeMatrixStep(7, 'true', { i: r, j, x }, [], `ΟΣΟ: j (${j}) <= 4 ΚΑΙ x (${x}) <> -1 → ΑΛΗΘΗΣ.`, snap(r, j, (rr, cc, v) => (rr === r && cc === j ? 'compare' : baseSt(v)), `Έγκυρη τιμή x = ${x}`)));
           grid[r - 1][j - 1] = x;
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j, x, [`Α[${r},${j}]`]: x },
-            outputs: [],
-            explanation: `Γραμμή ${r}: x=${x} <> -1 → Α[${r}, ${j}] ← ${x} και j ← ${j + 1}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: grid.map((row) => [...row]),
-              rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
-              activeRow: r,
-              activeCol: j,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc === j ? 'active' : v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default',
-              statusText: `Γραμμή ${r}: Α[${r}, ${j}] ← ${x}`,
-            }),
-          });
+          steps.push(makeMatrixStep(8, 'true', { i: r, j, x, [`Α[${r},${j}]`]: x }, [], `Α[${r}, ${j}] ← ${x}.`, snap(r, j, (rr, cc, v) => (rr === r && cc === j ? 'active' : baseSt(v)), `Γραμμή ${r}: Α[${r}, ${j}] ← ${x}`)));
           j++;
-          if (j <= 4 && ptr < stream.length) {
+          steps.push(makeMatrixStep(9, 'neutral', { i: r, j, x }, [], `Αύξηση δείκτη στήλης: j ← ${j}.`, snap(r, j <= 4 ? j : 4, undefined, `Γραμμή ${r}: j ← ${j}`)));
+          const canRead = j <= 4;
+          steps.push(makeMatrixStep(10, canRead ? 'true' : 'false', { i: r, j, x }, [], canRead ? `ΑΝ j (${j}) <= 4 → ΑΛΗΘΗΣ: Διαβάζεται η επόμενη τιμή.` : `ΑΝ j (${j}) <= 4 → ΨΕΥΔΗΣ: Η γραμμή ${r} γέμισε.`, snap(r, canRead ? j : 4, undefined, canRead ? 'Έλεγχος j <= 4: ΑΛΗΘΗΣ' : `Γραμμή ${r} πλήρης`)));
+          if (canRead && ptr < stream.length) {
             x = stream[ptr++];
+            steps.push(makeMatrixStep(11, 'neutral', { i: r, j, x }, [], `ΔΙΑΒΑΣΕ x: Επόμενη τιμή x = ${x}.`, snap(r, j, (rr, cc, v) => (rr === r && cc === j ? 'compare' : baseSt(v)), `Διαβάστηκε x = ${x}`)));
           }
+          steps.push(makeMatrixStep(13, 'neutral', { i: r, j, x }, [], 'Τέλος επανάληψης ΟΣΟ — επανέλεγχος συνθήκης.', snap(r, j <= 4 ? j : 4, undefined, `Επανέλεγχος ΟΣΟ (j=${j}, x=${x})`)));
         }
 
-        if (j <= 4 && x === -1) {
-          steps.push({
-            lineIndex: 7,
-            stateKind: 'false',
-            activeNodeId: 'node-cond',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j, x: -1 },
-            outputs: [],
-            explanation: `Γραμμή ${r}: Δόθηκε ο φρουρός x = -1! Τερματίζει το ΟΣΟ και συμπληρώνονται με 0 οι στήλες ${j}..4.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: grid.map((row) => [...row]),
-              rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
-              activeRow: r,
-              activeCol: j,
-              mode: 'input',
-              statusFn: (rr, cc, v) =>
-                rr === r && cc >= j ? 'compare' : v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default',
-              statusText: `Φρουρός -1 στη γραμμή ${r}: συμπλήρωση θέσεων ${j}..4 με 0`,
-            }),
-          });
+        steps.push(
+          makeMatrixStep(
+            7,
+            'false',
+            { i: r, j, x },
+            [],
+            j <= 4
+              ? `Γραμμή ${r}: Δόθηκε ο φρουρός x = -1! Τερματίζει το ΟΣΟ και συμπληρώνονται με 0 οι στήλες ${j}..4.`
+              : `Γραμμή ${r}: j = ${j} > 4 → Τερματίζει το ΟΣΟ (η γραμμή είναι πλήρης).`,
+            snap(r, j <= 4 ? j : 4, (rr, cc, v) => (j <= 4 && rr === r && cc >= j ? 'compare' : baseSt(v)), j <= 4 ? `Φρουρός -1 στη γραμμή ${r}: μηδενισμός ${j}..4` : `Γραμμή ${r}: πλήρης`)
+          )
+        );
 
+        if (j <= 4) {
           for (let k = j; k <= 4; k++) {
+            steps.push(makeMatrixStep(14, 'true', { i: r, k }, [], `Βρόχος μηδενισμού: k ← ${k} (έως 4).`, snap(r, k, (rr, cc, v) => (rr === r && cc === k ? 'compare' : baseSt(v)), `Θέση Α[${r}, ${k}]`)));
             grid[r - 1][k - 1] = 0;
-            steps.push({
-              lineIndex: 15,
-              stateKind: 'neutral',
-              activeNodeId: 'node-fill',
-              condLabel: '',
-              path: MATRIX_DUMMY_PATH,
-              vars: { i: r, k, [`Α[${r},${k}]`]: 0 },
-              outputs: [],
-              explanation: `Μηδενισμός υπολοίπου: Α[${r}, ${k}] ← 0.`,
-              matrixState: buildMatrixState({
-                arrayName: 'Α',
-                values: grid.map((row) => [...row]),
-                rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
-                activeRow: r,
-                activeCol: k,
-                mode: 'input',
-                statusFn: (rr, cc, v) =>
-                  rr === r && cc === k ? 'active' : v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default',
-                statusText: `Α[${r}, ${k}] ← 0 (αχρησιμοποίητη θέση)`,
-              }),
-            });
+            steps.push(makeMatrixStep(15, 'neutral', { i: r, k, [`Α[${r},${k}]`]: 0 }, [], `Μηδενισμός υπολοίπου: Α[${r}, ${k}] ← 0.`, snap(r, k, (rr, cc, v) => (rr === r && cc === k ? 'active' : baseSt(v)), `Α[${r}, ${k}] ← 0 (αχρησιμοποίητη θέση)`)));
+            steps.push(makeMatrixStep(16, 'neutral', { i: r, k }, [], k < 4 ? `Επόμενη κενή θέση k = ${k + 1}.` : `Τέλος μηδενισμού γραμμής ${r}.`, snap(r, k, undefined, `Μηδενίστηκε το Α[${r}, ${k}]`)));
           }
+        } else {
+          steps.push(makeMatrixStep(14, 'false', { i: r, j }, [], `ΓΙΑ k ΑΠΟ ${j} ΜΕΧΡΙ 4: Δεν εκτελείται (η γραμμή ${r} είναι πλήρης).`, snap(r, undefined, undefined, `Γραμμή ${r}: καμία κενή θέση`)));
         }
+        steps.push(makeMatrixStep(17, 'neutral', { i: r }, [], r < 3 ? `Ολοκληρώθηκε η γραμμή ${r}.` : 'Ολοκληρώθηκαν και οι 3 γραμμές.', snap(r, undefined, undefined, `Τέλος γραμμής ${r}`)));
       }
 
       steps.push({

@@ -1,5 +1,5 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
-import { MATRIX_DUMMY_PATH, snapshotTokens, toMatrixTokens, type MatrixToken } from './matrixHelpers';
+import { makeMatrixStep, snapshotTokens, toMatrixTokens, type MatrixToken } from './matrixHelpers';
 
 function buildSwapEx(cfg: {
   id: string;
@@ -75,16 +75,30 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       const r2 = Math.max(1, Math.min(3, Math.trunc(vals.γ2 ?? 3)));
       const cols = tokens[0].length;
       const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { γ1: r1, γ2: r2, j: '?', temp: '?' },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ γ1=${r1}, γ2=${r2}: Θα ανταλλάξουμε τις γραμμές ${r1} και ${r2} στήλη προς στήλη.`,
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { γ1: '?', γ2: '?', j: '?', temp: '?' },
+          [],
+          'ΑΡΧΗ: Έναρξη προγράμματος αντιμετάθεσης δύο γραμμών.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols,
+            grid: snapshotTokens(tokens),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: 'Έναρξη προγράμματος',
+          },
+          'node-start'
+        ),
+        makeMatrixStep(
+          4,
+          'neutral',
+          { γ1: r1, γ2: r2, j: '?', temp: '?' },
+          [],
+          `ΔΙΑΒΑΣΕ γ1=${r1}, γ2=${r2}: Θα ανταλλάξουμε τις γραμμές ${r1} και ${r2} στήλη προς στήλη.`,
+          {
             arrayName: 'Α',
             rows: 3,
             cols,
@@ -94,26 +108,90 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             swapRows: [r1, r2],
             statusText: `Προετοιμασία αντιμετάθεσης Γραμμής ${r1} ⇄ Γραμμής ${r2}`,
           },
-        },
+          'node-input'
+        ),
       ];
 
-      if (r1 !== r2) {
-        for (let c = 1; c <= cols; c++) {
-          const tVal = tokens[r1 - 1][c - 1].value;
+      for (let c = 1; c <= cols; c++) {
+        const v1 = tokens[r1 - 1][c - 1].value;
+        const v2 = tokens[r2 - 1][c - 1].value;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c, temp: '?' },
+            [],
+            `ΓΙΑ j ← ${c}: Επιλογή στήλης ${c} για ανταλλαγή Α[${r1},${c}] ⇄ Α[${r2},${c}].`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols,
+              grid: snapshotTokens(tokens, (r, cc) =>
+                (r === r1 || r === r2) && cc === c ? 'compare' : (r === r1 || r === r2) && cc < c ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: `Στήλη j=${c}: έλεγχος Α[${r1},${c}] και Α[${r2},${c}]`,
+            }
+          ),
+          makeMatrixStep(
+            6,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            `temp ← Α[${r1}, ${c}] (= ${v1}): Αποθήκευση της τιμής στη βοηθητική temp.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols,
+              grid: snapshotTokens(tokens, (r, cc) =>
+                (r === r1 || r === r2) && cc === c ? 'compare' : (r === r1 || r === r2) && cc < c ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: `temp ← ${v1}`,
+            }
+          ),
+          makeMatrixStep(
+            7,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            `Α[${r1}, ${c}] ← Α[${r2}, ${c}] (= ${v2}): Αντιγραφή από τη γραμμή ${r2} στη γραμμή ${r1}.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols,
+              grid: snapshotTokens(tokens, (r, cc) =>
+                (r === r1 || r === r2) && cc === c ? 'compare' : (r === r1 || r === r2) && cc < c ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: `Α[${r1}, ${c}] ← ${v2}`,
+            }
+          )
+        );
+
+        if (r1 !== r2) {
           const swappedCell = tokens[r1 - 1][c - 1];
           tokens[r1 - 1][c - 1] = tokens[r2 - 1][c - 1];
           tokens[r2 - 1][c - 1] = swappedCell;
+        }
 
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { γ1: r1, γ2: r2, j: c, temp: tVal },
-            outputs: [],
-            explanation: `Στήλη j=${c}: temp ← ${tVal}, Α[${r1},${c}] ⇄ Α[${r2},${c}].`,
-            matrixState: {
+        steps.push(
+          makeMatrixStep(
+            8,
+            'true',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            `Α[${r2}, ${c}] ← temp (= ${v1}): Ολοκλήρωση ανταλλαγής Α[${r1},${c}] ⇄ Α[${r2},${c}].`,
+            {
               arrayName: 'Α',
               rows: 3,
               cols,
@@ -126,35 +204,52 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
               activeCol: c,
               mode: 'row-swap',
               swapRows: [r1, r2],
-              swapped: true,
-              statusText: `Στήλη ${c}: Α[${r1}, ${c}] ⇄ Α[${r2}, ${c}] (temp=${tVal})`,
-            },
-          });
-        }
+              swapped: r1 !== r2,
+              statusText: `Στήλη ${c}: Α[${r1}, ${c}] ⇄ Α[${r2}, ${c}] (temp=${v1})`,
+            }
+          ),
+          makeMatrixStep(
+            9,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            c < cols ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη j=${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Ολοκλήρωση βρόχου j.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols,
+              grid: snapshotTokens(tokens, (r, cc) => ((r === r1 || r === r2) && cc <= c ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: `Ολοκληρώθηκε η στήλη ${c}`,
+            }
+          )
+        );
       }
 
-      steps.push({
-        lineIndex: 10,
-        stateKind: 'neutral',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { γ1: r1, γ2: r2 },
-        outputs: [],
-        explanation:
+      steps.push(
+        makeMatrixStep(
+          10,
+          'neutral',
+          { γ1: r1, γ2: r2 },
+          [],
           r1 === r2
             ? 'Επειδή γ1 = γ2, η γραμμή παρέμεινε αμετάβλητη.'
             : `Ολοκληρώθηκε η αντιμετάθεση των γραμμών ${r1} και ${r2}!`,
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols,
-          grid: snapshotTokens(tokens, (r) => (r === r1 || r === r2 ? 'sorted' : 'default')),
-          rowIds: [...rowIds],
-          mode: 'row-swap',
-          statusText: `Ολοκλήρωση αντιμετάθεσης Γραμμής ${r1} ⇄ Γραμμής ${r2}`,
-        },
-      });
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols,
+            grid: snapshotTokens(tokens, (r) => (r === r1 || r === r2 ? 'sorted' : 'default')),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: `Ολοκλήρωση αντιμετάθεσης Γραμμής ${r1} ⇄ Γραμμής ${r2}`,
+          },
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -193,16 +288,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
     },
     run(_vals, tokens, rowIds) {
       const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: '?', temp: '?' },
-          outputs: [],
-          explanation: 'Ανταλλαγή της 1ης γραμμής με την 4η (τελευταία) σε 3 βήματα (j = 1..3).',
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { j: '?', temp: '?' },
+          [],
+          'ΑΡΧΗ: Ανταλλαγή της 1ης γραμμής με την 4η (τελευταία) σε 3 βήματα (j = 1..3).',
+          {
             arrayName: 'Α',
             rows: 4,
             cols: 3,
@@ -212,57 +304,138 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             swapRows: [1, 4],
             statusText: 'Προετοιμασία αντιμετάθεσης 1ης ⇄ 4ης γραμμής',
           },
-        },
+          'node-start'
+        ),
       ];
       for (let c = 1; c <= 3; c++) {
         const tmp = tokens[0][c - 1].value;
+        const v4 = tokens[3][c - 1].value;
+        steps.push(
+          makeMatrixStep(
+            4,
+            'neutral',
+            { j: c, temp: '?' },
+            [],
+            `ΓΙΑ j ← ${c}: Στήλη ${c} για ανταλλαγή Α[1, ${c}] ⇄ Α[4, ${c}].`,
+            {
+              arrayName: 'Α',
+              rows: 4,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) =>
+                (r === 1 || r === 4) && cc === c ? 'compare' : (r === 1 || r === 4) && cc < c ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [1, 4],
+              statusText: `ΓΙΑ j = ${c}`,
+            }
+          ),
+          makeMatrixStep(
+            5,
+            'neutral',
+            { j: c, temp: tmp },
+            [],
+            `temp ← Α[1, ${c}] (= ${tmp}).`,
+            {
+              arrayName: 'Α',
+              rows: 4,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) =>
+                (r === 1 || r === 4) && cc === c ? 'compare' : (r === 1 || r === 4) && cc < c ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [1, 4],
+              statusText: `temp ← ${tmp}`,
+            }
+          ),
+          makeMatrixStep(
+            6,
+            'neutral',
+            { j: c, temp: tmp },
+            [],
+            `Α[1, ${c}] ← Α[4, ${c}] (= ${v4}).`,
+            {
+              arrayName: 'Α',
+              rows: 4,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) =>
+                (r === 1 || r === 4) && cc === c ? 'compare' : (r === 1 || r === 4) && cc < c ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [1, 4],
+              statusText: `Α[1, ${c}] ← ${v4}`,
+            }
+          )
+        );
         const swap = tokens[0][c - 1];
         tokens[0][c - 1] = tokens[3][c - 1];
         tokens[3][c - 1] = swap;
-        steps.push({
-          lineIndex: 7,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: c, temp: tmp },
-          outputs: [],
-          explanation: `j=${c}: Α[1, ${c}] ⇄ Α[4, ${c}] (temp=${tmp}).`,
-          matrixState: {
+        steps.push(
+          makeMatrixStep(
+            7,
+            'true',
+            { j: c, temp: tmp },
+            [],
+            `Α[4, ${c}] ← temp (= ${tmp}): Α[1, ${c}] ⇄ Α[4, ${c}].`,
+            {
+              arrayName: 'Α',
+              rows: 4,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) =>
+                (r === 1 || r === 4) && cc === c ? 'swap' : (r === 1 || r === 4) && cc < c ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [1, 4],
+              swapped: true,
+              statusText: `j=${c}: Α[1, ${c}] ⇄ Α[4, ${c}]`,
+            }
+          ),
+          makeMatrixStep(
+            8,
+            'neutral',
+            { j: c, temp: tmp },
+            [],
+            c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη j=${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Ολοκλήρωση βρόχου j.`,
+            {
+              arrayName: 'Α',
+              rows: 4,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === 4) && cc <= c ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [1, 4],
+              statusText: `Ολοκληρώθηκε η στήλη ${c}`,
+            }
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          9,
+          'neutral',
+          { j: 3 },
+          [],
+          'Η 1η και η 4η γραμμή ανταλλάχθηκαν πλήρως.',
+          {
             arrayName: 'Α',
             rows: 4,
             cols: 3,
-            grid: snapshotTokens(tokens, (r, cc) =>
-              (r === 1 || r === 4) && cc === c ? 'swap' : (r === 1 || r === 4) && cc < c ? 'found' : 'default'
-            ),
+            grid: snapshotTokens(tokens, (r) => (r === 1 || r === 4 ? 'sorted' : 'default')),
             rowIds: [...rowIds],
-            activeCol: c,
             mode: 'row-swap',
-            swapRows: [1, 4],
-            swapped: true,
-            statusText: `j=${c}: Α[1, ${c}] ⇄ Α[4, ${c}]`,
+            statusText: 'Ολοκληρώθηκε η ανταλλαγή 1ης ⇄ 4ης γραμμής',
           },
-        });
-      }
-      steps.push({
-        lineIndex: 9,
-        stateKind: 'neutral',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { j: 3 },
-        outputs: [],
-        explanation: 'Η 1η και η 4η γραμμή ανταλλάχθηκαν πλήρως.',
-        matrixState: {
-          arrayName: 'Α',
-          rows: 4,
-          cols: 3,
-          grid: snapshotTokens(tokens, (r) => (r === 1 || r === 4 ? 'sorted' : 'default')),
-          rowIds: [...rowIds],
-          mode: 'row-swap',
-          statusText: 'Ολοκληρώθηκε η ανταλλαγή 1ης ⇄ 4ης γραμμής',
-        },
-      });
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -303,16 +476,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
     },
     run(_vals, tokens, rowIds) {
       const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: '?', j: '?' },
-          outputs: [],
-          explanation: 'Το i φτάνει έως Μ DIV 2 (= 2) ώστε να ανταλλάξουμε 1↔4 και 2↔3 (όχι 2 φορές!).',
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { i: '?', j: '?', temp: '?' },
+          [],
+          'ΑΡΧΗ: Το i φτάνει έως Μ DIV 2 (= 2) ώστε να ανταλλάξουμε 1↔4 και 2↔3 (όχι 2 φορές!).',
+          {
             arrayName: 'Α',
             rows: 4,
             cols: 3,
@@ -321,61 +491,179 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             mode: 'row-swap',
             statusText: 'Αναστροφή σειράς γραμμών (i = 1..2)',
           },
-        },
+          'node-start'
+        ),
       ];
       for (let r = 1; r <= 2; r++) {
         const opp = 5 - r;
-        for (let c = 1; c <= 3; c++) {
-          const tmp = tokens[r - 1][c - 1].value;
-          const sw = tokens[r - 1][c - 1];
-          tokens[r - 1][c - 1] = tokens[opp - 1][c - 1];
-          tokens[opp - 1][c - 1] = sw;
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, απέναντι: opp, j: c, temp: tmp },
-            outputs: [],
-            explanation: `i=${r} ⇄ ${opp}, j=${c}: ανταλλαγή κελιών Α[${r},${c}] και Α[${opp},${c}].`,
-            matrixState: {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'neutral',
+            { i: r, απέναντι: opp, j: '?' },
+            [],
+            `ΓΙΑ i ← ${r}: Αντιμετάθεση γραμμής ${r} με την απέναντι γραμμή 4 - ${r} + 1 = ${opp}.`,
+            {
               arrayName: 'Α',
               rows: 4,
               cols: 3,
-              grid: snapshotTokens(tokens, (rr, cc) =>
-                (rr === r || rr === opp) && cc === c ? 'swap' : 'default'
-              ),
+              grid: snapshotTokens(tokens, (rr) => (rr === r || rr === opp ? 'compare' : 'default')),
               rowIds: [...rowIds],
               activeRow: r,
-              activeCol: c,
               mode: 'row-swap',
               swapRows: [r, opp],
-              swapped: true,
-              statusText: `Ανταλλαγή Γραμμής ${r} ⇄ Γραμμής ${opp} (j=${c})`,
-            },
-          });
+              statusText: `Γραμμή ${r} ⇄ Γραμμή ${opp}`,
+            }
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const tmp = tokens[r - 1][c - 1].value;
+          const vOpp = tokens[opp - 1][c - 1].value;
+          steps.push(
+            makeMatrixStep(
+              5,
+              'neutral',
+              { i: r, απέναντι: opp, j: c },
+              [],
+              `ΓΙΑ j ← ${c}: Στήλη ${c} των γραμμών ${r} και ${opp}.`,
+              {
+                arrayName: 'Α',
+                rows: 4,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === opp) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [r, opp],
+                statusText: `i=${r}, j=${c}`,
+              }
+            ),
+            makeMatrixStep(
+              6,
+              'neutral',
+              { i: r, απέναντι: opp, j: c, temp: tmp },
+              [],
+              `temp ← Α[${r}, ${c}] (= ${tmp}).`,
+              {
+                arrayName: 'Α',
+                rows: 4,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === opp) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [r, opp],
+                statusText: `temp ← ${tmp}`,
+              }
+            ),
+            makeMatrixStep(
+              7,
+              'neutral',
+              { i: r, απέναντι: opp, j: c, temp: tmp },
+              [],
+              `Α[${r}, ${c}] ← Α[${opp}, ${c}] (= ${vOpp}).`,
+              {
+                arrayName: 'Α',
+                rows: 4,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === opp) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [r, opp],
+                statusText: `Α[${r}, ${c}] ← ${vOpp}`,
+              }
+            )
+          );
+          const sw = tokens[r - 1][c - 1];
+          tokens[r - 1][c - 1] = tokens[opp - 1][c - 1];
+          tokens[opp - 1][c - 1] = sw;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, απέναντι: opp, j: c, temp: tmp },
+              [],
+              `Α[${opp}, ${c}] ← temp (= ${tmp}): ανταλλαγή κελιών Α[${r},${c}] ⇄ Α[${opp},${c}].`,
+              {
+                arrayName: 'Α',
+                rows: 4,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) =>
+                  (rr === r || rr === opp) && cc === c ? 'swap' : 'default'
+                ),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [r, opp],
+                swapped: true,
+                statusText: `Ανταλλαγή Γραμμής ${r} ⇄ Γραμμής ${opp} (j=${c})`,
+              }
+            ),
+            makeMatrixStep(
+              9,
+              'neutral',
+              { i: r, απέναντι: opp, j: c, temp: tmp },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη j=${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Τέλος στηλών για i=${r}.`,
+              {
+                arrayName: 'Α',
+                rows: 4,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === opp) && cc <= c ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [r, opp],
+                statusText: `Ολοκληρώθηκε η στήλη j=${c}`,
+              }
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            10,
+            'neutral',
+            { i: r, απέναντι: opp, j: 3 },
+            [],
+            r < 2 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=${r}): Επόμενη γραμμή i=${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=2): Ολοκλήρωση εξωτερικού βρόχου.`,
+            {
+              arrayName: 'Α',
+              rows: 4,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr <= r || rr >= opp ? 'sorted' : 'default')),
+              rowIds: [...rowIds],
+              activeRow: r,
+              mode: 'row-swap',
+              statusText: `Ολοκληρώθηκε το ζεύγος ${r} ⇄ ${opp}`,
+            }
+          )
+        );
       }
-      steps.push({
-        lineIndex: 11,
-        stateKind: 'neutral',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { i: 2, j: 3 },
-        outputs: [],
-        explanation: 'Όλες οι γραμμές του πίνακα αντιστράφηκαν επιτυχώς!',
-        matrixState: {
-          arrayName: 'Α',
-          rows: 4,
-          cols: 3,
-          grid: snapshotTokens(tokens, () => 'sorted'),
-          rowIds: [...rowIds],
-          mode: 'row-swap',
-          statusText: 'Ολοκλήρωση αντιστροφής γραμμών',
-        },
-      });
+      steps.push(
+        makeMatrixStep(
+          11,
+          'neutral',
+          { i: 2, j: 3 },
+          [],
+          'Όλες οι γραμμές του πίνακα αντιστράφηκαν επιτυχώς!',
+          {
+            arrayName: 'Α',
+            rows: 4,
+            cols: 3,
+            grid: snapshotTokens(tokens, () => 'sorted'),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: 'Ολοκλήρωση αντιστροφής γραμμών',
+          },
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -423,107 +711,401 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
     run(_vals, tokens, rowIds) {
       let maxVal = Number(tokens[0][0].value);
       let bestR = 1;
-      for (let r = 1; r <= 3; r++) {
-        for (let c = 1; c <= 3; c++) {
-          const v = Number(tokens[r - 1][c - 1].value);
-          if (v > maxVal) {
-            maxVal = v;
-            bestR = r;
-          }
-        }
-      }
+      let bestC = 1;
       const steps: SimStep[] = [
-        {
-          lineIndex: 13,
-          stateKind: 'true',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μεγ: maxVal, θεσ_γρ: bestR },
-          outputs: [],
-          explanation: `Το ολικό μέγιστο (${maxVal}) βρίσκεται στη γραμμή θεσ_γρ = ${bestR}.`,
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μεγ: '?', θεσ_γρ: '?', i: '?', j: '?' },
+          [],
+          'ΑΡΧΗ: Θα βρούμε τη γραμμή του ολικού μέγιστου και θα τη μεταφέρουμε στην 1η θέση.',
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
-            grid: snapshotTokens(tokens, (r) => (r === bestR ? 'found' : 'default')),
+            grid: snapshotTokens(tokens),
             rowIds: [...rowIds],
-            activeRow: bestR,
             mode: 'row-swap',
-            statusText: `Βρέθηκε max=${maxVal} στη Γραμμή ${bestR}`,
+            statusText: 'Έναρξη αναζήτησης μεγίστου',
           },
-        },
+          'node-start'
+        ),
+        makeMatrixStep(
+          4,
+          'neutral',
+          { μεγ: maxVal, θεσ_γρ: '?', i: '?', j: '?' },
+          [],
+          `μεγ ← Α[1, 1] (= ${maxVal}): Αρχικοποίηση μέγιστου από το πρώτο κελί.`,
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r === 1 && c === 1 ? 'found' : 'default')),
+            rowIds: [...rowIds],
+            activeRow: 1,
+            activeCol: 1,
+            mode: 'row-swap',
+            statusText: `μεγ ← ${maxVal}`,
+          }
+        ),
+        makeMatrixStep(
+          5,
+          'neutral',
+          { μεγ: maxVal, θεσ_γρ: 1, i: '?', j: '?' },
+          [],
+          'θεσ_γρ ← 1: Προσωρινά το μέγιστο βρίσκεται στη γραμμή 1.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r === 1 && c === 1 ? 'found' : 'default')),
+            rowIds: [...rowIds],
+            activeRow: 1,
+            activeCol: 1,
+            mode: 'row-swap',
+            statusText: `μεγ = ${maxVal}, θεσ_γρ = 1`,
+          }
+        ),
       ];
-      if (bestR !== 1) {
-        for (let c = 1; c <= 3; c++) {
-          const sw = tokens[0][c - 1];
-          tokens[0][c - 1] = tokens[bestR - 1][c - 1];
-          tokens[bestR - 1][c - 1] = sw;
-          steps.push({
-            lineIndex: 16,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { θεσ_γρ: bestR, j: c },
-            outputs: [],
-            explanation: `Αντιμετάθεση Α[1, ${c}] ⇄ Α[${bestR}, ${c}].`,
-            matrixState: {
+
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            6,
+            'neutral',
+            { i: r, j: '?', μεγ: maxVal, θεσ_γρ: bestR },
+            [],
+            `ΓΙΑ i ← ${r}: Σάρωση της γραμμής ${r}.`,
+            {
               arrayName: 'Α',
               rows: 3,
               cols: 3,
-              grid: snapshotTokens(tokens, (r, cc) =>
-                (r === 1 || r === bestR) && cc === c ? 'swap' : 'default'
-              ),
+              grid: snapshotTokens(tokens, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
               rowIds: [...rowIds],
-              activeCol: c,
+              activeRow: r,
               mode: 'row-swap',
-              swapRows: [1, bestR],
-              swapped: true,
-              statusText: `Μετακίνηση γραμμής ${bestR} στην 1η θέση (j=${c})`,
-            },
-          });
+              statusText: `Γραμμή i = ${r}`,
+            }
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const v = Number(tokens[r - 1][c - 1].value);
+          const better = v > maxVal;
+          steps.push(
+            makeMatrixStep(
+              7,
+              'neutral',
+              { i: r, j: c, μεγ: maxVal, θεσ_γρ: bestR },
+              [],
+              `ΓΙΑ j ← ${c}: Εξέταση κελιού Α[${r}, ${c}] = ${v}.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) =>
+                  rr === r && cc === c ? 'active' : rr === bestR && cc === bestC ? 'found' : 'default'
+                ),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                statusText: `Έλεγχος Α[${r}, ${c}] = ${v}`,
+              }
+            ),
+            makeMatrixStep(
+              8,
+              better ? 'true' : 'false',
+              { i: r, j: c, [`Α[${r},${c}]`]: v, μεγ: maxVal, θεσ_γρ: bestR },
+              [],
+              better
+                ? `Α[${r}, ${c}] = ${v} > μεγ (${maxVal}) → ΑΛΗΘΗΣ! Ενημέρωση μέγιστου.`
+                : `Α[${r}, ${c}] = ${v} <= μεγ (${maxVal}) → ΨΕΥΔΗΣ.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) =>
+                  rr === r && cc === c ? 'compare' : rr === bestR && cc === bestC ? 'found' : 'default'
+                ),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                statusText: `Σύγκριση ${v} > ${maxVal}`,
+              },
+              'node-cond'
+            )
+          );
+          if (better) {
+            maxVal = v;
+            bestR = r;
+            bestC = c;
+            steps.push(
+              makeMatrixStep(
+                9,
+                'true',
+                { i: r, j: c, μεγ: maxVal, θεσ_γρ: bestR },
+                [],
+                `μεγ ← Α[${r}, ${c}] (= ${maxVal}).`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+                  rowIds: [...rowIds],
+                  activeRow: r,
+                  activeCol: c,
+                  mode: 'row-swap',
+                  statusText: `Νέο μεγ = ${maxVal}`,
+                }
+              ),
+              makeMatrixStep(
+                10,
+                'true',
+                { i: r, j: c, μεγ: maxVal, θεσ_γρ: bestR },
+                [],
+                `θεσ_γρ ← ${bestR}: Καταγραφή της γραμμής του μέγιστου.`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+                  rowIds: [...rowIds],
+                  activeRow: r,
+                  activeCol: c,
+                  mode: 'row-swap',
+                  statusText: `μεγ = ${maxVal} στη Γραμμή ${bestR}`,
+                }
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              11,
+              'neutral',
+              { i: r, j: c, μεγ: maxVal, θεσ_γρ: bestR },
+              [],
+              'ΤΕΛΟΣ_ΑΝ.',
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                statusText: `μεγ = ${maxVal} (γραμμή ${bestR})`,
+              }
+            ),
+            makeMatrixStep(
+              12,
+              'neutral',
+              { i: r, j: c, μεγ: maxVal, θεσ_γρ: bestR },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Τέλος γραμμής ${r}.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                statusText: `Τέλος j=${c}`,
+              }
+            )
+          );
         }
-      } else {
-        steps.push({
-          lineIndex: 14,
-          stateKind: 'false',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { θεσ_γρ: 1 },
-          outputs: [],
-          explanation: 'θεσ_γρ = 1: Το μέγιστο βρίσκεται ήδη στην 1η γραμμή, άρα δεν γίνεται αντιμετάθεση.',
-          matrixState: {
+        steps.push(
+          makeMatrixStep(
+            13,
+            'neutral',
+            { i: r, μεγ: maxVal, θεσ_γρ: bestR },
+            [],
+            r < 3
+              ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=${r}): Επόμενη γραμμή i=${r + 1}.`
+              : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=3): Το ολικό μέγιστο (${maxVal}) βρίσκεται στη γραμμή θεσ_γρ = ${bestR}.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr === bestR ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              activeRow: bestR,
+              mode: 'row-swap',
+              statusText: `Βρέθηκε max=${maxVal} στη Γραμμή ${bestR}`,
+            }
+          )
+        );
+      }
+
+      steps.push(
+        makeMatrixStep(
+          14,
+          bestR !== 1 ? 'true' : 'false',
+          { μεγ: maxVal, θεσ_γρ: bestR },
+          [],
+          bestR !== 1
+            ? `ΑΝ θεσ_γρ (${bestR}) <> 1 → ΑΛΗΘΗΣ! Θα αντιμεταθέσουμε τη γραμμή 1 με τη γραμμή ${bestR}.`
+            : 'ΑΝ θεσ_γρ (1) <> 1 → ΨΕΥΔΗΣ: Το μέγιστο βρίσκεται ήδη στην 1η γραμμή.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r) => (r === 1 || r === bestR ? (bestR !== 1 ? 'compare' : 'sorted') : 'default')),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            swapRows: bestR !== 1 ? [1, bestR] : undefined,
+            statusText: bestR !== 1 ? `Αντιμετάθεση 1ης ⇄ ${bestR}ης γραμμής` : 'Η γραμμή 1 έχει ήδη το μέγιστο',
+          },
+          'node-cond'
+        )
+      );
+
+      if (bestR !== 1) {
+        for (let c = 1; c <= 3; c++) {
+          const tmp = tokens[0][c - 1].value;
+          const vBest = tokens[bestR - 1][c - 1].value;
+          steps.push(
+            makeMatrixStep(
+              15,
+              'neutral',
+              { θεσ_γρ: bestR, j: c },
+              [],
+              `ΓΙΑ j ← ${c}: Στήλη ${c} για ανταλλαγή Α[1, ${c}] ⇄ Α[${bestR}, ${c}].`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === bestR) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, bestR],
+                statusText: `Στήλη j = ${c}`,
+              }
+            ),
+            makeMatrixStep(
+              16,
+              'neutral',
+              { θεσ_γρ: bestR, j: c, temp: tmp },
+              [],
+              `temp ← Α[1, ${c}] (= ${tmp}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === bestR) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, bestR],
+                statusText: `temp ← ${tmp}`,
+              }
+            ),
+            makeMatrixStep(
+              17,
+              'neutral',
+              { θεσ_γρ: bestR, j: c, temp: tmp },
+              [],
+              `Α[1, ${c}] ← Α[${bestR}, ${c}] (= ${vBest}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === bestR) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, bestR],
+                statusText: `Α[1, ${c}] ← ${vBest}`,
+              }
+            )
+          );
+          const sw = tokens[0][c - 1];
+          tokens[0][c - 1] = tokens[bestR - 1][c - 1];
+          tokens[bestR - 1][c - 1] = sw;
+          steps.push(
+            makeMatrixStep(
+              18,
+              'true',
+              { θεσ_γρ: bestR, j: c, temp: tmp },
+              [],
+              `Α[${bestR}, ${c}] ← temp (= ${tmp}): Αντιμετάθεση Α[1, ${c}] ⇄ Α[${bestR}, ${c}].`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) =>
+                  (r === 1 || r === bestR) && cc === c ? 'swap' : 'default'
+                ),
+                rowIds: [...rowIds],
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, bestR],
+                swapped: true,
+                statusText: `Μετακίνηση γραμμής ${bestR} στην 1η θέση (j=${c})`,
+              }
+            ),
+            makeMatrixStep(
+              19,
+              'neutral',
+              { θεσ_γρ: bestR, j: c, temp: tmp },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Ολοκλήρωση ανταλλαγής γραμμών.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === bestR) && cc <= c ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, bestR],
+                statusText: `Ολοκληρώθηκε η στήλη j=${c}`,
+              }
+            )
+          );
+        }
+      }
+
+      steps.push(
+        makeMatrixStep(
+          20,
+          'neutral',
+          { μεγ: maxVal, θεσ_γρ: bestR },
+          [],
+          'ΤΕΛΟΣ_ΑΝ.',
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
             grid: snapshotTokens(tokens, (r) => (r === 1 ? 'sorted' : 'default')),
             rowIds: [...rowIds],
             mode: 'row-swap',
-            statusText: 'Η γραμμή 1 έχει ήδη το μέγιστο',
+            statusText: `Η 1η γραμμή περιέχει το max (${maxVal})`,
+          }
+        ),
+        makeMatrixStep(
+          21,
+          'neutral',
+          { μεγ: maxVal, '1η_γραμμή': 'Έτοιμη' },
+          [],
+          'Η γραμμή με το ολικό μέγιστο είναι πλέον η 1η γραμμή.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r) => (r === 1 ? 'sorted' : 'default')),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: `Η 1η γραμμή περιέχει το max (${maxVal})`,
           },
-        });
-      }
-      steps.push({
-        lineIndex: 21,
-        stateKind: 'neutral',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μεγ: maxVal, '1η_γραμμή': 'Έτοιμη' },
-        outputs: [],
-        explanation: 'Η γραμμή με το ολικό μέγιστο είναι πλέον η 1η γραμμή.',
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 3,
-          grid: snapshotTokens(tokens, (r) => (r === 1 ? 'sorted' : 'default')),
-          rowIds: [...rowIds],
-          mode: 'row-swap',
-          statusText: `Η 1η γραμμή περιέχει το max (${maxVal})`,
-        },
-      });
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -569,16 +1151,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
     run(_vals, tokens, rowIds) {
       const rowSums = tokens.map((r) => r.reduce((a, b) => a + Number(b.value), 0));
       const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { Σ1: rowSums[0], Σ2: rowSums[1], Σ3: rowSums[2] },
-          outputs: [],
-          explanation: `Αθροίσματα γραμμών Σ = [${rowSums.join(', ')}]. Ελέγχουμε γειτονικές γραμμές i και i+1.`,
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { Σ1: rowSums[0], Σ2: rowSums[1], Σ3: rowSums[2] },
+          [],
+          `ΑΡΧΗ: Αθροίσματα γραμμών Σ = [${rowSums.join(', ')}]. Ελέγχουμε γειτονικές γραμμές i και i+1.`,
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
@@ -589,87 +1168,292 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             mode: 'row-swap',
             statusText: `Αρχικά αθροίσματα Σ = [${rowSums.join(', ')}]`,
           },
-        },
+          'node-start'
+        ),
       ];
       for (let r = 1; r <= 2; r++) {
         const cond = rowSums[r - 1] > rowSums[r];
-        steps.push({
-          lineIndex: 5,
-          stateKind: cond ? 'true' : 'false',
-          activeNodeId: 'node-cond',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, [`Σ[${r}]`]: rowSums[r - 1], [`Σ[${r + 1}]`]: rowSums[r] },
-          outputs: [],
-          explanation: cond
-            ? `Σ[${r}]=${rowSums[r - 1]} > Σ[${r + 1}]=${rowSums[r]} → ΑΛΗΘΗΣ! Αντιμετάθεση γραμμών ${r} ⇄ ${r + 1}.`
-            : `Σ[${r}]=${rowSums[r - 1]} <= Σ[${r + 1}]=${rowSums[r]} → Καμία ανταλλαγή.`,
-          matrixState: {
-            arrayName: 'Α',
-            rows: 3,
-            cols: 3,
-            grid: snapshotTokens(tokens, (rr) => (rr === r || rr === r + 1 ? 'compare' : 'default')),
-            rowIds: [...rowIds],
-            rowSummaries: [...rowSums],
-            rowSummaryLabel: 'Σ[i]',
-            mode: 'row-swap',
-            statusText: `Σύγκριση αθροισμάτων Σ[${r}]=${rowSums[r - 1]} vs Σ[${r + 1}]=${rowSums[r]}`,
-          },
-        });
-        if (cond) {
-          for (let c = 1; c <= 3; c++) {
-            const sw = tokens[r - 1][c - 1];
-            tokens[r - 1][c - 1] = tokens[r][c - 1];
-            tokens[r][c - 1] = sw;
-          }
-          [rowSums[r - 1], rowSums[r]] = [rowSums[r], rowSums[r - 1]];
-          [rowIds[r - 1], rowIds[r]] = [rowIds[r], rowIds[r - 1]];
-          steps.push({
-            lineIndex: 11,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, Σ: rowSums.join(', ') },
-            outputs: [],
-            explanation: `Ανταλλάχθηκαν οι γραμμές ${r} ⇄ ${r + 1} μαζί με τον παράλληλο πίνακα Σ!`,
-            matrixState: {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'neutral',
+            { i: r, [`Σ[${r}]`]: rowSums[r - 1], [`Σ[${r + 1}]`]: rowSums[r] },
+            [],
+            `ΓΙΑ i ← ${r}: Εξέταση γειτονικών γραμμών ${r} και ${r + 1}.`,
+            {
               arrayName: 'Α',
               rows: 3,
               cols: 3,
-              grid: snapshotTokens(tokens, (rr) => (rr === r || rr === r + 1 ? 'swap' : 'default')),
+              grid: snapshotTokens(tokens, (rr) => (rr === r || rr === r + 1 ? 'compare' : 'default')),
               rowIds: [...rowIds],
               rowSummaries: [...rowSums],
               rowSummaryLabel: 'Σ[i]',
               mode: 'row-swap',
-              swapRows: [r, r + 1],
-              swapped: true,
-              statusText: `Αντιμετάθεση Γραμμής ${r} ⇄ ${r + 1}`,
+              statusText: `ΓΙΑ i = ${r}`,
+            }
+          ),
+          makeMatrixStep(
+            5,
+            cond ? 'true' : 'false',
+            { i: r, [`Σ[${r}]`]: rowSums[r - 1], [`Σ[${r + 1}]`]: rowSums[r] },
+            [],
+            cond
+              ? `Σ[${r}]=${rowSums[r - 1]} > Σ[${r + 1}]=${rowSums[r]} → ΑΛΗΘΗΣ! Αντιμετάθεση γραμμών ${r} ⇄ ${r + 1}.`
+              : `Σ[${r}]=${rowSums[r - 1]} <= Σ[${r + 1}]=${rowSums[r]} → Καμία ανταλλαγή.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr === r || rr === r + 1 ? 'compare' : 'default')),
+              rowIds: [...rowIds],
+              rowSummaries: [...rowSums],
+              rowSummaryLabel: 'Σ[i]',
+              mode: 'row-swap',
+              statusText: `Σύγκριση αθροισμάτων Σ[${r}]=${rowSums[r - 1]} vs Σ[${r + 1}]=${rowSums[r]}`,
             },
-          });
+            'node-cond'
+          )
+        );
+        if (cond) {
+          for (let c = 1; c <= 3; c++) {
+            const v1 = tokens[r - 1][c - 1].value;
+            const v2 = tokens[r][c - 1].value;
+            steps.push(
+              makeMatrixStep(
+                6,
+                'neutral',
+                { i: r, j: c },
+                [],
+                `ΓΙΑ j ← ${c}: Ανταλλαγή κελιών Α[${r}, ${c}] ⇄ Α[${r + 1}, ${c}].`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === r + 1) && cc === c ? 'compare' : 'default')),
+                  rowIds: [...rowIds],
+                  rowSummaries: [...rowSums],
+                  rowSummaryLabel: 'Σ[i]',
+                  activeCol: c,
+                  mode: 'row-swap',
+                  swapRows: [r, r + 1],
+                  statusText: `Στήλη j = ${c}`,
+                }
+              ),
+              makeMatrixStep(
+                7,
+                'neutral',
+                { i: r, j: c, temp: v1 },
+                [],
+                `temp ← Α[${r}, ${c}] (= ${v1}).`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === r + 1) && cc === c ? 'compare' : 'default')),
+                  rowIds: [...rowIds],
+                  rowSummaries: [...rowSums],
+                  rowSummaryLabel: 'Σ[i]',
+                  activeCol: c,
+                  mode: 'row-swap',
+                  swapRows: [r, r + 1],
+                  statusText: `temp ← ${v1}`,
+                }
+              ),
+              makeMatrixStep(
+                8,
+                'neutral',
+                { i: r, j: c, temp: v1 },
+                [],
+                `Α[${r}, ${c}] ← Α[${r + 1}, ${c}] (= ${v2}).`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === r + 1) && cc === c ? 'compare' : 'default')),
+                  rowIds: [...rowIds],
+                  rowSummaries: [...rowSums],
+                  rowSummaryLabel: 'Σ[i]',
+                  activeCol: c,
+                  mode: 'row-swap',
+                  swapRows: [r, r + 1],
+                  statusText: `Α[${r}, ${c}] ← ${v2}`,
+                }
+              )
+            );
+            const sw = tokens[r - 1][c - 1];
+            tokens[r - 1][c - 1] = tokens[r][c - 1];
+            tokens[r][c - 1] = sw;
+            steps.push(
+              makeMatrixStep(
+                9,
+                'true',
+                { i: r, j: c, temp: v1 },
+                [],
+                `Α[${r + 1}, ${c}] ← temp (= ${v1}).`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === r + 1) && cc === c ? 'swap' : 'default')),
+                  rowIds: [...rowIds],
+                  rowSummaries: [...rowSums],
+                  rowSummaryLabel: 'Σ[i]',
+                  activeCol: c,
+                  mode: 'row-swap',
+                  swapRows: [r, r + 1],
+                  swapped: true,
+                  statusText: `Α[${r}, ${c}] ⇄ Α[${r + 1}, ${c}]`,
+                }
+              ),
+              makeMatrixStep(
+                10,
+                'neutral',
+                { i: r, j: c, temp: v1 },
+                [],
+                c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Ανταλλάχθηκαν όλες οι στήλες.`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr, cc) => ((rr === r || rr === r + 1) && cc <= c ? 'found' : 'default')),
+                  rowIds: [...rowIds],
+                  rowSummaries: [...rowSums],
+                  rowSummaryLabel: 'Σ[i]',
+                  activeCol: c,
+                  mode: 'row-swap',
+                  swapRows: [r, r + 1],
+                  statusText: `Ολοκληρώθηκε η στήλη ${c}`,
+                }
+              )
+            );
+          }
+          const sTmp = rowSums[r - 1];
+          const sNext = rowSums[r];
+          steps.push(
+            makeMatrixStep(
+              11,
+              'neutral',
+              { i: r, temp: sTmp, Σ: rowSums.join(', ') },
+              [],
+              `temp ← Σ[${r}] (= ${sTmp}): Προετοιμασία ανταλλαγής παράλληλου πίνακα Σ.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === r || rr === r + 1 ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...rowSums],
+                rowSummaryLabel: 'Σ[i]',
+                mode: 'row-swap',
+                swapRows: [r, r + 1],
+                statusText: `temp ← Σ[${r}] (${sTmp})`,
+              }
+            ),
+            makeMatrixStep(
+              12,
+              'neutral',
+              { i: r, temp: sTmp, Σ: rowSums.join(', ') },
+              [],
+              `Σ[${r}] ← Σ[${r + 1}] (= ${sNext}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === r || rr === r + 1 ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...rowSums],
+                rowSummaryLabel: 'Σ[i]',
+                mode: 'row-swap',
+                swapRows: [r, r + 1],
+                statusText: `Σ[${r}] ← ${sNext}`,
+              }
+            )
+          );
+          [rowSums[r - 1], rowSums[r]] = [rowSums[r], rowSums[r - 1]];
+          [rowIds[r - 1], rowIds[r]] = [rowIds[r], rowIds[r - 1]];
+          steps.push(
+            makeMatrixStep(
+              13,
+              'true',
+              { i: r, temp: sTmp, Σ: rowSums.join(', ') },
+              [],
+              `Σ[${r + 1}] ← temp (= ${sTmp}): Ανταλλάχθηκαν οι γραμμές ${r} ⇄ ${r + 1} μαζί με τον παράλληλο πίνακα Σ!`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === r || rr === r + 1 ? 'swap' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...rowSums],
+                rowSummaryLabel: 'Σ[i]',
+                mode: 'row-swap',
+                swapRows: [r, r + 1],
+                swapped: true,
+                statusText: `Αντιμετάθεση Γραμμής ${r} ⇄ ${r + 1}`,
+              }
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            14,
+            'neutral',
+            { i: r, Σ: rowSums.join(', ') },
+            [],
+            'ΤΕΛΟΣ_ΑΝ.',
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens),
+              rowIds: [...rowIds],
+              rowSummaries: [...rowSums],
+              rowSummaryLabel: 'Σ[i]',
+              mode: 'row-swap',
+              statusText: `Σ = [${rowSums.join(', ')}]`,
+            }
+          ),
+          makeMatrixStep(
+            15,
+            'neutral',
+            { i: r, Σ: rowSums.join(', ') },
+            [],
+            r < 2 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=${r}): Επόμενο ζεύγος i=${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=2): Τέλος περάσματος.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens),
+              rowIds: [...rowIds],
+              rowSummaries: [...rowSums],
+              rowSummaryLabel: 'Σ[i]',
+              mode: 'row-swap',
+              statusText: `Τέλος ελέγχου για i=${r}`,
+            }
+          )
+        );
       }
-      steps.push({
-        lineIndex: 16,
-        stateKind: 'neutral',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { Σ: rowSums.join(', ') },
-        outputs: [],
-        explanation: 'Ολοκληρώθηκε το πέρασμα ελέγχου γειτονικών γραμμών.',
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 3,
-          grid: snapshotTokens(tokens, () => 'sorted'),
-          rowIds: [...rowIds],
-          rowSummaries: [...rowSums],
-          rowSummaryLabel: 'Σ[i]',
-          mode: 'row-swap',
-          statusText: `Τελικά αθροίσματα Σ = [${rowSums.join(', ')}]`,
-        },
-      });
+      steps.push(
+        makeMatrixStep(
+          16,
+          'neutral',
+          { Σ: rowSums.join(', ') },
+          [],
+          'Ολοκληρώθηκε το πέρασμα ελέγχου γειτονικών γραμμών.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, () => 'sorted'),
+            rowIds: [...rowIds],
+            rowSummaries: [...rowSums],
+            rowSummaryLabel: 'Σ[i]',
+            mode: 'row-swap',
+            statusText: `Τελικά αθροίσματα Σ = [${rowSums.join(', ')}]`,
+          },
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -716,16 +1500,31 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       const r2 = Math.max(1, Math.min(3, Math.trunc(vals.γ2 ?? 2)));
       const nm = [...names];
       const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { γ1: r1, γ2: r2, ΟΝ: nm.join(', ') },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ γ1=${r1}, γ2=${r2}: Θα ανταλλάξουμε βαθμούς και ονόματα για ${nm[r1 - 1]} ⇄ ${nm[r2 - 1]}.`,
-          matrixState: {
+        makeMatrixStep(
+          4,
+          'neutral',
+          { γ1: '?', γ2: '?', ΟΝ: nm.join(', ') },
+          [],
+          'ΑΡΧΗ: Παράλληλη αντιμετάθεση γραμμών του Α και του πίνακα ονομάτων ΟΝ.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens),
+            rowLabels: [...nm],
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: 'Έναρξη προγράμματος',
+          },
+          'node-start'
+        ),
+        makeMatrixStep(
+          5,
+          'neutral',
+          { γ1: r1, γ2: r2, ΟΝ: nm.join(', ') },
+          [],
+          `ΔΙΑΒΑΣΕ γ1=${r1}, γ2=${r2}: Θα ανταλλάξουμε βαθμούς και ονόματα για ${nm[r1 - 1]} ⇄ ${nm[r2 - 1]}.`,
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
@@ -736,24 +1535,172 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             swapRows: [r1, r2],
             statusText: `Αντιμετάθεση ${nm[r1 - 1]} ⇄ ${nm[r2 - 1]}`,
           },
-        },
+          'node-input'
+        ),
       ];
-      if (r1 !== r2) {
-        for (let c = 1; c <= 3; c++) {
+      for (let c = 1; c <= 3; c++) {
+        const v1 = tokens[r1 - 1][c - 1].value;
+        const v2 = tokens[r2 - 1][c - 1].value;
+        steps.push(
+          makeMatrixStep(
+            6,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c },
+            [],
+            `ΓΙΑ j ← ${c}: Ανταλλαγή βαθμών στη στήλη ${c}.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) => ((r === r1 || r === r2) && cc === c ? 'compare' : 'default')),
+              rowLabels: [...nm],
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: `Στήλη j = ${c}`,
+            }
+          ),
+          makeMatrixStep(
+            7,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            `temp ← Α[${r1}, ${c}] (= ${v1}).`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) => ((r === r1 || r === r2) && cc === c ? 'compare' : 'default')),
+              rowLabels: [...nm],
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: `temp ← ${v1}`,
+            }
+          ),
+          makeMatrixStep(
+            8,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            `Α[${r1}, ${c}] ← Α[${r2}, ${c}] (= ${v2}).`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) => ((r === r1 || r === r2) && cc === c ? 'compare' : 'default')),
+              rowLabels: [...nm],
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: `Α[${r1}, ${c}] ← ${v2}`,
+            }
+          )
+        );
+        if (r1 !== r2) {
           const sw = tokens[r1 - 1][c - 1];
           tokens[r1 - 1][c - 1] = tokens[r2 - 1][c - 1];
           tokens[r2 - 1][c - 1] = sw;
         }
-        steps.push({
-          lineIndex: 7,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { γ1: r1, γ2: r2, Α: 'Ανταλλάχθηκε', ΟΝ: nm.join(', ') },
-          outputs: [],
-          explanation: `Ο βρόχος ΓΙΑ j αντάλλαξε τους 3 βαθμούς μεταξύ γραμμών ${r1} και ${r2}.`,
-          matrixState: {
+        steps.push(
+          makeMatrixStep(
+            9,
+            'true',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            `Α[${r2}, ${c}] ← temp (= ${v1}): Α[${r1}, ${c}] ⇄ Α[${r2}, ${c}].`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) => ((r === r1 || r === r2) && cc === c ? 'swap' : 'default')),
+              rowLabels: [...nm],
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              swapped: r1 !== r2,
+              statusText: `Α[${r1}, ${c}] ⇄ Α[${r2}, ${c}]`,
+            }
+          ),
+          makeMatrixStep(
+            10,
+            'neutral',
+            { γ1: r1, γ2: r2, j: c, temp: v1 },
+            [],
+            c < 3
+              ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη.`
+              : 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Οι βαθμοί μετακινήθηκαν, μένει η ανταλλαγή των ονομάτων ΟΝ!',
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, cc) => ((r === r1 || r === r2) && cc <= c ? 'found' : 'default')),
+              rowLabels: [...nm],
+              rowIds: [...rowIds],
+              activeCol: c,
+              mode: 'row-swap',
+              swapRows: [r1, r2],
+              statusText: c < 3 ? `Ολοκληρώθηκε η στήλη ${c}` : 'Τώρα ανταλλάσσουμε και τα ονόματα ΟΝ!',
+            }
+          )
+        );
+      }
+      const n1 = nm[r1 - 1];
+      const n2 = nm[r2 - 1];
+      steps.push(
+        makeMatrixStep(
+          11,
+          'neutral',
+          { γ1: r1, γ2: r2, t_ον: n1, ΟΝ: nm.join(', ') },
+          [],
+          `t_ον ← ΟΝ[${r1}] ('${n1}'): Προσωρινή αποθήκευση του ονόματος.`,
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r) => (r === r1 || r === r2 ? 'compare' : 'default')),
+            rowLabels: [...nm],
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            swapRows: [r1, r2],
+            statusText: `t_ον ← '${n1}'`,
+          }
+        ),
+        makeMatrixStep(
+          12,
+          'neutral',
+          { γ1: r1, γ2: r2, t_ον: n1, ΟΝ: nm.join(', ') },
+          [],
+          `ΟΝ[${r1}] ← ΟΝ[${r2}] ('${n2}').`,
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r) => (r === r1 || r === r2 ? 'compare' : 'default')),
+            rowLabels: [...nm],
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            swapRows: [r1, r2],
+            statusText: `ΟΝ[${r1}] ← '${n2}'`,
+          }
+        )
+      );
+      if (r1 !== r2) {
+        [nm[r1 - 1], nm[r2 - 1]] = [nm[r2 - 1], nm[r1 - 1]];
+        [rowIds[r1 - 1], rowIds[r2 - 1]] = [rowIds[r2 - 1], rowIds[r1 - 1]];
+      }
+      steps.push(
+        makeMatrixStep(
+          13,
+          'true',
+          { γ1: r1, γ2: r2, t_ον: n1, ΟΝ: nm.join(', ') },
+          [],
+          `ΟΝ[${r2}] ← t_ον ('${n1}'): Ανταλλάχθηκαν και τα ΟΝ[${r1}] ⇄ ΟΝ[${r2}]! Ο παραλληλισμός διατηρήθηκε.`,
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
@@ -762,33 +1709,29 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             rowIds: [...rowIds],
             mode: 'row-swap',
             swapRows: [r1, r2],
-            swapped: true,
-            statusText: `Προσοχή: Τώρα οι βαθμοί μετακινήθηκαν, μένουν τα ονόματα ΟΝ!`,
+            swapped: r1 !== r2,
+            statusText: `ΟΝ[${r1}] ⇄ ΟΝ[${r2}]`,
+          }
+        ),
+        makeMatrixStep(
+          14,
+          'neutral',
+          { ΟΝ: nm.join(', ') },
+          [],
+          `ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η παράλληλη αντιμετάθεση (${nm.join(', ')}).`,
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r) => (r === r1 || r === r2 ? 'sorted' : 'default')),
+            rowLabels: [...nm],
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: `Ολοκληρώθηκε: ${nm.join(', ')}`,
           },
-        });
-        [nm[r1 - 1], nm[r2 - 1]] = [nm[r2 - 1], nm[r1 - 1]];
-        [rowIds[r1 - 1], rowIds[r2 - 1]] = [rowIds[r2 - 1], rowIds[r1 - 1]];
-      }
-      steps.push({
-        lineIndex: 11,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΟΝ: nm.join(', ') },
-        outputs: [],
-        explanation: `Ανταλλάχθηκαν και τα ΟΝ[${r1}] ⇄ ΟΝ[${r2}] με βοηθητική t_ον! Ο παραλληλισμός διατηρήθηκε.`,
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 3,
-          grid: snapshotTokens(tokens, (r) => (r === r1 || r === r2 ? 'sorted' : 'default')),
-          rowLabels: [...nm],
-          rowIds: [...rowIds],
-          mode: 'row-swap',
-          statusText: `Ολοκληρώθηκε: ${nm.join(', ')}`,
-        },
-      });
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -837,87 +1780,440 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       };
     },
     run(_vals, tokens, rowIds) {
-      const sums = tokens.map((row) => row.reduce((a, b) => a + Number(b.value), 0));
+      const sums: Array<number | string> = ['?', '?', '?'];
+      let minSum = 0;
       let minR = 1;
-      for (let r = 2; r <= 3; r++) {
-        if (sums[r - 1] < sums[minR - 1]) minR = r;
-      }
       const steps: SimStep[] = [
-        {
-          lineIndex: 13,
-          stateKind: 'true',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μικ_σ: sums[minR - 1], θεσ: minR },
-          outputs: [],
-          explanation: `Το ελάχιστο άθροισμα (${sums[minR - 1]}) ανήκει στη γραμμή θεσ = ${minR}.`,
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { i: '?', j: '?', σ: '?', μικ_σ: '?', θεσ: '?' },
+          [],
+          'ΑΡΧΗ: Θα υπολογίσουμε το άθροισμα κάθε γραμμής για να βρούμε την ελάχιστη και να την ανεβάσουμε στην 1η θέση.',
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
-            grid: snapshotTokens(tokens, (r) => (r === minR ? 'found' : 'default')),
+            grid: snapshotTokens(tokens),
             rowIds: [...rowIds],
             rowSummaries: [...sums],
             rowSummaryLabel: 'Άθρ.',
             mode: 'row-swap',
-            statusText: `Ελάχιστη γραμμή: Γραμμή ${minR} (άθροισμα ${sums[minR - 1]})`,
+            statusText: 'Έναρξη υπολογισμού αθροισμάτων γραμμών',
           },
-        },
+          'node-start'
+        ),
       ];
+
+      for (let r = 1; r <= 3; r++) {
+        let s = 0;
+        steps.push(
+          makeMatrixStep(
+            4,
+            'neutral',
+            { i: r, σ: '?', μικ_σ: r === 1 ? '?' : minSum, θεσ: r === 1 ? '?' : minR },
+            [],
+            `ΓΙΑ i ← ${r}: Υπολογισμός αθροίσματος της γραμμής ${r}.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr === r ? 'compare' : r > 1 && rr === minR ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              rowSummaries: [...sums],
+              rowSummaryLabel: 'Άθρ.',
+              activeRow: r,
+              mode: 'row-swap',
+              statusText: `Γραμμή i = ${r}`,
+            }
+          ),
+          makeMatrixStep(
+            5,
+            'neutral',
+            { i: r, σ: 0, μικ_σ: r === 1 ? '?' : minSum, θεσ: r === 1 ? '?' : minR },
+            [],
+            `σ ← 0: Μηδενισμός αθροιστή για τη γραμμή ${r}.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr === r ? 'compare' : r > 1 && rr === minR ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              rowSummaries: [...sums],
+              rowSummaryLabel: 'Άθρ.',
+              activeRow: r,
+              mode: 'row-swap',
+              statusText: `σ ← 0 (Γραμμή ${r})`,
+            }
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const val = Number(tokens[r - 1][c - 1].value);
+          steps.push(
+            makeMatrixStep(
+              6,
+              'neutral',
+              { i: r, j: c, σ: s, μικ_σ: r === 1 ? '?' : minSum, θεσ: r === 1 ? '?' : minR },
+              [],
+              `ΓΙΑ j ← ${c}: Στήλη ${c} της γραμμής ${r}.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => (rr === r && cc === c ? 'active' : r > 1 && rr === minR ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                statusText: `Α[${r}, ${c}] = ${val}`,
+              }
+            )
+          );
+          s += val;
+          sums[r - 1] = s;
+          steps.push(
+            makeMatrixStep(
+              7,
+              'neutral',
+              { i: r, j: c, σ: s, μικ_σ: r === 1 ? '?' : minSum, θεσ: r === 1 ? '?' : minR },
+              [],
+              `σ ← σ + Α[${r}, ${c}] (= ${s}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr, cc) => (rr === r && cc === c ? 'active' : r > 1 && rr === minR ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                statusText: `σ = ${s}`,
+              }
+            ),
+            makeMatrixStep(
+              8,
+              'neutral',
+              { i: r, j: c, σ: s, μικ_σ: r === 1 ? '?' : minSum, θεσ: r === 1 ? '?' : minR },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Άθροισμα γραμμής ${r} = ${s}.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (r > 1 && rr === minR ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                activeCol: c,
+                mode: 'row-swap',
+                statusText: `Άθροισμα γραμμής ${r}: ${s}`,
+              }
+            )
+          );
+        }
+        const isBetter = r === 1 || s < minSum;
+        steps.push(
+          makeMatrixStep(
+            9,
+            isBetter ? 'true' : 'false',
+            { i: r, σ: s, μικ_σ: r === 1 ? '?' : minSum, θεσ: r === 1 ? '?' : minR },
+            [],
+            isBetter
+              ? r === 1
+                ? `ΑΝ i = 1 → ΑΛΗΘΗΣ! Αρχικοποίηση ελάχιστου αθροίσματος από τη γραμμή 1 (${s}).`
+                : `ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΑΛΗΘΗΣ! Νέα ελάχιστη γραμμή.`
+              : `ΑΝ i = 1 Ή σ (${s}) < μικ_σ (${minSum}) → ΨΕΥΔΗΣ.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr === r ? 'compare' : r > 1 && rr === minR ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              rowSummaries: [...sums],
+              rowSummaryLabel: 'Άθρ.',
+              activeRow: r,
+              mode: 'row-swap',
+              statusText: `Έλεγχος ελάχιστου αθροίσματος (${s})`,
+            },
+            'node-cond'
+          )
+        );
+        if (isBetter) {
+          minSum = s;
+          minR = r;
+          steps.push(
+            makeMatrixStep(
+              10,
+              'true',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+              [],
+              `μικ_σ ← ${minSum}.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === minR ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                mode: 'row-swap',
+                statusText: `μικ_σ ← ${minSum}`,
+              }
+            ),
+            makeMatrixStep(
+              11,
+              'true',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+              [],
+              `θεσ ← ${minR}: Καταγραφή της γραμμής με το ελάχιστο άθροισμα.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === minR ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                mode: 'row-swap',
+                statusText: `Ελάχιστη γραμμή: ${minR} (άθροισμα ${minSum})`,
+              }
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            12,
+            'neutral',
+            { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+            [],
+            'ΤΕΛΟΣ_ΑΝ.',
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr === minR ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              rowSummaries: [...sums],
+              rowSummaryLabel: 'Άθρ.',
+              activeRow: r,
+              mode: 'row-swap',
+              statusText: `Ελάχιστη μέχρι τώρα: Γραμμή ${minR} (${minSum})`,
+            }
+          ),
+          makeMatrixStep(
+            13,
+            'neutral',
+            { i: r, μικ_σ: minSum, θεσ: minR },
+            [],
+            r < 3
+              ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=${r}): Επόμενη γραμμή.`
+              : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=3): Το ελάχιστο άθροισμα (${minSum}) ανήκει στη γραμμή θεσ = ${minR}.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (rr) => (rr === minR ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              rowSummaries: [...sums],
+              rowSummaryLabel: 'Άθρ.',
+              activeRow: minR,
+              mode: 'row-swap',
+              statusText: `Ελάχιστη γραμμή: Γραμμή ${minR} (άθροισμα ${minSum})`,
+            }
+          )
+        );
+      }
+
+      steps.push(
+        makeMatrixStep(
+          14,
+          minR !== 1 ? 'true' : 'false',
+          { μικ_σ: minSum, θεσ: minR },
+          [],
+          minR !== 1
+            ? `ΑΝ θεσ (${minR}) <> 1 → ΑΛΗΘΗΣ! Αντιμετάθεση 1ης γραμμής με τη γραμμή ${minR}.`
+            : 'ΑΝ θεσ (1) <> 1 → ΨΕΥΔΗΣ: Η 1η γραμμή έχει ήδη το ελάχιστο άθροισμα.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r) => (r === 1 || r === minR ? (minR !== 1 ? 'compare' : 'sorted') : 'default')),
+            rowIds: [...rowIds],
+            rowSummaries: [...sums],
+            rowSummaryLabel: 'Άθρ.',
+            mode: 'row-swap',
+            swapRows: minR !== 1 ? [1, minR] : undefined,
+            statusText: minR !== 1 ? `Γραμμή 1 ⇄ Γραμμή ${minR}` : 'Η 1η γραμμή είναι ήδη η ελάχιστη',
+          },
+          'node-cond'
+        )
+      );
+
       if (minR !== 1) {
         for (let c = 1; c <= 3; c++) {
+          const tmp = tokens[0][c - 1].value;
+          const vMin = tokens[minR - 1][c - 1].value;
+          steps.push(
+            makeMatrixStep(
+              15,
+              'neutral',
+              { θεσ: minR, j: c },
+              [],
+              `ΓΙΑ j ← ${c}: Στήλη ${c} για ανταλλαγή Α[1, ${c}] ⇄ Α[${minR}, ${c}].`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === minR) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, minR],
+                statusText: `Στήλη j = ${c}`,
+              }
+            ),
+            makeMatrixStep(
+              16,
+              'neutral',
+              { θεσ: minR, j: c, temp: tmp },
+              [],
+              `temp ← Α[1, ${c}] (= ${tmp}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === minR) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, minR],
+                statusText: `temp ← ${tmp}`,
+              }
+            ),
+            makeMatrixStep(
+              17,
+              'neutral',
+              { θεσ: minR, j: c, temp: tmp },
+              [],
+              `Α[1, ${c}] ← Α[${minR}, ${c}] (= ${vMin}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === minR) && cc === c ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, minR],
+                statusText: `Α[1, ${c}] ← ${vMin}`,
+              }
+            )
+          );
           const sw = tokens[0][c - 1];
           tokens[0][c - 1] = tokens[minR - 1][c - 1];
           tokens[minR - 1][c - 1] = sw;
+          if (c === 3) {
+            [sums[0], sums[minR - 1]] = [sums[minR - 1], sums[0]];
+            [rowIds[0], rowIds[minR - 1]] = [rowIds[minR - 1], rowIds[0]];
+          }
+          steps.push(
+            makeMatrixStep(
+              18,
+              'true',
+              { θεσ: minR, j: c, temp: tmp },
+              [],
+              `Α[${minR}, ${c}] ← temp (= ${tmp}): Α[1, ${c}] ⇄ Α[${minR}, ${c}].`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === minR) && cc === c ? 'swap' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, minR],
+                swapped: true,
+                statusText: `Γραμμή 1 ⇄ Γραμμή ${minR} (j=${c})`,
+              }
+            ),
+            makeMatrixStep(
+              19,
+              'neutral',
+              { θεσ: minR, j: c, temp: tmp },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${c}): Επόμενη στήλη.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Ολοκλήρωση ανταλλαγής γραμμών.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, cc) => ((r === 1 || r === minR) && cc <= c ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeCol: c,
+                mode: 'row-swap',
+                swapRows: [1, minR],
+                statusText: `Ολοκληρώθηκε η στήλη ${c}`,
+              }
+            )
+          );
         }
-        [sums[0], sums[minR - 1]] = [sums[minR - 1], sums[0]];
-        [rowIds[0], rowIds[minR - 1]] = [rowIds[minR - 1], rowIds[0]];
-        steps.push({
-          lineIndex: 16,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { θεσ: minR, Νέα_1η: sums[0] },
-          outputs: [],
-          explanation: `Αντιμετάθεση 1ης γραμμής με τη γραμμή ${minR}.`,
-          matrixState: {
+      }
+
+      steps.push(
+        makeMatrixStep(
+          20,
+          'neutral',
+          { 'Σ[1]': sums[0] },
+          [],
+          'ΤΕΛΟΣ_ΑΝ.',
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
-            grid: snapshotTokens(tokens, (r) => (r === 1 || r === minR ? 'swap' : 'default')),
+            grid: snapshotTokens(tokens, (r) => (r === 1 ? 'sorted' : 'default')),
             rowIds: [...rowIds],
             rowSummaries: [...sums],
             rowSummaryLabel: 'Άθρ.',
             mode: 'row-swap',
-            swapRows: [1, minR],
-            swapped: true,
-            statusText: `Γραμμή 1 ⇄ Γραμμή ${minR}`,
+            statusText: `1η γραμμή: άθροισμα = ${sums[0]}`,
+          }
+        ),
+        makeMatrixStep(
+          21,
+          'neutral',
+          { 'Σ[1]': sums[0] },
+          [],
+          `Ολοκλήρωση: στην 1η γραμμή βρίσκεται πλέον η γραμμή με άθροισμα ${sums[0]}.`,
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r) => (r === 1 ? 'sorted' : 'default')),
+            rowIds: [...rowIds],
+            rowSummaries: [...sums],
+            rowSummaryLabel: 'Άθρ.',
+            mode: 'row-swap',
+            statusText: `Ολοκληρώθηκε! 1η γραμμή: άθροισμα = ${sums[0]}`,
           },
-        });
-      }
-      steps.push({
-        lineIndex: 21,
-        stateKind: 'neutral',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { 'Σ[1]': sums[0] },
-        outputs: [],
-        explanation: `Ολοκλήρωση: στην 1η γραμμή βρίσκεται πλέον η γραμμή με άθροισμα ${sums[0]}.`,
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 3,
-          grid: snapshotTokens(tokens, (r) => (r === 1 ? 'sorted' : 'default')),
-          rowIds: [...rowIds],
-          rowSummaries: [...sums],
-          rowSummaryLabel: 'Άθρ.',
-          mode: 'row-swap',
-          statusText: `Ολοκληρώθηκε! 1η γραμμή: άθροισμα = ${sums[0]}`,
-        },
-      });
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -958,16 +2254,30 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       const c1 = Math.max(1, Math.min(4, Math.trunc(vals.σ1 ?? 1)));
       const c2 = Math.max(1, Math.min(4, Math.trunc(vals.σ2 ?? 4)));
       const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ1: c1, σ2: c2, i: '?' },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ σ1=${c1}, σ2=${c2}: Εδώ το σταθερό είναι οι στήλες, άρα τρέχει το i = 1..3.`,
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { σ1: '?', σ2: '?', i: '?', temp: '?' },
+          [],
+          'ΑΡΧΗ: Έναρξη προγράμματος αντιμετάθεσης δύο στηλών.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 4,
+            grid: snapshotTokens(tokens),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: 'Έναρξη προγράμματος',
+          },
+          'node-start'
+        ),
+        makeMatrixStep(
+          4,
+          'neutral',
+          { σ1: c1, σ2: c2, i: '?' },
+          [],
+          `ΔΙΑΒΑΣΕ σ1=${c1}, σ2=${c2}: Εδώ το σταθερό είναι οι στήλες, άρα τρέχει το i = 1..3.`,
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 4,
@@ -977,24 +2287,87 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             swapCols: [c1, c2],
             statusText: `Προετοιμασία ανταλλαγής Στήλης ${c1} ⇄ Στήλης ${c2}`,
           },
-        },
+          'node-input'
+        ),
       ];
-      if (c1 !== c2) {
-        for (let r = 1; r <= 3; r++) {
-          const tmp = tokens[r - 1][c1 - 1].value;
+      for (let r = 1; r <= 3; r++) {
+        const tmp = tokens[r - 1][c1 - 1].value;
+        const v2 = tokens[r - 1][c2 - 1].value;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { σ1: c1, σ2: c2, i: r },
+            [],
+            `ΓΙΑ i ← ${r}: Γραμμή ${r} για ανταλλαγή Α[${r}, ${c1}] ⇄ Α[${r}, ${c2}].`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 4,
+              grid: snapshotTokens(tokens, (rr, cc) =>
+                rr === r && (cc === c1 || cc === c2) ? 'compare' : rr < r && (cc === c1 || cc === c2) ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeRow: r,
+              mode: 'row-swap',
+              swapCols: [c1, c2],
+              statusText: `Γραμμή i = ${r}`,
+            }
+          ),
+          makeMatrixStep(
+            6,
+            'neutral',
+            { σ1: c1, σ2: c2, i: r, temp: tmp },
+            [],
+            `temp ← Α[${r}, ${c1}] (= ${tmp}).`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 4,
+              grid: snapshotTokens(tokens, (rr, cc) =>
+                rr === r && (cc === c1 || cc === c2) ? 'compare' : rr < r && (cc === c1 || cc === c2) ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeRow: r,
+              mode: 'row-swap',
+              swapCols: [c1, c2],
+              statusText: `temp ← ${tmp}`,
+            }
+          ),
+          makeMatrixStep(
+            7,
+            'neutral',
+            { σ1: c1, σ2: c2, i: r, temp: tmp },
+            [],
+            `Α[${r}, ${c1}] ← Α[${r}, ${c2}] (= ${v2}).`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 4,
+              grid: snapshotTokens(tokens, (rr, cc) =>
+                rr === r && (cc === c1 || cc === c2) ? 'compare' : rr < r && (cc === c1 || cc === c2) ? 'found' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeRow: r,
+              mode: 'row-swap',
+              swapCols: [c1, c2],
+              statusText: `Α[${r}, ${c1}] ← ${v2}`,
+            }
+          )
+        );
+        if (c1 !== c2) {
           const sw = tokens[r - 1][c1 - 1];
           tokens[r - 1][c1 - 1] = tokens[r - 1][c2 - 1];
           tokens[r - 1][c2 - 1] = sw;
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { σ1: c1, σ2: c2, i: r, temp: tmp },
-            outputs: [],
-            explanation: `Γραμμή i=${r}: Α[${r}, ${c1}] ⇄ Α[${r}, ${c2}] (temp=${tmp}).`,
-            matrixState: {
+        }
+        steps.push(
+          makeMatrixStep(
+            8,
+            'true',
+            { σ1: c1, σ2: c2, i: r, temp: tmp },
+            [],
+            `Α[${r}, ${c2}] ← temp (= ${tmp}): Α[${r}, ${c1}] ⇄ Α[${r}, ${c2}].`,
+            {
               arrayName: 'Α',
               rows: 3,
               cols: 4,
@@ -1005,31 +2378,49 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
               activeRow: r,
               mode: 'row-swap',
               swapCols: [c1, c2],
-              swapped: true,
+              swapped: c1 !== c2,
               statusText: `i=${r}: Α[${r}, ${c1}] ⇄ Α[${r}, ${c2}]`,
-            },
-          });
-        }
+            }
+          ),
+          makeMatrixStep(
+            9,
+            'neutral',
+            { σ1: c1, σ2: c2, i: r, temp: tmp },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=${r}): Επόμενη γραμμή.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=3): Ολοκλήρωση βρόχου i.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 4,
+              grid: snapshotTokens(tokens, (rr, cc) => (rr <= r && (cc === c1 || cc === c2) ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              activeRow: r,
+              mode: 'row-swap',
+              swapCols: [c1, c2],
+              statusText: `Ολοκληρώθηκε η γραμμή ${r}`,
+            }
+          )
+        );
       }
-      steps.push({
-        lineIndex: 10,
-        stateKind: 'neutral',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { σ1: c1, σ2: c2 },
-        outputs: [],
-        explanation: `Ολοκληρώθηκε η αντιμετάθεση των στηλών ${c1} και ${c2}.`,
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 4,
-          grid: snapshotTokens(tokens, (_r, c) => (c === c1 || c === c2 ? 'sorted' : 'default')),
-          rowIds: [...rowIds],
-          mode: 'row-swap',
-          statusText: `Ανταλλαγή Στήλης ${c1} ⇄ ${c2} έτοιμη`,
-        },
-      });
+      steps.push(
+        makeMatrixStep(
+          10,
+          'neutral',
+          { σ1: c1, σ2: c2 },
+          [],
+          `Ολοκληρώθηκε η αντιμετάθεση των στηλών ${c1} και ${c2}.`,
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 4,
+            grid: snapshotTokens(tokens, (_r, c) => (c === c1 || c === c2 ? 'sorted' : 'default')),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: `Ανταλλαγή Στήλης ${c1} ⇄ ${c2} έτοιμη`,
+          },
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -1070,16 +2461,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
     run(_vals, tokens, rowIds) {
       const donePairs = new Set<string>();
       const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: '?', j: '?', temp: '?' },
-          outputs: [],
-          explanation: 'Για επιτόπια αναστροφή διατρέχουμε ΜΟΝΟ το άνω τρίγωνο (j > i), ώστε κάθε ζεύγος Α[i,j] ↔ Α[j,i] να ανταλλαχθεί ακριβώς μία φορά.',
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { i: '?', j: '?', temp: '?' },
+          [],
+          'ΑΡΧΗ: Για επιτόπια αναστροφή διατρέχουμε ΜΟΝΟ το άνω τρίγωνο (j > i), ώστε κάθε ζεύγος Α[i,j] ↔ Α[j,i] να ανταλλαχθεί μία φορά.',
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
@@ -1089,71 +2477,213 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             mode: 'row-swap',
             statusText: 'Η κύρια διαγώνιος μένει σταθερή· ανταλλάσσουμε μόνο ζεύγη με j > i',
           },
-        },
+          'node-start'
+        ),
       ];
 
       for (let i = 1; i <= 2; i++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'neutral',
+            { i, j: '?' },
+            [],
+            `ΓΙΑ i ← ${i}: Γραμμή ${i} του άνω τριγώνου.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) => (r === c || donePairs.has(`${r}-${c}`) ? 'found' : 'default')),
+              rowIds: [...rowIds],
+              activeRow: i,
+              highlightPattern: 'upper-tri',
+              mode: 'row-swap',
+              statusText: `Γραμμή i = ${i}`,
+            }
+          )
+        );
         for (let j = i + 1; j <= 3; j++) {
           const aVal = tokens[i - 1][j - 1].value;
           const bVal = tokens[j - 1][i - 1].value;
+          steps.push(
+            makeMatrixStep(
+              5,
+              'neutral',
+              { i, j },
+              [],
+              `ΓΙΑ j ← ${j}: Συμμετρικό ζεύγος Α[${i}, ${j}] (${aVal}) και Α[${j}, ${i}] (${bVal}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => {
+                  if ((r === i && c === j) || (r === j && c === i)) return 'compare';
+                  if (r === c || donePairs.has(`${r}-${c}`)) return 'found';
+                  return 'default';
+                }),
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                compareCells: [
+                  [i, j],
+                  [j, i],
+                ],
+                highlightPattern: 'upper-tri',
+                mode: 'row-swap',
+                statusText: `Ζεύγος Α[${i},${j}] και Α[${j},${i}]`,
+              }
+            ),
+            makeMatrixStep(
+              6,
+              'neutral',
+              { i, j, temp: aVal },
+              [],
+              `temp ← Α[${i}, ${j}] (= ${aVal}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => {
+                  if ((r === i && c === j) || (r === j && c === i)) return 'compare';
+                  if (r === c || donePairs.has(`${r}-${c}`)) return 'found';
+                  return 'default';
+                }),
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                compareCells: [
+                  [i, j],
+                  [j, i],
+                ],
+                highlightPattern: 'upper-tri',
+                mode: 'row-swap',
+                statusText: `temp ← ${aVal}`,
+              }
+            ),
+            makeMatrixStep(
+              7,
+              'neutral',
+              { i, j, temp: aVal },
+              [],
+              `Α[${i}, ${j}] ← Α[${j}, ${i}] (= ${bVal}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => {
+                  if ((r === i && c === j) || (r === j && c === i)) return 'compare';
+                  if (r === c || donePairs.has(`${r}-${c}`)) return 'found';
+                  return 'default';
+                }),
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                compareCells: [
+                  [i, j],
+                  [j, i],
+                ],
+                highlightPattern: 'upper-tri',
+                mode: 'row-swap',
+                statusText: `Α[${i},${j}] ← ${bVal}`,
+              }
+            )
+          );
           const sw = tokens[i - 1][j - 1];
           tokens[i - 1][j - 1] = tokens[j - 1][i - 1];
           tokens[j - 1][i - 1] = sw;
           donePairs.add(`${i}-${j}`);
           donePairs.add(`${j}-${i}`);
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i, j, temp: aVal, [`Α[${i},${j}]`]: bVal, [`Α[${j},${i}]`]: aVal },
-            outputs: [],
-            explanation: `i=${i}, j=${j}: temp ← ${aVal}, ανταλλαγή Α[${i}, ${j}] ⇄ Α[${j}, ${i}] (${aVal} ⇄ ${bVal}).`,
-            matrixState: {
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i, j, temp: aVal, [`Α[${i},${j}]`]: bVal, [`Α[${j},${i}]`]: aVal },
+              [],
+              `Α[${j}, ${i}] ← temp (= ${aVal}): ανταλλαγή Α[${i}, ${j}] ⇄ Α[${j}, ${i}] (${aVal} ⇄ ${bVal}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => {
+                  if ((r === i && c === j) || (r === j && c === i)) return 'swap';
+                  if (r === c || donePairs.has(`${r}-${c}`)) return 'found';
+                  return 'default';
+                }),
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                compareCells: [
+                  [i, j],
+                  [j, i],
+                ],
+                swapped: true,
+                highlightPattern: 'upper-tri',
+                mode: 'row-swap',
+                statusText: `Επιτόπια ανταλλαγή Α[${i},${j}] ⇄ Α[${j},${i}]`,
+              }
+            ),
+            makeMatrixStep(
+              9,
+              'neutral',
+              { i, j, temp: aVal },
+              [],
+              j < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${j}): Επόμενη στήλη.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Τέλος γραμμής i=${i}.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => (r === c || donePairs.has(`${r}-${c}`) ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                highlightPattern: 'upper-tri',
+                mode: 'row-swap',
+                statusText: `Ολοκληρώθηκε το ζεύγος (${i}, ${j})`,
+              }
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            10,
+            'neutral',
+            { i, j: 3 },
+            [],
+            i < 2 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=${i}): Επόμενη γραμμή.` : 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=2): Ολοκλήρωση όλων των ζευγών.',
+            {
               arrayName: 'Α',
               rows: 3,
               cols: 3,
-              grid: snapshotTokens(tokens, (r, c) => {
-                if ((r === i && c === j) || (r === j && c === i)) return 'swap';
-                if (r === c || donePairs.has(`${r}-${c}`)) return 'found';
-                return 'default';
-              }),
+              grid: snapshotTokens(tokens, (r, c) => (r === c || donePairs.has(`${r}-${c}`) ? 'found' : 'default')),
               rowIds: [...rowIds],
               activeRow: i,
-              activeCol: j,
-              compareCells: [
-                [i, j],
-                [j, i],
-              ],
-              swapped: true,
               highlightPattern: 'upper-tri',
               mode: 'row-swap',
-              statusText: `Επιτόπια ανταλλαγή Α[${i},${j}] ⇄ Α[${j},${i}]`,
-            },
-          });
-        }
+              statusText: `Ολοκληρώθηκε η γραμμή i=${i}`,
+            }
+          )
+        );
       }
 
-      steps.push({
-        lineIndex: 11,
-        stateKind: 'true',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { i: 2, j: 3, Ζεύγη: 3 },
-        outputs: [],
-        explanation: 'Ο πίνακας Α[3, 3] αναστράφηκε επιτόπια με μόλις Ν*(Ν-1)/2 = 3 αντιμεταθέσεις!',
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 3,
-          grid: snapshotTokens(tokens, () => 'sorted'),
-          rowIds: [...rowIds],
-          mode: 'row-swap',
-          statusText: 'Ολοκληρώθηκε η επιτόπια αναστροφή του Α[3, 3]',
-        },
-      });
+      steps.push(
+        makeMatrixStep(
+          11,
+          'true',
+          { i: 2, j: 3, Ζεύγη: 3 },
+          [],
+          'Ο πίνακας Α[3, 3] αναστράφηκε επιτόπια με μόλις Ν*(Ν-1)/2 = 3 αντιμεταθέσεις!',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, () => 'sorted'),
+            rowIds: [...rowIds],
+            mode: 'row-swap',
+            statusText: 'Ολοκληρώθηκε η επιτόπια αναστροφή του Α[3, 3]',
+          },
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -1203,16 +2733,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       let flag = true;
       const checked = new Set<string>();
       const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { flag: 'ΑΛΗΘΗΣ', i: 1, j: '?' },
-          outputs: [],
-          explanation: 'Αρχικοποιούμε flag ← ΑΛΗΘΗΣ και συγκρίνουμε συμμετρικά ζεύγη (i, j) και (j, i) για j > i.',
-          matrixState: {
+        makeMatrixStep(
+          4,
+          'neutral',
+          { flag: '?', i: '?', j: '?' },
+          [],
+          'ΑΡΧΗ: Έλεγχος συμμετρικότητας του τετραγωνικού πίνακα Α[3, 3].',
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
@@ -1220,95 +2747,439 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             rowIds: [...rowIds],
             highlightPattern: 'upper-tri',
             mode: 'traversal',
-            statusText: 'Έναρξη ελέγχου συμμετρίας: flag ← ΑΛΗΘΗΣ',
+            statusText: 'Έναρξη ελέγχου συμμετρίας',
           },
-        },
+          'node-start'
+        ),
+        makeMatrixStep(
+          5,
+          'neutral',
+          { flag: 'ΑΛΗΘΗΣ', i: '?', j: '?' },
+          [],
+          'flag ← ΑΛΗΘΗΣ: Υποθέτουμε αρχικά ότι ο πίνακας είναι συμμετρικός.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r === c ? 'discarded' : 'default')),
+            rowIds: [...rowIds],
+            highlightPattern: 'upper-tri',
+            mode: 'traversal',
+            statusText: 'flag ← ΑΛΗΘΗΣ',
+          }
+        ),
+        makeMatrixStep(
+          6,
+          'neutral',
+          { flag: 'ΑΛΗΘΗΣ', i: 1, j: '?' },
+          [],
+          'i ← 1: Εκκίνηση από την 1η γραμμή.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r === c ? 'discarded' : 'default')),
+            rowIds: [...rowIds],
+            activeRow: 1,
+            highlightPattern: 'upper-tri',
+            mode: 'traversal',
+            statusText: 'i ← 1',
+          }
+        ),
       ];
 
       let i = 1;
-      while (i <= 2 && flag) {
+      while (true) {
+        const outerCond = i <= 2 && flag;
+        steps.push(
+          makeMatrixStep(
+            7,
+            outerCond ? 'true' : 'false',
+            { i, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            [],
+            outerCond
+              ? `ΟΣΟ i (${i}) <= 2 ΚΑΙ flag = ΑΛΗΘΗΣ → ΑΛΗΘΗΣ: Είσοδος στη γραμμή ${i}.`
+              : `ΟΣΟ i (${i}) <= 2 ΚΑΙ flag = ${flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'} → ΨΕΥΔΗΣ: Έξοδος από τον εξωτερικό βρόχο.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) =>
+                checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+              ),
+              rowIds: [...rowIds],
+              highlightPattern: 'upper-tri',
+              mode: 'traversal',
+              statusText: outerCond ? `Εξωτερικός ΟΣΟ: i = ${i}` : 'Τερματισμός εξωτερικού ΟΣΟ',
+            },
+            'node-cond'
+          )
+        );
+        if (!outerCond) break;
+
         let j = i + 1;
-        while (j <= 3 && flag) {
+        steps.push(
+          makeMatrixStep(
+            8,
+            'neutral',
+            { i, j, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            [],
+            `j ← i + 1 (= ${j}): Ξεκινάμε πάνω από την κύρια διαγώνιο.`,
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) =>
+                checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+              ),
+              rowIds: [...rowIds],
+              activeRow: i,
+              activeCol: j,
+              highlightPattern: 'upper-tri',
+              mode: 'traversal',
+              statusText: `j ← ${j}`,
+            }
+          )
+        );
+
+        while (true) {
+          const innerCond = j <= 3 && flag;
+          steps.push(
+            makeMatrixStep(
+              9,
+              innerCond ? 'true' : 'false',
+              { i, j, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              [],
+              innerCond
+                ? `ΟΣΟ j (${j}) <= 3 ΚΑΙ flag = ΑΛΗΘΗΣ → ΑΛΗΘΗΣ: Έλεγχος ζεύγους (${i}, ${j}).`
+                : `ΟΣΟ j (${j}) <= 3 ΚΑΙ flag = ${flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'} → ΨΕΥΔΗΣ: Έξοδος από τον εσωτερικό βρόχο.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) =>
+                  checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+                ),
+                rowIds: [...rowIds],
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: innerCond ? `Εσωτερικός ΟΣΟ: j = ${j}` : 'Τερματισμός εσωτερικού ΟΣΟ',
+              },
+              'node-cond'
+            )
+          );
+          if (!innerCond) break;
+
           const v1 = Number(tokens[i - 1][j - 1].value);
           const v2 = Number(tokens[j - 1][i - 1].value);
-          const equal = v1 === v2;
-          if (!equal) {
+          const diff = v1 !== v2;
+          steps.push(
+            makeMatrixStep(
+              10,
+              diff ? 'true' : 'false',
+              { i, j, [`Α[${i},${j}]`]: v1, [`Α[${j},${i}]`]: v2, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              [],
+              diff
+                ? `ΑΝ Α[${i},${j}]=${v1} <> Α[${j},${i}]=${v2} → ΑΛΗΘΗΣ! Βρέθηκε ασυμφωνία.`
+                : `ΑΝ Α[${i},${j}]=${v1} <> Α[${j},${i}]=${v2} → ΨΕΥΔΗΣ (είναι ίσα).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => {
+                  if ((r === i && c === j) || (r === j && c === i)) return diff ? 'swap' : 'found';
+                  if (checked.has(`${r}-${c}`)) return 'sorted';
+                  if (r === c) return 'discarded';
+                  return 'default';
+                }),
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                compareCells: [
+                  [i, j],
+                  [j, i],
+                ],
+                swapped: diff,
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: diff
+                  ? `Διαφορά! Α[${i},${j}]=${v1} <> Α[${j},${i}]=${v2}`
+                  : `Ίσα: Α[${i},${j}]=${v1} και Α[${j},${i}]=${v2}`,
+              },
+              'node-cond'
+            )
+          );
+
+          if (diff) {
             flag = false;
+            steps.push(
+              makeMatrixStep(
+                11,
+                'false',
+                { i, j, flag: 'ΨΕΥΔΗΣ' },
+                [],
+                'flag ← ΨΕΥΔΗΣ: Ο πίνακας δεν είναι συμμετρικός (πρόωρος τερματισμός ΟΣΟ).',
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (r, c) => {
+                    if ((r === i && c === j) || (r === j && c === i)) return 'swap';
+                    if (checked.has(`${r}-${c}`)) return 'sorted';
+                    if (r === c) return 'discarded';
+                    return 'default';
+                  }),
+                  rowIds: [...rowIds],
+                  activeRow: i,
+                  activeCol: j,
+                  compareCells: [
+                    [i, j],
+                    [j, i],
+                  ],
+                  swapped: true,
+                  highlightPattern: 'upper-tri',
+                  mode: 'traversal',
+                  statusText: 'flag ← ΨΕΥΔΗΣ',
+                }
+              )
+            );
           } else {
             checked.add(`${i}-${j}`);
             checked.add(`${j}-${i}`);
           }
-          steps.push({
-            lineIndex: equal ? 10 : 11,
-            stateKind: equal ? 'true' : 'false',
-            activeNodeId: 'node-cond',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: {
-              i,
-              j,
-              [`Α[${i},${j}]`]: v1,
-              [`Α[${j},${i}]`]: v2,
-              flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ',
-            },
-            outputs: [],
-            explanation: equal
-              ? `Α[${i},${j}]=${v1} = Α[${j},${i}]=${v2} → Ισχύει η συμμετρία για το ζεύγος, συνεχίζουμε.`
-              : `Α[${i},${j}]=${v1} <> Α[${j},${i}]=${v2} → flag ← ΨΕΥΔΗΣ! Πρόωρος τερματισμός βρόχων ΟΣΟ.`,
-            matrixState: {
+
+          steps.push(
+            makeMatrixStep(
+              12,
+              'neutral',
+              { i, j, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              [],
+              'ΤΕΛΟΣ_ΑΝ.',
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) =>
+                  checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+                ),
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: `flag = ${flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+              }
+            )
+          );
+
+          j++;
+          steps.push(
+            makeMatrixStep(
+              13,
+              'neutral',
+              { i, j, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              [],
+              `j ← j + 1 (= ${j}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) =>
+                  checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+                ),
+                rowIds: [...rowIds],
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: `j ← ${j}`,
+              }
+            ),
+            makeMatrixStep(
+              14,
+              'neutral',
+              { i, j, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              [],
+              'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: Επιστροφή στον έλεγχο του εσωτερικού ΟΣΟ.',
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) =>
+                  checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+                ),
+                rowIds: [...rowIds],
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: 'Επανέλεγχος εσωτερικού ΟΣΟ',
+              }
+            )
+          );
+        }
+
+        i++;
+        steps.push(
+          makeMatrixStep(
+            15,
+            'neutral',
+            { i, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            [],
+            `i ← i + 1 (= ${i}).`,
+            {
               arrayName: 'Α',
               rows: 3,
               cols: 3,
-              grid: snapshotTokens(tokens, (r, c) => {
-                if ((r === i && c === j) || (r === j && c === i)) return equal ? 'found' : 'swap';
-                if (checked.has(`${r}-${c}`)) return 'sorted';
-                if (r === c) return 'discarded';
-                return 'default';
-              }),
+              grid: snapshotTokens(tokens, (r, c) =>
+                checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+              ),
               rowIds: [...rowIds],
-              activeRow: i,
-              activeCol: j,
-              compareCells: [
-                [i, j],
-                [j, i],
-              ],
-              swapped: !equal,
               highlightPattern: 'upper-tri',
               mode: 'traversal',
-              statusText: equal
-                ? `Ίσα: Α[${i},${j}]=${v1} και Α[${j},${i}]=${v2}`
-                : `Διαφορά! Α[${i},${j}]=${v1} <> Α[${j},${i}]=${v2} → flag = ΨΕΥΔΗΣ`,
-            },
-          });
-          j++;
-        }
-        i++;
+              statusText: `i ← ${i}`,
+            }
+          ),
+          makeMatrixStep(
+            16,
+            'neutral',
+            { i, flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            [],
+            'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: Επιστροφή στον έλεγχο του εξωτερικού ΟΣΟ.',
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) =>
+                checked.has(`${r}-${c}`) ? 'sorted' : r === c ? 'discarded' : 'default'
+              ),
+              rowIds: [...rowIds],
+              highlightPattern: 'upper-tri',
+              mode: 'traversal',
+              statusText: 'Επανέλεγχος εξωτερικού ΟΣΟ',
+            }
+          )
+        );
       }
 
       const outMsg = flag ? 'Συμμετρικός' : 'Όχι';
-      steps.push({
-        lineIndex: 17,
-        stateKind: flag ? 'true' : 'false',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-        outputs: [outMsg],
-        explanation: flag
-          ? 'Όλα τα συμμετρικά ζεύγη βρέθηκαν ίσα → ΓΡΑΨΕ \'Συμμετρικός\'.'
-          : 'Βρέθηκε ασυμφωνία → ΓΡΑΨΕ \'Όχι\'.',
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 3,
-          grid: snapshotTokens(tokens, (r, c) =>
-            flag ? 'sorted' : checked.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'compare'
+      steps.push(
+        makeMatrixStep(
+          17,
+          flag ? 'true' : 'false',
+          { flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+          [],
+          flag ? 'ΑΝ flag = ΑΛΗΘΗΣ → ΑΛΗΘΗΣ!' : 'ΑΝ flag = ΑΛΗΘΗΣ → ΨΕΥΔΗΣ (πάμε στον κλάδο ΑΛΛΙΩΣ).',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) =>
+              flag ? 'sorted' : checked.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'compare'
+            ),
+            rowIds: [...rowIds],
+            mode: 'traversal',
+            statusText: `Έλεγχος flag = ${flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
+          },
+          'node-cond'
+        )
+      );
+      if (flag) {
+        steps.push(
+          makeMatrixStep(
+            18,
+            'true',
+            { flag: 'ΑΛΗΘΗΣ' },
+            [outMsg],
+            "ΓΡΑΨΕ 'Συμμετρικός': Όλα τα συμμετρικά ζεύγη βρέθηκαν ίσα.",
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, () => 'sorted'),
+              rowIds: [...rowIds],
+              mode: 'traversal',
+              statusText: 'Αποτέλεσμα: Ο πίνακας είναι συμμετρικός',
+            },
+            'node-out'
+          )
+        );
+      } else {
+        steps.push(
+          makeMatrixStep(
+            19,
+            'neutral',
+            { flag: 'ΨΕΥΔΗΣ' },
+            [],
+            'ΑΛΛΙΩΣ: Είσοδος στον κλάδο μη συμμετρικού πίνακα.',
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) =>
+                checked.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'compare'
+              ),
+              rowIds: [...rowIds],
+              mode: 'traversal',
+              statusText: 'Κλάδος ΑΛΛΙΩΣ',
+            }
           ),
-          rowIds: [...rowIds],
-          mode: 'traversal',
-          statusText: flag ? 'Αποτέλεσμα: Ο πίνακας είναι συμμετρικός' : 'Αποτέλεσμα: Ο πίνακας ΔΕΝ είναι συμμετρικός',
-        },
-      });
+          makeMatrixStep(
+            20,
+            'false',
+            { flag: 'ΨΕΥΔΗΣ' },
+            [outMsg],
+            "ΓΡΑΨΕ 'Όχι': Βρέθηκε ασυμφωνία μεταξύ συμμετρικών κελιών.",
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) =>
+                checked.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'compare'
+              ),
+              rowIds: [...rowIds],
+              mode: 'traversal',
+              statusText: 'Αποτέλεσμα: Ο πίνακας ΔΕΝ είναι συμμετρικός',
+            },
+            'node-out'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          21,
+          'neutral',
+          { flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+          [outMsg],
+          'ΤΕΛΟΣ_ΑΝ.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) =>
+              flag ? 'sorted' : checked.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'compare'
+            ),
+            rowIds: [...rowIds],
+            mode: 'traversal',
+            statusText: flag ? 'Αποτέλεσμα: Συμμετρικός' : 'Αποτέλεσμα: Όχι',
+          }
+        ),
+        makeMatrixStep(
+          22,
+          'neutral',
+          { flag: flag ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+          [outMsg],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκλήρωση ελέγχου συμμετρικότητας.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) =>
+              flag ? 'sorted' : checked.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'compare'
+            ),
+            rowIds: [...rowIds],
+            mode: 'traversal',
+            statusText: flag ? 'Αποτέλεσμα: Ο πίνακας είναι συμμετρικός' : 'Αποτέλεσμα: Ο πίνακας ΔΕΝ είναι συμμετρικός',
+          },
+          'node-end'
+        )
+      );
       return steps;
     },
   }),
@@ -1344,16 +3215,13 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
     run(_vals, tokens, rowIds) {
       const mirrored = new Set<string>();
       const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: '?', j: '?' },
-          outputs: [],
-          explanation: 'Έχουν δοθεί οι αποστάσεις μόνο στο κάτω τρίγωνο (r > c). Θα τις αντιγράψουμε συμμετρικά στο άνω τρίγωνο.',
-          matrixState: {
+        makeMatrixStep(
+          3,
+          'neutral',
+          { i: '?', j: '?' },
+          [],
+          'ΑΡΧΗ: Έχουν δοθεί οι αποστάσεις μόνο στο κάτω τρίγωνο (r > c). Θα τις αντιγράψουμε συμμετρικά στο άνω τρίγωνο.',
+          {
             arrayName: 'Α',
             rows: 3,
             cols: 3,
@@ -1365,72 +3233,170 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             mode: 'traversal',
             statusText: 'Κάτω τρίγωνο γεμάτο — Άνω τρίγωνο προς κατοπτρισμό',
           },
-        },
+          'node-start'
+        ),
       ];
 
       for (let i = 1; i <= 2; i++) {
-        for (let j = i + 1; j <= 3; j++) {
-          const val = tokens[j - 1][i - 1].value;
-          tokens[i - 1][j - 1] = { ...tokens[i - 1][j - 1], value: val };
-          mirrored.add(`${i}-${j}`);
-          steps.push({
-            lineIndex: 6,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i, j, [`Α[${j},${i}]`]: val, [`Α[${i},${j}]`]: val },
-            outputs: [],
-            explanation: `Αντιγραφή Α[${i}, ${j}] ← Α[${j}, ${i}] (= ${val}).`,
-            matrixState: {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'neutral',
+            { i, j: '?' },
+            [],
+            `ΓΙΑ i ← ${i}: Γραμμή ${i} του άνω τριγώνου.`,
+            {
               arrayName: 'Α',
               rows: 3,
               cols: 3,
-              grid: snapshotTokens(tokens, (r, c) => {
-                if (r === i && c === j) return 'active';
-                if (r === j && c === i) return 'compare';
-                if (r > c || mirrored.has(`${r}-${c}`)) return 'found';
-                if (r === c) return 'discarded';
-                return 'default';
-              }),
+              grid: snapshotTokens(tokens, (r, c) => (r > c || mirrored.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'default')),
               rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
               colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
               rowIds: [...rowIds],
               activeRow: i,
-              activeCol: j,
-              compareCells: [
-                [j, i],
-                [i, j],
-              ],
               highlightPattern: 'upper-tri',
               mode: 'traversal',
-              statusText: `Α[${i}, ${j}] ← Α[${j}, ${i}] = ${val}`,
-            },
-          });
+              statusText: `Γραμμή i = ${i}`,
+            }
+          )
+        );
+        for (let j = i + 1; j <= 3; j++) {
+          const val = tokens[j - 1][i - 1].value;
+          steps.push(
+            makeMatrixStep(
+              5,
+              'neutral',
+              { i, j },
+              [],
+              `ΓΙΑ j ← ${j}: Θέση Α[${i}, ${j}] που θα πάρει την τιμή του Α[${j}, ${i}] (= ${val}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => {
+                  if (r === i && c === j) return 'active';
+                  if (r === j && c === i) return 'compare';
+                  if (r > c || mirrored.has(`${r}-${c}`)) return 'found';
+                  if (r === c) return 'discarded';
+                  return 'default';
+                }),
+                rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+                colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                compareCells: [
+                  [j, i],
+                  [i, j],
+                ],
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: `Στήλη j = ${j}`,
+              }
+            )
+          );
+          tokens[i - 1][j - 1] = { ...tokens[i - 1][j - 1], value: val };
+          mirrored.add(`${i}-${j}`);
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { i, j, [`Α[${j},${i}]`]: val, [`Α[${i},${j}]`]: val },
+              [],
+              `Αντιγραφή Α[${i}, ${j}] ← Α[${j}, ${i}] (= ${val}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => {
+                  if (r === i && c === j) return 'active';
+                  if (r === j && c === i) return 'compare';
+                  if (r > c || mirrored.has(`${r}-${c}`)) return 'found';
+                  if (r === c) return 'discarded';
+                  return 'default';
+                }),
+                rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+                colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                compareCells: [
+                  [j, i],
+                  [i, j],
+                ],
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: `Α[${i}, ${j}] ← Α[${j}, ${i}] = ${val}`,
+              }
+            ),
+            makeMatrixStep(
+              7,
+              'neutral',
+              { i, j },
+              [],
+              j < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=${j}): Επόμενη στήλη.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j=3): Τέλος γραμμής i=${i}.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (r, c) => (r > c || mirrored.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'default')),
+                rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+                colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+                rowIds: [...rowIds],
+                activeRow: i,
+                activeCol: j,
+                highlightPattern: 'upper-tri',
+                mode: 'traversal',
+                statusText: `Κατοπτρίστηκε το Α[${i}, ${j}]`,
+              }
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            8,
+            'neutral',
+            { i, j: 3 },
+            [],
+            i < 2 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=${i}): Επόμενη γραμμή.` : 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i=2): Ολοκλήρωση κατοπτρισμού.',
+            {
+              arrayName: 'Α',
+              rows: 3,
+              cols: 3,
+              grid: snapshotTokens(tokens, (r, c) => (r > c || mirrored.has(`${r}-${c}`) ? 'found' : r === c ? 'discarded' : 'default')),
+              rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+              colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+              rowIds: [...rowIds],
+              activeRow: i,
+              highlightPattern: 'upper-tri',
+              mode: 'traversal',
+              statusText: `Ολοκληρώθηκε η γραμμή i=${i}`,
+            }
+          )
+        );
       }
 
-      steps.push({
-        lineIndex: 9,
-        stateKind: 'true',
-        activeNodeId: 'node-end',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { i: 2, j: 3 },
-        outputs: [],
-        explanation: 'Ο πίνακας αποστάσεων είναι πλέον πλήρης και συμμετρικός ως προς την κύρια διαγώνιο.',
-        matrixState: {
-          arrayName: 'Α',
-          rows: 3,
-          cols: 3,
-          grid: snapshotTokens(tokens, (r, c) => (r === c ? 'discarded' : 'sorted')),
-          rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
-          colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
-          rowIds: [...rowIds],
-          mode: 'traversal',
-          statusText: 'Ολοκληρώθηκε ο κατοπτρισμός κάτω → άνω τριγώνου',
-        },
-      });
+      steps.push(
+        makeMatrixStep(
+          9,
+          'true',
+          { i: 2, j: 3 },
+          [],
+          'Ο πίνακας αποστάσεων είναι πλέον πλήρης και συμμετρικός ως προς την κύρια διαγώνιο.',
+          {
+            arrayName: 'Α',
+            rows: 3,
+            cols: 3,
+            grid: snapshotTokens(tokens, (r, c) => (r === c ? 'discarded' : 'sorted')),
+            rowLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+            colLabels: ['Πόλη Α', 'Πόλη Β', 'Πόλη Γ'],
+            rowIds: [...rowIds],
+            mode: 'traversal',
+            statusText: 'Ολοκληρώθηκε ο κατοπτρισμός κάτω → άνω τριγώνου',
+          },
+          'node-end'
+        )
+      );
       return steps;
     },
   }),

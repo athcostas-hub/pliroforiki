@@ -1,5 +1,5 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
-import { buildMatrixState, MATRIX_DUMMY_PATH } from './matrixHelpers';
+import { buildMatrixState, makeMatrixStep } from './matrixHelpers';
 
 const AVG_EXAMPLES: CodeExample[] = [
   {
@@ -37,100 +37,160 @@ const AVG_EXAMPLES: CodeExample[] = [
         [17 + b, 15 + b, 18 + b, 16 + b],
       ];
       const avgs: Array<string | number> = ['?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: '?', σ: '?' },
-          outputs: [],
-          explanation: 'Κάθε γραμμή έχει Ν = 4 στήλες (μαθήματα), άρα ΜΟΓ[i] ← σ / 4.',
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...avgs],
-            rowSummaryLabel: 'ΜΟΓ[i]',
-            statusText: 'Έτοιμος υπολογισμός μέσου όρου ανά γραμμή',
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        let s = 0;
-        for (let c = 1; c <= 4; c++) {
-          const val = mat[r - 1][c - 1];
-          s += val;
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Β[i,j]': val, σ: s },
-            outputs: [],
-            explanation: `Γραμμή ${r}, στήλη ${c}: σ ← ${s}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Β',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...avgs],
-              rowSummaryLabel: 'ΜΟΓ[i]',
-              statusFn: (rr, cc) => {
-                if (rr < r) return 'sorted';
-                if (rr === r && cc === c) return 'active';
-                if (rr === r && cc < c) return 'found';
-                return 'default';
-              },
-              statusText: `Μαθητής ${r}: άθροισμα σ = ${s}`,
-            }),
-          });
-        }
-        const avg = Number((s / 4).toFixed(2));
-        avgs[r - 1] = avg;
-        steps.push({
-          lineIndex: 10,
-          stateKind: 'true',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, σ: s, [`ΜΟΓ[${r}]`]: avg },
-          outputs: [],
-          explanation: `ΜΟΓ[${r}] ← ${s} / 4 = ${avg}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...avgs],
-            rowSummaryLabel: 'ΜΟΓ[i]',
-            statusFn: (rr) => (rr <= r ? 'sorted' : 'default'),
-            statusText: `ΜΟΓ[${r}] = ${avg}`,
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 12,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΜΟ1: avgs[0], ΜΟ2: avgs[1], ΜΟ3: avgs[2] },
-        outputs: [avgs.join(' ')],
-        explanation: `ΓΡΑΨΕ ΜΟΓ: Οι μέσοι όροι των 3 γραμμών είναι ${avgs.join(', ')}.`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Μέσος όρος ανά γραμμή'
+      ) =>
+        buildMatrixState({
           arrayName: 'Β',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           rowSummaries: [...avgs],
           rowSummaryLabel: 'ΜΟΓ[i]',
-          statusFn: () => 'sorted',
-          statusText: `Μέσοι όροι γραμμών: [${avgs.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { i: '?', j: '?', σ: '?' },
+          [],
+          'ΑΡΧΗ: Κάθε γραμμή έχει Ν = 4 στήλες (μαθήματα), άρα ΜΟΓ[i] ← σ / 4.',
+          snap(undefined, undefined, undefined, 'Έτοιμος υπολογισμός μέσου όρου ανά γραμμή'),
+          'node-start'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        const prevDone = (rr: number): 'sorted' | 'default' => (rr < r ? 'sorted' : 'default');
+        steps.push(
+          makeMatrixStep(
+            5,
+            'true',
+            { i: r, j: '?', σ: '?' },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+        let s = 0;
+        steps.push(
+          makeMatrixStep(
+            6,
+            'neutral',
+            { i: r, j: '?', σ: 0 },
+            [],
+            `Γραμμή ${r}: μηδενισμός αθροίσματος σ ← 0.`,
+            snap(r, undefined, prevDone, `Γραμμή ${r}: σ ← 0`),
+            'node-prep'
+          )
+        );
+        for (let c = 1; c <= 4; c++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { i: r, j: c, 'Β[i,j]': val, σ: s },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'active' : rr === r && cc < c ? 'found' : 'default'),
+                `Μαθητής ${r}, μάθημα ${c}`
+              ),
+              'node-loop-j'
+            )
+          );
+          s += val;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, j: c, 'Β[i,j]': val, σ: s },
+              [],
+              `Γραμμή ${r}, στήλη ${c}: σ ← σ + ${val} = ${s}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'active' : rr === r && cc < c ? 'found' : 'default'),
+                `Μαθητής ${r}: άθροισμα σ = ${s}`
+              ),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              'neutral',
+              { i: r, j: c, σ: s },
+              [],
+              c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκε το άθροισμα γραμμής ${r}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc <= c ? 'found' : 'default'),
+                `Μαθητής ${r}: άθροισμα σ = ${s}`
+              ),
+              'node-loop-j'
+            )
+          );
+        }
+        const avg = Number((s / 4).toFixed(2));
+        avgs[r - 1] = avg;
+        steps.push(
+          makeMatrixStep(
+            10,
+            'true',
+            { i: r, σ: s, [`ΜΟΓ[${r}]`]: avg },
+            [],
+            `ΜΟΓ[${r}] ← ${s} / 4 = ${avg}.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `ΜΟΓ[${r}] = ${avg}`),
+            'node-prep'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            11,
+            'neutral',
+            { i: r, σ: s, [`ΜΟΓ[${r}]`]: avg },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Ολοκλήρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          12,
+          'true',
+          { ΜΟ1: avgs[0], ΜΟ2: avgs[1], ΜΟ3: avgs[2] },
+          [avgs.join(' ')],
+          `ΓΡΑΨΕ ΜΟΓ: Οι μέσοι όροι των 3 γραμμών είναι ${avgs.join(', ')}.`,
+          snap(undefined, undefined, () => 'sorted', `Μέσοι όροι γραμμών: [${avgs.join(', ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          13,
+          'neutral',
+          { ΜΟ1: avgs[0], ΜΟ2: avgs[1], ΜΟ3: avgs[2] },
+          [avgs.join(' ')],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός μέσου όρου γραμμών.',
+          snap(undefined, undefined, () => 'sorted', `Μέσοι όροι γραμμών: [${avgs.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -169,100 +229,159 @@ const AVG_EXAMPLES: CodeExample[] = [
         [18 + b, 18 + b, 12 + b, 17 + b],
       ];
       const avgs: Array<string | number> = ['?', '?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: '?', i: '?', σ: '?' },
-          outputs: [],
-          explanation: 'Σάρωση ανά στήλη (j = 1..4) και διαίρεση με το πλήθος των γραμμών Μ = 3.',
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            mode: 'aggregate',
-            colSummaries: [...avgs],
-            colSummaryLabel: 'ΜΟΣ[j]',
-            statusText: 'Έτοιμος Μ.Ο. ανά στήλη',
-          }),
-        },
-      ];
-      for (let c = 1; c <= 4; c++) {
-        let s = 0;
-        for (let r = 1; r <= 3; r++) {
-          const val = mat[r - 1][c - 1];
-          s += val;
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { j: c, i: r, 'Β[i,j]': val, σ: s },
-            outputs: [],
-            explanation: `Στήλη ${c}, γραμμή ${r}: σ ← ${s}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Β',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              colSummaries: [...avgs],
-              colSummaryLabel: 'ΜΟΣ[j]',
-              statusFn: (rr, cc) => {
-                if (cc < c) return 'sorted';
-                if (cc === c && rr === r) return 'active';
-                if (cc === c && rr < r) return 'found';
-                return 'default';
-              },
-              statusText: `Μάθημα ${c}: άθροισμα σ = ${s}`,
-            }),
-          });
-        }
-        const avg = Number((s / 3).toFixed(2));
-        avgs[c - 1] = avg;
-        steps.push({
-          lineIndex: 10,
-          stateKind: 'true',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: c, σ: s, [`ΜΟΣ[${c}]`]: avg },
-          outputs: [],
-          explanation: `ΜΟΣ[${c}] ← ${s} / 3 = ${avg}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            activeCol: c,
-            mode: 'aggregate',
-            colSummaries: [...avgs],
-            colSummaryLabel: 'ΜΟΣ[j]',
-            statusFn: (_rr, cc) => (cc <= c ? 'sorted' : 'default'),
-            statusText: `ΜΟΣ[${c}] = ${avg}`,
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 12,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΜΟΣ: avgs.join(', ') },
-        outputs: [avgs.join(' ')],
-        explanation: `Μέσοι όροι στηλών: ${avgs.join(', ')}.`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Μέσος όρος ανά στήλη'
+      ) =>
+        buildMatrixState({
           arrayName: 'Β',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           colSummaries: [...avgs],
           colSummaryLabel: 'ΜΟΣ[j]',
-          statusFn: () => 'sorted',
-          statusText: `Τέλος: ΜΟΣ = [${avgs.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { j: '?', i: '?', σ: '?' },
+          [],
+          'ΑΡΧΗ: Σάρωση ανά στήλη (j = 1..4) και διαίρεση με το πλήθος των γραμμών Μ = 3.',
+          snap(undefined, undefined, undefined, 'Έτοιμος Μ.Ο. ανά στήλη'),
+          'node-start'
+        )
+      );
+      for (let c = 1; c <= 4; c++) {
+        steps.push(
+          makeMatrixStep(
+            5,
+            'true',
+            { j: c, i: '?', σ: '?' },
+            [],
+            `Εξωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+            snap(undefined, c, (_rr, cc) => (cc < c ? 'sorted' : cc === c ? 'active' : 'default'), `Έναρξη στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+        let s = 0;
+        steps.push(
+          makeMatrixStep(
+            6,
+            'neutral',
+            { j: c, i: '?', σ: 0 },
+            [],
+            `Στήλη ${c}: μηδενισμός αθροίσματος σ ← 0.`,
+            snap(undefined, c, (_rr, cc) => (cc < c ? 'sorted' : 'default'), `Στήλη ${c}: σ ← 0`),
+            'node-prep'
+          )
+        );
+        for (let r = 1; r <= 3; r++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { j: c, i: r, 'Β[i,j]': val, σ: s },
+              [],
+              `Εσωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'active' : cc === c && rr < r ? 'found' : 'default'),
+                `Μάθημα ${c}, μαθητής ${r}`
+              ),
+              'node-loop-i'
+            )
+          );
+          s += val;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { j: c, i: r, 'Β[i,j]': val, σ: s },
+              [],
+              `Στήλη ${c}, γραμμή ${r}: σ ← σ + ${val} = ${s}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'active' : cc === c && rr < r ? 'found' : 'default'),
+                `Μάθημα ${c}: άθροισμα σ = ${s}`
+              ),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              'neutral',
+              { j: c, i: r, σ: s },
+              [],
+              r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε το άθροισμα στήλης ${c}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (cc < c ? 'sorted' : cc === c && rr <= r ? 'found' : 'default'),
+                `Μάθημα ${c}: άθροισμα σ = ${s}`
+              ),
+              'node-loop-i'
+            )
+          );
+        }
+        const avg = Number((s / 3).toFixed(2));
+        avgs[c - 1] = avg;
+        steps.push(
+          makeMatrixStep(
+            10,
+            'true',
+            { j: c, σ: s, [`ΜΟΣ[${c}]`]: avg },
+            [],
+            `ΜΟΣ[${c}] ← ${s} / 3 = ${avg}.`,
+            snap(undefined, c, (_rr, cc) => (cc <= c ? 'sorted' : 'default'), `ΜΟΣ[${c}] = ${avg}`),
+            'node-prep'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            11,
+            'neutral',
+            { j: c, σ: s, [`ΜΟΣ[${c}]`]: avg },
+            [],
+            c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκαν όλες οι στήλες.`,
+            snap(undefined, c, (_rr, cc) => (cc <= c ? 'sorted' : 'default'), `Ολοκλήρωση στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          12,
+          'true',
+          { ΜΟΣ: avgs.join(', ') },
+          [avgs.join(' ')],
+          `ΓΡΑΨΕ ΜΟΣ: Μέσοι όροι στηλών = ${avgs.join(', ')}.`,
+          snap(undefined, undefined, () => 'sorted', `Τέλος: ΜΟΣ = [${avgs.join(', ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          13,
+          'neutral',
+          { ΜΟΣ: avgs.join(', ') },
+          [avgs.join(' ')],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός μέσου όρου στηλών.',
+          snap(undefined, undefined, () => 'sorted', `Τέλος: ΜΟΣ = [${avgs.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -302,74 +421,170 @@ const AVG_EXAMPLES: CodeExample[] = [
       ];
       let sum = 0;
       const visited = new Set<string>();
-      const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ: 0, μο: '?' },
-          outputs: [],
-          explanation: 'σ ← 0: Συγκεντρώνουμε όλα τα 3 × 3 = 9 στοιχεία και διαιρούμε στο τέλος.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            statusText: 'Υπολογισμός γενικού Μ.Ο. για 9 κελιά',
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        for (let c = 1; c <= 3; c++) {
-          const val = mat[r - 1][c - 1];
-          sum += val;
-          visited.add(`${r}-${c}`);
-          steps.push({
-            lineIndex: 8,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, σ: sum },
-            outputs: [],
-            explanation: `σ ← ${sum} (Α[${r}, ${c}] = ${val}).`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) =>
-                rr === r && cc === c ? 'active' : visited.has(`${rr}-${cc}`) ? 'found' : 'default',
-              statusText: `Μερικό άθροισμα σ = ${sum}`,
-              stats: [{ label: 'σ', value: sum }],
-            }),
-          });
-        }
-      }
-      const avg = Number((sum / 9).toFixed(2));
-      steps.push({
-        lineIndex: 12,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { σ: sum, μο: avg },
-        outputs: [String(avg)],
-        explanation: `μο ← ${sum} / 9 = ${avg}. ΓΡΑΨΕ μο.`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Υπολογισμός γενικού Μ.Ο.',
+        stats?: Array<{ label: string; value: string | number }>
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
-          statusFn: () => 'sorted',
-          statusText: `Συνολικός Μ.Ο. = ${avg}`,
-          stats: [
+          statusFn,
+          statusText,
+          stats,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { σ: '?', μο: '?' },
+          [],
+          'ΑΡΧΗ: Θα αθροίσουμε και τα 3 × 3 = 9 στοιχεία του πίνακα Α.',
+          snap(undefined, undefined, undefined, 'Υπολογισμός γενικού Μ.Ο. για 9 κελιά'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { σ: 0, μο: '?' },
+          [],
+          'σ ← 0: Αρχικοποίηση γενικού αθροιστή πριν τους βρόχους.',
+          snap(undefined, undefined, undefined, 'σ ← 0', [{ label: 'σ', value: 0 }]),
+          'node-prep'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            6,
+            'true',
+            { i: r, j: '?', σ: sum },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr, cc) => (visited.has(`${rr}-${cc}`) ? 'found' : 'default'), `Γραμμή ${r}`, [
+              { label: 'σ', value: sum },
+            ]),
+            'node-loop-i'
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, σ: sum },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 3).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr === r && cc === c ? 'active' : visited.has(`${rr}-${cc}`) ? 'found' : 'default'),
+                `Έλεγχος Α[${r}, ${c}] = ${val}`,
+                [{ label: 'σ', value: sum }]
+              ),
+              'node-loop-j'
+            )
+          );
+          sum += val;
+          visited.add(`${r}-${c}`);
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, σ: sum },
+              [],
+              `σ ← σ + Α[${r}, ${c}] (${val}) = ${sum}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr === r && cc === c ? 'active' : visited.has(`${rr}-${cc}`) ? 'found' : 'default'),
+                `Μερικό άθροισμα σ = ${sum}`,
+                [{ label: 'σ', value: sum }]
+              ),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              'neutral',
+              { i: r, j: c, σ: sum },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (visited.has(`${rr}-${cc}`) ? 'found' : 'default'), `Μερικό άθροισμα σ = ${sum}`, [
+                { label: 'σ', value: sum },
+              ]),
+              'node-loop-j'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            10,
+            'neutral',
+            { i: r, σ: sum },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε η άθροιση και των 9 κελιών.`,
+            snap(r, undefined, (rr, cc) => (visited.has(`${rr}-${cc}`) ? 'found' : 'default'), `Γενικό άθροισμα σ = ${sum}`, [
+              { label: 'σ', value: sum },
+            ]),
+            'node-loop-i'
+          )
+        );
+      }
+      const avg = Number((sum / 9).toFixed(2));
+      steps.push(
+        makeMatrixStep(
+          11,
+          'true',
+          { σ: sum, μο: avg },
+          [],
+          `μο ← ${sum} / (3 * 3) = ${avg}.`,
+          snap(undefined, undefined, () => 'sorted', `μο = ${avg}`, [
             { label: 'σ', value: sum },
             { label: 'Μ.Ο.', value: avg },
-          ],
-        }),
-      });
+          ]),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          12,
+          'true',
+          { σ: sum, μο: avg },
+          [String(avg)],
+          `ΓΡΑΨΕ μο: Εμφάνιση συνολικού μέσου όρου ${avg}.`,
+          snap(undefined, undefined, () => 'sorted', `Συνολικός Μ.Ο. = ${avg}`, [
+            { label: 'σ', value: sum },
+            { label: 'Μ.Ο.', value: avg },
+          ]),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          13,
+          'neutral',
+          { σ: sum, μο: avg },
+          [String(avg)],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός συνολικού Μ.Ο.',
+          snap(undefined, undefined, () => 'sorted', `Συνολικός Μ.Ο. = ${avg}`, [
+            { label: 'σ', value: sum },
+            { label: 'Μ.Ο.', value: avg },
+          ]),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -418,110 +633,226 @@ const AVG_EXAMPLES: CodeExample[] = [
       ];
       const summaries: Array<string | number> = ['?', '?', '?'];
       const outs: string[] = [];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-input',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { βάση: limit },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ βάση = ${limit}. Έλεγχος πλ > 0 πριν τη διαίρεση σ / πλ σε κάθε γραμμή.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...summaries],
-            rowSummaryLabel: 'Μ.Ο. (>=)',
-            statusText: `Μέσος όρος τιμών >= ${limit} ανά γραμμή`,
-          }),
-        },
-      ];
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = `Μέσος όρος τιμών >= ${limit}`
+      ) =>
+        buildMatrixState({
+          arrayName: 'Β',
+          values: mat,
+          activeRow,
+          activeCol,
+          mode: 'aggregate',
+          rowSummaries: [...summaries],
+          rowSummaryLabel: 'Μ.Ο. (>=)',
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { βάση: '?' },
+          [],
+          'ΑΡΧΗ: Έναρξη προγράμματος ασφαλούς μέσου όρου γραμμής με έλεγχο πλ > 0.',
+          snap(undefined, undefined, undefined, 'Έτοιμο για είσοδο βάσης'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { βάση: limit },
+          [],
+          `ΔΙΑΒΑΣΕ βάση = ${limit}. Έλεγχος πλ > 0 πριν τη διαίρεση σ / πλ σε κάθε γραμμή.`,
+          snap(undefined, undefined, undefined, `Μέσος όρος τιμών >= ${limit} ανά γραμμή`),
+          'node-input'
+        )
+      );
       for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            6,
+            'true',
+            { βάση: limit, i: r, σ: '?', πλ: '?' },
+            [...outs],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
         let s = 0;
+        steps.push(
+          makeMatrixStep(
+            7,
+            'neutral',
+            { βάση: limit, i: r, σ: 0, πλ: '?' },
+            [...outs],
+            `Γραμμή ${r}: σ ← 0.`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: σ ← 0`),
+            'node-prep'
+          )
+        );
         let cnt = 0;
+        steps.push(
+          makeMatrixStep(
+            8,
+            'neutral',
+            { βάση: limit, i: r, σ: 0, πλ: 0 },
+            [...outs],
+            `Γραμμή ${r}: πλ ← 0.`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: σ=0, πλ=0`),
+            'node-prep'
+          )
+        );
         for (let c = 1; c <= 3; c++) {
           const val = mat[r - 1][c - 1];
           const ok = val >= limit;
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { βάση: limit, i: r, j: c, 'Β[i,j]': val, σ: s, πλ: cnt },
+              [...outs],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 3).`,
+              snap(r, c, (rr, cc) => (rr === r && cc === c ? 'active' : rr < r ? 'sorted' : 'default'), `Έλεγχος Β[${r}, ${c}] = ${val}`),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              10,
+              ok ? 'true' : 'false',
+              { βάση: limit, i: r, j: c, 'Β[i,j]': val, σ: s, πλ: cnt },
+              [...outs],
+              ok ? `ΑΝ Β[${r}, ${c}] (${val}) >= ${limit} → ΑΛΗΘΗΣ.` : `ΑΝ Β[${r}, ${c}] (${val}) >= ${limit} → ΨΕΥΔΗΣ (αγνοείται).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr === r && cc === c ? (ok ? 'found' : 'discarded') : rr < r ? 'sorted' : 'default'),
+                `Γραμμή ${r}: σ=${s}, πλ=${cnt}`
+              ),
+              'node-cond'
+            )
+          );
           if (ok) {
             s += val;
+            steps.push(
+              makeMatrixStep(
+                11,
+                'true',
+                { βάση: limit, i: r, j: c, 'Β[i,j]': val, σ: s, πλ: cnt },
+                [...outs],
+                `σ ← σ + Β[${r}, ${c}] (${val}) = ${s}.`,
+                snap(r, c, (rr, cc) => (rr === r && cc === c ? 'found' : rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: σ=${s}, πλ=${cnt}`),
+                'node-body'
+              )
+            );
             cnt++;
+            steps.push(
+              makeMatrixStep(
+                12,
+                'true',
+                { βάση: limit, i: r, j: c, 'Β[i,j]': val, σ: s, πλ: cnt },
+                [...outs],
+                `πλ ← πλ + 1 = ${cnt}.`,
+                snap(r, c, (rr, cc) => (rr === r && cc === c ? 'found' : rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: σ=${s}, πλ=${cnt}`),
+                'node-body'
+              )
+            );
           }
-          steps.push({
-            lineIndex: ok ? 11 : 10,
-            stateKind: ok ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { βάση: limit, i: r, j: c, 'Β[i,j]': val, σ: s, πλ: cnt },
-            outputs: [...outs],
-            explanation: ok
-              ? `Β[${r}, ${c}]=${val} >= ${limit} → σ=${s}, πλ=${cnt}.`
-              : `Β[${r}, ${c}]=${val} < ${limit} → αγνοείται.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Β',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...summaries],
-              rowSummaryLabel: 'Μ.Ο. (>=)',
-              statusFn: (rr, cc) =>
-                rr === r && cc === c ? (ok ? 'found' : 'discarded') : rr < r ? 'sorted' : 'default',
-              statusText: `Γραμμή ${r}: σ=${s}, πλ=${cnt}`,
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              14,
+              'neutral',
+              { βάση: limit, i: r, j: c, σ: s, πλ: cnt },
+              [...outs],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος σάρωσης γραμμής ${r}.`,
+              snap(r, c, (rr) => (rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: σ=${s}, πλ=${cnt}`),
+              'node-loop-j'
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            15,
+            cnt > 0 ? 'true' : 'false',
+            { i: r, σ: s, πλ: cnt },
+            [...outs],
+            cnt > 0 ? `ΑΝ πλ (${cnt}) > 0 → ΑΛΗΘΗΣ: επιτρέπεται η διαίρεση σ / πλ.` : `ΑΝ πλ (0) > 0 → ΨΕΥΔΗΣ: αποφυγή διαίρεσης με 0!`,
+            snap(r, undefined, (rr) => (rr === r ? (cnt > 0 ? 'found' : 'compare') : rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: έλεγχος πλ=${cnt} > 0`),
+            'node-cond'
+          )
+        );
         if (cnt > 0) {
           const avg = Number((s / cnt).toFixed(2));
           summaries[r - 1] = avg;
+          steps.push(
+            makeMatrixStep(
+              16,
+              'true',
+              { i: r, σ: s, πλ: cnt, μο: avg },
+              [...outs],
+              `μο ← ${s} / ${cnt} = ${avg}.`,
+              snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Γραμμή ${r}: μο = ${avg}`),
+              'node-prep'
+            )
+          );
           outs.push(`${r} ${avg}`);
-          steps.push({
-            lineIndex: 16,
-            stateKind: 'true',
-            activeNodeId: 'node-out',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, πλ: cnt, μο: avg },
-            outputs: [...outs],
-            explanation: `πλ=${cnt} > 0 → μο = ${s} / ${cnt} = ${avg}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Β',
-              values: mat,
-              activeRow: r,
-              mode: 'aggregate',
-              rowSummaries: [...summaries],
-              rowSummaryLabel: 'Μ.Ο. (>=)',
-              statusFn: (rr) => (rr <= r ? 'sorted' : 'default'),
-              statusText: `Γραμμή ${r}: Ασφαλής Μ.Ο. = ${avg}`,
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              17,
+              'true',
+              { i: r, πλ: cnt, μο: avg },
+              [...outs],
+              `ΓΡΑΨΕ ${r}, ${avg}: Εμφάνιση ασφαλούς Μ.Ο. γραμμής ${r}.`,
+              snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Γραμμή ${r}: Ασφαλής Μ.Ο. = ${avg}`),
+              'node-out'
+            )
+          );
         } else {
           summaries[r - 1] = '—';
           outs.push(`${r} Κανένας`);
-          steps.push({
-            lineIndex: 19,
-            stateKind: 'false',
-            activeNodeId: 'node-out',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, πλ: 0 },
-            outputs: [...outs],
-            explanation: `πλ = 0 → Αποφυγή διαίρεσης με μηδέν! Εμφανίζεται 'Κανένας'.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Β',
-              values: mat,
-              activeRow: r,
-              mode: 'aggregate',
-              rowSummaries: [...summaries],
-              rowSummaryLabel: 'Μ.Ο. (>=)',
-              statusFn: (rr) => (rr === r ? 'compare' : rr < r ? 'sorted' : 'default'),
-              statusText: `Γραμμή ${r}: πλ = 0 — Δεν γίνεται διαίρεση!`,
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              19,
+              'false',
+              { i: r, πλ: 0 },
+              [...outs],
+              `ΑΛΛΙΩΣ: ΓΡΑΨΕ ${r}, 'Κανένας' (πλ = 0, δεν έγινε διαίρεση).`,
+              snap(r, undefined, (rr) => (rr === r ? 'compare' : rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: πλ = 0 — Δεν γίνεται διαίρεση!`),
+              'node-out'
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            21,
+            'neutral',
+            { i: r, πλ: cnt },
+            [...outs],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Ολοκλήρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
       }
+      steps.push(
+        makeMatrixStep(
+          22,
+          'neutral',
+          { βάση: limit },
+          [...outs],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο ασφαλής υπολογισμός Μ.Ο.',
+          snap(undefined, undefined, () => 'sorted', 'Ολοκλήρωση ασφαλούς Μ.Ο.'),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -567,77 +898,208 @@ const AVG_EXAMPLES: CodeExample[] = [
       ];
       const avgs: Array<string | number> = ['?', '?', '?', '?'];
       let passCount = 0;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 6,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { βάση: limit, πλ: 0 },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ βάση = ${limit}, πλ ← 0.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...avgs],
-            rowSummaryLabel: 'Μ.Ο.',
-            statusText: `Καταμέτρηση γραμμών με Μ.Ο. >= ${limit}`,
-            stats: [{ label: 'Επιτυχόντες πλ', value: 0 }],
-          }),
-        },
-      ];
-      for (let r = 1; r <= 4; r++) {
-        const s = mat[r - 1].reduce((a, b) => a + b, 0);
-        const avg = Number((s / 3).toFixed(2));
-        avgs[r - 1] = avg;
-        const ok = avg >= limit;
-        if (ok) passCount++;
-        steps.push({
-          lineIndex: ok ? 14 : 13,
-          stateKind: ok ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, σ: s, μο: avg, πλ: passCount },
-          outputs: [],
-          explanation: ok
-            ? `Μαθητής ${r}: Μ.Ο. = ${avg} >= ${limit} → ΑΛΗΘΗΣ! πλ ← ${passCount}.`
-            : `Μαθητής ${r}: Μ.Ο. = ${avg} < ${limit} → ΨΕΥΔΗΣ.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...avgs],
-            rowSummaryLabel: 'Μ.Ο.',
-            statusFn: (rr) => (rr === r ? (ok ? 'found' : 'discarded') : rr < r ? 'sorted' : 'default'),
-            statusText: `Μαθητής ${r}: Μ.Ο.=${avg} ${ok ? '>=' : '<'} ${limit}`,
-            stats: [{ label: 'Επιτυχόντες πλ', value: passCount }],
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 17,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { πλ: passCount },
-        outputs: [String(passCount)],
-        explanation: `ΓΡΑΨΕ πλ: ${passCount} γραμμές έχουν Μ.Ο. >= ${limit}.`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = `Καταμέτρηση γραμμών με Μ.Ο. >= ${limit}`
+      ) =>
+        buildMatrixState({
           arrayName: 'Β',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           rowSummaries: [...avgs],
           rowSummaryLabel: 'Μ.Ο.',
-          statusFn: (r) => (Number(avgs[r - 1]) >= limit ? 'sorted' : 'discarded'),
-          statusText: `Επιτυχόντες: ${passCount} / 4`,
+          statusFn,
+          statusText,
           stats: [{ label: 'Επιτυχόντες πλ', value: passCount }],
-        }),
-      });
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { βάση: '?', πλ: '?' },
+          [],
+          'ΑΡΧΗ: Θα υπολογίσουμε τον Μ.Ο. κάθε μαθητή και θα μετρήσουμε όσους έχουν Μ.Ο. >= βάση.',
+          snap(undefined, undefined, undefined, 'Έτοιμο για είσοδο βάσης'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { βάση: limit, πλ: '?' },
+          [],
+          `ΔΙΑΒΑΣΕ βάση = ${limit}.`,
+          snap(undefined, undefined, undefined, `Όριο επιτυχίας: βάση = ${limit}`),
+          'node-input'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          6,
+          'neutral',
+          { βάση: limit, πλ: 0 },
+          [],
+          'πλ ← 0: Αρχικοποίηση μετρητή επιτυχόντων.',
+          snap(undefined, undefined, undefined, `Καταμέτρηση γραμμών με Μ.Ο. >= ${limit}`),
+          'node-prep'
+        )
+      );
+      for (let r = 1; r <= 4; r++) {
+        steps.push(
+          makeMatrixStep(
+            7,
+            'true',
+            { βάση: limit, i: r, σ: '?', πλ: passCount },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 4).`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Μαθητής ${r}`),
+            'node-loop-i'
+          )
+        );
+        let s = 0;
+        steps.push(
+          makeMatrixStep(
+            8,
+            'neutral',
+            { βάση: limit, i: r, σ: 0, πλ: passCount },
+            [],
+            `Γραμμή ${r}: σ ← 0.`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : 'default'), `Μαθητής ${r}: σ ← 0`),
+            'node-prep'
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { i: r, j: c, 'Β[i,j]': val, σ: s, πλ: passCount },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 3).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'active' : rr === r && cc < c ? 'found' : 'default'),
+                `Μαθητής ${r}, μάθημα ${c}`
+              ),
+              'node-loop-j'
+            )
+          );
+          s += val;
+          steps.push(
+            makeMatrixStep(
+              10,
+              'true',
+              { i: r, j: c, 'Β[i,j]': val, σ: s, πλ: passCount },
+              [],
+              `σ ← σ + Β[${r}, ${c}] (${val}) = ${s}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'active' : rr === r && cc < c ? 'found' : 'default'),
+                `Μαθητής ${r}: άθροισμα σ = ${s}`
+              ),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              11,
+              'neutral',
+              { i: r, j: c, σ: s, πλ: passCount },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενο μάθημα j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκε το άθροισμα σ = ${s}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr < r ? 'sorted' : rr === r && cc <= c ? 'found' : 'default'),
+                `Μαθητής ${r}: άθροισμα σ = ${s}`
+              ),
+              'node-loop-j'
+            )
+          );
+        }
+        const avg = Number((s / 3).toFixed(2));
+        avgs[r - 1] = avg;
+        steps.push(
+          makeMatrixStep(
+            12,
+            'true',
+            { i: r, σ: s, μο: avg, πλ: passCount },
+            [],
+            `μο ← ${s} / 3 = ${avg}.`,
+            snap(r, undefined, (rr) => (rr === r ? 'active' : rr < r ? 'sorted' : 'default'), `Μαθητής ${r}: Μ.Ο. = ${avg}`),
+            'node-prep'
+          )
+        );
+        const ok = avg >= limit;
+        steps.push(
+          makeMatrixStep(
+            13,
+            ok ? 'true' : 'false',
+            { i: r, μο: avg, βάση: limit, πλ: passCount },
+            [],
+            ok ? `ΑΝ μο (${avg}) >= βάση (${limit}) → ΑΛΗΘΗΣ.` : `ΑΝ μο (${avg}) >= βάση (${limit}) → ΨΕΥΔΗΣ.`,
+            snap(r, undefined, (rr) => (rr === r ? (ok ? 'found' : 'discarded') : rr < r ? 'sorted' : 'default'), `Μαθητής ${r}: Μ.Ο.=${avg} ${ok ? '>=' : '<'} ${limit}`),
+            'node-cond'
+          )
+        );
+        if (ok) {
+          passCount++;
+          steps.push(
+            makeMatrixStep(
+              14,
+              'true',
+              { i: r, μο: avg, πλ: passCount },
+              [],
+              `πλ ← πλ + 1 = ${passCount}.`,
+              snap(r, undefined, (rr) => (rr === r ? 'found' : rr < r ? 'sorted' : 'default'), `Επιτυχών μαθητής ${r}! πλ = ${passCount}`),
+              'node-body'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            16,
+            'neutral',
+            { i: r, μο: avg, πλ: passCount },
+            [],
+            r < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενος μαθητής i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκαν και οι 4 μαθητές.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Ολοκλήρωση μαθητή ${r}`),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          17,
+          'true',
+          { πλ: passCount },
+          [String(passCount)],
+          `ΓΡΑΨΕ πλ: ${passCount} γραμμές έχουν Μ.Ο. >= ${limit}.`,
+          snap(undefined, undefined, (r) => (Number(avgs[r - 1]) >= limit ? 'sorted' : 'discarded'), `Επιτυχόντες: ${passCount} / 4`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          18,
+          'neutral',
+          { πλ: passCount },
+          [String(passCount)],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η καταμέτρηση επιτυχόντων.',
+          snap(undefined, undefined, (r) => (Number(avgs[r - 1]) >= limit ? 'sorted' : 'discarded'), `Επιτυχόντες: ${passCount} / 4`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -683,90 +1145,334 @@ const AVG_EXAMPLES: CodeExample[] = [
         [14 + ex, 20 + ex, 8 + ex],
         [16 + ex, 9 + ex, 19 + ex],
       ];
-      const total = mat.flat().reduce((a, b) => a + b, 0);
+      let total = 0;
+      const visited1 = new Set<string>();
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Δύο περάσματα για Μ.Ο. και μέτρηση',
+        stats?: Array<{ label: string; value: string | number }>
+      ) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow,
+          activeCol,
+          mode: 'aggregate',
+          statusFn,
+          statusText,
+          stats,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { σ: '?', μο: '?', πλ: '?' },
+          [],
+          'ΑΡΧΗ: 1ο πέρασμα για γενικό Μ.Ο., 2ο πέρασμα για καταμέτρηση στοιχείων > μο.',
+          snap(undefined, undefined, undefined, 'Έτοιμο για 1ο πέρασμα (άθροισμα)'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { σ: 0, μο: '?', πλ: '?' },
+          [],
+          'σ ← 0: Αρχικοποίηση αθροίσματος για το 1ο πέρασμα.',
+          snap(undefined, undefined, undefined, '1ο Πέρασμα: σ ← 0', [{ label: 'σ', value: 0 }]),
+          'node-prep'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            6,
+            'true',
+            { i: r, j: '?', σ: total },
+            [],
+            `1ο Πέρασμα — ΓΙΑ i = ${r}.`,
+            snap(r, undefined, (rr, cc) => (visited1.has(`${rr}-${cc}`) ? 'found' : 'default'), `1ο Πέρασμα: γραμμή ${r}`, [
+              { label: 'σ', value: total },
+            ]),
+            'node-loop-i'
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, σ: total },
+              [],
+              `1ο Πέρασμα — ΓΙΑ j = ${c}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr === r && cc === c ? 'active' : visited1.has(`${rr}-${cc}`) ? 'found' : 'default'),
+                `1ο Πέρασμα: Α[${r}, ${c}] = ${val}`,
+                [{ label: 'σ', value: total }]
+              ),
+              'node-loop-j'
+            )
+          );
+          total += val;
+          visited1.add(`${r}-${c}`);
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, σ: total },
+              [],
+              `σ ← σ + Α[${r}, ${c}] (${val}) = ${total}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr === r && cc === c ? 'active' : visited1.has(`${rr}-${cc}`) ? 'found' : 'default'),
+                `1ο Πέρασμα: μερικό σ = ${total}`,
+                [{ label: 'σ', value: total }]
+              ),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              'neutral',
+              { i: r, j: c, σ: total },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (visited1.has(`${rr}-${cc}`) ? 'found' : 'default'), `1ο Πέρασμα: σ = ${total}`, [
+                { label: 'σ', value: total },
+              ]),
+              'node-loop-j'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            10,
+            'neutral',
+            { i: r, σ: total },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε το 1ο πέρασμα.`,
+            snap(r, undefined, (rr, cc) => (visited1.has(`${rr}-${cc}`) ? 'found' : 'default'), `1ο Πέρασμα: σύνολο σ = ${total}`, [
+              { label: 'σ', value: total },
+            ]),
+            'node-loop-i'
+          )
+        );
+      }
       const avg = Number((total / 9).toFixed(2));
+      steps.push(
+        makeMatrixStep(
+          11,
+          'true',
+          { σ: total, μο: avg, πλ: '?' },
+          [],
+          `μο ← ${total} / 9 = ${avg}.`,
+          snap(undefined, undefined, undefined, `Γενικός Μ.Ο. = ${avg}`, [{ label: 'Μ.Ο.', value: avg }]),
+          'node-prep'
+        )
+      );
       let cnt = 0;
       const above = new Set<string>();
-      const steps: SimStep[] = [
-        {
-          lineIndex: 11,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ: total, μο: avg, πλ: 0 },
-          outputs: [],
-          explanation: `1ο Πέρασμα: Γενικό άθροισμα σ = ${total}, άρα μο = ${total} / 9 = ${avg}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            statusText: `1ο Πέρασμα έτοιμο: Γενικός Μ.Ο. = ${avg}`,
-            stats: [{ label: 'Μ.Ο.', value: avg }],
-          }),
-        },
-      ];
+      steps.push(
+        makeMatrixStep(
+          12,
+          'neutral',
+          { σ: total, μο: avg, πλ: 0 },
+          [],
+          'πλ ← 0: Αρχικοποίηση μετρητή για το 2ο πέρασμα.',
+          snap(undefined, undefined, undefined, `2ο Πέρασμα: μέτρηση στοιχείων > ${avg}`, [
+            { label: 'Μ.Ο.', value: avg },
+            { label: 'πλ > Μ.Ο.', value: 0 },
+          ]),
+          'node-prep'
+        )
+      );
       for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            13,
+            'true',
+            { μο: avg, i: r, j: '?', πλ: cnt },
+            [],
+            `2ο Πέρασμα — ΓΙΑ i = ${r}.`,
+            snap(
+              r,
+              undefined,
+              (rr, cc) => (above.has(`${rr}-${cc}`) ? 'sorted' : rr < r ? 'discarded' : 'default'),
+              `2ο Πέρασμα: γραμμή ${r}`,
+              [
+                { label: 'Μ.Ο.', value: avg },
+                { label: 'πλ > Μ.Ο.', value: cnt },
+              ]
+            ),
+            'node-loop-i'
+          )
+        );
         for (let c = 1; c <= 3; c++) {
           const val = mat[r - 1][c - 1];
           const ok = val > avg;
+          steps.push(
+            makeMatrixStep(
+              14,
+              'true',
+              { μο: avg, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
+              [],
+              `2ο Πέρασμα — ΓΙΑ j = ${c}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => {
+                  if (rr === r && cc === c) return 'active';
+                  if (above.has(`${rr}-${cc}`)) return 'sorted';
+                  if (rr < r || (rr === r && cc < c)) return 'discarded';
+                  return 'default';
+                },
+                `Έλεγχος Α[${r}, ${c}] = ${val} vs Μ.Ο. = ${avg}`,
+                [
+                  { label: 'Μ.Ο.', value: avg },
+                  { label: 'πλ > Μ.Ο.', value: cnt },
+                ]
+              ),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              15,
+              ok ? 'true' : 'false',
+              { μο: avg, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
+              [],
+              ok ? `ΑΝ Α[${r}, ${c}] (${val}) > ${avg} → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) > ${avg} → ΨΕΥΔΗΣ.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => {
+                  if (rr === r && cc === c) return ok ? 'found' : 'discarded';
+                  if (above.has(`${rr}-${cc}`)) return 'sorted';
+                  if (rr < r || (rr === r && cc < c)) return 'discarded';
+                  return 'default';
+                },
+                `Α[${r},${c}]=${val} vs Μ.Ο.=${avg} (πλ=${cnt})`,
+                [
+                  { label: 'Μ.Ο.', value: avg },
+                  { label: 'πλ > Μ.Ο.', value: cnt },
+                ]
+              ),
+              'node-cond'
+            )
+          );
           if (ok) {
             cnt++;
             above.add(`${r}-${c}`);
+            steps.push(
+              makeMatrixStep(
+                16,
+                'true',
+                { μο: avg, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
+                [],
+                `πλ ← πλ + 1 = ${cnt}.`,
+                snap(
+                  r,
+                  c,
+                  (rr, cc) => {
+                    if (rr === r && cc === c) return 'found';
+                    if (above.has(`${rr}-${cc}`)) return 'sorted';
+                    if (rr < r || (rr === r && cc < c)) return 'discarded';
+                    return 'default';
+                  },
+                  `Α[${r},${c}]=${val} > ${avg} (πλ=${cnt})`,
+                  [
+                    { label: 'Μ.Ο.', value: avg },
+                    { label: 'πλ > Μ.Ο.', value: cnt },
+                  ]
+                ),
+                'node-body'
+              )
+            );
           }
-          steps.push({
-            lineIndex: ok ? 16 : 15,
-            stateKind: ok ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { μο: avg, i: r, j: c, 'Α[i,j]': val, πλ: cnt },
-            outputs: [],
-            explanation: ok
-              ? `Α[${r}, ${c}] = ${val} > ${avg} → ΑΛΗΘΗΣ! πλ ← ${cnt}.`
-              : `Α[${r}, ${c}] = ${val} <= ${avg} → ΨΕΥΔΗΣ.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) => {
-                if (rr === r && cc === c) return ok ? 'found' : 'discarded';
-                if (above.has(`${rr}-${cc}`)) return 'sorted';
-                if (rr < r || (rr === r && cc < c)) return 'discarded';
-                return 'default';
-              },
-              statusText: `Α[${r},${c}]=${val} vs Μ.Ο.=${avg} (πλ=${cnt})`,
-              stats: [
+          steps.push(
+            makeMatrixStep(
+              18,
+              'neutral',
+              { μο: avg, i: r, j: c, πλ: cnt },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => {
+                  if (above.has(`${rr}-${cc}`)) return 'sorted';
+                  if (rr < r || (rr === r && cc <= c)) return 'discarded';
+                  return 'default';
+                },
+                `2ο Πέρασμα: πλ = ${cnt}`,
+                [
+                  { label: 'Μ.Ο.', value: avg },
+                  { label: 'πλ > Μ.Ο.', value: cnt },
+                ]
+              ),
+              'node-loop-j'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            19,
+            'neutral',
+            { μο: avg, i: r, πλ: cnt },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε το 2ο πέρασμα.`,
+            snap(
+              r,
+              undefined,
+              (rr, cc) => (above.has(`${rr}-${cc}`) ? 'sorted' : rr <= r ? 'discarded' : 'default'),
+              `2ο Πέρασμα: πλ = ${cnt}`,
+              [
                 { label: 'Μ.Ο.', value: avg },
                 { label: 'πλ > Μ.Ο.', value: cnt },
-              ],
-            }),
-          });
-        }
+              ]
+            ),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 20,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μο: avg, πλ: cnt },
-        outputs: [`${avg} ${cnt}`],
-        explanation: `ΓΡΑΨΕ μο, πλ: Βρέθηκαν ${cnt} στοιχεία πάνω από τον μέσο όρο ${avg}.`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          mode: 'aggregate',
-          statusFn: (r, c) => (above.has(`${r}-${c}`) ? 'sorted' : 'discarded'),
-          statusText: `${cnt} στοιχεία > ${avg}`,
-          stats: [
+      steps.push(
+        makeMatrixStep(
+          20,
+          'true',
+          { μο: avg, πλ: cnt },
+          [`${avg} ${cnt}`],
+          `ΓΡΑΨΕ μο, πλ: Βρέθηκαν ${cnt} στοιχεία πάνω από τον μέσο όρο ${avg}.`,
+          snap(undefined, undefined, (r, c) => (above.has(`${r}-${c}`) ? 'sorted' : 'discarded'), `${cnt} στοιχεία > ${avg}`, [
             { label: 'Μ.Ο.', value: avg },
             { label: 'πλ > Μ.Ο.', value: cnt },
-          ],
-        }),
-      });
+          ]),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          21,
+          'neutral',
+          { μο: avg, πλ: cnt },
+          [`${avg} ${cnt}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εκτέλεση.',
+          snap(undefined, undefined, (r, c) => (above.has(`${r}-${c}`) ? 'sorted' : 'discarded'), `${cnt} στοιχεία > ${avg}`, [
+            { label: 'Μ.Ο.', value: avg },
+            { label: 'πλ > Μ.Ο.', value: cnt },
+          ]),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -811,83 +1517,208 @@ const AVG_EXAMPLES: CodeExample[] = [
       ];
       const avgs: Array<string | number> = ['?', '?', '?'];
       let maxAvg = -1;
-      let bestRow = 1;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { max_μο: -1, θεσ: '?' },
-          outputs: [],
-          explanation: 'Αρχικοποίηση max_μο ← -1 (μικρότερο από κάθε δυνατό βαθμό).',
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...avgs],
-            rowSummaryLabel: 'Μ.Ο.',
-            statusText: 'Εύρεση γραμμής με τον μέγιστο Μ.Ο.',
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        const s = mat[r - 1].reduce((a, b) => a + b, 0);
-        const avg = Number((s / 4).toFixed(2));
-        avgs[r - 1] = avg;
-        const beat = avg > maxAvg;
-        if (beat) {
-          maxAvg = avg;
-          bestRow = r;
-        }
-        steps.push({
-          lineIndex: beat ? 13 : 12,
-          stateKind: beat ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
-          outputs: [],
-          explanation: beat
-            ? `Γραμμή ${r}: Μ.Ο.=${avg} > προηγούμενου max → Νέο ρεκόρ! θεσ ← ${bestRow}.`
-            : `Γραμμή ${r}: Μ.Ο.=${avg} <= ${maxAvg} → Το max_μο παραμένει.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Β',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...avgs],
-            rowSummaryLabel: 'Μ.Ο.',
-            statusFn: (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'),
-            statusText: `Γραμμή ${r} (Μ.Ο.=${avg}) · Καλύτερη έως τώρα: Γραμμή ${bestRow}`,
-            stats: [
-              { label: 'θεσ', value: bestRow },
-              { label: 'max_μο', value: maxAvg },
-            ],
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 17,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { θεσ: bestRow, max_μο: maxAvg },
-        outputs: [`${bestRow} ${maxAvg}`],
-        explanation: `ΓΡΑΨΕ θεσ, max_μο: Καλύτερη είναι η γραμμή ${bestRow} με Μ.Ο. ${maxAvg}.`,
-        matrixState: buildMatrixState({
+      let bestRow: number | string = '?';
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Εύρεση γραμμής με τον μέγιστο Μ.Ο.'
+      ) =>
+        buildMatrixState({
           arrayName: 'Β',
           values: mat,
-          activeRow: bestRow,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           rowSummaries: [...avgs],
           rowSummaryLabel: 'Μ.Ο.',
-          statusFn: (rr) => (rr === bestRow ? 'sorted' : 'discarded'),
-          statusText: `Καλύτερη γραμμή: ${bestRow} (Μ.Ο. = ${maxAvg})`,
-        }),
-      });
+          statusFn,
+          statusText,
+          stats: [
+            { label: 'θεσ', value: bestRow },
+            { label: 'max_μο', value: maxAvg },
+          ],
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { max_μο: '?', θεσ: '?' },
+          [],
+          'ΑΡΧΗ: Θα υπολογίσουμε τον Μ.Ο. κάθε γραμμής και θα βρούμε τη μεγαλύτερη.',
+          snap(undefined, undefined, undefined, 'Εύρεση γραμμής με τον μέγιστο Μ.Ο.'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { max_μο: -1, θεσ: '?' },
+          [],
+          'Αρχικοποίηση max_μο ← -1 (μικρότερο από κάθε δυνατό βαθμό).',
+          snap(undefined, undefined, undefined, 'max_μο ← -1'),
+          'node-prep'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            6,
+            'true',
+            { i: r, σ: '?', max_μο: maxAvg, θεσ: bestRow },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+        let s = 0;
+        steps.push(
+          makeMatrixStep(
+            7,
+            'neutral',
+            { i: r, σ: 0, max_μο: maxAvg, θεσ: bestRow },
+            [],
+            `Γραμμή ${r}: σ ← 0.`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}: σ ← 0`),
+            'node-prep'
+          )
+        );
+        for (let c = 1; c <= 4; c++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, j: c, 'Β[i,j]': val, σ: s, max_μο: maxAvg, θεσ: bestRow },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr === r && cc === c ? 'active' : rr === bestRow ? 'found' : 'default'),
+                `Γραμμή ${r}, στήλη ${c}`
+              ),
+              'node-loop-j'
+            )
+          );
+          s += val;
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { i: r, j: c, 'Β[i,j]': val, σ: s, max_μο: maxAvg, θεσ: bestRow },
+              [],
+              `σ ← σ + Β[${r}, ${c}] (${val}) = ${s}.`,
+              snap(
+                r,
+                c,
+                (rr, cc) => (rr === r && cc === c ? 'active' : rr === bestRow ? 'found' : 'default'),
+                `Γραμμή ${r}: μερικό σ = ${s}`
+              ),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              10,
+              'neutral',
+              { i: r, j: c, σ: s, max_μο: maxAvg, θεσ: bestRow },
+              [],
+              c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκε το άθροισμα σ = ${s}.`,
+              snap(r, c, (rr) => (rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}: σ = ${s}`),
+              'node-loop-j'
+            )
+          );
+        }
+        const avg = Number((s / 4).toFixed(2));
+        avgs[r - 1] = avg;
+        steps.push(
+          makeMatrixStep(
+            11,
+            'true',
+            { i: r, σ: s, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+            [],
+            `μο ← ${s} / 4 = ${avg}.`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'active' : 'default'), `Γραμμή ${r}: Μ.Ο. = ${avg}`),
+            'node-prep'
+          )
+        );
+        const beat = avg > maxAvg;
+        steps.push(
+          makeMatrixStep(
+            12,
+            beat ? 'true' : 'false',
+            { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+            [],
+            beat ? `ΑΝ μο (${avg}) > max_μο (${maxAvg}) → ΑΛΗΘΗΣ! Νέο ρεκόρ.` : `ΑΝ μο (${avg}) > max_μο (${maxAvg}) → ΨΕΥΔΗΣ.`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'), `Σύγκριση Μ.Ο.=${avg} vs max_μο=${maxAvg}`),
+            'node-cond'
+          )
+        );
+        if (beat) {
+          maxAvg = avg;
+          steps.push(
+            makeMatrixStep(
+              13,
+              'true',
+              { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+              [],
+              `max_μο ← ${maxAvg}.`,
+              snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Νέο max_μο = ${maxAvg}`),
+              'node-body'
+            )
+          );
+          bestRow = r;
+          steps.push(
+            makeMatrixStep(
+              14,
+              'true',
+              { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+              [],
+              `θεσ ← ${bestRow}.`,
+              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Καλύτερη έως τώρα: Γραμμή ${bestRow}`),
+              'node-body'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            16,
+            'neutral',
+            { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Καλύτερη έως τώρα: Γραμμή ${bestRow}`),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          17,
+          'true',
+          { θεσ: bestRow, max_μο: maxAvg },
+          [`${bestRow} ${maxAvg}`],
+          `ΓΡΑΨΕ θεσ, max_μο: Καλύτερη είναι η γραμμή ${bestRow} με Μ.Ο. ${maxAvg}.`,
+          snap(Number(bestRow), undefined, (rr) => (rr === bestRow ? 'sorted' : 'discarded'), `Καλύτερη γραμμή: ${bestRow} (Μ.Ο. = ${maxAvg})`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          18,
+          'neutral',
+          { θεσ: bestRow, max_μο: maxAvg },
+          [`${bestRow} ${maxAvg}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση καλύτερης γραμμής.',
+          snap(Number(bestRow), undefined, (rr) => (rr === bestRow ? 'sorted' : 'discarded'), `Καλύτερη γραμμή: ${bestRow} (Μ.Ο. = ${maxAvg})`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -925,75 +1756,146 @@ const AVG_EXAMPLES: CodeExample[] = [
         [1, 3, 2, 16 * m],
       ];
       let sum = 0;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { σ: 0, μο: '?' },
-          outputs: [],
-          explanation: 'σ ← 0. Αθροίζουμε τα 4 στοιχεία της κύριας διαγωνίου και διαιρούμε με 4.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            highlightPattern: 'main-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) => (r === c ? 'default' : 'discarded'),
-            statusText: 'Μέσος όρος κύριας διαγωνίου Α[i, i]',
-          }),
-        },
-      ];
-      for (let i = 1; i <= 4; i++) {
-        const val = mat[i - 1][i - 1];
-        sum += val;
-        steps.push({
-          lineIndex: 7,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: i, 'Α[i,i]': val, σ: sum },
-          outputs: [],
-          explanation: `i=${i}: σ ← σ + Α[${i}, ${i}] (${val}) = ${sum}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: i,
-            activeCol: i,
-            highlightPattern: 'main-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) =>
-              r === i && c === i ? 'active' : r === c && r < i ? 'found' : r !== c ? 'discarded' : 'default',
-            statusText: `Διαγώνιος i=${i}: μερικό σ = ${sum}`,
-            stats: [{ label: 'σ', value: sum }],
-          }),
-        });
-      }
-      const avg = Number((sum / 4).toFixed(2));
-      steps.push({
-        lineIndex: 10,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { σ: sum, μο: avg },
-        outputs: [String(avg)],
-        explanation: `μο ← ${sum} / 4 = ${avg}.`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Μέσος όρος κύριας διαγωνίου Α[i, i]',
+        stats?: Array<{ label: string; value: string | number }>
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           highlightPattern: 'main-diag',
           mode: 'aggregate',
-          statusFn: (r, c) => (r === c ? 'sorted' : 'discarded'),
-          statusText: `Μ.Ο. κύριας διαγωνίου = ${avg}`,
-          stats: [
+          statusFn,
+          statusText,
+          stats,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { σ: '?', μο: '?' },
+          [],
+          'ΑΡΧΗ: Θα αθροίσουμε τα 4 στοιχεία της κύριας διαγωνίου και θα διαιρέσουμε με 4.',
+          snap(undefined, undefined, (r, c) => (r === c ? 'default' : 'discarded'), 'Μέσος όρος κύριας διαγωνίου Α[i, i]'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { σ: 0, μο: '?' },
+          [],
+          'σ ← 0: Αρχικοποίηση αθροίσματος διαγωνίου.',
+          snap(undefined, undefined, (r, c) => (r === c ? 'default' : 'discarded'), 'σ ← 0', [{ label: 'σ', value: 0 }]),
+          'node-prep'
+        )
+      );
+      for (let i = 1; i <= 4; i++) {
+        const val = mat[i - 1][i - 1];
+        steps.push(
+          makeMatrixStep(
+            6,
+            'true',
+            { i, 'Α[i,i]': val, σ: sum },
+            [],
+            `Βρόχος ΓΙΑ: i = ${i} (από 1 μέχρι 4).`,
+            snap(
+              i,
+              i,
+              (r, c) => (r === i && c === i ? 'active' : r === c && r < i ? 'found' : r !== c ? 'discarded' : 'default'),
+              `Διαγώνιος i=${i}: Α[${i}, ${i}] = ${val}`,
+              [{ label: 'σ', value: sum }]
+            ),
+            'node-loop-i'
+          )
+        );
+        sum += val;
+        steps.push(
+          makeMatrixStep(
+            7,
+            'true',
+            { i, 'Α[i,i]': val, σ: sum },
+            [],
+            `i=${i}: σ ← σ + Α[${i}, ${i}] (${val}) = ${sum}.`,
+            snap(
+              i,
+              i,
+              (r, c) => (r === i && c === i ? 'active' : r === c && r < i ? 'found' : r !== c ? 'discarded' : 'default'),
+              `Διαγώνιος i=${i}: μερικό σ = ${sum}`,
+              [{ label: 'σ', value: sum }]
+            ),
+            'node-body'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            8,
+            'neutral',
+            { i, σ: sum },
+            [],
+            i < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενος δείκτης i = ${i + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε η άθροιση διαγωνίου.`,
+            snap(
+              i,
+              i,
+              (r, c) => (r === c && r <= i ? 'found' : r !== c ? 'discarded' : 'default'),
+              `Διαγώνιος: σ = ${sum}`,
+              [{ label: 'σ', value: sum }]
+            ),
+            'node-loop-i'
+          )
+        );
+      }
+      const avg = Number((sum / 4).toFixed(2));
+      steps.push(
+        makeMatrixStep(
+          9,
+          'true',
+          { σ: sum, μο: avg },
+          [],
+          `μο ← ${sum} / 4 = ${avg}.`,
+          snap(undefined, undefined, (r, c) => (r === c ? 'sorted' : 'discarded'), `μο = ${avg}`, [
             { label: 'σ', value: sum },
             { label: 'Μ.Ο.', value: avg },
-          ],
-        }),
-      });
+          ]),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          10,
+          'true',
+          { σ: sum, μο: avg },
+          [String(avg)],
+          `ΓΡΑΨΕ μο: Μ.Ο. κύριας διαγωνίου = ${avg}.`,
+          snap(undefined, undefined, (r, c) => (r === c ? 'sorted' : 'discarded'), `Μ.Ο. κύριας διαγωνίου = ${avg}`, [
+            { label: 'σ', value: sum },
+            { label: 'Μ.Ο.', value: avg },
+          ]),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          11,
+          'neutral',
+          { σ: sum, μο: avg },
+          [String(avg)],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός Μ.Ο. διαγωνίου.',
+          snap(undefined, undefined, (r, c) => (r === c ? 'sorted' : 'discarded'), `Μ.Ο. κύριας διαγωνίου = ${avg}`, [
+            { label: 'σ', value: sum },
+            { label: 'Μ.Ο.', value: avg },
+          ]),
+          'node-end'
+        )
+      );
       return steps;
     },
   },

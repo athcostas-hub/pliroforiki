@@ -1,5 +1,5 @@
 import type { CodeExample, SimStep, UnitContent } from '../../types/aepp';
-import { buildMatrixState, MATRIX_DUMMY_PATH } from './matrixHelpers';
+import { buildMatrixState, makeMatrixStep } from './matrixHelpers';
 
 const MIN_EXAMPLES: CodeExample[] = [
   {
@@ -38,104 +38,159 @@ const MIN_EXAMPLES: CodeExample[] = [
         [19, 27, 22, 12],
       ];
       const minArr: Array<string | number> = ['?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: '?', j: '?', μικ: '?' },
-          outputs: [],
-          explanation: 'ΑΡΧΗ: Σε κάθε γραμμή θέτουμε μικ ← Α[i, 1] και ελέγχουμε j = 2..4.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...minArr],
-            rowSummaryLabel: 'ΜΝ[i]',
-            statusText: 'Εύρεση ελάχιστης τιμής κάθε γραμμής',
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        let curMin = mat[r - 1][0];
-        let bestC = 1;
-        minArr[r - 1] = curMin;
-        steps.push({
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, j: 1, 'Α[i,1]': curMin, μικ: curMin },
-          outputs: [],
-          explanation: `Γραμμή ${r}: μικ ← Α[${r}, 1] = ${curMin}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: r,
-            activeCol: 1,
-            mode: 'aggregate',
-            rowSummaries: [...minArr],
-            rowSummaryLabel: 'ΜΝ[i]',
-            statusFn: (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'),
-            statusText: `Γραμμή ${r}: αρχικό min = ${curMin}`,
-          }),
-        });
-        for (let c = 2; c <= 4; c++) {
-          const val = mat[r - 1][c - 1];
-          const beat = val < curMin;
-          if (beat) {
-            curMin = val;
-            bestC = c;
-            minArr[r - 1] = curMin;
-          }
-          steps.push({
-            lineIndex: beat ? 8 : 7,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, μικ: curMin },
-            outputs: [],
-            explanation: beat
-              ? `Α[${r}, ${c}]=${val} < μικ → Νέο ελάχιστο ${curMin}!`
-              : `Α[${r}, ${c}]=${val} >= ${curMin}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...minArr],
-              rowSummaryLabel: 'ΜΝ[i]',
-              statusFn: (rr, cc) =>
-                rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default',
-              statusText: `Γραμμή ${r}: τρέχον min = ${curMin}`,
-            }),
-          });
-        }
-      }
-      steps.push({
-        lineIndex: 13,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΜΝ: minArr.join(', ') },
-        outputs: [minArr.join(' ')],
-        explanation: `ΓΡΑΨΕ ΜΝ: Ελάχιστα ανά γραμμή = [${minArr.join(', ')}].`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Εύρεση ελάχιστης τιμής κάθε γραμμής'
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           rowSummaries: [...minArr],
           rowSummaryLabel: 'ΜΝ[i]',
-          statusFn: (r, c) => (mat[r - 1][c - 1] === minArr[r - 1] ? 'sorted' : 'default'),
-          statusText: `ΜΝ = [${minArr.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { i: '?', j: '?', μικ: '?' },
+          [],
+          'ΑΡΧΗ: Σε κάθε γραμμή θέτουμε μικ ← Α[i, 1] και ελέγχουμε j = 2..4.',
+          snap(),
+          'node-start'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { i: r, j: '?', μικ: '?' },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+        let curMin = mat[r - 1][0];
+        let bestC = 1;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { i: r, j: 1, 'Α[i,1]': curMin, μικ: curMin },
+            [],
+            `Γραμμή ${r}: μικ ← Α[${r}, 1] = ${curMin}.`,
+            snap(r, 1, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'), `Γραμμή ${r}: αρχικό min = ${curMin}`),
+            'node-prep'
+          )
+        );
+        for (let c = 2; c <= 4; c++) {
+          const val = mat[r - 1][c - 1];
+          const beat = val < curMin;
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, μικ: curMin },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 2 μέχρι 4).`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : rr === r && cc === c ? 'active' : 'default'), `Έλεγχος Α[${r}, ${c}] = ${val}`),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              7,
+              beat ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, μικ: curMin },
+              [],
+              beat ? `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${curMin}) → ΑΛΗΘΗΣ!` : `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${curMin}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default'), `Γραμμή ${r}: σύγκριση ${val} vs ${curMin}`),
+              'node-cond'
+            )
+          );
+          if (beat) {
+            curMin = val;
+            bestC = c;
+            steps.push(
+              makeMatrixStep(
+                8,
+                'true',
+                { i: r, j: c, 'Α[i,j]': val, μικ: curMin },
+                [],
+                `μικ ← Α[${r}, ${c}] = ${curMin}.`,
+                snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : 'default'), `Γραμμή ${r}: νέο min = ${curMin}`),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              10,
+              'neutral',
+              { i: r, j: c, μικ: curMin },
+              [],
+              c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'found' : 'default'), `Γραμμή ${r}: τρέχον min = ${curMin}`),
+              'node-loop-j'
+            )
+          );
+        }
+        minArr[r - 1] = curMin;
+        steps.push(
+          makeMatrixStep(
+            11,
+            'true',
+            { i: r, μικ: curMin, [`ΜΝ[${r}]`]: curMin },
+            [],
+            `ΜΝ[${r}] ← ${curMin}.`,
+            snap(r, bestC, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === bestC ? 'sorted' : 'default'), `ΜΝ[${r}] = ${curMin}`),
+            'node-prep'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            12,
+            'neutral',
+            { i: r, μικ: curMin, [`ΜΝ[${r}]`]: curMin },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Ολοκλήρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          13,
+          'true',
+          { ΜΝ: minArr.join(', ') },
+          [minArr.join(' ')],
+          `ΓΡΑΨΕ ΜΝ: Ελάχιστα ανά γραμμή = [${minArr.join(', ')}].`,
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === minArr[r - 1] ? 'sorted' : 'default'), `ΜΝ = [${minArr.join(', ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          14,
+          'neutral',
+          { ΜΝ: minArr.join(', ') },
+          [minArr.join(' ')],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση ελαχίστου γραμμών.',
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === minArr[r - 1] ? 'sorted' : 'default'), `ΜΝ = [${minArr.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -175,83 +230,159 @@ const MIN_EXAMPLES: CodeExample[] = [
         [28, 25, 16, 13],
       ];
       const minCols: Array<string | number> = ['?', '?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: '?', i: '?', μικ: '?' },
-          outputs: [],
-          explanation: 'Για κάθε στήλη j θέτουμε μικ ← Α[1, j] και ελέγχουμε i = 2..3.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            colSummaries: [...minCols],
-            colSummaryLabel: 'ΜΣ[j]',
-            statusText: 'Εύρεση ελάχιστου ανά στήλη',
-          }),
-        },
-      ];
-      for (let c = 1; c <= 4; c++) {
-        let curMin = mat[0][c - 1];
-        let bestR = 1;
-        minCols[c - 1] = curMin;
-        for (let r = 2; r <= 3; r++) {
-          const val = mat[r - 1][c - 1];
-          const beat = val < curMin;
-          if (beat) {
-            curMin = val;
-            bestR = r;
-            minCols[c - 1] = curMin;
-          }
-          steps.push({
-            lineIndex: 7,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { j: c, i: r, 'Α[i,j]': val, μικ: curMin },
-            outputs: [],
-            explanation: beat
-              ? `Στήλη ${c}: Α[${r}, ${c}]=${val} < μικ → Νέο min = ${curMin}.`
-              : `Στήλη ${c}: Α[${r}, ${c}]=${val} >= ${curMin}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              colSummaries: [...minCols],
-              colSummaryLabel: 'ΜΣ[j]',
-              statusFn: (rr, cc) =>
-                cc < c ? 'sorted' : cc === c && rr === bestR ? 'found' : cc === c && rr === r ? 'compare' : 'default',
-              statusText: `Στήλη ${c}: min = ${curMin}`,
-            }),
-          });
-        }
-      }
-      steps.push({
-        lineIndex: 13,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { ΜΣ: minCols.join(', ') },
-        outputs: [minCols.join(' ')],
-        explanation: `ΓΡΑΨΕ ΜΣ: Ελάχιστα ανά στήλη = [${minCols.join(', ')}].`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Εύρεση ελάχιστου ανά στήλη'
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           colSummaries: [...minCols],
           colSummaryLabel: 'ΜΣ[j]',
-          statusFn: (r, c) => (mat[r - 1][c - 1] === minCols[c - 1] ? 'sorted' : 'default'),
-          statusText: `ΜΣ = [${minCols.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { j: '?', i: '?', μικ: '?' },
+          [],
+          'ΑΡΧΗ: Για κάθε στήλη j θέτουμε μικ ← Α[1, j] και ελέγχουμε i = 2..3.',
+          snap(),
+          'node-start'
+        )
+      );
+      for (let c = 1; c <= 4; c++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { j: c, i: '?', μικ: '?' },
+            [],
+            `Εξωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+            snap(undefined, c, (_rr, cc) => (cc < c ? 'sorted' : cc === c ? 'active' : 'default'), `Έναρξη στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+        let curMin = mat[0][c - 1];
+        let bestR = 1;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { j: c, i: 1, 'Α[1,j]': curMin, μικ: curMin },
+            [],
+            `Στήλη ${c}: μικ ← Α[1, ${c}] = ${curMin}.`,
+            snap(1, c, (rr, cc) => (cc < c ? 'sorted' : rr === 1 && cc === c ? 'found' : 'default'), `Στήλη ${c}: αρχικό min = ${curMin}`),
+            'node-prep'
+          )
+        );
+        for (let r = 2; r <= 3; r++) {
+          const val = mat[r - 1][c - 1];
+          const beat = val < curMin;
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { j: c, i: r, 'Α[i,j]': val, μικ: curMin },
+              [],
+              `Εσωτερικός βρόχος: i = ${r} (από 2 μέχρι 3).`,
+              snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === bestR ? 'found' : cc === c && rr === r ? 'active' : 'default'), `Έλεγχος Α[${r}, ${c}] = ${val}`),
+              'node-loop-i'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              7,
+              beat ? 'true' : 'false',
+              { j: c, i: r, 'Α[i,j]': val, μικ: curMin },
+              [],
+              beat ? `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${curMin}) → ΑΛΗΘΗΣ!` : `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${curMin}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === bestR ? 'found' : cc === c && rr === r ? 'compare' : 'default'), `Στήλη ${c}: σύγκριση ${val} vs ${curMin}`),
+              'node-cond'
+            )
+          );
+          if (beat) {
+            curMin = val;
+            bestR = r;
+            steps.push(
+              makeMatrixStep(
+                8,
+                'true',
+                { j: c, i: r, 'Α[i,j]': val, μικ: curMin },
+                [],
+                `μικ ← Α[${r}, ${c}] = ${curMin}.`,
+                snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === bestR ? 'found' : 'default'), `Στήλη ${c}: νέο min = ${curMin}`),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              10,
+              'neutral',
+              { j: c, i: r, μικ: curMin },
+              [],
+              r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): τέλος στήλης ${c}.`,
+              snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === bestR ? 'found' : 'default'), `Στήλη ${c}: min = ${curMin}`),
+              'node-loop-i'
+            )
+          );
+        }
+        minCols[c - 1] = curMin;
+        steps.push(
+          makeMatrixStep(
+            11,
+            'true',
+            { j: c, μικ: curMin, [`ΜΣ[${c}]`]: curMin },
+            [],
+            `ΜΣ[${c}] ← ${curMin}.`,
+            snap(bestR, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === bestR ? 'sorted' : 'default'), `ΜΣ[${c}] = ${curMin}`),
+            'node-prep'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            12,
+            'neutral',
+            { j: c, μικ: curMin, [`ΜΣ[${c}]`]: curMin },
+            [],
+            c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκαν όλες οι στήλες.`,
+            snap(undefined, c, (_rr, cc) => (cc <= c ? 'sorted' : 'default'), `Ολοκλήρωση στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          13,
+          'true',
+          { ΜΣ: minCols.join(', ') },
+          [minCols.join(' ')],
+          `ΓΡΑΨΕ ΜΣ: Ελάχιστα ανά στήλη = [${minCols.join(', ')}].`,
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === minCols[c - 1] ? 'sorted' : 'default'), `ΜΣ = [${minCols.join(', ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          14,
+          'neutral',
+          { ΜΣ: minCols.join(', ') },
+          [minCols.join(' ')],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση ελαχίστου στηλών.',
+          snap(undefined, undefined, (r, c) => (mat[r - 1][c - 1] === minCols[c - 1] ? 'sorted' : 'default'), `ΜΣ = [${minCols.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -296,78 +427,188 @@ const MIN_EXAMPLES: CodeExample[] = [
       let minVal = mat[0][0];
       let bestR = 1;
       let bestC = 1;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μικ: minVal, γρ: 1, στ: 1 },
-          outputs: [],
-          explanation: `Αρχικοποίηση μικ ← Α[1, 1] (${minVal}), γρ ← 1, στ ← 1.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: 1,
-            activeCol: 1,
-            mode: 'aggregate',
-            statusFn: (r, c) => (r === 1 && c === 1 ? 'found' : 'default'),
-            statusText: `Αρχικό min = ${minVal} στο [1, 1]`,
-          }),
-        },
-      ];
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = `Τρέχον ολικό min = ${minVal} στο [${bestR}, ${bestC}]`
+      ) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow,
+          activeCol,
+          mode: 'aggregate',
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μικ: '?', γρ: '?', στ: '?' },
+          [],
+          'ΑΡΧΗ: Αναζήτηση ολικού ελαχίστου και θέσης (γρ, στ).',
+          snap(undefined, undefined, undefined, 'Έναρξη αναζήτησης ολικού min'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { μικ: minVal, γρ: '?', στ: '?' },
+          [],
+          `μικ ← Α[1, 1] (= ${minVal}).`,
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχικό min = ${minVal}`),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { μικ: minVal, γρ: 1, στ: '?' },
+          [],
+          'γρ ← 1.',
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχική γραμμή γρ = 1`),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          6,
+          'neutral',
+          { μικ: minVal, γρ: 1, στ: 1 },
+          [],
+          'στ ← 1 (θέση [1, 1]).',
+          snap(1, 1, (r, c) => (r === 1 && c === 1 ? 'found' : 'default'), `Αρχικό min = ${minVal} στο [1, 1]`),
+          'node-prep'
+        )
+      );
       for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            7,
+            'true',
+            { i: r, j: '?', μικ: minVal, γρ: bestR, στ: bestC },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default'), `Σάρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
         for (let c = 1; c <= 4; c++) {
           const val = mat[r - 1][c - 1];
           const beat = val < minVal;
+          steps.push(
+            makeMatrixStep(
+              8,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'active' : 'default'), `Έλεγχος Α[${r}, ${c}] = ${val}`),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              9,
+              beat ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
+              [],
+              beat ? `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${minVal}) → ΑΛΗΘΗΣ!` : `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${minVal}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default')),
+              'node-cond'
+            )
+          );
           if (beat) {
             minVal = val;
+            steps.push(
+              makeMatrixStep(
+                10,
+                'true',
+                { i: r, j: c, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
+                [],
+                `μικ ← Α[${r}, ${c}] = ${minVal}.`,
+                snap(r, c, (rr, cc) => (rr === r && cc === c ? 'found' : 'default'), `Νέο min = ${minVal}`),
+                'node-body'
+              )
+            );
             bestR = r;
+            steps.push(
+              makeMatrixStep(
+                11,
+                'true',
+                { i: r, j: c, μικ: minVal, γρ: bestR, στ: bestC },
+                [],
+                `γρ ← ${bestR}.`,
+                snap(r, c, (rr, cc) => (rr === r && cc === c ? 'found' : 'default')),
+                'node-body'
+              )
+            );
             bestC = c;
+            steps.push(
+              makeMatrixStep(
+                12,
+                'true',
+                { i: r, j: c, μικ: minVal, γρ: bestR, στ: bestC },
+                [],
+                `στ ← ${bestC} (νέα θέση [${bestR}, ${bestC}]).`,
+                snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+                'node-body'
+              )
+            );
           }
-          steps.push({
-            lineIndex: 9,
-            stateKind: beat ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
-            outputs: [],
-            explanation: beat
-              ? `Α[${r}, ${c}] = ${val} < μικ → Νέο min = ${minVal} στη θέση [${r}, ${c}]!`
-              : `Α[${r}, ${c}] = ${val} >= ${minVal}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) => (rr === bestR && cc === bestC ? 'found' : rr === r && cc === c ? 'compare' : 'default'),
-              statusText: `Τρέχον ολικό min = ${minVal} στο [${bestR}, ${bestC}]`,
-            }),
-          });
+          steps.push(
+            makeMatrixStep(
+              14,
+              'neutral',
+              { i: r, j: c, μικ: minVal, γρ: bestR, στ: bestC },
+              [],
+              c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+              'node-loop-j'
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            15,
+            'neutral',
+            { i: r, μικ: minVal, γρ: bestR, στ: bestC },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκε η σάρωση όλου του πίνακα.`,
+            snap(r, undefined, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : 'default')),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 16,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μικ: minVal, γρ: bestR, στ: bestC },
-        outputs: [`${minVal} ${bestR} ${bestC}`],
-        explanation: `ΓΡΑΨΕ μικ, γρ, στ: Ελάχιστο = ${minVal} στη θέση [${bestR}, ${bestC}].`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          activeRow: bestR,
-          activeCol: bestC,
-          mode: 'aggregate',
-          statusFn: (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'),
-          statusText: `Ολικό min: ${minVal} στο [${bestR}, ${bestC}]`,
-        }),
-      });
+      steps.push(
+        makeMatrixStep(
+          16,
+          'true',
+          { μικ: minVal, γρ: bestR, στ: bestC },
+          [`${minVal} ${bestR} ${bestC}`],
+          `ΓΡΑΨΕ μικ, γρ, στ: Ελάχιστο = ${minVal} στη θέση [${bestR}, ${bestC}].`,
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ολικό min: ${minVal} στο [${bestR}, ${bestC}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          17,
+          'neutral',
+          { μικ: minVal, γρ: bestR, στ: bestC },
+          [`${minVal} ${bestR} ${bestC}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση ολικού ελαχίστου.',
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ολικό min: ${minVal} στο [${bestR}, ${bestC}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -411,79 +652,166 @@ const MIN_EXAMPLES: CodeExample[] = [
       let minVal = mat[0][3];
       let bestR = 1;
       let bestC = 4;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 4,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μικ: minVal, γρ: 1, στ: 4 },
-          outputs: [],
-          explanation: `Αρχικοποίηση με το 1ο στοιχείο της δευτερεύουσας διαγωνίου: Α[1, 4] = ${minVal}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: 1,
-            activeCol: 4,
-            highlightPattern: 'sec-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) => (r === 1 && c === 4 ? 'found' : r + c === 5 ? 'default' : 'discarded'),
-            statusText: `Δευτερεύουσα διαγώνιος: αρχικό min = ${minVal}`,
-          }),
-        },
-      ];
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = `Δευτ. διαγώνιος: τρέχον min = ${minVal}`
+      ) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow,
+          activeCol,
+          highlightPattern: 'sec-diag',
+          mode: 'aggregate',
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μικ: '?', γρ: '?', στ: '?' },
+          [],
+          'ΑΡΧΗ: Αναζήτηση ελαχίστου στη δευτερεύουσα διαγώνιο Α[i, 4 - i + 1].',
+          snap(undefined, undefined, (r, c) => (r + c === 5 ? 'default' : 'discarded'), 'Δευτερεύουσα διαγώνιος Α[i, 5-i]'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { μικ: minVal, γρ: '?', στ: '?' },
+          [],
+          `μικ ← Α[1, 4] (= ${minVal}).`,
+          snap(1, 4, (r, c) => (r === 1 && c === 4 ? 'found' : r + c === 5 ? 'default' : 'discarded'), `Αρχικό min = ${minVal}`),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { μικ: minVal, γρ: 1, στ: '?' },
+          [],
+          'γρ ← 1.',
+          snap(1, 4, (r, c) => (r === 1 && c === 4 ? 'found' : r + c === 5 ? 'default' : 'discarded')),
+          'node-prep'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          6,
+          'neutral',
+          { μικ: minVal, γρ: 1, στ: 4 },
+          [],
+          'στ ← 4 (θέση [1, 4]).',
+          snap(1, 4, (r, c) => (r === 1 && c === 4 ? 'found' : r + c === 5 ? 'default' : 'discarded'), `Δευτερεύουσα διαγώνιος: αρχικό min = ${minVal}`),
+          'node-prep'
+        )
+      );
       for (let i = 2; i <= 4; i++) {
         const j = 5 - i;
         const val = mat[i - 1][j - 1];
         const beat = val < minVal;
+        steps.push(
+          makeMatrixStep(
+            7,
+            'true',
+            { i, j, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
+            [],
+            `Βρόχος ΓΙΑ: i = ${i} (στήλη 4 - ${i} + 1 = ${j}).`,
+            snap(i, j, (r, c) => (r === bestR && c === bestC ? 'found' : r === i && c === j ? 'active' : r + c !== 5 ? 'discarded' : 'default'), `Έλεγχος Α[${i}, ${j}] = ${val}`),
+            'node-loop-i'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            8,
+            beat ? 'true' : 'false',
+            { i, j, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
+            [],
+            beat ? `ΑΝ Α[${i}, ${j}] (${val}) < μικ (${minVal}) → ΑΛΗΘΗΣ!` : `ΑΝ Α[${i}, ${j}] (${val}) < μικ (${minVal}) → ΨΕΥΔΗΣ.`,
+            snap(i, j, (r, c) => (r === bestR && c === bestC ? 'found' : r === i && c === j ? 'compare' : r + c !== 5 ? 'discarded' : 'default')),
+            'node-cond'
+          )
+        );
         if (beat) {
           minVal = val;
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { i, j, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
+              [],
+              `μικ ← Α[${i}, ${j}] = ${minVal}.`,
+              snap(i, j, (r, c) => (r === i && c === j ? 'found' : r + c !== 5 ? 'discarded' : 'default'), `Νέο min = ${minVal}`),
+              'node-body'
+            )
+          );
           bestR = i;
+          steps.push(
+            makeMatrixStep(
+              10,
+              'true',
+              { i, j, μικ: minVal, γρ: bestR, στ: bestC },
+              [],
+              `γρ ← ${bestR}.`,
+              snap(i, j, (r, c) => (r === i && c === j ? 'found' : r + c !== 5 ? 'discarded' : 'default')),
+              'node-body'
+            )
+          );
           bestC = j;
+          steps.push(
+            makeMatrixStep(
+              11,
+              'true',
+              { i, j, μικ: minVal, γρ: bestR, στ: bestC },
+              [],
+              `στ ← ${bestC} (νέα θέση [${bestR}, ${bestC}]).`,
+              snap(i, j, (r, c) => (r === bestR && c === bestC ? 'found' : r + c !== 5 ? 'discarded' : 'default')),
+              'node-body'
+            )
+          );
         }
-        steps.push({
-          lineIndex: beat ? 9 : 8,
-          stateKind: beat ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: i, j, 'Α[i,j]': val, μικ: minVal, γρ: bestR, στ: bestC },
-          outputs: [],
-          explanation: beat
-            ? `Α[${i}, ${j}]=${val} < μικ → Νέο min = ${minVal} στο [${i}, ${j}]!`
-            : `Α[${i}, ${j}]=${val} >= ${minVal}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: i,
-            activeCol: j,
-            highlightPattern: 'sec-diag',
-            mode: 'aggregate',
-            statusFn: (r, c) =>
-              r === bestR && c === bestC ? 'found' : r === i && c === j ? 'compare' : r + c !== 5 ? 'discarded' : 'default',
-            statusText: `Δευτ. διαγώνιος: τρέχον min = ${minVal}`,
-          }),
-        });
+        steps.push(
+          makeMatrixStep(
+            13,
+            'neutral',
+            { i, j, μικ: minVal, γρ: bestR, στ: bestC },
+            [],
+            i < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενος δείκτης i = ${i + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκε όλη η δευτ. διαγώνιος.`,
+            snap(i, j, (r, c) => (r === bestR && c === bestC ? 'found' : r + c !== 5 ? 'discarded' : 'default')),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 14,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μικ: minVal, γρ: bestR, στ: bestC },
-        outputs: [`${minVal} ${bestR} ${bestC}`],
-        explanation: `ΓΡΑΨΕ μικ, γρ, στ: Ελάχιστο = ${minVal} στο [${bestR}, ${bestC}].`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          highlightPattern: 'sec-diag',
-          mode: 'aggregate',
-          statusFn: (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'),
-          statusText: `Ελάχιστο δευτ. διαγωνίου: ${minVal} στο [${bestR}, ${bestC}]`,
-        }),
-      });
+      steps.push(
+        makeMatrixStep(
+          14,
+          'true',
+          { μικ: minVal, γρ: bestR, στ: bestC },
+          [`${minVal} ${bestR} ${bestC}`],
+          `ΓΡΑΨΕ μικ, γρ, στ: Ελάχιστο = ${minVal} στο [${bestR}, ${bestC}].`,
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ελάχιστο δευτ. διαγωνίου: ${minVal} στο [${bestR}, ${bestC}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          15,
+          'neutral',
+          { μικ: minVal, γρ: bestR, στ: bestC },
+          [`${minVal} ${bestR} ${bestC}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση ελαχίστου δευτ. διαγωνίου.',
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ελάχιστο δευτ. διαγωνίου: ${minVal} στο [${bestR}, ${bestC}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -531,83 +859,202 @@ const MIN_EXAMPLES: CodeExample[] = [
       let minPos = 0;
       let bestR = 0;
       let bestC = 0;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 5,
-          stateKind: 'neutral',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { βρέθηκε: 'ΨΕΥΔΗΣ', μικ: '?' },
-          outputs: [],
-          explanation: 'Επειδή το Α[1, 1] = -4 δεν είναι θετικό, χρησιμοποιούμε σημαία βρέθηκε ← ΨΕΥΔΗΣ.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            statusText: 'Αναζήτηση του μικρότερου θετικού (> 0)',
-          }),
-        },
-      ];
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = found ? `Ελάχιστος θετικός = ${minPos}` : 'Δεν βρέθηκε θετικός ακόμη'
+      ) =>
+        buildMatrixState({
+          arrayName: 'Α',
+          values: mat,
+          activeRow,
+          activeCol,
+          mode: 'aggregate',
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          4,
+          'neutral',
+          { βρέθηκε: '?', μικ: '?' },
+          [],
+          'ΑΡΧΗ: Αναζήτηση ελαχίστου ΜΟΝΟ ανάμεσα στα θετικά στοιχεία (> 0).',
+          snap(undefined, undefined, undefined, 'Αναζήτηση του μικρότερου θετικού (> 0)'),
+          'node-start'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          5,
+          'neutral',
+          { βρέθηκε: 'ΨΕΥΔΗΣ', μικ: '?' },
+          [],
+          'βρέθηκε ← ΨΕΥΔΗΣ (το Α[1, 1] = -4 δεν είναι θετικό).',
+          snap(undefined, undefined, undefined, 'βρέθηκε ← ΨΕΥΔΗΣ'),
+          'node-prep'
+        )
+      );
       for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            6,
+            'true',
+            { i: r, j: '?', βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr, cc) => (found && rr === bestR && cc === bestC ? 'found' : mat[rr - 1][cc - 1] <= 0 ? 'discarded' : 'default')),
+            'node-loop-i'
+          )
+        );
         for (let c = 1; c <= 3; c++) {
           const val = mat[r - 1][c - 1];
           const isPos = val > 0;
-          let updated = false;
-          if (isPos && (!found || val < minPos)) {
-            minPos = val;
-            found = true;
-            bestR = r;
-            bestC = c;
-            updated = true;
-          }
-          steps.push({
-            lineIndex: updated ? 10 : 8,
-            stateKind: updated ? 'true' : 'false',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
-            outputs: [],
-            explanation: !isPos
-              ? `Α[${r}, ${c}]=${val} <= 0 (μη θετικός, αγνοείται).`
-              : updated
-                ? `Α[${r}, ${c}]=${val} > 0 και νέο ελάχιστο → μικ ← ${minPos}!`
-                : `Α[${r}, ${c}]=${val} >= ${minPos}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              statusFn: (rr, cc) => {
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 3).`,
+              snap(r, c, (rr, cc) => {
+                if (found && rr === bestR && cc === bestC) return 'found';
+                if (rr === r && cc === c) return 'active';
+                if (mat[rr - 1][cc - 1] <= 0) return 'discarded';
+                return 'default';
+              }),
+              'node-loop-j'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              8,
+              isPos ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
+              [],
+              isPos ? `ΑΝ Α[${r}, ${c}] (${val}) > 0 → ΑΛΗΘΗΣ (θετικός).` : `ΑΝ Α[${r}, ${c}] (${val}) > 0 → ΨΕΥΔΗΣ (αγνοείται).`,
+              snap(r, c, (rr, cc) => {
                 if (found && rr === bestR && cc === bestC) return 'found';
                 if (rr === r && cc === c) return isPos ? 'compare' : 'discarded';
                 if (mat[rr - 1][cc - 1] <= 0) return 'discarded';
                 return 'default';
-              },
-              statusText: found ? `Ελάχιστος θετικός = ${minPos}` : 'Δεν βρέθηκε θετικός ακόμη',
-            }),
-          });
+              }),
+              'node-cond'
+            )
+          );
+          if (isPos) {
+            const shouldUpdate = !found || val < minPos;
+            steps.push(
+              makeMatrixStep(
+                9,
+                shouldUpdate ? 'true' : 'false',
+                { i: r, j: c, 'Α[i,j]': val, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
+                [],
+                shouldUpdate
+                  ? !found
+                    ? `ΑΝ ΟΧΙ βρέθηκε Ή ... → ΑΛΗΘΗΣ (πρώτος θετικός)!`
+                    : `ΑΝ ... Α[${r}, ${c}] (${val}) < μικ (${minPos}) → ΑΛΗΘΗΣ!`
+                  : `ΑΝ ΟΧΙ βρέθηκε Ή ${val} < ${minPos} → ΨΕΥΔΗΣ.`,
+                snap(r, c, (rr, cc) => {
+                  if (found && rr === bestR && cc === bestC) return 'found';
+                  if (rr === r && cc === c) return 'compare';
+                  if (mat[rr - 1][cc - 1] <= 0) return 'discarded';
+                  return 'default';
+                }),
+                'node-cond'
+              )
+            );
+            if (shouldUpdate) {
+              minPos = val;
+              bestR = r;
+              bestC = c;
+              steps.push(
+                makeMatrixStep(
+                  10,
+                  'true',
+                  { i: r, j: c, 'Α[i,j]': val, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: minPos },
+                  [],
+                  `μικ ← Α[${r}, ${c}] = ${minPos}.`,
+                  snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : mat[rr - 1][cc - 1] <= 0 ? 'discarded' : 'default'), `Ελάχιστος θετικός = ${minPos}`),
+                  'node-body'
+                )
+              );
+              found = true;
+              steps.push(
+                makeMatrixStep(
+                  11,
+                  'true',
+                  { i: r, j: c, βρέθηκε: 'ΑΛΗΘΗΣ', μικ: minPos },
+                  [],
+                  'βρέθηκε ← ΑΛΗΘΗΣ.',
+                  snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : mat[rr - 1][cc - 1] <= 0 ? 'discarded' : 'default'), `Ελάχιστος θετικός = ${minPos}`),
+                  'node-body'
+                )
+              );
+            }
+          }
+          steps.push(
+            makeMatrixStep(
+              14,
+              'neutral',
+              { i: r, j: c, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr, cc) => (found && rr === bestR && cc === bestC ? 'found' : mat[rr - 1][cc - 1] <= 0 ? 'discarded' : 'default')),
+              'node-loop-j'
+            )
+          );
         }
+        steps.push(
+          makeMatrixStep(
+            15,
+            'neutral',
+            { i: r, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκε όλος ο πίνακας.`,
+            snap(r, undefined, (rr, cc) => (found && rr === bestR && cc === bestC ? 'found' : mat[rr - 1][cc - 1] <= 0 ? 'discarded' : 'default')),
+            'node-loop-i'
+          )
+        );
       }
-      steps.push({
-        lineIndex: 16,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { μικ: minPos },
-        outputs: [String(minPos)],
-        explanation: `ΓΡΑΨΕ μικ: Ο ελάχιστος θετικός αριθμός είναι ${minPos} στο [${bestR}, ${bestC}].`,
-        matrixState: buildMatrixState({
-          arrayName: 'Α',
-          values: mat,
-          mode: 'aggregate',
-          statusFn: (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'),
-          statusText: `Ελάχιστος θετικός: ${minPos}`,
-        }),
-      });
+      steps.push(
+        makeMatrixStep(
+          16,
+          found ? 'true' : 'false',
+          { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
+          [],
+          found ? 'ΑΝ βρέθηκε → ΑΛΗΘΗΣ: υπάρχει θετικός αριθμός.' : 'ΑΝ βρέθηκε → ΨΕΥΔΗΣ.',
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded')),
+          'node-cond'
+        )
+      );
+      if (found) {
+        steps.push(
+          makeMatrixStep(
+            17,
+            'true',
+            { μικ: minPos },
+            [String(minPos)],
+            `ΓΡΑΨΕ μικ: Ο ελάχιστος θετικός αριθμός είναι ${minPos} στο [${bestR}, ${bestC}].`,
+            snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ελάχιστος θετικός: ${minPos}`),
+            'node-out'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          19,
+          'neutral',
+          { μικ: found ? minPos : '?' },
+          found ? [String(minPos)] : [],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση ελαχίστου θετικού.',
+          snap(bestR, bestC, (r, c) => (r === bestR && c === bestC ? 'sorted' : 'discarded'), `Ελάχιστος θετικός: ${minPos}`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -648,82 +1095,176 @@ const MIN_EXAMPLES: CodeExample[] = [
         [15, 18, 10],
       ];
       const sums: Array<string | number> = ['?', '?', '?'];
-      let minSum = 0;
-      let bestRow = 1;
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μικ_σ: '?', θεσ: '?' },
-          outputs: [],
-          explanation: 'Το κόλπο ΑΝ i = 1 Ή σ < μικ_σ αρχικοποιεί αυτόματα το μικ_σ στην 1η γραμμή!',
-          matrixState: buildMatrixState({
-            arrayName: 'Κ',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...sums],
-            rowSummaryLabel: 'Κόστος',
-            statusText: 'Αναζήτηση γραμμής με το μικρότερο άθροισμα',
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        const s = mat[r - 1].reduce((a, b) => a + b, 0);
-        sums[r - 1] = s;
-        const beat = r === 1 || s < minSum;
-        if (beat) {
-          minSum = s;
-          bestRow = r;
-        }
-        steps.push({
-          lineIndex: 9,
-          stateKind: beat ? 'true' : 'false',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
-          outputs: [],
-          explanation:
-            r === 1
-              ? `1η γραμμή: μικ_σ ← ${s}, θεσ ← 1.`
-              : beat
-                ? `Γραμμή ${r}: σ=${s} < μικ_σ → Νέα φθηνότερη γραμμή ${r}!`
-                : `Γραμμή ${r}: σ=${s} >= ${minSum}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Κ',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...sums],
-            rowSummaryLabel: 'Κόστος',
-            statusFn: (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'),
-            statusText: `Γραμμή ${r} (σ=${s}) · Ελάχιστη: Γραμμή ${bestRow} (${minSum})`,
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 14,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { θεσ: bestRow, μικ_σ: minSum },
-        outputs: [`${bestRow} ${minSum}`],
-        explanation: `ΓΡΑΨΕ θεσ, μικ_σ: Η γραμμή ${bestRow} έχει το μικρότερο σύνολο (${minSum}).`,
-        matrixState: buildMatrixState({
+      let minSum: number | string = '?';
+      let bestRow: number | string = '?';
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Αναζήτηση γραμμής με το μικρότερο άθροισμα'
+      ) =>
+        buildMatrixState({
           arrayName: 'Κ',
           values: mat,
-          activeRow: bestRow,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           rowSummaries: [...sums],
           rowSummaryLabel: 'Κόστος',
-          statusFn: (r) => (r === bestRow ? 'sorted' : 'discarded'),
-          statusText: `Ελάχιστη Γραμμή ${bestRow}: Σύνολο = ${minSum}`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μικ_σ: '?', θεσ: '?' },
+          [],
+          'ΑΡΧΗ: Το κόλπο ΑΝ i = 1 Ή σ < μικ_σ αρχικοποιεί αυτόματα το μικ_σ στην 1η γραμμή!',
+          snap(),
+          'node-start'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { i: r, σ: '?', μικ_σ: minSum, θεσ: bestRow },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+        let s = 0;
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { i: r, σ: 0, μικ_σ: minSum, θεσ: bestRow },
+            [],
+            `Γραμμή ${r}: σ ← 0.`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}: σ ← 0`),
+            'node-prep'
+          )
+        );
+        for (let c = 1; c <= 3; c++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              6,
+              'true',
+              { i: r, j: c, 'Κ[i,j]': val, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 3).`,
+              snap(r, c, (rr, cc) => (rr === r && cc === c ? 'active' : rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}, στήλη ${c}`),
+              'node-loop-j'
+            )
+          );
+          s += val;
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { i: r, j: c, 'Κ[i,j]': val, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              `σ ← σ + Κ[${r}, ${c}] (${val}) = ${s}.`,
+              snap(r, c, (rr, cc) => (rr === r && cc === c ? 'active' : rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}: μερικό σ = ${s}`),
+              'node-body'
+            )
+          );
+          steps.push(
+            makeMatrixStep(
+              8,
+              'neutral',
+              { i: r, j: c, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              c < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): κόστος γραμμής ${r} = ${s}.`,
+              snap(r, c, (rr) => (rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}: κόστος σ = ${s}`),
+              'node-loop-j'
+            )
+          );
+        }
+        sums[r - 1] = s;
+        const beat = r === 1 || s < Number(minSum);
+        steps.push(
+          makeMatrixStep(
+            9,
+            beat ? 'true' : 'false',
+            { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+            [],
+            r === 1
+              ? `ΑΝ i = 1 Ή σ < μικ_σ → ΑΛΗΘΗΣ (1η γραμμή αρχικοποιεί το μικ_σ).`
+              : beat
+                ? `ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΑΛΗΘΗΣ!`
+                : `ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΨΕΥΔΗΣ.`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'), `Γραμμή ${r}: σ=${s} vs μικ_σ=${minSum}`),
+            'node-cond'
+          )
+        );
+        if (beat) {
+          minSum = s;
+          steps.push(
+            makeMatrixStep(
+              10,
+              'true',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              `μικ_σ ← ${minSum}.`,
+              snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Νέο μικ_σ = ${minSum}`),
+              'node-body'
+            )
+          );
+          bestRow = r;
+          steps.push(
+            makeMatrixStep(
+              11,
+              'true',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              `θεσ ← ${bestRow}.`,
+              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Ελάχιστη έως τώρα: Γραμμή ${bestRow} (${minSum})`),
+              'node-body'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            13,
+            'neutral',
+            { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Ελάχιστη έως τώρα: Γραμμή ${bestRow} (${minSum})`),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          14,
+          'true',
+          { θεσ: bestRow, μικ_σ: minSum },
+          [`${bestRow} ${minSum}`],
+          `ΓΡΑΨΕ θεσ, μικ_σ: Η γραμμή ${bestRow} έχει το μικρότερο σύνολο (${minSum}).`,
+          snap(Number(bestRow), undefined, (r) => (r === bestRow ? 'sorted' : 'discarded'), `Ελάχιστη Γραμμή ${bestRow}: Σύνολο = ${minSum}`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          15,
+          'neutral',
+          { θεσ: bestRow, μικ_σ: minSum },
+          [`${bestRow} ${minSum}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση φθηνότερης γραμμής.',
+          snap(Number(bestRow), undefined, (r) => (r === bestRow ? 'sorted' : 'discarded'), `Ελάχιστη Γραμμή ${bestRow}: Σύνολο = ${minSum}`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -767,97 +1308,196 @@ const MIN_EXAMPLES: CodeExample[] = [
         [10, 28, 12, 16],
       ];
       const ranges: Array<string | number> = ['?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { μικ: '?', μεγ: '?' },
-          outputs: [],
-          explanation: 'Σε 1 πέρασμα βρίσκουμε ταυτόχρονα μικ και μεγ κάθε γραμμής για το εύρος μεγ - μικ.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            rowSummaries: [...ranges],
-            rowSummaryLabel: 'Εύρος',
-            statusText: 'Υπολογισμός εύρους (max - min) ανά γραμμή',
-          }),
-        },
-      ];
-      for (let r = 1; r <= 3; r++) {
-        let curMin = mat[r - 1][0];
-        let curMax = mat[r - 1][0];
-        for (let c = 2; c <= 4; c++) {
-          const val = mat[r - 1][c - 1];
-          if (val < curMin) curMin = val;
-          if (val > curMax) curMax = val;
-          steps.push({
-            lineIndex: val === curMin ? 9 : 12,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { i: r, j: c, 'Α[i,j]': val, μικ: curMin, μεγ: curMax },
-            outputs: [],
-            explanation: `Γραμμή ${r}, στήλη ${c}: μικ=${curMin}, μεγ=${curMax}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              rowSummaries: [...ranges],
-              rowSummaryLabel: 'Εύρος',
-              statusFn: (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'active' : 'default'),
-              statusText: `Γραμμή ${r}: min=${curMin}, max=${curMax}`,
-            }),
-          });
-        }
-        const diff = curMax - curMin;
-        ranges[r - 1] = diff;
-        steps.push({
-          lineIndex: 15,
-          stateKind: 'true',
-          activeNodeId: 'node-prep',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { i: r, μικ: curMin, μεγ: curMax, [`Ε[${r}]`]: diff },
-          outputs: [],
-          explanation: `Ε[${r}] ← ${curMax} - ${curMin} = ${diff}.`,
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            activeRow: r,
-            mode: 'aggregate',
-            rowSummaries: [...ranges],
-            rowSummaryLabel: 'Εύρος',
-            statusFn: (rr) => (rr <= r ? 'sorted' : 'default'),
-            statusText: `Εύρος γραμμής ${r} = ${diff}`,
-          }),
-        });
-      }
-      steps.push({
-        lineIndex: 17,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { Ε: ranges.join(', ') },
-        outputs: [ranges.join(' ')],
-        explanation: `ΓΡΑΨΕ Ε: Τα εύρη των γραμμών είναι [${ranges.join(', ')}].`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Υπολογισμός εύρους (max - min) ανά γραμμή'
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           rowSummaries: [...ranges],
           rowSummaryLabel: 'Εύρος',
-          statusFn: () => 'sorted',
-          statusText: `Εύρη γραμμών: [${ranges.join(', ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { μικ: '?', μεγ: '?' },
+          [],
+          'ΑΡΧΗ: Σε 1 πέρασμα βρίσκουμε ταυτόχρονα μικ και μεγ κάθε γραμμής για το εύρος μεγ - μικ.',
+          snap(),
+          'node-start'
+        )
+      );
+      for (let r = 1; r <= 3; r++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { i: r, μικ: '?', μεγ: '?' },
+            [],
+            `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
+            snap(r, undefined, (rr) => (rr < r ? 'sorted' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+        let curMin = mat[r - 1][0];
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { i: r, μικ: curMin, μεγ: '?' },
+            [],
+            `Γραμμή ${r}: μικ ← Α[${r}, 1] (= ${curMin}).`,
+            snap(r, 1, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'), `Γραμμή ${r}: μικ ← ${curMin}`),
+            'node-prep'
+          )
+        );
+        let curMax = mat[r - 1][0];
+        steps.push(
+          makeMatrixStep(
+            6,
+            'neutral',
+            { i: r, μικ: curMin, μεγ: curMax },
+            [],
+            `Γραμμή ${r}: μεγ ← Α[${r}, 1] (= ${curMax}).`,
+            snap(r, 1, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === 1 ? 'found' : 'default'), `Γραμμή ${r}: min=${curMin}, max=${curMax}`),
+            'node-prep'
+          )
+        );
+        for (let c = 2; c <= 4; c++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { i: r, j: c, 'Α[i,j]': val, μικ: curMin, μεγ: curMax },
+              [],
+              `Εσωτερικός βρόχος: j = ${c} (από 2 μέχρι 4).`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'active' : 'default'), `Έλεγχος Α[${r}, ${c}] = ${val}`),
+              'node-loop-j'
+            )
+          );
+          const isMin = val < curMin;
+          steps.push(
+            makeMatrixStep(
+              8,
+              isMin ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, μικ: curMin, μεγ: curMax },
+              [],
+              isMin ? `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${curMin}) → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) < μικ (${curMin}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'compare' : 'default'), `Γραμμή ${r}: min=${curMin}, max=${curMax}`),
+              'node-cond'
+            )
+          );
+          if (isMin) {
+            curMin = val;
+            steps.push(
+              makeMatrixStep(
+                9,
+                'true',
+                { i: r, j: c, 'Α[i,j]': val, μικ: curMin, μεγ: curMax },
+                [],
+                `μικ ← Α[${r}, ${c}] = ${curMin}.`,
+                snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'found' : 'default'), `Γραμμή ${r}: νέο min=${curMin}, max=${curMax}`),
+                'node-body'
+              )
+            );
+          }
+          const isMax = val > curMax;
+          steps.push(
+            makeMatrixStep(
+              11,
+              isMax ? 'true' : 'false',
+              { i: r, j: c, 'Α[i,j]': val, μικ: curMin, μεγ: curMax },
+              [],
+              isMax ? `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) > μεγ (${curMax}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'compare' : 'default'), `Γραμμή ${r}: min=${curMin}, max=${curMax}`),
+              'node-cond'
+            )
+          );
+          if (isMax) {
+            curMax = val;
+            steps.push(
+              makeMatrixStep(
+                12,
+                'true',
+                { i: r, j: c, 'Α[i,j]': val, μικ: curMin, μεγ: curMax },
+                [],
+                `μεγ ← Α[${r}, ${c}] = ${curMax}.`,
+                snap(r, c, (rr, cc) => (rr < r ? 'sorted' : rr === r && cc === c ? 'found' : 'default'), `Γραμμή ${r}: min=${curMin}, νέο max=${curMax}`),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              14,
+              'neutral',
+              { i: r, j: c, μικ: curMin, μεγ: curMax },
+              [],
+              c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): τέλος γραμμής ${r}.`,
+              snap(r, c, (rr) => (rr < r ? 'sorted' : 'default'), `Γραμμή ${r}: min=${curMin}, max=${curMax}`),
+              'node-loop-j'
+            )
+          );
+        }
+        const diff = curMax - curMin;
+        ranges[r - 1] = diff;
+        steps.push(
+          makeMatrixStep(
+            15,
+            'true',
+            { i: r, μικ: curMin, μεγ: curMax, [`Ε[${r}]`]: diff },
+            [],
+            `Ε[${r}] ← ${curMax} - ${curMin} = ${diff}.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Εύρος γραμμής ${r} = ${diff}`),
+            'node-prep'
+          )
+        );
+        steps.push(
+          makeMatrixStep(
+            16,
+            'neutral',
+            { i: r, [`Ε[${r}]`]: diff },
+            [],
+            r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ολοκληρώθηκαν όλες οι γραμμές.`,
+            snap(r, undefined, (rr) => (rr <= r ? 'sorted' : 'default'), `Ολοκλήρωση γραμμής ${r}`),
+            'node-loop-i'
+          )
+        );
+      }
+      steps.push(
+        makeMatrixStep(
+          17,
+          'true',
+          { Ε: ranges.join(', ') },
+          [ranges.join(' ')],
+          `ΓΡΑΨΕ Ε: Τα εύρη των γραμμών είναι [${ranges.join(', ')}].`,
+          snap(undefined, undefined, () => 'sorted', `Εύρη γραμμών: [${ranges.join(', ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          18,
+          'neutral',
+          { Ε: ranges.join(', ') },
+          [ranges.join(' ')],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός εύρους γραμμών.',
+          snap(undefined, undefined, () => 'sorted', `Εύρη γραμμών: [${ranges.join(', ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
@@ -900,78 +1540,187 @@ const MIN_EXAMPLES: CodeExample[] = [
         [18 + b, 29, 9, 22],
       ];
       const colPair: Array<string | number> = ['?', '?', '?', '?'];
-      const steps: SimStep[] = [
-        {
-          lineIndex: 3,
-          stateKind: 'neutral',
-          activeNodeId: 'node-start',
-          condLabel: '',
-          path: MATRIX_DUMMY_PATH,
-          vars: { j: '?', i: '?' },
-          outputs: [],
-          explanation: 'Αρχικοποιούμε ΜΙΝ[j] και ΜΑΧ[j] στο Α[1, j] και ενημερώνουμε για i = 2..3.',
-          matrixState: buildMatrixState({
-            arrayName: 'Α',
-            values: mat,
-            mode: 'aggregate',
-            colSummaries: [...colPair],
-            colSummaryLabel: 'min..max',
-            statusText: 'Υπολογισμός (min..max) ανά στήλη',
-          }),
-        },
-      ];
-      for (let c = 1; c <= 4; c++) {
-        let mn = mat[0][c - 1];
-        let mx = mat[0][c - 1];
-        colPair[c - 1] = `${mn}..${mx}`;
-        for (let r = 2; r <= 3; r++) {
-          const val = mat[r - 1][c - 1];
-          if (val < mn) mn = val;
-          if (val > mx) mx = val;
-          colPair[c - 1] = `${mn}..${mx}`;
-          steps.push({
-            lineIndex: val === mn ? 9 : 12,
-            stateKind: 'true',
-            activeNodeId: 'node-body',
-            condLabel: '',
-            path: MATRIX_DUMMY_PATH,
-            vars: { j: c, i: r, 'Α[i,j]': val, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
-            outputs: [],
-            explanation: `Στήλη ${c}, γραμμή ${r}: ΜΙΝ[${c}]=${mn}, ΜΑΧ[${c}]=${mx}.`,
-            matrixState: buildMatrixState({
-              arrayName: 'Α',
-              values: mat,
-              activeRow: r,
-              activeCol: c,
-              mode: 'aggregate',
-              colSummaries: [...colPair],
-              colSummaryLabel: 'min..max',
-              statusFn: (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'active' : 'default'),
-              statusText: `Στήλη ${c}: διάστημα ${mn}..${mx}`,
-            }),
-          });
-        }
-      }
-      const [minCol1, maxCol1] = String(colPair[0]).split('..');
-      steps.push({
-        lineIndex: 16,
-        stateKind: 'true',
-        activeNodeId: 'node-out',
-        condLabel: '',
-        path: MATRIX_DUMMY_PATH,
-        vars: { 'ΜΙΝ[1]': minCol1, 'ΜΑΧ[1]': maxCol1 },
-        outputs: [`${minCol1} ${maxCol1}`],
-        explanation: `Ολοκληρώθηκαν τα ζευγάρια (min..max) για όλες τις στήλες: ${colPair.join(', ')}.`,
-        matrixState: buildMatrixState({
+      const steps: SimStep[] = [];
+      const snap = (
+        activeRow?: number,
+        activeCol?: number,
+        statusFn?: (r: number, c: number) => 'default' | 'active' | 'found' | 'sorted' | 'compare' | 'discarded',
+        statusText = 'Υπολογισμός (min..max) ανά στήλη'
+      ) =>
+        buildMatrixState({
           arrayName: 'Α',
           values: mat,
+          activeRow,
+          activeCol,
           mode: 'aggregate',
           colSummaries: [...colPair],
           colSummaryLabel: 'min..max',
-          statusFn: () => 'sorted',
-          statusText: `min..max στηλών: [${colPair.join(' | ')}]`,
-        }),
-      });
+          statusFn,
+          statusText,
+        });
+
+      steps.push(
+        makeMatrixStep(
+          3,
+          'neutral',
+          { j: '?', i: '?' },
+          [],
+          'ΑΡΧΗ: Αρχικοποιούμε ΜΙΝ[j] και ΜΑΧ[j] στο Α[1, j] και ενημερώνουμε για i = 2..3.',
+          snap(),
+          'node-start'
+        )
+      );
+      for (let c = 1; c <= 4; c++) {
+        steps.push(
+          makeMatrixStep(
+            4,
+            'true',
+            { j: c, i: '?' },
+            [],
+            `Εξωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
+            snap(undefined, c, (_rr, cc) => (cc < c ? 'sorted' : cc === c ? 'active' : 'default'), `Έναρξη στήλης ${c}`),
+            'node-loop-j'
+          )
+        );
+        let mn = mat[0][c - 1];
+        steps.push(
+          makeMatrixStep(
+            5,
+            'neutral',
+            { j: c, [`ΜΙΝ[${c}]`]: mn },
+            [],
+            `ΜΙΝ[${c}] ← Α[1, ${c}] (= ${mn}).`,
+            snap(1, c, (rr, cc) => (cc < c ? 'sorted' : rr === 1 && cc === c ? 'found' : 'default'), `Στήλη ${c}: ΜΙΝ ← ${mn}`),
+            'node-prep'
+          )
+        );
+        let mx = mat[0][c - 1];
+        colPair[c - 1] = `${mn}..${mx}`;
+        steps.push(
+          makeMatrixStep(
+            6,
+            'neutral',
+            { j: c, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+            [],
+            `ΜΑΧ[${c}] ← Α[1, ${c}] (= ${mx}).`,
+            snap(1, c, (rr, cc) => (cc < c ? 'sorted' : rr === 1 && cc === c ? 'found' : 'default'), `Στήλη ${c}: διάστημα ${mn}..${mx}`),
+            'node-prep'
+          )
+        );
+        for (let r = 2; r <= 3; r++) {
+          const val = mat[r - 1][c - 1];
+          steps.push(
+            makeMatrixStep(
+              7,
+              'true',
+              { j: c, i: r, 'Α[i,j]': val, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+              [],
+              `Εσωτερικός βρόχος: i = ${r} (από 2 μέχρι 3).`,
+              snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'active' : 'default'), `Έλεγχος Α[${r}, ${c}] = ${val}`),
+              'node-loop-i'
+            )
+          );
+          const isMin = val < mn;
+          steps.push(
+            makeMatrixStep(
+              8,
+              isMin ? 'true' : 'false',
+              { j: c, i: r, 'Α[i,j]': val, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+              [],
+              isMin ? `ΑΝ Α[${r}, ${c}] (${val}) < ΜΙΝ[${c}] (${mn}) → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) < ΜΙΝ[${c}] (${mn}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'compare' : 'default'), `Στήλη ${c}: διάστημα ${mn}..${mx}`),
+              'node-cond'
+            )
+          );
+          if (isMin) {
+            mn = val;
+            colPair[c - 1] = `${mn}..${mx}`;
+            steps.push(
+              makeMatrixStep(
+                9,
+                'true',
+                { j: c, i: r, 'Α[i,j]': val, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+                [],
+                `ΜΙΝ[${c}] ← ${mn}.`,
+                snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'found' : 'default'), `Στήλη ${c}: διάστημα ${mn}..${mx}`),
+                'node-body'
+              )
+            );
+          }
+          const isMax = val > mx;
+          steps.push(
+            makeMatrixStep(
+              11,
+              isMax ? 'true' : 'false',
+              { j: c, i: r, 'Α[i,j]': val, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+              [],
+              isMax ? `ΑΝ Α[${r}, ${c}] (${val}) > ΜΑΧ[${c}] (${mx}) → ΑΛΗΘΗΣ.` : `ΑΝ Α[${r}, ${c}] (${val}) > ΜΑΧ[${c}] (${mx}) → ΨΕΥΔΗΣ.`,
+              snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'compare' : 'default'), `Στήλη ${c}: διάστημα ${mn}..${mx}`),
+              'node-cond'
+            )
+          );
+          if (isMax) {
+            mx = val;
+            colPair[c - 1] = `${mn}..${mx}`;
+            steps.push(
+              makeMatrixStep(
+                12,
+                'true',
+                { j: c, i: r, 'Α[i,j]': val, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+                [],
+                `ΜΑΧ[${c}] ← ${mx}.`,
+                snap(r, c, (rr, cc) => (cc < c ? 'sorted' : cc === c && rr === r ? 'found' : 'default'), `Στήλη ${c}: διάστημα ${mn}..${mx}`),
+                'node-body'
+              )
+            );
+          }
+          steps.push(
+            makeMatrixStep(
+              14,
+              'neutral',
+              { j: c, i: r, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+              [],
+              r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): τέλος στήλης ${c}.`,
+              snap(r, c, (_rr, cc) => (cc < c ? 'sorted' : 'default'), `Στήλη ${c}: διάστημα ${mn}..${mx}`),
+              'node-loop-i'
+            )
+          );
+        }
+        steps.push(
+          makeMatrixStep(
+            15,
+            'neutral',
+            { j: c, [`ΜΙΝ[${c}]`]: mn, [`ΜΑΧ[${c}]`]: mx },
+            [],
+            c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκαν όλες οι στήλες.`,
+            snap(undefined, c, (_rr, cc) => (cc <= c ? 'sorted' : 'default'), `Ολοκλήρωση στήλης ${c}: ${mn}..${mx}`),
+            'node-loop-j'
+          )
+        );
+      }
+      const [minCol1, maxCol1] = String(colPair[0]).split('..');
+      steps.push(
+        makeMatrixStep(
+          16,
+          'true',
+          { 'ΜΙΝ[1]': minCol1, 'ΜΑΧ[1]': maxCol1 },
+          [`${minCol1} ${maxCol1}`],
+          `ΓΡΑΨΕ ΜΙΝ[1], ΜΑΧ[1]: Ολοκληρώθηκαν τα ζευγάρια (min..max): ${colPair.join(', ')}.`,
+          snap(undefined, undefined, () => 'sorted', `min..max στηλών: [${colPair.join(' | ')}]`),
+          'node-out'
+        )
+      );
+      steps.push(
+        makeMatrixStep(
+          17,
+          'neutral',
+          { 'ΜΙΝ[1]': minCol1, 'ΜΑΧ[1]': maxCol1 },
+          [`${minCol1} ${maxCol1}`],
+          'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε ο υπολογισμός εύρους στηλών.',
+          snap(undefined, undefined, () => 'sorted', `min..max στηλών: [${colPair.join(' | ')}]`),
+          'node-end'
+        )
+      );
       return steps;
     },
   },
