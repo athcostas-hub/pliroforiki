@@ -115,7 +115,7 @@ function GlossaCodeBackdrop({ isDark }: { isDark: boolean }) {
 
       {/* Integrated Fading GLOSSA Typography Layer */}
       <div className="hidden sm:flex absolute inset-y-0 right-5 lg:right-9 xl:right-11 items-center justify-end opacity-40 md:opacity-75 lg:opacity-100">
-        <div className="relative flex items-stretch gap-3.5 -rotate-[1.5deg] origin-center">
+        <div className="relative flex items-stretch gap-3.5 rotate-[1.5deg] origin-center">
           {/* Delicate artistic glowing gutter thread */}
           <div
             className={`w-px self-stretch bg-gradient-to-b from-transparent ${
