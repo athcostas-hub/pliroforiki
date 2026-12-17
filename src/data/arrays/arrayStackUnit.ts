@@ -93,6 +93,7 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[6], top, χ, εξ',
       'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ χ',
       '  top ← 0',
       '  ! 3 διαδοχικές ωθήσεις (Push)',
       '  top ← top + 1',
@@ -116,7 +117,27 @@ const STACK_EXAMPLES: CodeExample[] = [
       let top = 0;
       const steps: SimStep[] = [
         makeStackStep({
+          lineIndex: 3,
+          stateKind: 'neutral',
+          vars: { top: '-', χ: '-', εξ: '-' },
+          explanation: 'Έναρξη προγράμματος Στοίβα_Push_Pop.',
+          slots: [...slots],
+          top,
+          statusText: 'Έναρξη εκτέλεσης',
+          opsCount: 0,
+        }),
+        makeStackStep({
           lineIndex: 4,
+          stateKind: 'neutral',
+          vars: { top: '-', χ: x, εξ: '-' },
+          explanation: `ΔΙΑΒΑΣΕ χ: Η τιμή εισόδου είναι χ = ${x}.`,
+          slots: [...slots],
+          top,
+          statusText: `Είσοδος: χ = ${x}`,
+          opsCount: 0,
+        }),
+        makeStackStep({
+          lineIndex: 5,
           stateKind: 'neutral',
           vars: { top: 0, χ: x, εξ: '-' },
           explanation: 'Αρχικοποίηση: top ← 0. Η στοίβα ΣΤ[6] είναι κενή.',
@@ -127,20 +148,34 @@ const STACK_EXAMPLES: CodeExample[] = [
         }),
       ];
 
-      const toPush: Array<{ val: number; line: number }> = [
-        { val: 10, line: 7 },
-        { val: 25, line: 9 },
-        { val: x, line: 11 },
+      const toPush: Array<{ val: number; incLine: number; writeLine: number }> = [
+        { val: 10, incLine: 7, writeLine: 8 },
+        { val: 25, incLine: 9, writeLine: 10 },
+        { val: x, incLine: 11, writeLine: 12 },
       ];
       toPush.forEach((p, idx) => {
         top += 1;
+        steps.push(
+          makeStackStep({
+            lineIndex: p.incLine,
+            stateKind: 'neutral',
+            vars: { top, χ: x },
+            explanation: `Push(${p.val}) – Βήμα 1: Πρώτα αυξάνουμε τον δείκτη κορυφής top ← ${top}.`,
+            slots: [...slots],
+            top,
+            highlightSlot: top,
+            highlightStatus: 'compare',
+            statusText: `Μετακίνηση δείκτη top ← ${top}`,
+            opsCount: idx,
+          })
+        );
         slots[top - 1] = p.val;
         steps.push(
           makeStackStep({
-            lineIndex: p.line,
+            lineIndex: p.writeLine,
             stateKind: 'true',
             vars: { top, χ: x, [`ΣΤ[${top}]`]: p.val },
-            explanation: `Push(${p.val}): Αύξηση top ← ${top} και τοποθέτηση ΣΤ[${top}] ← ${p.val}.`,
+            explanation: `Push(${p.val}) – Βήμα 2: Τοποθέτηση ΣΤ[${top}] ← ${p.val}.`,
             slots: [...slots],
             top,
             highlightSlot: top,
@@ -153,7 +188,7 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeStackStep({
-          lineIndex: 13,
+          lineIndex: 14,
           stateKind: 'true',
           vars: { top, χ: x },
           explanation: `Έλεγχος top > 0 (${top} > 0): ΑΛΗΘΗΣ, άρα υπάρχει στοιχείο για εξαγωγή.`,
@@ -167,13 +202,28 @@ const STACK_EXAMPLES: CodeExample[] = [
       );
 
       const popped = slots[top - 1] ?? x;
-      top -= 1;
       steps.push(
         makeStackStep({
           lineIndex: 15,
           stateKind: 'true',
           vars: { εξ: popped, top },
-          explanation: `Pop: εξ ← ΣΤ[${top + 1}] (= ${popped}) και top ← ${top}. Το ${popped} (που μπήκε τελευταίο) βγήκε πρώτο! (Η τιμή ${popped} μένει στη θέση ${top + 1} μέχρι να αντικατασταθεί.)`,
+          explanation: `Pop – Βήμα 1: Πρώτα διαβάζουμε την κορυφή εξ ← ΣΤ[${top}] (= ${popped}).`,
+          slots: [...slots],
+          top,
+          highlightSlot: top,
+          highlightStatus: 'found',
+          statusText: `Ανάγνωση κορυφής εξ ← ${popped}`,
+          opsCount: 3,
+        })
+      );
+
+      top -= 1;
+      steps.push(
+        makeStackStep({
+          lineIndex: 16,
+          stateKind: 'true',
+          vars: { εξ: popped, top },
+          explanation: `Pop – Βήμα 2: Μείωση top ← ${top}. Το ${popped} (που μπήκε τελευταίο) βγήκε πρώτο! (Η τιμή ${popped} μένει φυσικά στη θέση ${top + 1} μέχρι να αντικατασταθεί.)`,
           slots: [...slots],
           top,
           highlightSlot: top + 1,
@@ -187,13 +237,40 @@ const STACK_EXAMPLES: CodeExample[] = [
       steps.push(
         makeStackStep({
           lineIndex: 17,
+          stateKind: 'neutral',
+          vars: { εξ: popped, top },
+          explanation: 'Τέλος δομής επιλογής (ΤΕΛΟΣ_ΑΝ).',
+          slots: [...slots],
+          top,
+          statusText: `Ολοκλήρωση Pop (top = ${top})`,
+          opsCount: 4,
+        })
+      );
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 18,
           stateKind: 'true',
           vars: { εξ: popped, top },
           outputs: [`${popped} ${top}`],
-          explanation: `ΓΡΑΨΕ εξ, top: Εξήχθη το ${popped} και ο δείκτης κορυφής έμεινε στο ${top}.`,
+          explanation: `ΓΡΑΨΕ εξ, top: Εμφανίζει ${popped} ${top}.`,
           slots: [...slots],
           top,
           statusText: `Έξοδος: εξ = ${popped}, top = ${top}`,
+          opsCount: 4,
+        })
+      );
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 19,
+          stateKind: 'true',
+          vars: { εξ: popped, top },
+          outputs: [`${popped} ${top}`],
+          explanation: 'Τερματισμός προγράμματος.',
+          slots: [...slots],
+          top,
+          statusText: `Τέλος προγράμματος · top = ${top}`,
           opsCount: 4,
         })
       );
@@ -205,17 +282,18 @@ const STACK_EXAMPLES: CodeExample[] = [
     title: 'Έλεγχος υπερχείλισης (top = Ν)',
     summary:
       'Πριν κάθε Push ελέγχουμε ΑΝ top < Ν. Αν top = Ν, η στοίβα είναι γεμάτη και αποτρέπεται η υπερχείλιση.',
-    inputsSpec: [{ name: 'πλήθος', min: 3, max: 6, step: 1 }],
+    inputsSpec: [{ name: 'πλήθος', min: 3, max: 7, step: 1 }],
     presets: [
-      { label: 'πλήθος = 5 (γεμάτη!)', values: { πλήθος: 5 } },
+      { label: 'πλήθος = 5 (γεμάτη ακριβώς)', values: { πλήθος: 5 } },
       { label: 'πλήθος = 3 (χωράει)', values: { πλήθος: 3 } },
-      { label: 'πλήθος = 6 (2 απορρ.)', values: { πλήθος: 6 } },
+      { label: 'πλήθος = 7 (2 απορρ.)', values: { πλήθος: 7 } },
     ],
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Υπερχείλισης',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, i, πλήθος, τιμή',
       'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ πλήθος',
       '  top ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ πλήθος',
       '    τιμή ← i * 15',
@@ -234,51 +312,113 @@ const STACK_EXAMPLES: CodeExample[] = [
       const cap = 5;
       const slots: Array<number | null> = Array(cap).fill(null);
       let top = 0;
+      const outs: string[] = [];
+
       const steps: SimStep[] = [
+        makeStackStep({
+          lineIndex: 3,
+          stateKind: 'neutral',
+          vars: { Ν: cap },
+          explanation: 'Έναρξη προγράμματος Έλεγχος_Υπερχείλισης.',
+          slots: [...slots],
+          top,
+          statusText: `Έναρξη · Χωρητικότητα Ν = ${cap}`,
+        }),
         makeStackStep({
           lineIndex: 4,
           stateKind: 'neutral',
-          vars: { top: 0, Ν: cap, πλήθος: count },
-          explanation: `Αρχικοποίηση κενής στοίβας χωρητικότητας Ν = ${cap}. Θα δοκιμάσουμε ${count} ωθήσεις.`,
+          vars: { πλήθος: count, Ν: cap },
+          explanation: `ΔΙΑΒΑΣΕ πλήθος: Θα επιχειρήσουμε ${count} ωθήσεις σε στοίβα χωρητικότητας Ν = ${cap}.`,
           slots: [...slots],
           top,
-          statusText: `Μέγιστη χωρητικότητα Ν = ${cap}`,
+          statusText: `Είσοδος: πλήθος = ${count}`,
+        }),
+        makeStackStep({
+          lineIndex: 5,
+          stateKind: 'neutral',
+          vars: { top: 0, πλήθος: count, Ν: cap },
+          explanation: `Αρχικοποίηση κενής στοίβας: top ← 0.`,
+          slots: [...slots],
+          top,
+          statusText: `Άδεια στοίβα (top = 0, Ν = ${cap})`,
         }),
       ];
 
-      const outs: string[] = [];
-
       for (let i = 1; i <= count; i++) {
+        steps.push(
+          makeStackStep({
+            lineIndex: 6,
+            stateKind: 'neutral',
+            vars: { i, πλήθος: count, top, Ν: cap },
+            outputs: [...outs],
+            explanation: `Επανάληψη i = ${i} από ${count}.`,
+            slots: [...slots],
+            top,
+            statusText: `Επανάληψη i = ${i} / ${count}`,
+          })
+        );
+
         const val = i * 15;
-        const canPush = top < cap;
         steps.push(
           makeStackStep({
             lineIndex: 7,
+            stateKind: 'neutral',
+            vars: { i, τιμή: val, top, Ν: cap },
+            outputs: [...outs],
+            explanation: `Υπολογισμός νέας τιμής: τιμή ← ${i} * 15 = ${val}.`,
+            slots: [...slots],
+            top,
+            statusText: `Νέα τιμή προς ώθηση: ${val}`,
+            target: val,
+          })
+        );
+
+        const canPush = top < cap;
+        steps.push(
+          makeStackStep({
+            lineIndex: 8,
             stateKind: canPush ? 'true' : 'false',
-            vars: { i: i, τιμή: val, top, Ν: cap },
+            vars: { i, τιμή: val, top, Ν: cap },
             outputs: [...outs],
             explanation: canPush
               ? `Έλεγχος top < 5 (${top} < 5) → ΑΛΗΘΗΣ: Υπάρχει ελεύθερη θέση.`
-              : `Έλεγχος top < 5 (${top} < 5) → ΨΕΥΔΗΣ: Η στοίβα γέμισε!`,
+              : `Έλεγχος top < 5 (${top} < 5) → ΨΕΥΔΗΣ: Η στοίβα είναι γεμάτη!`,
             slots: [...slots],
             top,
             highlightSlot: top >= 1 ? top : undefined,
             highlightStatus: canPush ? 'compare' : 'swap',
-            statusText: canPush ? `Ελεύθερος χώρος (top=${top} < 5)` : `Στοίβα γεμάτη (top = ${cap})`,
+            statusText: canPush ? `Ελεύθερος χώρος (top = ${top} < 5)` : `Στοίβα γεμάτη (top = ${cap})`,
             target: val,
           })
         );
 
         if (canPush) {
           top += 1;
-          slots[top - 1] = val;
           steps.push(
             makeStackStep({
               lineIndex: 9,
               stateKind: 'true',
-              vars: { i: i, top, [`ΣΤ[${top}]`]: val },
+              vars: { i, τιμή: val, top },
               outputs: [...outs],
-              explanation: `top ← ${top} και ΣΤ[${top}] ← ${val}.`,
+              explanation: `Αύξηση δείκτη κορυφής: top ← ${top}.`,
+              slots: [...slots],
+              top,
+              highlightSlot: top,
+              highlightStatus: 'compare',
+              statusText: `top ← ${top}`,
+              target: val,
+              opsCount: i - 1,
+            })
+          );
+
+          slots[top - 1] = val;
+          steps.push(
+            makeStackStep({
+              lineIndex: 10,
+              stateKind: 'true',
+              vars: { i, top, [`ΣΤ[${top}]`]: val },
+              outputs: [...outs],
+              explanation: `Αποθήκευση: ΣΤ[${top}] ← ${val}.`,
               slots: [...slots],
               top,
               highlightSlot: top,
@@ -288,14 +428,30 @@ const STACK_EXAMPLES: CodeExample[] = [
             })
           );
         } else {
-          outs.push('Υπερχείλιση στοίβας!');
           steps.push(
             makeStackStep({
               lineIndex: 11,
               stateKind: 'false',
-              vars: { i: i, τιμή: val, top },
+              vars: { i, τιμή: val, top },
               outputs: [...outs],
-              explanation: `ΑΛΛΙΩΣ: Απόρριψη του ${val} — δεν γίνεται υπέρβαση του ΣΤ[5].`,
+              explanation: 'Κλάδος ΑΛΛΙΩΣ: Η στοίβα δεν χωράει άλλο στοιχείο.',
+              slots: [...slots],
+              top,
+              highlightSlot: cap,
+              highlightStatus: 'swap',
+              statusText: `Αδυναμία ώθησης του ${val}`,
+              target: val,
+            })
+          );
+
+          outs.push('Υπερχείλιση στοίβας!');
+          steps.push(
+            makeStackStep({
+              lineIndex: 12,
+              stateKind: 'false',
+              vars: { i, τιμή: val, top },
+              outputs: [...outs],
+              explanation: `ΓΡΑΨΕ 'Υπερχείλιση στοίβας!' — Απόρριψη του ${val}, αποτρέπεται υπέρβαση του ΣΤ[5].`,
               slots: [...slots],
               top,
               highlightSlot: cap,
@@ -305,7 +461,55 @@ const STACK_EXAMPLES: CodeExample[] = [
             })
           );
         }
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 13,
+            stateKind: 'neutral',
+            vars: { i, top },
+            outputs: [...outs],
+            explanation: 'Τέλος δομής επιλογής (ΤΕΛΟΣ_ΑΝ).',
+            slots: [...slots],
+            top,
+            statusText: `Ολοκλήρωση ελέγχου για i = ${i}`,
+            opsCount: i,
+          })
+        );
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 14,
+            stateKind: 'neutral',
+            vars: { i, top },
+            outputs: [...outs],
+            explanation: i < count ? `Τέλος επανάληψης i = ${i}. Επόμενη επανάληψη.` : `Τέλος επανάληψης i = ${i} (τελευταία).`,
+            slots: [...slots],
+            top,
+            statusText: `Τέλος βήματος i = ${i}`,
+            opsCount: i,
+          })
+        );
       }
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 15,
+          stateKind: outs.length === 0 ? 'true' : 'false',
+          vars: { top, 'Απορρίψεις': outs.length },
+          outputs: [...outs],
+          explanation:
+            outs.length === 0
+              ? `Τερματισμός προγράμματος: Εισήχθησαν επιτυχώς και τα ${count} στοιχεία (top = ${top}).`
+              : `Τερματισμός προγράμματος: Η στοίβα γέμισε (top = ${top}) και απορρίφθηκαν ${outs.length} στοιχείο/α.`,
+          slots: [...slots],
+          top,
+          statusText:
+            outs.length === 0
+              ? `Τέλος · Επιτυχείς ωθήσεις: ${count}`
+              : `Τέλος · Στοίβα γεμάτη (${cap}/${cap}), απορρίψεις: ${outs.length}`,
+          opsCount: count,
+        })
+      );
       return steps;
     },
   },
@@ -326,6 +530,7 @@ const STACK_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, i, pop_πλήθος, εξ',
       'ΑΡΧΗ',
       '  ! Έστω ΣΤ = [12, 24, 36, 48] με top = 4',
+      '  ΔΙΑΒΑΣΕ pop_πλήθος',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ pop_πλήθος',
       '    ΑΝ top > 0 ΤΟΤΕ',
       '      εξ ← ΣΤ[top]',
@@ -341,30 +546,53 @@ const STACK_EXAMPLES: CodeExample[] = [
       const pops = Math.max(1, Math.min(7, Math.trunc(values.pop_πλήθος ?? 5)));
       const slots: Array<number | null> = [12, 24, 36, 48, null];
       let top = 4;
+      const outs: string[] = [];
+
       const steps: SimStep[] = [
         makeStackStep({
           lineIndex: 3,
           stateKind: 'neutral',
-          vars: { top, pop_πλήθος: pops },
-          explanation: 'Αρχική στοίβα με 4 στοιχεία [12, 24, 36, 48] και top = 4.',
+          vars: { top },
+          explanation: 'Έναρξη προγράμματος με αρχική στοίβα [12, 24, 36, 48] και top = 4.',
           slots: [...slots],
           top,
           statusText: 'Αρχική στοίβα 4 στοιχείων (top = 4)',
         }),
+        makeStackStep({
+          lineIndex: 5,
+          stateKind: 'neutral',
+          vars: { top, pop_πλήθος: pops },
+          explanation: `ΔΙΑΒΑΣΕ pop_πλήθος: Θα επιχειρήσουμε ${pops} διαδοχικές εξαγωγές (Pop).`,
+          slots: [...slots],
+          top,
+          statusText: `Είσοδος: pop_πλήθος = ${pops}`,
+        }),
       ];
 
-      const outs: string[] = [];
       for (let i = 1; i <= pops; i++) {
-        const hasItem = top > 0;
         steps.push(
           makeStackStep({
             lineIndex: 6,
+            stateKind: 'neutral',
+            vars: { i, pop_πλήθος: pops, top },
+            outputs: [...outs],
+            explanation: `Επανάληψη i = ${i} από ${pops}.`,
+            slots: [...slots],
+            top,
+            statusText: `Εξαγωγή #${i} από ${pops}`,
+          })
+        );
+
+        const hasItem = top > 0;
+        steps.push(
+          makeStackStep({
+            lineIndex: 7,
             stateKind: hasItem ? 'true' : 'false',
-            vars: { i: i, top },
+            vars: { i, top },
             outputs: [...outs],
             explanation: hasItem
               ? `Έλεγχος top > 0 (${top} > 0) → ΑΛΗΘΗΣ: Θα γίνει εξαγωγή του ΣΤ[${top}].`
-              : `Έλεγχος top > 0 (0 > 0) → ΨΕΥΔΗΣ: Η στοίβα είναι ήδη άδεια!`,
+              : 'Έλεγχος top > 0 (0 > 0) → ΨΕΥΔΗΣ: Η στοίβα είναι ήδη άδεια!',
             slots: [...slots],
             top,
             highlightSlot: hasItem ? top : undefined,
@@ -375,14 +603,30 @@ const STACK_EXAMPLES: CodeExample[] = [
 
         if (hasItem) {
           const val = slots[top - 1]!;
-          top -= 1;
           steps.push(
             makeStackStep({
               lineIndex: 8,
               stateKind: 'true',
-              vars: { i: i, εξ: val, top },
+              vars: { i, εξ: val, top },
               outputs: [...outs],
-              explanation: `εξ ← ${val} και top ← ${top}.`,
+              explanation: `Ανάγνωση κορυφής: εξ ← ΣΤ[${top}] (= ${val}).`,
+              slots: [...slots],
+              top,
+              highlightSlot: top,
+              highlightStatus: 'found',
+              statusText: `εξ ← ${val}`,
+              opsCount: i - 1,
+            })
+          );
+
+          top -= 1;
+          steps.push(
+            makeStackStep({
+              lineIndex: 9,
+              stateKind: 'true',
+              vars: { i, εξ: val, top },
+              outputs: [...outs],
+              explanation: `Μείωση δείκτη: top ← ${top}.`,
               slots: [...slots],
               top,
               highlightSlot: top + 1,
@@ -393,14 +637,27 @@ const STACK_EXAMPLES: CodeExample[] = [
             })
           );
         } else {
-          outs.push('Υποχείλιση: άδεια στοίβα');
           steps.push(
             makeStackStep({
               lineIndex: 10,
               stateKind: 'false',
-              vars: { i: i, top: 0 },
+              vars: { i, top: 0 },
               outputs: [...outs],
-              explanation: 'ΑΛΛΙΩΣ: Μήνυμα υποχείλισης — δεν προσπελαύνουμε το ΣΤ[0]!',
+              explanation: 'Κλάδος ΑΛΛΙΩΣ: Δεν υπάρχει στοιχείο προς εξαγωγή.',
+              slots: [...slots],
+              top,
+              statusText: 'Άδεια στοίβα → Κλάδος ΑΛΛΙΩΣ',
+            })
+          );
+
+          outs.push('Υποχείλιση: άδεια στοίβα');
+          steps.push(
+            makeStackStep({
+              lineIndex: 11,
+              stateKind: 'false',
+              vars: { i, top: 0 },
+              outputs: [...outs],
+              explanation: 'ΓΡΑΨΕ μήνυμα υποχείλισης — αποτρέπεται η προσπέλαση του ΣΤ[0]!',
               slots: [...slots],
               top,
               statusText: 'Υποχείλιση: η στοίβα είναι άδεια!',
@@ -408,7 +665,52 @@ const STACK_EXAMPLES: CodeExample[] = [
             })
           );
         }
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 12,
+            stateKind: 'neutral',
+            vars: { i, top },
+            outputs: [...outs],
+            explanation: 'Τέλος δομής επιλογής (ΤΕΛΟΣ_ΑΝ).',
+            slots: [...slots],
+            top,
+            statusText: `Ολοκλήρωση ελέγχου (top = ${top})`,
+            opsCount: i,
+          })
+        );
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 13,
+            stateKind: 'neutral',
+            vars: { i, top },
+            outputs: [...outs],
+            explanation: i < pops ? `Τέλος επανάληψης i = ${i}.` : `Τέλος τελευταίας επανάληψης i = ${i}.`,
+            slots: [...slots],
+            top,
+            statusText: `Τέλος βήματος i = ${i}`,
+            opsCount: i,
+          })
+        );
       }
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 14,
+          stateKind: outs.length === 0 ? 'true' : 'false',
+          vars: { top, 'Υποχειλίσεις': outs.length },
+          outputs: [...outs],
+          explanation:
+            outs.length === 0
+              ? `Τερματισμός προγράμματος: Ολοκληρώθηκαν ${pops} εξαγωγές (παραμένουν ${top} στοιχεία).`
+              : `Τερματισμός προγράμματος: Καταγράφηκαν ${outs.length} προσπάθεια/ες υποχείλισης (top = 0).`,
+          slots: [...slots],
+          top,
+          statusText: `Τέλος · top = ${top}`,
+          opsCount: pops,
+        })
+      );
       return steps;
     },
   },
@@ -452,8 +754,22 @@ const STACK_EXAMPLES: CodeExample[] = [
       const k = Math.trunc(values.κορυφή ?? 88);
       const slots: Array<number | null> = [15, 30, 45, 60, k, null];
       const top = 5;
-      const outs: string[] = [`Κορυφή: ${k}`];
+      const outs: string[] = [];
+
       const steps: SimStep[] = [
+        makeStackStep({
+          lineIndex: 3,
+          stateKind: 'neutral',
+          vars: { top },
+          explanation: `Έναρξη προγράμματος με στοίβα ΣΤ = [15, 30, 45, 60, ${k}] και top = ${top}.`,
+          slots,
+          top,
+          statusText: `Αρχική στοίβα 5 στοιχείων (top = ${top})`,
+        }),
+      ];
+
+      outs.push(`Κορυφή: ${k}`);
+      steps.push(
         makeStackStep({
           lineIndex: 5,
           stateKind: 'true',
@@ -465,25 +781,55 @@ const STACK_EXAMPLES: CodeExample[] = [
           highlightSlot: top,
           highlightStatus: 'found',
           statusText: `Κορυφή (Peek) = ${k} στη θέση ${top}`,
-        }),
-      ];
+        })
+      );
 
       const printed: number[] = [];
       for (let i = top; i >= 1; i--) {
+        steps.push(
+          makeStackStep({
+            lineIndex: 6,
+            stateKind: 'neutral',
+            vars: { top, i },
+            outputs: [...outs],
+            explanation: `Βρόχος ΓΙΑ με βήμα -1: τρέχουσα θέση i = ${i}.`,
+            slots,
+            top,
+            highlightSlot: i,
+            highlightStatus: 'compare',
+            statusText: `Επίσκεψη θέσης i = ${i}`,
+            opsCount: printed.length,
+          })
+        );
+
         printed.push(slots[i - 1]!);
         outs.push(String(slots[i - 1]!));
         steps.push(
           makeStackStep({
             lineIndex: 7,
-            stateKind: 'neutral',
-            vars: { top, i: i, [`ΣΤ[${i}]`]: slots[i - 1]! },
+            stateKind: 'true',
+            vars: { top, i, [`ΣΤ[${i}]`]: slots[i - 1]! },
             outputs: [...outs],
-            explanation: `i = ${i}: Εμφάνιση ΣΤ[${i}] = ${slots[i - 1]} από την κορυφή προς τη βάση.`,
+            explanation: `ΓΡΑΨΕ ΣΤ[${i}] → εμφανίζει ${slots[i - 1]} (από την κορυφή προς τη βάση).`,
             slots,
             top,
             highlightSlot: i,
-            highlightStatus: 'compare',
-            statusText: `Ανάγνωση θέσης i = ${i} → ${slots[i - 1]}`,
+            highlightStatus: 'found',
+            statusText: `Εμφάνιση ΣΤ[${i}] = ${slots[i - 1]}`,
+            opsCount: printed.length,
+          })
+        );
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 8,
+            stateKind: 'neutral',
+            vars: { top, i },
+            outputs: [...outs],
+            explanation: i > 1 ? `Τέλος επανάληψης i = ${i}. Μείωση i κατά 1.` : `Τέλος επανάληψης i = 1 (έφτασε στη βάση).`,
+            slots,
+            top,
+            statusText: i > 1 ? `Επόμενη θέση: ${i - 1}` : 'Ολοκλήρωση σάρωσης έως τη βάση',
             opsCount: printed.length,
           })
         );
@@ -491,14 +837,15 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeStackStep({
-          lineIndex: 8,
+          lineIndex: 9,
           stateKind: 'true',
           vars: { top },
           outputs: [...outs],
-          explanation: `Τέλος εμφάνισης. Ο δείκτης top παρέμεινε ίσος με ${top}.`,
+          explanation: `Τερματισμός προγράμματος. Ο δείκτης top παρέμεινε αμετάβλητος (${top}).`,
           slots,
           top,
           statusText: `Εμφανίστηκαν από top προς βάση: [${printed.join(', ')}]`,
+          opsCount: printed.length,
         })
       );
       return steps;
@@ -520,6 +867,7 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], ΣΤ[5], Β[5], top, i',
       'ΑΡΧΗ',
+      '  ! Έστω Α = [1, 2, 3, 4, 5]',
       '  top ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    top ← top + 1',
@@ -531,6 +879,27 @@ const STACK_EXAMPLES: CodeExample[] = [
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
+    getLines: (values) => {
+      const b = Math.trunc(values.βάση ?? 1);
+      const src = [b, b + 1, b + 2, b + 3, b + 4];
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Αντιστροφή_Με_Στοίβα',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Α[5], ΣΤ[5], Β[5], top, i',
+        'ΑΡΧΗ',
+        `  ! Έστω Α = [${src.join(', ')}]`,
+        '  top ← 0',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+        '    top ← top + 1',
+        '    ΣΤ[top] ← Α[i]',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+        '    Β[i] ← ΣΤ[top]',
+        '    top ← top - 1',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      ];
+    },
     labels: { kind: 'array-animation', input: 'Πίνακας Α', out: 'Αντεστραμμένος Β' },
     buildSteps(values) {
       const b = Math.trunc(values.βάση ?? 1);
@@ -572,54 +941,127 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         makeWithSecondary(
-          4,
+          3,
+          'neutral',
+          { 'Α': `[${src.join(', ')}]` },
+          `Έναρξη προγράμματος με πίνακα Α = [${src.join(', ')}].`,
+          `Αρχικός πίνακας Α = [${src.join(', ')}]`
+        ),
+        makeWithSecondary(
+          5,
           'neutral',
           { top: 0 },
-          `Αρχικός πίνακας Α = [${src.join(', ')}]. Εκκίνηση με top ← 0.`,
-          `Εισαγωγή Α = [${src.join(', ')}] στη στοίβα`
+          'Αρχικοποίηση κενής στοίβας: top ← 0.',
+          'Εκκίνηση με άδεια στοίβα (top = 0)'
         ),
       ];
 
       for (let i = 1; i <= 5; i++) {
+        steps.push(
+          makeWithSecondary(
+            6,
+            'neutral',
+            { i, top, [`Α[${i}]`]: src[i - 1] },
+            `1ος βρόχος (Push): i = ${i}, επόμενο στοιχείο Α[${i}] = ${src[i - 1]}.`,
+            `Φάση Push · i = ${i} (Α[${i}] = ${src[i - 1]})`
+          )
+        );
+
         top += 1;
-        slots[top - 1] = src[i - 1];
         steps.push(
           makeWithSecondary(
             7,
+            'neutral',
+            { i, top, [`Α[${i}]`]: src[i - 1] },
+            `Αύξηση δείκτη κορυφής: top ← ${top}.`,
+            `top ← ${top}`,
+            top,
+            'compare'
+          )
+        );
+
+        slots[top - 1] = src[i - 1];
+        steps.push(
+          makeWithSecondary(
+            8,
             'true',
-            { i: i, top, [`Α[${i}]`]: src[i - 1] },
-            `Push Α[${i}] = ${src[i - 1]} → ΣΤ[${top}] ← ${src[i - 1]}.`,
+            { i, top, [`ΣΤ[${top}]`]: src[i - 1] },
+            `Ώθηση: ΣΤ[${top}] ← Α[${i}] (= ${src[i - 1]}).`,
             `Ώθηση ${src[i - 1]} στη θέση top = ${top}`,
             top,
             'found'
           )
         );
+
+        steps.push(
+          makeWithSecondary(
+            9,
+            'neutral',
+            { i, top },
+            i < 5 ? `Τέλος επανάληψης Push για i = ${i}.` : 'Ολοκληρώθηκε η ώθηση όλων των στοιχείων του Α!',
+            i < 5 ? `Τέλος Push #${i}` : 'Όλα τα στοιχεία του Α μπήκαν στη στοίβα'
+          )
+        );
       }
 
       for (let i = 1; i <= 5; i++) {
+        steps.push(
+          makeWithSecondary(
+            10,
+            'neutral',
+            { i, top },
+            `2ος βρόχος (Pop): i = ${i}, εξαγωγή από την κορυφή ΣΤ[${top}].`,
+            `Φάση Pop · i = ${i} (κορυφή ΣΤ[${top}] = ${slots[top - 1]})`,
+            top,
+            'compare'
+          )
+        );
+
         const val = slots[top - 1]!;
         outB[i - 1] = val;
-        top -= 1;
         steps.push(
           makeWithSecondary(
             11,
             'true',
-            { i: i, [`Β[${i}]`]: val, top },
-            `Pop από ΣΤ[${top + 1}] = ${val} → Β[${i}] ← ${val} (top = ${top}).`,
-            `Μεταφορά ${val} στο Β[${i}] · Νέο top = ${top}`,
+            { i, [`Β[${i}]`]: val, top },
+            `Αντιγραφή κορυφής: Β[${i}] ← ΣΤ[${top}] (= ${val}).`,
+            `Β[${i}] ← ${val}`,
+            top,
+            'found'
+          )
+        );
+
+        top -= 1;
+        steps.push(
+          makeWithSecondary(
+            12,
+            'true',
+            { i, [`Β[${i}]`]: val, top },
+            `Μείωση δείκτη: top ← ${top}.`,
+            `Εξαγωγή ${val} · Νέο top = ${top}`,
             top + 1,
             'swap',
             top + 1
+          )
+        );
+
+        steps.push(
+          makeWithSecondary(
+            13,
+            'neutral',
+            { i, top },
+            i < 5 ? `Τέλος επανάληψης Pop για i = ${i}.` : 'Ολοκληρώθηκε η εξαγωγή όλων των στοιχείων στον Β!',
+            i < 5 ? `Τέλος Pop #${i}` : `Β = [${outB.join(', ')}]`
           )
         );
       }
 
       steps.push(
         makeWithSecondary(
-          13,
+          14,
           'true',
           { top: 0 },
-          `Ολοκληρώθηκε! Α = [${src.join(', ')}] → Β = [${outB.join(', ')}].`,
+          `Τερματισμός προγράμματος: Α = [${src.join(', ')}] → Β = [${outB.join(', ')}].`,
           `Τελικός αντεστραμμένος Β = [${outB.join(', ')}]`
         )
       );
@@ -642,6 +1084,22 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, άθρ, στοιχείο',
       'ΑΡΧΗ',
+      '  ! Στοίβα ΣΤ = [15, 25, 35, 45, 50], top = 5',
+      '  άθρ ← 0',
+      '  ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ',
+      '    στοιχείο ← ΣΤ[top]',
+      '    top ← top - 1',
+      '    άθρ ← άθρ + στοιχείο',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  ΓΡΑΨΕ άθρ',
+      'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+    ],
+    getLines: (values) => [
+      'ΠΡΟΓΡΑΜΜΑ Άθροισμα_Με_Άδειασμα',
+      'ΜΕΤΑΒΛΗΤΕΣ',
+      '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, άθρ, στοιχείο',
+      'ΑΡΧΗ',
+      `  ! Στοίβα ΣΤ = [15, 25, 35, 45, ${Math.trunc(values.κορυφή ?? 50)}], top = 5`,
       '  άθρ ← 0',
       '  ΟΣΟ top > 0 ΕΠΑΝΑΛΑΒΕ',
       '    στοιχείο ← ΣΤ[top]',
@@ -660,10 +1118,19 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         makeStackStep({
-          lineIndex: 4,
+          lineIndex: 3,
+          stateKind: 'neutral',
+          vars: { top },
+          explanation: `Έναρξη προγράμματος με στοίβα [15, 25, 35, 45, ${k}] και top = 5.`,
+          slots: [...slots],
+          top,
+          statusText: `Αρχική στοίβα 5 στοιχείων (top = ${top})`,
+        }),
+        makeStackStep({
+          lineIndex: 5,
           stateKind: 'neutral',
           vars: { top, άθρ: 0 },
-          explanation: `Αρχική στοίβα [15, 25, 35, 45, ${k}] (top = 5) και άθρ ← 0.`,
+          explanation: 'Αρχικοποίηση αθροιστή: άθρ ← 0.',
           slots: [...slots],
           top,
           statusText: `άθρ = 0, top = ${top}`,
@@ -673,47 +1140,110 @@ const STACK_EXAMPLES: CodeExample[] = [
       while (top > 0) {
         steps.push(
           makeStackStep({
-            lineIndex: 5,
+            lineIndex: 6,
             stateKind: 'true',
             vars: { top, άθρ: sum },
-            explanation: `ΟΣΟ top > 0 (${top} > 0) → ΑΛΗΘΗΣ.`,
+            explanation: `Έλεγχος ΟΣΟ top > 0 (${top} > 0) → ΑΛΗΘΗΣ: Είσοδος στον βρόχο.`,
             slots: [...slots],
             top,
             highlightSlot: top,
             highlightStatus: 'compare',
-            statusText: `Έλεγχος top=${top} > 0 (συνέχεια)`,
+            statusText: `Έλεγχος top = ${top} > 0 (ΑΛΗΘΗΣ)`,
           })
         );
 
         const el = slots[top - 1]!;
+        steps.push(
+          makeStackStep({
+            lineIndex: 7,
+            stateKind: 'true',
+            vars: { στοιχείο: el, top, άθρ: sum },
+            explanation: `Ανάγνωση κορυφής: στοιχείο ← ΣΤ[${top}] (= ${el}).`,
+            slots: [...slots],
+            top,
+            highlightSlot: top,
+            highlightStatus: 'found',
+            statusText: `στοιχείο ← ${el}`,
+          })
+        );
+
         top -= 1;
-        sum += el;
         steps.push(
           makeStackStep({
             lineIndex: 8,
             stateKind: 'true',
             vars: { στοιχείο: el, top, άθρ: sum },
-            explanation: `Pop ${el} (top ← ${top}) και άθρ ← ${sum - el} + ${el} = ${sum}.`,
+            explanation: `Μείωση δείκτη: top ← ${top}.`,
             slots: [...slots],
             top,
             highlightSlot: top + 1,
-            highlightStatus: 'found',
+            highlightStatus: 'swap',
             forceValueAtSlot: top + 1,
-            statusText: `Εξαγωγή ${el} → άθρ = ${sum} (top=${top})`,
+            statusText: `Pop ${el} · Νέο top = ${top}`,
+          })
+        );
+
+        sum += el;
+        steps.push(
+          makeStackStep({
+            lineIndex: 9,
+            stateKind: 'true',
+            vars: { στοιχείο: el, top, άθρ: sum },
+            explanation: `Ενημέρωση αθροίσματος: άθρ ← ${sum - el} + ${el} = ${sum}.`,
+            slots: [...slots],
+            top,
+            statusText: `άθρ = ${sum} (top = ${top})`,
+          })
+        );
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 10,
+            stateKind: 'neutral',
+            vars: { top, άθρ: sum },
+            explanation: 'Επιστροφή στον έλεγχο της συνθήκης ΟΣΟ top > 0.',
+            slots: [...slots],
+            top,
+            statusText: `Τέλος επανάληψης · άθρ = ${sum}`,
           })
         );
       }
 
       steps.push(
         makeStackStep({
-          lineIndex: 10,
+          lineIndex: 6,
+          stateKind: 'false',
+          vars: { top: 0, άθρ: sum },
+          explanation: 'Έλεγχος ΟΣΟ top > 0 (0 > 0) → ΨΕΥΔΗΣ: Η στοίβα άδειασε, έξοδος από τον βρόχο.',
+          slots: [...slots],
+          top: 0,
+          statusText: 'top = 0 → Τερματισμός ΟΣΟ',
+        })
+      );
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 11,
           stateKind: 'true',
           vars: { top: 0, άθρ: sum },
           outputs: [String(sum)],
-          explanation: `top = 0 (τερματισμός ΟΣΟ). ΓΡΑΨΕ άθρ = ${sum}.`,
+          explanation: `ΓΡΑΨΕ άθρ → εμφανίζει ${sum}.`,
           slots: [...slots],
           top: 0,
-          statusText: `Τέλος: Η στοίβα άδειασε, άθροισμα = ${sum}`,
+          statusText: `Έξοδος: άθροισμα = ${sum}`,
+        })
+      );
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 12,
+          stateKind: 'true',
+          vars: { top: 0, άθρ: sum },
+          outputs: [String(sum)],
+          explanation: `Τερματισμός προγράμματος. Η στοίβα άδειασε (top = 0) και το άθροισμα είναι ${sum}.`,
+          slots: [...slots],
+          top: 0,
+          statusText: `Τέλος: άθροισμα = ${sum}`,
         })
       );
       return steps;
@@ -735,6 +1265,7 @@ const STACK_EXAMPLES: CodeExample[] = [
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: ΣΤ[6], top, ν, bit',
       'ΑΡΧΗ',
+      '  ΔΙΑΒΑΣΕ ν',
       '  top ← 0',
       '  ΟΣΟ ν > 0 ΕΠΑΝΑΛΑΒΕ',
       '    top ← top + 1',
@@ -757,59 +1288,109 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         makeStackStep({
-          lineIndex: 4,
+          lineIndex: 3,
           stateKind: 'neutral',
-          vars: { ν: n, top: 0 },
-          explanation: `Αρχικός δεκαδικός ν = ${n}, top ← 0.`,
+          vars: {},
+          explanation: 'Έναρξη προγράμματος Δεκαδικός_Σε_Δυαδικό.',
           slots: [...slots],
           top,
-          statusText: `Μετατροπή ν = ${n} σε δυαδικό (MOD 2 / DIV 2)`,
+          statusText: 'Έναρξη μετατροπής σε δυαδικό',
+          target: origN,
+        }),
+        makeStackStep({
+          lineIndex: 4,
+          stateKind: 'neutral',
+          vars: { ν: n },
+          explanation: `ΔΙΑΒΑΣΕ ν: Ο δεκαδικός αριθμός είναι ν = ${n}.`,
+          slots: [...slots],
+          top,
+          statusText: `Είσοδος: ν = ${n}`,
+          target: origN,
+        }),
+        makeStackStep({
+          lineIndex: 5,
+          stateKind: 'neutral',
+          vars: { ν: n, top: 0 },
+          explanation: 'Αρχικοποίηση κενής στοίβας: top ← 0.',
+          slots: [...slots],
+          top,
+          statusText: `Μετατροπή ν = ${n} (top = 0)`,
           target: origN,
         }),
       ];
 
       while (n > 0) {
-        const rem = n % 2;
-        const nextN = Math.floor(n / 2);
+        steps.push(
+          makeStackStep({
+            lineIndex: 6,
+            stateKind: 'true',
+            vars: { ν: n, top },
+            explanation: `Έλεγχος ΟΣΟ ν > 0 (${n} > 0) → ΑΛΗΘΗΣ.`,
+            slots: [...slots],
+            top,
+            statusText: `ν = ${n} > 0 → Διαίρεση με το 2`,
+            target: origN,
+          })
+        );
+
         top += 1;
-        slots[top - 1] = rem;
         steps.push(
           makeStackStep({
             lineIndex: 7,
+            stateKind: 'neutral',
+            vars: { ν: n, top },
+            explanation: `Αύξηση δείκτη κορυφής: top ← ${top}.`,
+            slots: [...slots],
+            top,
+            highlightSlot: top,
+            highlightStatus: 'compare',
+            statusText: `top ← ${top}`,
+            target: origN,
+          })
+        );
+
+        const rem = n % 2;
+        slots[top - 1] = rem;
+        steps.push(
+          makeStackStep({
+            lineIndex: 8,
             stateKind: 'true',
-            vars: { ν: n, 'ν MOD 2': rem, 'ν DIV 2': nextN, top },
-            explanation: `${n} MOD 2 = ${rem} → Push(${rem}) στη θέση top=${top}, έπειτα ν ← ${nextN}.`,
+            vars: { ν: n, 'ν MOD 2': rem, top },
+            explanation: `${n} MOD 2 = ${rem} → Αποθήκευση ΣΤ[${top}] ← ${rem}.`,
             slots: [...slots],
             top,
             highlightSlot: top,
             highlightStatus: 'found',
-            statusText: `Push bit = ${rem} (από ${n} DIV 2 = ${nextN})`,
+            statusText: `Push bit = ${rem} στη θέση ${top}`,
             target: origN,
           })
         );
-        n = nextN;
-      }
 
-      const bits: number[] = [];
-      const outs: string[] = [];
-      while (top > 0) {
-        const bit = slots[top - 1]!;
-        bits.push(bit);
-        outs.push(String(bit));
-        top -= 1;
+        const nextN = Math.floor(n / 2);
+        const prevN = n;
+        n = nextN;
         steps.push(
           makeStackStep({
-            lineIndex: 13,
-            stateKind: 'true',
-            vars: { bit, top, Δυαδικό: bits.join('') },
-            outputs: [...outs],
-            explanation: `Pop bit = ${bit} από ΣΤ[${top + 1}] → τρέχον δυαδικό: ${bits.join('')}.`,
+            lineIndex: 9,
+            stateKind: 'neutral',
+            vars: { ν: n, top },
+            explanation: `Ακέραια διαίρεση: ν ← ${prevN} DIV 2 = ${n}.`,
             slots: [...slots],
             top,
-            highlightSlot: top + 1,
-            highlightStatus: 'swap',
-            forceValueAtSlot: top + 1,
-            statusText: `Εξαγωγή bits με αντίστροφη σειρά: ${bits.join('')}`,
+            statusText: `ν ← ${prevN} DIV 2 = ${n}`,
+            target: origN,
+          })
+        );
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 10,
+            stateKind: 'neutral',
+            vars: { ν: n, top },
+            explanation: 'Επιστροφή στον έλεγχο ΟΣΟ ν > 0.',
+            slots: [...slots],
+            top,
+            statusText: `Τέλος επανάληψης (ν = ${n}, top = ${top})`,
             target: origN,
           })
         );
@@ -817,14 +1398,126 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeStackStep({
-          lineIndex: 15,
+          lineIndex: 6,
+          stateKind: 'false',
+          vars: { ν: 0, top },
+          explanation: 'Έλεγχος ΟΣΟ ν > 0 (0 > 0) → ΨΕΥΔΗΣ: Όλα τα υπόλοιπα αποθηκεύτηκαν στη στοίβα!',
+          slots: [...slots],
+          top,
+          statusText: `ν = 0 → Τέλος 1ου βρόχου (${top} ψηφία στη στοίβα)`,
+          target: origN,
+        })
+      );
+
+      const bits: number[] = [];
+      const outs: string[] = [];
+      while (top > 0) {
+        steps.push(
+          makeStackStep({
+            lineIndex: 11,
+            stateKind: 'true',
+            vars: { top, Δυαδικό: bits.join('') || '-' },
+            outputs: [...outs],
+            explanation: `Έλεγχος ΟΣΟ top > 0 (${top} > 0) → ΑΛΗΘΗΣ.`,
+            slots: [...slots],
+            top,
+            highlightSlot: top,
+            highlightStatus: 'compare',
+            statusText: `top = ${top} > 0 → Εξαγωγή επόμενου bit`,
+            target: origN,
+          })
+        );
+
+        const bit = slots[top - 1]!;
+        steps.push(
+          makeStackStep({
+            lineIndex: 12,
+            stateKind: 'true',
+            vars: { bit, top, Δυαδικό: bits.join('') || '-' },
+            outputs: [...outs],
+            explanation: `Ανάγνωση κορυφής: bit ← ΣΤ[${top}] (= ${bit}).`,
+            slots: [...slots],
+            top,
+            highlightSlot: top,
+            highlightStatus: 'found',
+            statusText: `bit ← ${bit}`,
+            target: origN,
+          })
+        );
+
+        top -= 1;
+        steps.push(
+          makeStackStep({
+            lineIndex: 13,
+            stateKind: 'true',
+            vars: { bit, top, Δυαδικό: bits.join('') || '-' },
+            outputs: [...outs],
+            explanation: `Μείωση δείκτη: top ← ${top}.`,
+            slots: [...slots],
+            top,
+            highlightSlot: top + 1,
+            highlightStatus: 'swap',
+            forceValueAtSlot: top + 1,
+            statusText: `Pop bit = ${bit} · Νέο top = ${top}`,
+            target: origN,
+          })
+        );
+
+        bits.push(bit);
+        outs.push(String(bit));
+        steps.push(
+          makeStackStep({
+            lineIndex: 14,
+            stateKind: 'true',
+            vars: { bit, top, Δυαδικό: bits.join('') },
+            outputs: [...outs],
+            explanation: `ΓΡΑΨΕ bit → εκτυπώνει ${bit}. Τρέχουσα δυαδική μορφή: ${bits.join('')}.`,
+            slots: [...slots],
+            top,
+            statusText: `Εμφάνιση ψηφίων (LIFO): ${bits.join('')}`,
+            target: origN,
+          })
+        );
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 15,
+            stateKind: 'neutral',
+            vars: { top, Δυαδικό: bits.join('') },
+            outputs: [...outs],
+            explanation: 'Επιστροφή στον έλεγχο ΟΣΟ top > 0.',
+            slots: [...slots],
+            top,
+            statusText: `Τέλος επανάληψης · ${bits.join('')}`,
+            target: origN,
+          })
+        );
+      }
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 11,
+          stateKind: 'false',
+          vars: { top: 0, Δυαδικό: bits.join('') },
+          outputs: [...outs],
+          explanation: 'Έλεγχος ΟΣΟ top > 0 (0 > 0) → ΨΕΥΔΗΣ: Η στοίβα άδειασε!',
+          slots: [...slots],
+          top: 0,
+          statusText: 'top = 0 → Τέλος 2ου βρόχου',
+          target: origN,
+        })
+      );
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 16,
           stateKind: 'true',
           vars: { ν: origN, Δυαδικό: bits.join('') },
           outputs: [...outs],
-          explanation: `Ολοκληρώθηκε: Το ${origN} στο δυαδικό σύστημα είναι ${bits.join('')}.`,
+          explanation: `Τερματισμός προγράμματος: Το (${origN})₁₀ στο δυαδικό σύστημα είναι (${bits.join('')})₂.`,
           slots: [...slots],
           top: 0,
-          statusText: `Αποτέλεσμα: (${origN}) = ${bits.join('')}`,
+          statusText: `Αποτέλεσμα: (${origN})₁₀ = (${bits.join('')})₂`,
           target: origN,
         })
       );
@@ -849,6 +1542,7 @@ const STACK_EXAMPLES: CodeExample[] = [
       '  ΧΑΡΑΚΤΗΡΕΣ: ΣΤ[6], Π[6]',
       '  ΛΟΓΙΚΕΣ: έγκυρη',
       'ΑΡΧΗ',
+      '  ! Έστω Π = [\'(\', \'(\', \')\', \'(\', \')\', \')\'], ν = 6',
       '  top ← 0',
       '  έγκυρη ← ΑΛΗΘΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
@@ -863,9 +1557,52 @@ const STACK_EXAMPLES: CodeExample[] = [
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ έγκυρη ΚΑΙ (top = 0)',
+      '  ΑΝ έγκυρη ΚΑΙ top = 0 ΤΟΤΕ',
+      '    ΓΡΑΨΕ \'Έγκυρη παράσταση\'',
+      '  ΑΛΛΙΩΣ',
+      '    ΓΡΑΨΕ \'Μη έγκυρη παράσταση\'',
+      '  ΤΕΛΟΣ_ΑΝ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
+    getLines: (values) => {
+      const sc = Math.max(1, Math.min(3, Math.trunc(values.σενάριο ?? 1)));
+      const expr =
+        sc === 1
+          ? ['(', '(', ')', '(', ')', ')']
+          : sc === 2
+            ? ['(', ')', ')', '(']
+            : ['(', '(', '(', ')'];
+      const formatted = expr.map((c) => `'${c}'`).join(', ');
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Παρενθέσεων',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: top, i, ν',
+        '  ΧΑΡΑΚΤΗΡΕΣ: ΣΤ[6], Π[6]',
+        '  ΛΟΓΙΚΕΣ: έγκυρη',
+        'ΑΡΧΗ',
+        `  ! Έστω Π = [${formatted}], ν = ${expr.length}`,
+        '  top ← 0',
+        '  έγκυρη ← ΑΛΗΘΗΣ',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
+        '    ΑΝ Π[i] = \'(\' ΤΟΤΕ',
+        '      top ← top + 1',
+        '      ΣΤ[top] ← \'(\'',
+        '    ΑΛΛΙΩΣ_ΑΝ Π[i] = \')\' ΤΟΤΕ',
+        '      ΑΝ top > 0 ΤΟΤΕ',
+        '        top ← top - 1',
+        '      ΑΛΛΙΩΣ',
+        '        έγκυρη ← ΨΕΥΔΗΣ',
+        '      ΤΕΛΟΣ_ΑΝ',
+        '    ΤΕΛΟΣ_ΑΝ',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  ΑΝ έγκυρη ΚΑΙ top = 0 ΤΟΤΕ',
+        '    ΓΡΑΨΕ \'Έγκυρη παράσταση\'',
+        '  ΑΛΛΙΩΣ',
+        '    ΓΡΑΨΕ \'Μη έγκυρη παράσταση\'',
+        '  ΤΕΛΟΣ_ΑΝ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      ];
+    },
     labels: { kind: 'array-animation', input: 'Παρενθέσεις', out: 'Έλεγχος' },
     buildSteps(values) {
       const sc = Math.max(1, Math.min(3, Math.trunc(values.σενάριο ?? 1)));
@@ -881,27 +1618,86 @@ const STACK_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         makeStackStep({
-          lineIndex: 7,
+          lineIndex: 5,
           stateKind: 'neutral',
-          vars: { ν: expr.length, top: 0, έγκυρη: 'ΑΛΗΘΗΣ', Παράσταση: expr.join(' ') },
-          explanation: `Έλεγχος παράστασης «${expr.join(' ')}» (ν = ${expr.length}). Αρχικοποίηση top ← 0.`,
+          vars: { ν: expr.length, Παράσταση: expr.join(' ') },
+          explanation: `Έναρξη ελέγχου παράστασης «${expr.join(' ')}» (ν = ${expr.length}).`,
           slots: [...slots],
           top,
           statusText: `Παράσταση: ${expr.join(' ')}`,
+        }),
+        makeStackStep({
+          lineIndex: 7,
+          stateKind: 'neutral',
+          vars: { ν: expr.length, top: 0, Παράσταση: expr.join(' ') },
+          explanation: 'Αρχικοποίηση κενής στοίβας: top ← 0.',
+          slots: [...slots],
+          top,
+          statusText: 'Άδεια στοίβα (top = 0)',
+        }),
+        makeStackStep({
+          lineIndex: 8,
+          stateKind: 'neutral',
+          vars: { ν: expr.length, top: 0, έγκυρη: 'ΑΛΗΘΗΣ', Παράσταση: expr.join(' ') },
+          explanation: 'Αρχικοποίηση σημαίας: έγκυρη ← ΑΛΗΘΗΣ.',
+          slots: [...slots],
+          top,
+          statusText: 'έγκυρη ← ΑΛΗΘΗΣ',
         }),
       ];
 
       for (let i = 1; i <= expr.length; i++) {
         const ch = expr[i - 1];
-        if (ch === '(') {
+        steps.push(
+          makeStackStep({
+            lineIndex: 9,
+            stateKind: 'neutral',
+            vars: { i, 'Π[i]': ch, top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            explanation: `Επανάληψη i = ${i} από ${expr.length}: εξετάζουμε Π[${i}] = '${ch}'.`,
+            slots: [...slots],
+            top,
+            statusText: `Θέση ${i}: χαρακτήρας '${ch}'`,
+          })
+        );
+
+        const isOpen = ch === '(';
+        steps.push(
+          makeStackStep({
+            lineIndex: 10,
+            stateKind: isOpen ? 'true' : 'false',
+            vars: { i, 'Π[i]': ch, top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            explanation: isOpen
+              ? `Έλεγχος Π[${i}] = '(' → ΑΛΗΘΗΣ.`
+              : `Έλεγχος Π[${i}] = '(' → ΨΕΥΔΗΣ (είναι '${ch}').`,
+            slots: [...slots],
+            top,
+            statusText: isOpen ? `Βρέθηκε '('` : `Δεν είναι '('`,
+          })
+        );
+
+        if (isOpen) {
           top += 1;
-          slots[top - 1] = '(';
           steps.push(
             makeStackStep({
               lineIndex: 11,
               stateKind: 'true',
-              vars: { i: i, 'Π[i]': '(', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-              explanation: `Π[${i}] = '(' → Push '(' στη στοίβα (top ← ${top}).`,
+              vars: { i, 'Π[i]': '(', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              explanation: `Αύξηση δείκτη: top ← ${top}.`,
+              slots: [...slots],
+              top,
+              highlightSlot: top,
+              highlightStatus: 'compare',
+              statusText: `top ← ${top}`,
+            })
+          );
+
+          slots[top - 1] = '(';
+          steps.push(
+            makeStackStep({
+              lineIndex: 12,
+              stateKind: 'true',
+              vars: { i, 'Π[i]': '(', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              explanation: `Push '(' στη στοίβα: ΣΤ[${top}] ← '('.`,
               slots: [...slots],
               top,
               highlightSlot: top,
@@ -910,14 +1706,43 @@ const STACK_EXAMPLES: CodeExample[] = [
             })
           );
         } else {
-          if (top > 0) {
+          steps.push(
+            makeStackStep({
+              lineIndex: 13,
+              stateKind: 'true',
+              vars: { i, 'Π[i]': ')', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              explanation: `Έλεγχος ΑΛΛΙΩΣ_ΑΝ Π[${i}] = ')' → ΑΛΗΘΗΣ.`,
+              slots: [...slots],
+              top,
+              statusText: `Βρέθηκε ')' στη θέση ${i}`,
+            })
+          );
+
+          const hasOpen = top > 0;
+          steps.push(
+            makeStackStep({
+              lineIndex: 14,
+              stateKind: hasOpen ? 'true' : 'false',
+              vars: { i, 'Π[i]': ')', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              explanation: hasOpen
+                ? `Έλεγχος top > 0 (${top} > 0) → ΑΛΗΘΗΣ: Υπάρχει ανοιχτή '(' προς κλείσιμο.`
+                : 'Έλεγχος top > 0 (0 > 0) → ΨΕΥΔΗΣ: Άδεια στοίβα, περισσεύει δεξιά παρένθεση!',
+              slots: [...slots],
+              top,
+              highlightSlot: hasOpen ? top : undefined,
+              highlightStatus: 'compare',
+              statusText: hasOpen ? `Υπάρχει '(' στην κορυφή (top = ${top})` : 'Άδεια στοίβα (top = 0)!',
+            })
+          );
+
+          if (hasOpen) {
             top -= 1;
             steps.push(
               makeStackStep({
-                lineIndex: 14,
+                lineIndex: 15,
                 stateKind: 'true',
-                vars: { i: i, 'Π[i]': ')', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-                explanation: `Π[${i}] = ')' και top > 0 → Κλείνει το ζεύγος, Pop (top ← ${top}).`,
+                vars: { i, 'Π[i]': ')', top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+                explanation: `Κλείνει το ζεύγος με Pop: top ← ${top}.`,
                 slots: [...slots],
                 top,
                 highlightSlot: top + 1,
@@ -927,37 +1752,150 @@ const STACK_EXAMPLES: CodeExample[] = [
               })
             );
           } else {
-            valid = false;
             steps.push(
               makeStackStep({
                 lineIndex: 16,
                 stateKind: 'false',
-                vars: { i: i, 'Π[i]': ')', top: 0, έγκυρη: 'ΨΕΥΔΗΣ' },
-                explanation: `Π[${i}] = ')' αλλά top = 0! Περισσεύει δεξιά παρένθεση → έγκυρη ← ΨΕΥΔΗΣ.`,
+                vars: { i, 'Π[i]': ')', top: 0, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+                explanation: 'Κλάδος ΑΛΛΙΩΣ: Υποχείλιση παρενθέσεων.',
+                slots: [...slots],
+                top,
+                statusText: 'Κλάδος ΑΛΛΙΩΣ → Σφάλμα παρενθέσεων',
+              })
+            );
+
+            valid = false;
+            steps.push(
+              makeStackStep({
+                lineIndex: 17,
+                stateKind: 'false',
+                vars: { i, 'Π[i]': ')', top: 0, έγκυρη: 'ΨΕΥΔΗΣ' },
+                explanation: `Π[${i}] = ')' χωρίς αντίστοιχη '(' → έγκυρη ← ΨΕΥΔΗΣ.`,
                 slots: [...slots],
                 top,
                 statusText: `Σφάλμα στη θέση ${i}: ')' χωρίς αντίστοιχο '('!`,
               })
             );
           }
+
+          steps.push(
+            makeStackStep({
+              lineIndex: 18,
+              stateKind: 'neutral',
+              vars: { i, top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+              explanation: 'Τέλος εσωτερικής δομής επιλογής (ΤΕΛΟΣ_ΑΝ).',
+              slots: [...slots],
+              top,
+              statusText: `Τέλος ελέγχου ')' (top = ${top})`,
+            })
+          );
         }
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 19,
+            stateKind: 'neutral',
+            vars: { i, top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            explanation: 'Τέλος εξωτερικής δομής επιλογής (ΤΕΛΟΣ_ΑΝ).',
+            slots: [...slots],
+            top,
+            statusText: `Ολοκλήρωση επεξεργασίας Π[${i}]`,
+          })
+        );
+
+        steps.push(
+          makeStackStep({
+            lineIndex: 20,
+            stateKind: 'neutral',
+            vars: { i, top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            explanation: i < expr.length ? `Τέλος επανάληψης i = ${i}.` : 'Ολοκληρώθηκε η σάρωση όλης της παράστασης.',
+            slots: [...slots],
+            top,
+            statusText: `Τέλος βήματος i = ${i}`,
+          })
+        );
       }
 
       const ok = valid && top === 0;
+      const msg = ok ? 'Έγκυρη παράσταση' : 'Μη έγκυρη παράσταση';
       steps.push(
         makeStackStep({
-          lineIndex: 20,
+          lineIndex: 21,
           stateKind: ok ? 'true' : 'false',
-          vars: { top, έγκυρη: ok ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
-          outputs: [ok ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'],
+          vars: { top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
           explanation: ok
-            ? 'Όλα τα ζεύγη έκλεισαν ισορροπημένα (έγκυρη = ΑΛΗΘΗΣ και top = 0)!'
+            ? 'Έλεγχος έγκυρη ΚΑΙ top = 0 → ΑΛΗΘΗΣ: Όλα τα ζεύγη έκλεισαν ισορροπημένα!'
             : !valid
-              ? 'Αποτυχία: βρέθηκε ")" με άδεια στοίβα!'
-              : `Αποτυχία: έμειναν ${top} ανοιχτές "(" στη στοίβα (top = ${top} <> 0).`,
+              ? 'Έλεγχος έγκυρη ΚΑΙ top = 0 → ΨΕΥΔΗΣ (βρέθηκε ")" με άδεια στοίβα).'
+              : `Έλεγχος έγκυρη ΚΑΙ top = 0 → ΨΕΥΔΗΣ (έμειναν ${top} ανοιχτές "(" στη στοίβα).`,
           slots: [...slots],
           top,
-          statusText: ok ? 'Ισορροπημένες παρενθέσεις ✓' : 'Μη ισορροπημένες παρενθέσεις ✕',
+          statusText: ok ? 'Συνθήκη ΑΛΗΘΗΣ ✓' : 'Συνθήκη ΨΕΥΔΗΣ ✕',
+        })
+      );
+
+      if (ok) {
+        steps.push(
+          makeStackStep({
+            lineIndex: 22,
+            stateKind: 'true',
+            vars: { top, έγκυρη: 'ΑΛΗΘΗΣ' },
+            outputs: [msg],
+            explanation: `ΓΡΑΨΕ '${msg}'.`,
+            slots: [...slots],
+            top,
+            statusText: 'Ισορροπημένες παρενθέσεις ✓',
+          })
+        );
+      } else {
+        steps.push(
+          makeStackStep({
+            lineIndex: 23,
+            stateKind: 'false',
+            vars: { top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            explanation: 'Κλάδος ΑΛΛΙΩΣ: Η παράσταση δεν είναι ισορροπημένη.',
+            slots: [...slots],
+            top,
+            statusText: 'Κλάδος ΑΛΛΙΩΣ',
+          })
+        );
+        steps.push(
+          makeStackStep({
+            lineIndex: 24,
+            stateKind: 'false',
+            vars: { top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+            outputs: [msg],
+            explanation: `ΓΡΑΨΕ '${msg}'.`,
+            slots: [...slots],
+            top,
+            statusText: 'Μη ισορροπημένες παρενθέσεις ✕',
+          })
+        );
+      }
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 25,
+          stateKind: 'neutral',
+          vars: { top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+          outputs: [msg],
+          explanation: 'Τέλος δομής επιλογής (ΤΕΛΟΣ_ΑΝ).',
+          slots: [...slots],
+          top,
+          statusText: msg,
+        })
+      );
+
+      steps.push(
+        makeStackStep({
+          lineIndex: 26,
+          stateKind: ok ? 'true' : 'false',
+          vars: { top, έγκυρη: valid ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
+          outputs: [msg],
+          explanation: 'Τερματισμός προγράμματος.',
+          slots: [...slots],
+          top,
+          statusText: ok ? 'Τέλος: Έγκυρη παράσταση ✓' : 'Τέλος: Μη έγκυρη παράσταση ✕',
         })
       );
       return steps;
