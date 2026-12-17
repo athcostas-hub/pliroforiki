@@ -6,6 +6,7 @@ interface FlowchartSvgProps {
   step: SimStep;
   animateToken: boolean;
   isPlaying: boolean;
+  playbackSpeed?: number;
 }
 
 const SUB_RECT_H = 30;
@@ -279,6 +280,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
   step,
   animateToken,
   isPlaying,
+  playbackSpeed = 1,
 }) => {
   const tokenRef = useRef<SVGCircleElement | null>(null);
   const haloRef = useRef<SVGCircleElement | null>(null);
@@ -454,7 +456,8 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
     setCirclePos(pts[0][0], pts[0][1]);
     setAlpha(1);
 
-    const moveDur = Math.max(850, Math.min(1380, totalLen * 2.9));
+    const baseMoveDur = Math.max(850, Math.min(1380, totalLen * 2.9));
+    const moveDur = Math.round(baseMoveDur / Math.max(0.25, playbackSpeed));
     const startTime = performance.now();
 
     const easeSteady = (t: number) => 0.65 * t + 0.35 * (0.5 * (1 - Math.cos(Math.PI * t)));
@@ -475,7 +478,7 @@ export const FlowchartSvg: React.FC<FlowchartSvgProps> = ({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [step, animateToken, isPlaying, totalExtra]);
+  }, [step, animateToken, isPlaying, totalExtra, playbackSpeed]);
 
   const trailPoints =
     mappedPath.length >= 2 ? mappedPath.map((p) => `${p[0]},${p[1]}`).join(' ') : '';
