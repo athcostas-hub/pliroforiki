@@ -270,7 +270,7 @@ export function HomeView({ theme, onStartUnit }: HomeViewProps) {
             <button
               type="button"
               onClick={() => onStartUnit('basics', 'sim')}
-              className="group min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-sky-700 hover:bg-sky-800 active:bg-sky-900 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:active:bg-sky-200 dark:text-slate-950 font-bold text-sm px-5 py-2.5 transition-all shadow-[0_6px_20px_rgba(27,80,104,0.24)] dark:shadow-[0_6px_22px_rgba(72,142,178,0.34)] whitespace-nowrap cursor-pointer"
+              className="group min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg border border-sky-400 bg-sky-200 hover:bg-sky-300 active:bg-sky-400 text-slate-950 dark:border-sky-300 dark:bg-sky-400 dark:hover:bg-sky-300 dark:active:bg-sky-200 dark:text-slate-950 font-bold text-sm px-5 py-2.5 transition-all shadow-[0_4px_14px_rgba(72,142,178,0.18)] dark:shadow-[0_6px_22px_rgba(72,142,178,0.34)] whitespace-nowrap cursor-pointer"
             >
               <span>Ξεκίνα από τις Βασικές Έννοιες</span>
               <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
