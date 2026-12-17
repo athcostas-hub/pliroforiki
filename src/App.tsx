@@ -15,6 +15,16 @@ const BTN_NEUTRAL =
 const BTN_ACTIVE =
   'bg-sky-200 text-slate-950 border-sky-400 dark:bg-sky-400 dark:text-slate-950 dark:border-sky-300 font-semibold';
 
+const UNIT_NAV_TITLES: Partial<Record<UnitId, string>> = {};
+for (const mod of MODULES_NAV) {
+  if (mod.unitId) UNIT_NAV_TITLES[mod.unitId] = mod.title;
+  if (mod.children) {
+    for (const child of mod.children) {
+      if (child.unitId) UNIT_NAV_TITLES[child.unitId] = child.title;
+    }
+  }
+}
+
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window === 'undefined') return 'dark';
@@ -145,6 +155,9 @@ export default function App() {
   };
 
   const activeUnit = activeUnitId ? UNITS_MAP[activeUnitId] : null;
+  const activeHeaderTitle = activeUnit
+    ? (UNIT_NAV_TITLES[activeUnit.id] ?? activeUnit.shortTitle)
+    : '';
 
   const navItems: Array<{ id: ViewTab; label: string }> = [
     {
@@ -411,42 +424,33 @@ export default function App() {
                 className="sticky top-[var(--unit-sticky-top,78px)] sm:top-0 z-20 pt-0 pb-0 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm"
               >
                 <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-                  {/* Lesson Header */}
-                  <section
-                    className={`px-3.5 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5 ${
-                      activeUnit.embedHtmlPath
-                        ? ''
-                        : 'border-b border-slate-200 dark:border-slate-700/70'
-                    }`}
-                  >
-                    <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight">
-                      {activeUnit.title}
+                  <div className="px-3.5 py-2 sm:px-4 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-3">
+                    <h1 className="min-w-0 shrink-[0.1] text-lg sm:text-xl lg:text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-tight truncate">
+                      {activeHeaderTitle}
                     </h1>
-                  </section>
-
-                  {/* Unit Navigation Tabs below subtle divider */}
-                  {!activeUnit.embedHtmlPath && (
-                    <nav
-                      className="p-2 flex flex-wrap md:grid md:grid-cols-3 gap-1.5"
-                      aria-label={`Καρτέλες ενότητας ${activeUnit.shortTitle}`}
-                    >
-                      {navItems.map((item) => {
-                        const isActive = activeTab === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setActiveTab(item.id)}
-                            className={`flex-1 basis-[130px] md:w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs border transition-colors text-center cursor-pointer ${
-                              isActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </nav>
-                  )}
+                    {!activeUnit.embedHtmlPath && (
+                      <nav
+                        className="w-full md:w-auto md:basis-[495px] md:min-w-[360px] md:shrink-[10] md:grow-0 grid grid-cols-3 gap-1.5"
+                        aria-label={`Καρτέλες ενότητας ${activeHeaderTitle}`}
+                      >
+                        {navItems.map((item) => {
+                          const isActive = activeTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => setActiveTab(item.id)}
+                              className={`min-h-[32px] w-full min-w-0 inline-flex items-center justify-center px-2 py-1.5 rounded-lg text-xs border transition-colors text-center whitespace-nowrap truncate cursor-pointer ${
+                                isActive ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
+                              }`}
+                            >
+                              {item.label}
+                            </button>
+                          );
+                        })}
+                      </nav>
+                    )}
+                  </div>
                 </div>
               </div>
 

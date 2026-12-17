@@ -1,5 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { BarChart3, ChevronLeft, ChevronRight, Grid3X3, Pause, Play, RotateCcw } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BarChart3,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Grid3X3,
+  Pause,
+  Play,
+  RotateCcw,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import type { SimStep, UnitContent } from '../types/aepp';
 import { ArrayAnimationView } from './ArrayAnimationView';
 import { ArrayColumns2DStage } from './ArrayColumns2DStage';
@@ -43,8 +55,30 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
     'play' | 'prev' | 'next' | 'reset' | null
   >(null);
   const [isCustomApplied, setIsCustomApplied] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'example' | 'input' | 'custom' | null>(null);
+  const compactToolbarRef = useRef<HTMLDivElement>(null);
 
   const isDsUnit = unit.id.startsWith('ds-') || activeExample.labels.kind === 'ds-stage';
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (compactToolbarRef.current && !compactToolbarRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenu]);
 
   const columnsStageMode: '1d-seq-search' | '1d-bin-search' | '1d-bubble-sort' | '2d-bubble-sort' | null =
     unit.id === 'array-seq-search'
@@ -74,6 +108,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
     setLastControlAction(null);
     setIsCustomApplied(false);
     setConversionIdx(null);
+    setOpenMenu(null);
   };
 
   const handleSelectConversion = (nextIdx: number | null) => {
@@ -148,6 +183,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
     setIsPlaying(false);
     setLastControlAction(null);
     setIsCustomApplied(false);
+    setOpenMenu(null);
   };
 
   const handleCustomSubmit = (e: React.FormEvent) => {
@@ -167,6 +203,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
     setIsPlaying(false);
     setLastControlAction(null);
     setIsCustomApplied(true);
+    setOpenMenu(null);
   };
 
   const handleNext = () => {
@@ -226,132 +263,285 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
   const showInputsRow = activeExample.inputsSpec.length > 0 || activeExample.presets.length > 1;
   const activeControl = isPlaying ? 'play' : lastControlAction;
 
+  const activePresetObj = !isCustomApplied
+    ? activeExample.presets.find((p) => isPresetActive(p.values))
+    : undefined;
+  const customValuesSummary = activeExample.inputsSpec
+    .map((spec) => `${spec.name} = ${inputValues[spec.name]}`)
+    .join(', ');
+  const activeInputLabel = isCustomApplied
+    ? `Custom: ${customValuesSummary}`
+    : activePresetObj
+      ? activePresetObj.label
+      : customValuesSummary;
+
   return (
     <div className="space-y-1.5 min-w-0">
       {/* Example & Inputs Card */}
-      <div className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 sm:p-3.5 space-y-2 overflow-hidden">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Παραδείγματα:
-          </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 w-full">
-            {unit.examples.map((ex, idx) => (
+      <div
+        ref={compactToolbarRef}
+        className="relative z-[15] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
+      >
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            {/* Example Dropdown */}
+            <div className="relative flex-1 min-w-0">
               <button
-                key={ex.id}
                 type="button"
-                onClick={() => handleSelectExample(idx)}
-                className={`w-full min-h-[34px] inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg text-xs border transition-colors text-center cursor-pointer ${
-                  idx === exampleIdx ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
+                onClick={() => setOpenMenu((prev) => (prev === 'example' ? null : 'example'))}
+                aria-expanded={openMenu === 'example'}
+                aria-haspopup="listbox"
+                className={`w-full min-h-[34px] px-3 py-1.5 rounded-lg border flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
+                  openMenu === 'example'
+                    ? 'border-sky-500 dark:border-sky-400 bg-sky-50/70 dark:bg-slate-800 ring-2 ring-sky-400/25'
+                    : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/85 hover:border-sky-400/80 hover:bg-white dark:hover:bg-slate-800'
                 }`}
               >
-                {ex.title}
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+                    Παράδειγμα:
+                  </span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {exampleIdx + 1}. {activeExample.title}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform duration-150 ${
+                    openMenu === 'example' ? 'rotate-180 text-sky-600 dark:text-sky-400' : ''
+                  }`}
+                />
               </button>
-            ))}
-          </div>
-        </div>
 
-        {showInputsRow && (
-          activeExample.inputsSpec.length === 0 ? (
-            <div className="space-y-1.5 pt-0.5">
-              <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Σενάριο:
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5 w-full min-w-0">
-                {activeExample.presets.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => applyPreset(preset.values)}
-                    className={`flex-1 basis-[130px] max-w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs ${
-                      isDsUnit ? '' : 'font-mono'
-                    } border transition-colors text-center cursor-pointer ${
-                      isPresetActive(preset.values)
-                        ? BTN_ACTIVE
-                        : `${BTN_NEUTRAL} font-medium`
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
+              {openMenu === 'example' && (
+                <div
+                  role="listbox"
+                  aria-label="Επιλογή παραδείγματος"
+                  className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg p-1.5 space-y-0.5 max-h-[320px] overflow-y-auto"
+                >
+                  {unit.examples.map((ex, idx) => {
+                    const selected = idx === exampleIdx;
+                    return (
+                      <button
+                        key={ex.id}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => handleSelectExample(idx)}
+                        className={`w-full min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-sky-100 dark:bg-sky-500/20 text-sky-950 dark:text-sky-200 font-semibold'
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
+                        }`}
+                      >
+                        <span className="truncate">
+                          <span className="font-mono text-[11px] opacity-70 mr-1.5">
+                            {idx + 1}.
+                          </span>
+                          {ex.title}
+                        </span>
+                        {selected && (
+                          <Check className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="flex flex-col md:flex-row md:items-stretch gap-3 pt-0.5 w-full min-w-0">
-              {activeExample.presets.length > 0 && (
-                <>
-                  <div className="md:flex-[1.35] min-w-0 space-y-1.5">
-                    <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      Προτεινόμενη είσοδος:
+
+            {/* Inputs Dropdown + Custom Popover */}
+            {showInputsRow && (
+              <div className="relative sm:w-[44%] md:w-[42%] lg:w-[40%] shrink-0 min-w-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMenu((prev) =>
+                      prev === 'input' || prev === 'custom' ? null : 'input'
+                    )
+                  }
+                  aria-expanded={openMenu === 'input' || openMenu === 'custom'}
+                  aria-haspopup="menu"
+                  className={`w-full min-h-[34px] px-3 py-1.5 rounded-lg border flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
+                    openMenu === 'input' || openMenu === 'custom'
+                      ? 'border-sky-500 dark:border-sky-400 bg-sky-50/70 dark:bg-slate-800 ring-2 ring-sky-400/25'
+                      : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/85 hover:border-sky-400/80 hover:bg-white dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+                      {activeExample.inputsSpec.length === 0 ? 'Σενάριο:' : 'Είσοδος:'}
                     </span>
-                    <div className="flex flex-wrap items-center gap-1.5 w-full min-w-0">
-                      {activeExample.presets.map((preset) => (
+                    <span
+                      className={`${isDsUnit ? '' : 'font-mono'} font-semibold truncate ${
+                        isCustomApplied
+                          ? 'text-sky-700 dark:text-sky-300'
+                          : 'text-slate-900 dark:text-slate-100'
+                      }`}
+                    >
+                      {activeInputLabel}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform duration-150 ${
+                      openMenu === 'input' || openMenu === 'custom'
+                        ? 'rotate-180 text-sky-600 dark:text-sky-400'
+                        : ''
+                    }`}
+                  />
+                </button>
+
+                {openMenu === 'input' && (
+                  <div
+                    role="menu"
+                    aria-label={
+                      activeExample.inputsSpec.length === 0
+                        ? 'Επιλογή σεναρίου'
+                        : 'Επιλογή τιμών εισόδου'
+                    }
+                    className="absolute right-0 left-0 sm:left-auto sm:min-w-[260px] sm:w-full top-full mt-1.5 z-30 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg p-1.5 space-y-0.5"
+                  >
+                    {activeExample.presets.length > 0 && (
+                      <>
+                        <div className="px-2.5 pt-1 pb-0.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                          {activeExample.inputsSpec.length === 0
+                            ? 'Επιλογή σεναρίου'
+                            : 'Προτεινόμενες τιμές'}
+                        </div>
+                        {activeExample.presets.map((preset) => {
+                          const selected = isPresetActive(preset.values);
+                          return (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={selected}
+                              onClick={() => applyPreset(preset.values)}
+                              className={`w-full min-h-[32px] px-2.5 py-1.5 rounded-lg text-xs ${
+                                isDsUnit ? '' : 'font-mono'
+                              } flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                                selected
+                                  ? 'bg-sky-100 dark:bg-sky-500/20 text-sky-950 dark:text-sky-200 font-semibold'
+                                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
+                              }`}
+                            >
+                              <span className="truncate">{preset.label}</span>
+                              {selected && (
+                                <Check className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </>
+                    )}
+
+                    {activeExample.inputsSpec.length > 0 && (
+                      <>
+                        {activeExample.presets.length > 0 && (
+                          <div className="my-1 border-t border-slate-200 dark:border-slate-700/80" />
+                        )}
                         <button
-                          key={preset.label}
                           type="button"
-                          onClick={() => applyPreset(preset.values)}
-                          className={`flex-1 basis-[130px] max-w-full min-h-[32px] inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs ${
-                            isDsUnit ? '' : 'font-mono'
-                          } border transition-colors text-center cursor-pointer ${
-                            isPresetActive(preset.values)
-                              ? BTN_ACTIVE
-                              : `${BTN_NEUTRAL} font-medium`
+                          role="menuitem"
+                          onClick={() => {
+                            setCustomDrafts(toDraftMap(inputValues));
+                            setOpenMenu('custom');
+                          }}
+                          className={`w-full min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                            isCustomApplied
+                              ? 'bg-sky-100 dark:bg-sky-500/20 text-sky-950 dark:text-sky-200 font-semibold'
+                              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
                           }`}
                         >
-                          {preset.label}
+                          <span className="inline-flex items-center gap-1.5 truncate">
+                            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+                            <span>Custom τιμές χρήστη…</span>
+                          </span>
+                          {isCustomApplied && (
+                            <Check className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+                          )}
                         </button>
-                      ))}
-                    </div>
+                      </>
+                    )}
                   </div>
+                )}
 
+                {openMenu === 'custom' && activeExample.inputsSpec.length > 0 && (
                   <div
-                    className="hidden md:block w-px bg-slate-300 dark:bg-slate-700 self-stretch my-1 shrink-0"
-                    aria-hidden="true"
-                  />
-                </>
-              )}
-
-              <div className="md:flex-1 min-w-0 space-y-1.5 border-t border-slate-300 dark:border-slate-700 pt-2 md:border-t-0 md:pt-0">
-                <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Custom είσοδος από το χρήστη:
-                </span>
-                <form
-                  onSubmit={handleCustomSubmit}
-                  className="w-full min-w-0 flex flex-wrap items-center gap-1.5"
-                >
-                  {activeExample.inputsSpec.map((spec) => (
-                    <label
-                      key={spec.name}
-                      className="inline-flex items-center gap-1 text-xs font-mono text-slate-600 dark:text-slate-300 shrink-0"
-                    >
-                      <span>{spec.name}=</span>
-                      <input
-                        type="number"
-                        min={spec.min}
-                        max={spec.max}
-                        step={spec.step}
-                        value={customDrafts[spec.name] ?? ''}
-                        onChange={(e) =>
-                          setCustomDrafts((prev) => ({ ...prev, [spec.name]: e.target.value }))
-                        }
-                        className="w-16 min-h-[32px] px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-sky-400"
-                        aria-label={`Τιμή εισόδου ${spec.name}`}
-                      />
-                    </label>
-                  ))}
-                  <button
-                    type="submit"
-                    className={`flex-1 min-w-[92px] max-w-[170px] min-h-[32px] inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs border whitespace-nowrap cursor-pointer transition-colors ${
-                      isCustomApplied ? BTN_ACTIVE : `${BTN_NEUTRAL} font-medium`
-                    }`}
+                    role="dialog"
+                    aria-label="Custom είσοδος από το χρήστη"
+                    className="absolute right-0 top-full mt-1.5 z-30 w-full sm:w-[300px] rounded-xl border border-sky-400/80 dark:border-sky-500/60 bg-white dark:bg-slate-900 shadow-xl p-3 space-y-2.5"
                   >
-                    Εφαρμογή
-                  </button>
-                </form>
+                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200 dark:border-slate-700/80">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                        <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                        Custom είσοδος
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenMenu(null)}
+                        aria-label="Κλείσιμο"
+                        className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleCustomSubmit} className="space-y-2.5">
+                      <div className="space-y-2">
+                        {activeExample.inputsSpec.map((spec, idx) => (
+                          <label
+                            key={spec.name}
+                            className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200"
+                          >
+                            <span className="font-mono font-semibold shrink-0">
+                              {spec.name} =
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={spec.min}
+                                max={spec.max}
+                                step={spec.step}
+                                autoFocus={idx === 0}
+                                value={customDrafts[spec.name] ?? ''}
+                                onChange={(e) =>
+                                  setCustomDrafts((prev) => ({
+                                    ...prev,
+                                    [spec.name]: e.target.value,
+                                  }))
+                                }
+                                className="w-24 min-h-[32px] px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-sky-400"
+                                aria-label={`Τιμή εισόδου ${spec.name}`}
+                              />
+                              <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 min-w-[52px] text-right">
+                                {spec.min}..{spec.max}
+                              </span>
+                            </div>
+                          </label>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-end gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setOpenMenu(null)}
+                          className={`min-h-[30px] px-2.5 py-1 rounded-lg text-xs border transition-colors cursor-pointer ${BTN_NEUTRAL}`}
+                        >
+                          Άκυρο
+                        </button>
+                        <button
+                          type="submit"
+                          className={`min-h-[30px] px-3 py-1 rounded-lg text-xs border transition-colors cursor-pointer ${BTN_ACTIVE}`}
+                        >
+                          Εφαρμογή
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
               </div>
-            </div>
-          )
-        )}
-      </div>
+            )}
+          </div>
+        </div>
 
       {/* Sticky Execution Controls Card */}
       <div className="sticky top-[var(--controls-sticky-top,198px)] z-10 pb-0 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm">
