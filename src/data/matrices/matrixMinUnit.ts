@@ -835,9 +835,11 @@ const MIN_EXAMPLES: CodeExample[] = [
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
       '      ΑΝ Α[i, j] > 0 ΤΟΤΕ',
-      '        ΑΝ ΟΧΙ βρέθηκε Ή Α[i, j] < μικ ΤΟΤΕ',
+      '        ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ',
       '          μικ ← Α[i, j]',
       '          βρέθηκε ← ΑΛΗΘΗΣ',
+      '        ΑΛΛΙΩΣ_ΑΝ Α[i, j] < μικ ΤΟΤΕ',
+      '          μικ ← Α[i, j]',
       '        ΤΕΛΟΣ_ΑΝ',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -946,28 +948,22 @@ const MIN_EXAMPLES: CodeExample[] = [
             )
           );
           if (isPos) {
-            const shouldUpdate = !found || val < minPos;
-            steps.push(
-              makeMatrixStep(
-                9,
-                shouldUpdate ? 'true' : 'false',
-                { i: r, j: c, 'Α[i,j]': val, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
-                [],
-                shouldUpdate
-                  ? !found
-                    ? `ΑΝ ΟΧΙ βρέθηκε Ή ... → ΑΛΗΘΗΣ (πρώτος θετικός)!`
-                    : `ΑΝ ... Α[${r}, ${c}] (${val}) < μικ (${minPos}) → ΑΛΗΘΗΣ!`
-                  : `ΑΝ ΟΧΙ βρέθηκε Ή ${val} < ${minPos} → ΨΕΥΔΗΣ.`,
-                snap(r, c, (rr, cc) => {
-                  if (found && rr === bestR && cc === bestC) return 'found';
-                  if (rr === r && cc === c) return 'compare';
-                  if (mat[rr - 1][cc - 1] <= 0) return 'discarded';
-                  return 'default';
-                }),
-                'node-cond'
-              )
-            );
-            if (shouldUpdate) {
+            if (!found) {
+              steps.push(
+                makeMatrixStep(
+                  9,
+                  'true',
+                  { i: r, j: c, 'Α[i,j]': val, βρέθηκε: 'ΨΕΥΔΗΣ', μικ: '?' },
+                  [],
+                  `ΑΝ ΟΧΙ βρέθηκε → ΑΛΗΘΗΣ (πρώτος θετικός)!`,
+                  snap(r, c, (rr, cc) => {
+                    if (rr === r && cc === c) return 'compare';
+                    if (mat[rr - 1][cc - 1] <= 0) return 'discarded';
+                    return 'default';
+                  }),
+                  'node-cond'
+                )
+              );
               minPos = val;
               bestR = r;
               bestC = c;
@@ -975,7 +971,7 @@ const MIN_EXAMPLES: CodeExample[] = [
                 makeMatrixStep(
                   10,
                   'true',
-                  { i: r, j: c, 'Α[i,j]': val, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: minPos },
+                  { i: r, j: c, 'Α[i,j]': val, βρέθηκε: 'ΨΕΥΔΗΣ', μικ: minPos },
                   [],
                   `μικ ← Α[${r}, ${c}] = ${minPos}.`,
                   snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : mat[rr - 1][cc - 1] <= 0 ? 'discarded' : 'default'), `Ελάχιστος θετικός = ${minPos}`),
@@ -994,11 +990,63 @@ const MIN_EXAMPLES: CodeExample[] = [
                   'node-body'
                 )
               );
+            } else {
+              steps.push(
+                makeMatrixStep(
+                  9,
+                  'false',
+                  { i: r, j: c, 'Α[i,j]': val, βρέθηκε: 'ΑΛΗΘΗΣ', μικ: minPos },
+                  [],
+                  `ΑΝ ΟΧΙ βρέθηκε → ΨΕΥΔΗΣ (έχει ήδη βρεθεί θετικός). Έλεγχος ΑΛΛΙΩΣ_ΑΝ.`,
+                  snap(r, c, (rr, cc) => {
+                    if (rr === bestR && cc === bestC) return 'found';
+                    if (rr === r && cc === c) return 'compare';
+                    if (mat[rr - 1][cc - 1] <= 0) return 'discarded';
+                    return 'default';
+                  }),
+                  'node-cond'
+                )
+              );
+              const isSmaller = val < minPos;
+              steps.push(
+                makeMatrixStep(
+                  12,
+                  isSmaller ? 'true' : 'false',
+                  { i: r, j: c, 'Α[i,j]': val, βρέθηκε: 'ΑΛΗΘΗΣ', μικ: minPos },
+                  [],
+                  isSmaller
+                    ? `ΑΛΛΙΩΣ_ΑΝ Α[${r}, ${c}] (${val}) < μικ (${minPos}) → ΑΛΗΘΗΣ!`
+                    : `ΑΛΛΙΩΣ_ΑΝ Α[${r}, ${c}] (${val}) < μικ (${minPos}) → ΨΕΥΔΗΣ.`,
+                  snap(r, c, (rr, cc) => {
+                    if (rr === bestR && cc === bestC) return 'found';
+                    if (rr === r && cc === c) return 'compare';
+                    if (mat[rr - 1][cc - 1] <= 0) return 'discarded';
+                    return 'default';
+                  }),
+                  'node-cond'
+                )
+              );
+              if (isSmaller) {
+                minPos = val;
+                bestR = r;
+                bestC = c;
+                steps.push(
+                  makeMatrixStep(
+                    13,
+                    'true',
+                    { i: r, j: c, 'Α[i,j]': val, βρέθηκε: 'ΑΛΗΘΗΣ', μικ: minPos },
+                    [],
+                    `μικ ← Α[${r}, ${c}] = ${minPos}.`,
+                    snap(r, c, (rr, cc) => (rr === bestR && cc === bestC ? 'found' : mat[rr - 1][cc - 1] <= 0 ? 'discarded' : 'default'), `Ελάχιστος θετικός = ${minPos}`),
+                    'node-body'
+                  )
+                );
+              }
             }
           }
           steps.push(
             makeMatrixStep(
-              14,
+              16,
               'neutral',
               { i: r, j: c, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
               [],
@@ -1010,7 +1058,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         }
         steps.push(
           makeMatrixStep(
-            15,
+            17,
             'neutral',
             { i: r, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
             [],
@@ -1022,7 +1070,7 @@ const MIN_EXAMPLES: CodeExample[] = [
       }
       steps.push(
         makeMatrixStep(
-          16,
+          18,
           found ? 'true' : 'false',
           { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: found ? minPos : '?' },
           [],
@@ -1034,7 +1082,7 @@ const MIN_EXAMPLES: CodeExample[] = [
       if (found) {
         steps.push(
           makeMatrixStep(
-            17,
+            19,
             'true',
             { μικ: minPos },
             [String(minPos)],
@@ -1046,7 +1094,7 @@ const MIN_EXAMPLES: CodeExample[] = [
       }
       steps.push(
         makeMatrixStep(
-          19,
+          21,
           'neutral',
           { μικ: found ? minPos : '?' },
           found ? [String(minPos)] : [],
@@ -1078,7 +1126,10 @@ const MIN_EXAMPLES: CodeExample[] = [
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
       '      σ ← σ + Κ[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΑΝ i = 1 Ή σ < μικ_σ ΤΟΤΕ',
+      '    ΑΝ i = 1 ΤΟΤΕ',
+      '      μικ_σ ← σ',
+      '      θεσ ← 1',
+      '    ΑΛΛΙΩΣ_ΑΝ σ < μικ_σ ΤΟΤΕ',
       '      μικ_σ ← σ',
       '      θεσ ← i',
       '    ΤΕΛΟΣ_ΑΝ',
@@ -1122,7 +1173,7 @@ const MIN_EXAMPLES: CodeExample[] = [
           'neutral',
           { μικ_σ: '?', θεσ: '?' },
           [],
-          'ΑΡΧΗ: Το κόλπο ΑΝ i = 1 Ή σ < μικ_σ αρχικοποιεί αυτόματα το μικ_σ στην 1η γραμμή!',
+          'ΑΡΧΗ: Υπολογίζουμε το άθροισμα κάθε γραμμής. Στην 1η γραμμή (i = 1) αρχικοποιούμε τα μικ_σ και θεσ.',
           snap(),
           'node-start'
         )
@@ -1189,23 +1240,18 @@ const MIN_EXAMPLES: CodeExample[] = [
           );
         }
         sums[r - 1] = s;
-        const beat = r === 1 || s < Number(minSum);
-        steps.push(
-          makeMatrixStep(
-            9,
-            beat ? 'true' : 'false',
-            { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
-            [],
-            r === 1
-              ? `ΑΝ i = 1 Ή σ < μικ_σ → ΑΛΗΘΗΣ (1η γραμμή αρχικοποιεί το μικ_σ).`
-              : beat
-                ? `ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΑΛΗΘΗΣ!`
-                : `ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΨΕΥΔΗΣ.`,
-            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'), `Γραμμή ${r}: σ=${s} vs μικ_σ=${minSum}`),
-            'node-cond'
-          )
-        );
-        if (beat) {
+        if (r === 1) {
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              `ΑΝ i = 1 → ΑΛΗΘΗΣ (η 1η γραμμή αρχικοποιεί το μικ_σ).`,
+              snap(r, undefined, (rr) => (rr === r ? 'compare' : 'default'), `Γραμμή 1: αρχικοποίηση μικ_σ = ${s}`),
+              'node-cond'
+            )
+          );
           minSum = s;
           steps.push(
             makeMatrixStep(
@@ -1214,26 +1260,78 @@ const MIN_EXAMPLES: CodeExample[] = [
               { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
               [],
               `μικ_σ ← ${minSum}.`,
-              snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Νέο μικ_σ = ${minSum}`),
+              snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Αρχικό μικ_σ = ${minSum}`),
               'node-body'
             )
           );
-          bestRow = r;
+          bestRow = 1;
           steps.push(
             makeMatrixStep(
               11,
               'true',
               { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
               [],
-              `θεσ ← ${bestRow}.`,
-              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Ελάχιστη έως τώρα: Γραμμή ${bestRow} (${minSum})`),
+              `θεσ ← 1.`,
+              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Ελάχιστη έως τώρα: Γραμμή 1 (${minSum})`),
               'node-body'
             )
           );
+        } else {
+          steps.push(
+            makeMatrixStep(
+              9,
+              'false',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              `ΑΝ i = 1 → ΨΕΥΔΗΣ (i = ${r}). Έλεγχος ΑΛΛΙΩΣ_ΑΝ.`,
+              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'), `Γραμμή ${r}: σ=${s} vs μικ_σ=${minSum}`),
+              'node-cond'
+            )
+          );
+          const beat = s < Number(minSum);
+          steps.push(
+            makeMatrixStep(
+              12,
+              beat ? 'true' : 'false',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+              [],
+              beat
+                ? `ΑΛΛΙΩΣ_ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΑΛΗΘΗΣ!`
+                : `ΑΛΛΙΩΣ_ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΨΕΥΔΗΣ.`,
+              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'), `Γραμμή ${r}: σ=${s} vs μικ_σ=${minSum}`),
+              'node-cond'
+            )
+          );
+          if (beat) {
+            minSum = s;
+            steps.push(
+              makeMatrixStep(
+                13,
+                'true',
+                { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+                [],
+                `μικ_σ ← ${minSum}.`,
+                snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Νέο μικ_σ = ${minSum}`),
+                'node-body'
+              )
+            );
+            bestRow = r;
+            steps.push(
+              makeMatrixStep(
+                14,
+                'true',
+                { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
+                [],
+                `θεσ ← ${bestRow}.`,
+                snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Ελάχιστη έως τώρα: Γραμμή ${bestRow} (${minSum})`),
+                'node-body'
+              )
+            );
+          }
         }
         steps.push(
           makeMatrixStep(
-            13,
+            16,
             'neutral',
             { i: r, σ: s, μικ_σ: minSum, θεσ: bestRow },
             [],
@@ -1245,7 +1343,7 @@ const MIN_EXAMPLES: CodeExample[] = [
       }
       steps.push(
         makeMatrixStep(
-          14,
+          17,
           'true',
           { θεσ: bestRow, μικ_σ: minSum },
           [`${bestRow} ${minSum}`],
@@ -1256,7 +1354,7 @@ const MIN_EXAMPLES: CodeExample[] = [
       );
       steps.push(
         makeMatrixStep(
-          15,
+          18,
           'neutral',
           { θεσ: bestRow, μικ_σ: minSum },
           [`${bestRow} ${minSum}`],
@@ -1757,11 +1855,11 @@ export const MATRIX_MIN_UNIT: UnitContent = {
         monoColumns: [1],
       },
       {
-        cells: ['min υπό συνθήκη', 'βρέθηκε ← ΨΕΥΔΗΣ', 'Εμφωλευμένο ΑΝ <συνθ> με ΟΧΙ βρέθηκε Ή Α[i, j] < μικ'],
+        cells: ['min υπό συνθήκη', 'βρέθηκε ← ΨΕΥΔΗΣ', 'Εμφωλευμένο ΑΝ <συνθ> με ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ ... ΑΛΛΙΩΣ_ΑΝ Α[i, j] < μικ'],
         monoColumns: [1],
       },
       {
-        cells: ['Εύρος (max - min)', 'μικ ← Α[i, 1] και μεγ ← Α[i, 1]', 'Δύο ανεξάρτητα ΑΝ (όχι ΑΝ...ΑΛΛΙΩΣ ΑΝ!) μέσα στο ΓΙΑ'],
+        cells: ['Εύρος (max - min)', 'μικ ← Α[i, 1] και μεγ ← Α[i, 1]', 'Δύο ανεξάρτητα ΑΝ (όχι ΑΝ...ΑΛΛΙΩΣ_ΑΝ!) μέσα στο ΓΙΑ'],
         monoColumns: [1],
       },
     ],
@@ -1780,28 +1878,28 @@ export const MATRIX_MIN_UNIT: UnitContent = {
       description:
         'Αν ψάχνουμε το ελάχιστο ΜΟΝΟ των θετικών στοιχείων, το Α[1, 1] μπορεί να είναι αρνητικό (-4). Τότε το -4 θα επικρατούσε! Χρησιμοποιούμε λογική σημαία βρέθηκε ← ΨΕΥΔΗΣ.',
       badCode: `μικ ← Α[1, 1] ! Κι αν Α[1,1] = -4;\nΑΝ Α[i, j] > 0 ΚΑΙ Α[i, j] < μικ`,
-      goodCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΑΝ Α[i, j] > 0 ΤΟΤΕ\n  ΑΝ ΟΧΙ βρέθηκε Ή Α[i, j] < μικ ΤΟΤΕ ...`,
+      goodCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΑΝ Α[i, j] > 0 ΤΟΤΕ\n  ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ\n    μικ ← Α[i, j]\n    βρέθηκε ← ΑΛΗΘΗΣ\n  ΑΛΛΙΩΣ_ΑΝ Α[i, j] < μικ ΤΟΤΕ\n    μικ ← Α[i, j]\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΑΝ`,
     },
     {
-      title: 'Παγίδα 3: Εξωτερικό ΑΝ / ΑΛΛΙΩΣ ΑΝ για ταυτόχρονο min και max',
+      title: 'Παγίδα 3: Εξωτερικό ΑΝ / ΑΛΛΙΩΣ_ΑΝ για ταυτόχρονο min και max',
       description:
         'Αν και εδώ συνήθως αρκεί, σε πίνακες μικρού μεγέθους (όπως Α[1,1] αρχή) καλό είναι να γράφουμε δύο ανεξάρτητα ΑΝ ώστε να παραμένει καθαρή η λογική.',
       badCode: `! Αν χρησιμοποιήσουμε λανθασμένα μικ ← 0 και μεγ ← 0\n! σε ΑΝ...ΑΛΛΙΩΣ`,
       goodCode: `ΑΝ Α[i, j] < μικ ΤΟΤΕ\n  μικ ← Α[i, j]\nΤΕΛΟΣ_ΑΝ\nΑΝ Α[i, j] > μεγ ΤΟΤΕ\n  μεγ ← Α[i, j]\nΤΕΛΟΣ_ΑΝ`,
     },
     {
-      title: 'Παγίδα 4: Σύγχυση i = 1 Ή σ < μικ_σ με βρόχο',
+      title: 'Παγίδα 4: Σύνθετη συνθήκη i = 1 Ή σ < μικ_σ χωρίς βραχυκύκλωση',
       description:
-        'Στη γραμμή με το ελάχιστο άθροισμα (μικ_σ), το ΑΝ i = 1 Ή σ < μικ_σ λειτουργεί χάρη στην προτεραιότητα αξιολόγησης (ή αρχικοποιούμε στην 1η γραμμή πριν το ΓΙΑ i ΑΠΟ 2).',
-      badCode: `μικ_σ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 ...`,
-      goodCode: `ΑΝ i = 1 Ή σ < μικ_σ ΤΟΤΕ\n  μικ_σ ← σ\n  θεσ ← i\nΤΕΛΟΣ_ΑΝ`,
+        'Στη ΓΛΩΣΣΑ δεν υπάρχει βραχυκύκλωση (short-circuit): στο ΑΝ i = 1 Ή σ < μικ_σ αποτιμώνται και τα δύο μέλη, οπότε για i = 1 το μικ_σ δεν έχει ακόμη τιμή! Χρησιμοποιούμε ΑΝ i = 1 ΤΟΤΕ ... ΑΛΛΙΩΣ_ΑΝ σ < μικ_σ ΤΟΤΕ (ή αρχικοποιούμε πριν το ΓΙΑ i ΑΠΟ 2).',
+      badCode: `ΑΝ i = 1 Ή σ < μικ_σ ΤΟΤΕ ! μικ_σ απροσδιόριστο όταν i = 1!\n  μικ_σ ← σ\n  θεσ ← i\nΤΕΛΟΣ_ΑΝ`,
+      goodCode: `ΑΝ i = 1 ΤΟΤΕ\n  μικ_σ ← σ\n  θεσ ← 1\nΑΛΛΙΩΣ_ΑΝ σ < μικ_σ ΤΟΤΕ\n  μικ_σ ← σ\n  θεσ ← i\nΤΕΛΟΣ_ΑΝ`,
     },
     {
       title: 'Παγίδα 5: Πολλαπλές εμφανίσεις ελαχίστου — εκτύπωση όλων των θέσεων (i, j)',
       description:
         'Αν ζητηθούν ΟΛΕΣ οι θέσεις που περιέχουν το ελάχιστο του πίνακα, πρώτα βρίσκουμε το ελάχιστο (1ο διπλό ΓΙΑ) και μετά ελέγχουμε ποια κελιά ισούνται με αυτό (2ο διπλό ΓΙΑ).',
       badCode: `ΑΝ Α[i, j] <= μικ ΤΟΤΕ\n  μικ ← Α[i, j]\n  ΓΡΑΨΕ i, j  ! Τυπώνει προσωρινά min`,
-      goodCode: `! 1ος διπλός βρόχος -> βρίσκει μικ\n! 2ος διπλός βρόχος:\nΑΝ Α[i, j] = μικ ΤΟΤΕ\n  ΓΡΑΨΕ i, j\nΤΕΛΟΣ_ΑΝ`,
+      goodCode: `! 1ος διπλός βρόχος → βρίσκει μικ\n! 2ος διπλός βρόχος:\nΑΝ Α[i, j] = μικ ΤΟΤΕ\n  ΓΡΑΨΕ i, j\nΤΕΛΟΣ_ΑΝ`,
     },
   ],
 };

@@ -169,7 +169,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'sorted', statusText: 'Ολοκληρώθηκαν και οι 5 θέσεις' }),
         },
         {
-          lineIndex: 8,
+          lineIndex: 7,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: 'Έξοδος βρόχου',
@@ -226,7 +226,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
     },
     buildSteps(values) {
       const n = Math.max(3, Math.min(6, Math.trunc(values.ν ?? 5)));
-      const base = [11, 22, 33, 44, 55, 66].slice(0, n);
+      const base: Array<number | string> = [11, 22, 33, 44, 55, 66].map((val, idx) => (idx < n ? val : '—'));
       const out: string[] = [];
       const steps: SimStep[] = [
         {
@@ -238,7 +238,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ: Εκκίνηση αντίστροφης προσπέλασης.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 4,
@@ -248,8 +248,13 @@ const TRAV_EXAMPLES: CodeExample[] = [
           path: LOOP_INPUT_PATH,
           vars: { ν: n, i: '?' },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ ν: Ενεργές θέσεις 1..${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusText: `Πίνακας Α[${n}]` }),
+          explanation: `ΔΙΑΒΑΣΕ ν: Ενεργές θέσεις 1..${n} στον πίνακα Α[6].`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: base,
+            statusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+            statusText: `Πίνακας Α[6] (ενεργές θέσεις 1..${n})`,
+          }),
         },
         {
           lineIndex: 5,
@@ -260,7 +265,13 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: n },
           outputs: [],
           explanation: `Ο δείκτης i ξεκινά από το τέλος (i = ${n}).`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base, activeIndex: n, statusText: `Εκκίνηση από Α[${n}]` }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: base,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === n ? 'active' : 'default'),
+            pointers: [{ label: 'i', index: n, tone: 'sky' }],
+            statusText: `Εκκίνηση από Α[${n}]`,
+          }),
         },
       ];
 
@@ -274,7 +285,12 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: i, 'Α[i]': base[i - 1] },
           outputs: [...out],
           explanation: `Έλεγχος ${i} >= 1 → ΑΛΗΘΗΣ.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base, activeIndex: i }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: base,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx > i ? 'sorted' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
+          }),
         });
         out.push(String(base[i - 1]));
         steps.push({
@@ -289,7 +305,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: base,
-            statusFn: (idx) => (idx === i ? 'found' : idx > i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'found' : idx > i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'emerald' }],
           }),
         });
@@ -305,7 +321,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: base,
-            statusFn: (idx) => (idx >= i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx >= i ? 'sorted' : 'default'),
             pointers: i > 1 ? [{ label: 'i', index: i - 1, tone: 'sky' }] : [],
           }),
         });
@@ -321,10 +337,10 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: 0 },
           outputs: [...out],
           explanation: 'Έλεγχος 0 >= 1 → ΨΕΥΔΗΣ. Τερματισμός.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
-          lineIndex: 8,
+          lineIndex: 7,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: 'Ολοκλήρωση',
@@ -332,7 +348,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: 0 },
           outputs: [...out],
           explanation: 'Ολοκλήρωση αντίστροφης εμφάνισης.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: 8,
@@ -343,7 +359,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: 0 },
           outputs: [...out],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: base, statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         }
       );
       return steps;
@@ -381,7 +397,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
     },
     buildSteps(values) {
       const n = Math.max(4, Math.min(6, Math.trunc(values.ν ?? 6)));
-      const arr = [10, 25, 30, 45, 50, 65].slice(0, n);
+      const arr: Array<number | string> = [10, 25, 30, 45, 50, 65].map((val, idx) => (idx < n ? val : '—'));
       const out: string[] = [];
       const visited = new Set<number>();
       const steps: SimStep[] = [
@@ -394,7 +410,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 4,
@@ -404,8 +420,8 @@ const TRAV_EXAMPLES: CodeExample[] = [
           path: LOOP_INPUT_PATH,
           vars: { ν: n, i: '?' },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ ν: ν = ${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+          explanation: `ΔΙΑΒΑΣΕ ν: ν = ${n} (ενεργές θέσεις 1..${n} στον Α[6]).`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 5,
@@ -416,7 +432,12 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: 2 },
           outputs: [],
           explanation: 'Ξεκινάμε από την πρώτη άρτια θέση i = 2.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 2 }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: arr,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === 2 ? 'active' : 'default'),
+            pointers: [{ label: 'i', index: 2, tone: 'sky' }],
+          }),
         },
       ];
 
@@ -487,7 +508,7 @@ const TRAV_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (visited.has(idx) ? 'sorted' : 'discarded') }),
         },
         {
-          lineIndex: 8,
+          lineIndex: 7,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: 'Ολοκλήρωση',
@@ -1098,8 +1119,9 @@ const TRAV_EXAMPLES: CodeExample[] = [
     },
     buildSteps(values) {
       const n = Math.max(3, Math.min(5, Math.trunc(values.ν ?? 4)));
-      const a = [2, 3, 5, 4, 6].slice(0, n);
-      const b: Array<number | string> = Array.from({ length: n }, () => '?');
+      const aNums = [2, 3, 5, 4, 6];
+      const a: Array<number | string> = aNums.map((val, idx) => (idx < n ? val : '—'));
+      const b: Array<number | string> = Array.from({ length: 5 }, (_, idx) => (idx < n ? '?' : '—'));
       const steps: SimStep[] = [
         {
           lineIndex: 3,
@@ -1110,7 +1132,14 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: a, secondaryArrayName: 'Β', secondaryValues: [...b] }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: a,
+            statusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+            secondaryArrayName: 'Β',
+            secondaryValues: [...b],
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+          }),
         },
         {
           lineIndex: 4,
@@ -1120,8 +1149,15 @@ const TRAV_EXAMPLES: CodeExample[] = [
           path: LOOP_INPUT_PATH,
           vars: { ν: n, i: '?' },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ ν: Υπολογισμός Β[${n}].`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: a, secondaryArrayName: 'Β', secondaryValues: [...b] }),
+          explanation: `ΔΙΑΒΑΣΕ ν: Υπολογισμός Β[1..${n}] (δηλωμένοι πίνακες Α[5], Β[5]).`,
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: a,
+            statusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+            secondaryArrayName: 'Β',
+            secondaryValues: [...b],
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+          }),
         },
         {
           lineIndex: 5,
@@ -1132,7 +1168,15 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: 1 },
           outputs: [],
           explanation: 'i ← 1.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: a, activeIndex: 1, secondaryArrayName: 'Β', secondaryValues: [...b] }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: a,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === 1 ? 'active' : 'default'),
+            pointers: [{ label: 'i', index: 1, tone: 'sky' }],
+            secondaryArrayName: 'Β',
+            secondaryValues: [...b],
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+          }),
         },
       ];
 
@@ -1143,19 +1187,20 @@ const TRAV_EXAMPLES: CodeExample[] = [
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= ${n}`,
           path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
-          vars: { ν: n, i: i, 'Α[i]': a[i - 1] },
+          vars: { ν: n, i: i, 'Α[i]': aNums[i - 1] },
           outputs: [],
           explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ.`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: a,
-            activeIndex: i,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
             secondaryArrayName: 'Β',
             secondaryValues: [...b],
-            secondaryStatusFn: (idx) => (idx < i ? 'sorted' : 'default'),
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx < i ? 'sorted' : 'default'),
           }),
         });
-        b[i - 1] = a[i - 1] * a[i - 1];
+        b[i - 1] = aNums[i - 1] * aNums[i - 1];
         steps.push({
           lineIndex: 6,
           stateKind: 'true',
@@ -1164,14 +1209,15 @@ const TRAV_EXAMPLES: CodeExample[] = [
           path: LOOP_BODY_PATH,
           vars: { ν: n, i: i, 'Β[i]': b[i - 1] },
           outputs: [],
-          explanation: `Β[${i}] ← ${a[i - 1]} * ${a[i - 1]} = ${b[i - 1]}.`,
+          explanation: `Β[${i}] ← ${aNums[i - 1]} * ${aNums[i - 1]} = ${b[i - 1]}.`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: a,
-            activeIndex: i,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : 'default'),
+            pointers: [{ label: 'i', index: i, tone: 'sky' }],
             secondaryArrayName: 'Β',
             secondaryValues: [...b],
-            secondaryStatusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
           }),
         });
         steps.push({
@@ -1186,9 +1232,10 @@ const TRAV_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: a,
+            statusFn: (idx) => (idx > n ? 'discarded' : 'default'),
             secondaryArrayName: 'Β',
             secondaryValues: [...b],
-            secondaryStatusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
           }),
         });
       }
@@ -1204,7 +1251,14 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: n + 1 },
           outputs: [],
           explanation: 'Τερματισμός βρόχου.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: a, secondaryArrayName: 'Β', secondaryValues: [...b], secondaryStatusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: a,
+            statusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+            secondaryArrayName: 'Β',
+            secondaryValues: [...b],
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'sorted'),
+          }),
         },
         {
           lineIndex: 8,
@@ -1215,7 +1269,14 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { [`Β[${n}]`]: lastB },
           outputs: [lastB],
           explanation: `ΓΡΑΨΕ Β[${n}]: Εμφανίζεται ${lastB}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: a, secondaryArrayName: 'Β', secondaryValues: [...b], secondaryStatusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: a,
+            statusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+            secondaryArrayName: 'Β',
+            secondaryValues: [...b],
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'sorted'),
+          }),
         },
         {
           lineIndex: 9,
@@ -1226,7 +1287,14 @@ const TRAV_EXAMPLES: CodeExample[] = [
           vars: { [`Β[${n}]`]: lastB },
           outputs: [lastB],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: a, secondaryArrayName: 'Β', secondaryValues: [...b], secondaryStatusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({
+            arrayName: 'Α',
+            values: a,
+            statusFn: (idx) => (idx > n ? 'discarded' : 'default'),
+            secondaryArrayName: 'Β',
+            secondaryValues: [...b],
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'sorted'),
+          }),
         }
       );
       return steps;
@@ -1246,12 +1314,18 @@ const TRAV_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ Προσπέλαση_ΟΣΟ',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], i',
+      '  ΛΟΓΙΚΕΣ: στοπ',
       'ΑΡΧΗ',
       '  ! Έστω Α = [12, 24, 18, 0, 0]',
       '  i ← 1',
-      '  ΟΣΟ i <= 5 ΚΑΙ Α[i] <> 0 ΕΠΑΝΑΛΑΒΕ',
-      '    ΓΡΑΨΕ Α[i]',
-      '    i ← i + 1',
+      '  στοπ ← ΨΕΥΔΗΣ',
+      '  ΟΣΟ i <= 5 ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] <> 0 ΤΟΤΕ',
+      '      ΓΡΑΨΕ Α[i]',
+      '      i ← i + 1',
+      '    ΑΛΛΙΩΣ',
+      '      στοπ ← ΑΛΗΘΗΣ',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -1259,21 +1333,27 @@ const TRAV_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ Προσπέλαση_ΟΣΟ',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], i',
+      '  ΛΟΓΙΚΕΣ: στοπ',
       'ΑΡΧΗ',
       `  ! Έστω Α = [12, 24, 18, ${Math.trunc(values.π4 ?? 0)}, 0]`,
       '  i ← 1',
-      '  ΟΣΟ i <= 5 ΚΑΙ Α[i] <> 0 ΕΠΑΝΑΛΑΒΕ',
-      '    ΓΡΑΨΕ Α[i]',
-      '    i ← i + 1',
+      '  στοπ ← ΨΕΥΔΗΣ',
+      '  ΟΣΟ i <= 5 ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] <> 0 ΤΟΤΕ',
+      '      ΓΡΑΨΕ Α[i]',
+      '      i ← i + 1',
+      '    ΑΛΛΙΩΣ',
+      '      στοπ ← ΑΛΗΘΗΣ',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: {
       kind: 'while-loop',
-      prepBox: 'i ← 1',
-      cond1: 'i<=5 ΚΑΙ Α[i]<>0',
-      bodyBox: 'ΓΡΑΨΕ Α[i]',
-      stepBox: 'i ← i + 1',
+      prepBox: 'i ← 1, στοπ ← ΨΕΥΔΗΣ',
+      cond1: 'i<=5 ΚΑΙ ΟΧΙ στοπ',
+      bodyBox: 'ΑΝ Α[i]<>0: ΓΡΑΨΕ Α[i]',
+      stepBox: 'i←i+1 / στοπ←ΑΛΗΘΗΣ',
       out: 'Στάση στον φρουρό',
     },
     buildSteps(values) {
@@ -1282,40 +1362,41 @@ const TRAV_EXAMPLES: CodeExample[] = [
       const out: string[] = [];
       const steps: SimStep[] = [
         {
-          lineIndex: 3,
+          lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
           path: LOOP_START_PATH,
-          vars: { 'Α[4]': p4, i: '?' },
+          vars: { 'Α[4]': p4, i: '?', στοπ: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 5,
+          lineIndex: 7,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
-          condLabel: 'i ← 1',
+          condLabel: 'i ← 1, στοπ ← ΨΕΥΔΗΣ',
           path: LOOP_START_TO_PREP_PATH,
-          vars: { 'Α[4]': p4, i: 1 },
+          vars: { 'Α[4]': p4, i: 1, στοπ: 'ΨΕΥΔΗΣ' },
           outputs: [],
-          explanation: 'Αρχικοποίηση δείκτη i ← 1.',
+          explanation: 'Αρχικοποίηση δείκτη i ← 1 και λογικής σημαίας στοπ ← ΨΕΥΔΗΣ (ασφαλής έλεγχος χωρίς υπέρβαση ορίων).',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
         },
       ];
 
       let i = 1;
-      while (i <= 5 && arr[i - 1] !== 0) {
+      let stop = false;
+      while (i <= 5 && !stop) {
         steps.push({
-          lineIndex: 6,
+          lineIndex: 8,
           stateKind: 'true',
           activeNodeId: 'node-cond',
-          condLabel: `Α[${i}]=${arr[i - 1]} <> 0`,
+          condLabel: `i=${i}<=5 ΚΑΙ ΟΧΙ στοπ`,
           path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
-          vars: { i: i, 'Α[i]': arr[i - 1] },
+          vars: { i: i, 'Α[i]': arr[i - 1], στοπ: 'ΨΕΥΔΗΣ' },
           outputs: [...out],
-          explanation: `i=${i}<=5 ΚΑΙ Α[${i}]=${arr[i - 1]}<>0 → ΑΛΗΘΗΣ.`,
+          explanation: `i = ${i} <= 5 ΚΑΙ ΟΧΙ στοπ → ΑΛΗΘΗΣ. Είσοδος στον βρόχο για έλεγχο του Α[${i}].`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: arr,
@@ -1323,77 +1404,115 @@ const TRAV_EXAMPLES: CodeExample[] = [
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
           }),
         });
-        out.push(String(arr[i - 1]));
-        steps.push({
-          lineIndex: 7,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: `ΓΡΑΨΕ ${arr[i - 1]}`,
-          path: LOOP_BODY_PATH,
-          vars: { i: i, 'Α[i]': arr[i - 1] },
-          outputs: [...out],
-          explanation: `ΓΡΑΨΕ Α[${i}]: ${arr[i - 1]}.`,
-          arrayState: makeTraversalState({
-            arrayName: 'Α',
-            values: arr,
-            statusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
-            pointers: [{ label: 'i', index: i, tone: 'emerald' }],
-          }),
-        });
-        i += 1;
-        steps.push({
-          lineIndex: 8,
-          stateKind: 'true',
-          activeNodeId: 'node-step',
-          condLabel: `i ← ${i}`,
-          path: LOOP_STEP_PATH,
-          vars: { i: i, 'Α[i]': i <= 5 ? arr[i - 1] : '-' },
-          outputs: [...out],
-          explanation: `i ← ${i}.`,
-          arrayState: makeTraversalState({
-            arrayName: 'Α',
-            values: arr,
-            statusFn: (idx) => (idx < i ? 'sorted' : 'default'),
-            pointers: i <= 5 ? [{ label: 'i', index: i, tone: 'sky' }] : [],
-          }),
-        });
+        if (arr[i - 1] !== 0) {
+          out.push(String(arr[i - 1]));
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: `ΓΡΑΨΕ ${arr[i - 1]}`,
+            path: LOOP_BODY_PATH,
+            vars: { i: i, 'Α[i]': arr[i - 1], στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [...out],
+            explanation: `ΑΝ Α[${i}] (${arr[i - 1]}) <> 0 → ΑΛΗΘΗΣ. ΓΡΑΨΕ Α[${i}]: ${arr[i - 1]}.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+            }),
+          });
+          i += 1;
+          steps.push({
+            lineIndex: 11,
+            stateKind: 'true',
+            activeNodeId: 'node-step',
+            condLabel: `i ← ${i}`,
+            path: LOOP_STEP_PATH,
+            vars: { i: i, 'Α[i]': i <= 5 ? arr[i - 1] : '-', στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [...out],
+            explanation: `i ← ${i}.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx < i ? 'sorted' : 'default'),
+              pointers: i <= 5 ? [{ label: 'i', index: i, tone: 'sky' }] : [],
+            }),
+          });
+        } else {
+          steps.push({
+            lineIndex: 9,
+            stateKind: 'false',
+            activeNodeId: 'node-body',
+            condLabel: `Α[${i}]=0: ΨΕΥΔΗΣ`,
+            path: LOOP_BODY_PATH,
+            vars: { i: i, 'Α[i]': 0, στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [...out],
+            explanation: `ΑΝ Α[${i}] (0) <> 0 → ΨΕΥΔΗΣ: συναντήθηκε ο φρουρός 0.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx === i ? 'discarded' : idx < i ? 'sorted' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: 'rose' }],
+            }),
+          });
+          stop = true;
+          steps.push({
+            lineIndex: 13,
+            stateKind: 'false',
+            activeNodeId: 'node-step',
+            condLabel: 'στοπ ← ΑΛΗΘΗΣ',
+            path: LOOP_STEP_PATH,
+            vars: { i: i, 'Α[i]': 0, στοπ: 'ΑΛΗΘΗΣ' },
+            outputs: [...out],
+            explanation: 'ΑΛΛΙΩΣ: στοπ ← ΑΛΗΘΗΣ ώστε να διακοπεί με ασφάλεια η ΟΣΟ.',
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx === i ? 'discarded' : idx < i ? 'sorted' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: 'rose' }],
+            }),
+          });
+        }
       }
 
       steps.push(
         {
-          lineIndex: 6,
+          lineIndex: 8,
           stateKind: 'false',
           activeNodeId: 'node-cond',
-          condLabel: `Α[${i}]=0: ΨΕΥΔΗΣ`,
+          condLabel: stop ? 'ΟΧΙ στοπ: ΨΕΥΔΗΣ' : 'i = 6 <= 5: ΨΕΥΔΗΣ',
           path: LOOP_COND_BACK_PATH,
-          vars: { i: i, 'Α[i]': i <= 5 ? arr[i - 1] : '-' },
+          vars: { i: i, στοπ: stop ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
           outputs: [...out],
-          explanation: `Συναντήθηκε Α[${i}] = 0, η συνθήκη γίνεται ΨΕΥΔΗΣ και ο βρόχος σταματά!`,
+          explanation: stop
+            ? `Η σημαία στοπ είναι ΑΛΗΘΗΣ, άρα η συνθήκη της ΟΣΟ γίνεται ΨΕΥΔΗΣ και ο βρόχος σταματά!`
+            : 'Ολοκληρώθηκαν και οι 5 θέσεις του πίνακα.',
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: arr,
-            statusFn: (idx) => (idx === i ? 'discarded' : idx < i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx < i ? 'sorted' : 'discarded'),
             pointers: i <= 5 ? [{ label: 'i', index: i, tone: 'rose' }] : [],
           }),
         },
         {
-          lineIndex: 10,
+          lineIndex: 15,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: 'Τέλος ΟΣΟ',
           path: LOOP_EXIT_PATH,
-          vars: { i: i },
+          vars: { i: i, στοπ: stop ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
           outputs: [...out],
           explanation: 'Έξοδος από την ΟΣΟ.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'discarded') }),
         },
         {
-          lineIndex: 10,
+          lineIndex: 16,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
           path: LOOP_END_PATH,
-          vars: { i: i },
+          vars: { i: i, στοπ: stop ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
           outputs: [...out],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'discarded') }),
@@ -1445,10 +1564,10 @@ export const ARRAY_TRAVERSAL_UNIT: UnitContent = {
       goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν - 1\n  ΑΝ Α[i] = Α[i + 1] ΤΟΤΕ ...\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
-      title: 'Παγίδα 3: Σειρά όρων στην ΟΣΟ με έλεγχο πίνακα',
-      description: 'Πάντα ελέγχουμε πρώτα i <= Ν και μετά ΚΑΙ Α[i] <> 0 (ώστε να αποφεύγεται έλεγχος εκτός ορίων αν i = Ν+1).',
-      badCode: `ΟΣΟ Α[i] <> 0 ΚΑΙ i <= Ν ΕΠΑΝΑΛΑΒΕ`,
-      goodCode: `ΟΣΟ i <= Ν ΚΑΙ Α[i] <> 0 ΕΠΑΝΑΛΑΒΕ`,
+      title: 'Παγίδα 3: Σύνθετη συνθήκη ΟΣΟ i <= Ν ΚΑΙ Α[i] <> 0 (χωρίς βραχυκύκλωμα)',
+      description: 'Στη ΓΛΩΣΣΑ δεν υπάρχει αποτίμηση βραχυκυκλώματος (short-circuit): αξιολογούνται και οι δύο όροι του ΚΑΙ, οπότε όταν i = Ν + 1 το Α[Ν + 1] προκαλεί σφάλμα εκτός ορίων! Χρησιμοποιούμε λογική σημαία (στοπ) και έλεγχο ΑΝ μέσα στον βρόχο.',
+      badCode: `ΟΣΟ i <= Ν ΚΑΙ Α[i] <> 0 ΕΠΑΝΑΛΑΒΕ\n  ! Κίνδυνος Α[Ν+1] όταν δεν υπάρχει 0!`,
+      goodCode: `στοπ ← ΨΕΥΔΗΣ\nΟΣΟ i <= Ν ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ\n  ΑΝ Α[i] <> 0 ΤΟΤΕ\n    ...\n    i ← i + 1\n  ΑΛΛΙΩΣ\n    στοπ ← ΑΛΗΘΗΣ\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 4: Σύγχυση τιμής Α[i] με δείκτη i',

@@ -521,6 +521,36 @@ const FN_EXAMPLES: CodeExample[] = [
 
       let p = 1;
       for (let i = 1; i <= 2; i += 1) {
+        steps.push(
+          makeFnStep({
+            lineIndex: 14,
+            stateKind: 'neutral',
+            condLabel: `1η Κλήση: ΓΙΑ i = ${i}`,
+            vars: { βάση: a, εκθ: 2, i, p },
+            outputs: [],
+            explanation: `Έλεγχος ΓΙΑ: i = ${i} <= 2 → ΑΛΗΘΗΣ.`,
+            phase: 'subprogram',
+            callerName,
+            subName,
+            callerVars: [
+              { name: 'α', value: a },
+              { name: 'β', value: b },
+              { name: 'σ', value: '?' },
+            ],
+            subActive: true,
+            subVars: [
+              { name: 'βάση', value: a, role: 'param' },
+              { name: 'εκθ', value: 2, role: 'param' },
+              { name: 'p', value: p, role: 'local' },
+              { name: 'i', value: i, role: 'local', highlight: true },
+              { name: 'Δύναμη', value: '?', role: 'return' },
+            ],
+            bindings: [
+              { actualName: 'α', actualValue: a, formalName: 'βάση', formalValue: a, mode: 'in' },
+              { actualName: '2', actualValue: 2, formalName: 'εκθ', formalValue: 2, mode: 'in' },
+            ],
+          })
+        );
         p *= a;
         steps.push(
           makeFnStep({
@@ -626,6 +656,37 @@ const FN_EXAMPLES: CodeExample[] = [
 
       p = 1;
       for (let i = 1; i <= 3; i += 1) {
+        steps.push(
+          makeFnStep({
+            lineIndex: 14,
+            stateKind: 'neutral',
+            condLabel: `2η Κλήση: ΓΙΑ i = ${i}`,
+            vars: { βάση: b, εκθ: 3, i, p },
+            outputs: [],
+            explanation: `Έλεγχος ΓΙΑ: i = ${i} <= 3 → ΑΛΗΘΗΣ.`,
+            phase: 'subprogram',
+            callerName,
+            subName,
+            callerVars: [
+              { name: 'α', value: a },
+              { name: 'β', value: b },
+              { name: 'σ', value: '?' },
+            ],
+            subActive: true,
+            subVars: [
+              { name: 'βάση', value: b, role: 'param' },
+              { name: 'εκθ', value: 3, role: 'param' },
+              { name: 'p', value: p, role: 'local' },
+              { name: 'i', value: i, role: 'local', highlight: true },
+              { name: 'Δύναμη', value: '?', role: 'return' },
+            ],
+            bindings: [
+              { actualName: 'β', actualValue: b, formalName: 'βάση', formalValue: b, mode: 'in' },
+              { actualName: '3', actualValue: 3, formalName: 'εκθ', formalValue: 3, mode: 'in' },
+            ],
+            callHistory: [...history],
+          })
+        );
         p *= b;
         steps.push(
           makeFnStep({
@@ -1601,17 +1662,16 @@ const FN_EXAMPLES: CodeExample[] = [
       for (let i = 1; i <= arr.length; i += 1) {
         const val = arr[i - 1];
         const ok = val >= limit;
-        if (ok) count += 1;
         steps.push(
           makeFnStep({
-            lineIndex: ok ? 17 : 16,
+            lineIndex: 16,
             stateKind: ok ? 'true' : 'false',
             condLabel: `i=${i}: ${val} >= ${limit} (${ok ? 'ΝΑΙ' : 'ΟΧΙ'})`,
             vars: { i, 'Πιν[i]': val, όρ: limit, μετ: count },
             outputs: [],
             explanation: ok
-              ? `Πιν[${i}] = ${val} >= ${limit} -> ΑΛΗΘΗΣ! μετ ← ${count}.`
-              : `Πιν[${i}] = ${val} >= ${limit} -> ΨΕΥΔΗΣ. μετ παραμένει ${count}.`,
+              ? `Έλεγχος ΑΝ: Πιν[${i}] = ${val} >= ${limit} → ΑΛΗΘΗΣ.`
+              : `Έλεγχος ΑΝ: Πιν[${i}] = ${val} >= ${limit} → ΨΕΥΔΗΣ. Παράλειψη αύξησης.`,
             phase: 'subprogram',
             callerName,
             subName,
@@ -1623,7 +1683,7 @@ const FN_EXAMPLES: CodeExample[] = [
             subVars: [
               { name: 'Ν', value: 5, role: 'param' },
               { name: 'όρ', value: limit, role: 'param' },
-              { name: 'μετ', value: count, role: 'local', highlight: ok },
+              { name: 'μετ', value: count, role: 'local' },
               { name: 'i', value: i, role: 'local', highlight: true },
               { name: 'Πλήθος', value: '?', role: 'return' },
             ],
@@ -1631,6 +1691,64 @@ const FN_EXAMPLES: CodeExample[] = [
             arrayPreview: makeArrPreview(i),
           })
         );
+        if (ok) {
+          count += 1;
+          steps.push(
+            makeFnStep({
+              lineIndex: 17,
+              stateKind: 'true',
+              condLabel: `μετ ← ${count}`,
+              vars: { i, 'Πιν[i]': val, όρ: limit, μετ: count },
+              outputs: [],
+              explanation: `Αύξηση μετρητή: μετ ← ${count}.`,
+              phase: 'subprogram',
+              callerName,
+              subName,
+              callerVars: [
+                { name: 'όριο', value: limit },
+                { name: 'πλ', value: '?' },
+              ],
+              subActive: true,
+              subVars: [
+                { name: 'Ν', value: 5, role: 'param' },
+                { name: 'όρ', value: limit, role: 'param' },
+                { name: 'μετ', value: count, role: 'local', highlight: true },
+                { name: 'i', value: i, role: 'local', highlight: true },
+                { name: 'Πλήθος', value: '?', role: 'return' },
+              ],
+              bindings,
+              arrayPreview: makeArrPreview(i),
+            })
+          );
+        } else {
+          steps.push(
+            makeFnStep({
+              lineIndex: 18,
+              stateKind: 'neutral',
+              condLabel: `μετ = ${count} (αμετάβλητο)`,
+              vars: { i, 'Πιν[i]': val, όρ: limit, μετ: count },
+              outputs: [],
+              explanation: `ΤΕΛΟΣ_ΑΝ: το μετ παραμένει ${count} και συνεχίζουμε στην επόμενη θέση.`,
+              phase: 'subprogram',
+              callerName,
+              subName,
+              callerVars: [
+                { name: 'όριο', value: limit },
+                { name: 'πλ', value: '?' },
+              ],
+              subActive: true,
+              subVars: [
+                { name: 'Ν', value: 5, role: 'param' },
+                { name: 'όρ', value: limit, role: 'param' },
+                { name: 'μετ', value: count, role: 'local' },
+                { name: 'i', value: i, role: 'local', highlight: true },
+                { name: 'Πλήθος', value: '?', role: 'return' },
+              ],
+              bindings,
+              arrayPreview: makeArrPreview(i),
+            })
+          );
+        }
       }
 
       steps.push(

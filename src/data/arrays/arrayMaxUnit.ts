@@ -39,9 +39,10 @@ function makeStdMaxEx(cfg: {
         outMode,
       } = cfg.run(values);
       const n = arr.length;
-      let maxVal = arr[0];
-      let maxPos = 1;
-      let secMax = -9999;
+      const startIdx = outMode === 'second' ? 3 : 2;
+      let maxVal = outMode === 'second' ? Math.max(arr[0], arr[1]) : arr[0];
+      let maxPos = outMode === 'second' ? (arr[0] >= arr[1] ? 1 : 2) : 1;
+      let secMax = outMode === 'second' ? Math.min(arr[0], arr[1]) : arr[0];
       let tieCount = 1;
 
       const buildVars = (iVal: number | string): Record<string, string | number> => {
@@ -53,7 +54,7 @@ function makeStdMaxEx(cfg: {
       };
 
       const isMulti = outMode === 'count' || outMode === 'second';
-      const loopCondLine = isMulti ? 7 : 6;
+      const loopCondLine = outMode === 'second' ? 12 : isMulti ? 7 : 6;
       const P_START: [number, number][] = isMulti ? [[185, 22]] : [[190, 23]];
       const P_PREP: [number, number][] = isMulti ? [[185, 22], [185, 70]] : [[190, 23], [190, 76]];
       const P_ENTRY: [number, number][] = isMulti ? [[185, 70], [185, 140]] : [[190, 76], [190, 152]];
@@ -76,14 +77,14 @@ function makeStdMaxEx(cfg: {
         outMode === 'count'
           ? `μεγ ← ${arrName}[1] (${maxVal}), πλ ← 1`
           : outMode === 'second'
-            ? `μεγ1 ← ${arrName}[1] (${maxVal}), μεγ2 ← -9999`
+            ? `μεγ1 ← ${maxVal}, μεγ2 ← ${secMax}`
             : `μεγ ← ${arrName}[1] (${maxVal})`;
 
       const prepExplanation =
         outMode === 'count'
           ? `Αρχικοποίηση: μεγ ← ${arrName}[1] (${maxVal}) και μετρητής πλ ← 1.`
           : outMode === 'second'
-            ? `Αρχικοποίηση: μεγ1 ← ${arrName}[1] (${maxVal}) και μεγ2 ← -9999.`
+            ? `Αρχικοποίηση από τα δύο πρώτα στοιχεία (${arrName}[1]=${arr[0]}, ${arrName}[2]=${arr[1]}) χωρίς «μαγικούς» αριθμούς: μεγ1 ← ${maxVal}, μεγ2 ← ${secMax}.`
             : `Αρχικοποίηση με το 1ο στοιχείο: μεγ = ${maxVal} (θέση 1).`;
 
       const steps: SimStep[] = [
@@ -104,14 +105,14 @@ function makeStdMaxEx(cfg: {
           activeNodeId: 'node-prep',
           condLabel: prepCondLabel,
           path: P_PREP,
-          vars: buildVars(2),
+          vars: buildVars(startIdx),
           outputs: [],
           explanation: prepExplanation,
           arrayState: makeTraversalState({
             arrayName: arrName,
             values: arr,
-            statusFn: (idx) => (idx === 1 ? 'found' : 'default'),
-            pointers: [{ label: 'max', index: 1, tone: 'emerald' }],
+            statusFn: (idx) => (idx === maxPos ? 'found' : outMode === 'second' && idx <= 2 ? 'sorted' : 'default'),
+            pointers: [{ label: 'max', index: maxPos, tone: 'emerald' }],
             secondaryArrayName: secName,
             secondaryValues: secArr,
             secondaryStatusFn: (idx) => (idx === 1 ? 'found' : 'default'),
@@ -119,14 +120,14 @@ function makeStdMaxEx(cfg: {
         },
       ];
 
-      for (let i = 2; i <= n; i++) {
+      for (let i = startIdx; i <= n; i++) {
         const cur = arr[i - 1];
         steps.push({
           lineIndex: loopCondLine,
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= ${n}`,
-          path: i === 2 ? P_ENTRY : P_BACK,
+          path: i === startIdx ? P_ENTRY : P_BACK,
           vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
           outputs: [],
           explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ. Εξετάζεται το ${arrName}[${i}] = ${cur}.`,
@@ -148,7 +149,7 @@ function makeStdMaxEx(cfg: {
         if (outMode === 'second') {
           const isGreater1 = cur > maxVal;
           steps.push({
-            lineIndex: 8,
+            lineIndex: 13,
             stateKind: isGreater1 ? 'true' : 'false',
             activeNodeId: 'node-cond2',
             condLabel: `${cur} > ${maxVal}: ${isGreater1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -173,7 +174,7 @@ function makeStdMaxEx(cfg: {
             maxVal = cur;
             maxPos = i;
             steps.push({
-              lineIndex: 9,
+              lineIndex: 14,
               stateKind: 'true',
               activeNodeId: 'node-true',
               condLabel: `μεγ2←${secMax}, μεγ1←${maxVal}`,
@@ -193,7 +194,7 @@ function makeStdMaxEx(cfg: {
           } else {
             const isGreater2 = cur > secMax && cur < maxVal;
             steps.push({
-              lineIndex: 11,
+              lineIndex: 16,
               stateKind: isGreater2 ? 'true' : 'false',
               activeNodeId: 'node-cond3',
               condLabel: `${cur} > ${secMax} ΚΑΙ ${cur} < ${maxVal}: ${isGreater2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -213,7 +214,7 @@ function makeStdMaxEx(cfg: {
             if (isGreater2) {
               secMax = cur;
               steps.push({
-                lineIndex: 12,
+                lineIndex: 17,
                 stateKind: 'true',
                 activeNodeId: 'node-c2',
                 condLabel: `μεγ2 ← ${secMax}`,
@@ -802,9 +803,14 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[5], μεγ1, μεγ2, i',
       'ΑΡΧΗ',
       '  ! Έστω Α = [20, 50, 45, 35, 15]',
-      '  μεγ1 ← Α[1]',
-      '  μεγ2 ← -9999',
-      '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
+      '  ΑΝ Α[1] > Α[2] ΤΟΤΕ',
+      '    μεγ1 ← Α[1]',
+      '    μεγ2 ← Α[2]',
+      '  ΑΛΛΙΩΣ',
+      '    μεγ1 ← Α[2]',
+      '    μεγ2 ← Α[1]',
+      '  ΤΕΛΟΣ_ΑΝ',
+      '  ΓΙΑ i ΑΠΟ 3 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] > μεγ1 ΤΟΤΕ',
       '      μεγ2 ← μεγ1',
       '      μεγ1 ← Α[i]',
@@ -821,9 +827,14 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[5], μεγ1, μεγ2, i',
       'ΑΡΧΗ',
       `  ! Έστω Α = [20, 50, ${Math.trunc(v.Α3 ?? 45)}, 35, 15]`,
-      '  μεγ1 ← Α[1]',
-      '  μεγ2 ← -9999',
-      '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
+      '  ΑΝ Α[1] > Α[2] ΤΟΤΕ',
+      '    μεγ1 ← Α[1]',
+      '    μεγ2 ← Α[2]',
+      '  ΑΛΛΙΩΣ',
+      '    μεγ1 ← Α[2]',
+      '    μεγ2 ← Α[1]',
+      '  ΤΕΛΟΣ_ΑΝ',
+      '  ΓΙΑ i ΑΠΟ 3 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] > μεγ1 ΤΟΤΕ',
       '      μεγ2 ← μεγ1',
       '      μεγ1 ← Α[i]',
@@ -836,7 +847,7 @@ const MAX_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-multi-if-loop',
-      prepBox: 'μεγ1 ← Α[1], μεγ2 ← -9999, i ← 2',
+      prepBox: 'μεγ1, μεγ2 από Α[1], Α[2], i ← 3',
       cond1: 'i <= 5',
       cond2: 'Α[i] > μεγ1',
       trueBox: 'μεγ2 ← μεγ1, μεγ1 ← Α[i]',
@@ -850,7 +861,7 @@ const MAX_EXAMPLES: CodeExample[] = [
   {
     id: 'max-filtered-even',
     title: 'Μέγιστο υπό συνθήκη (άρτιος)',
-    summary: 'Όταν ψάχνουμε μέγιστο με περιορισμό, ΔΕΝ αρκεί μεγ←Α[1]· χρησιμοποιούμε σημαία βρέθηκε.',
+    summary: 'Όταν ψάχνουμε μέγιστο με περιορισμό, ΔΕΝ αρκεί μεγ←Α[1]· χρησιμοποιούμε σημαία βρέθηκε και ΑΛΛΙΩΣ_ΑΝ (χωρίς short-circuit).',
     inputsSpec: [{ name: 'Α2', min: 3, max: 40, step: 1 }],
     presets: [
       { label: 'Α2 = 28 (άρτιος)', values: { Α2: 28 } },
@@ -867,9 +878,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  βρέθηκε ← ΨΕΥΔΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] MOD 2 = 0 ΤΟΤΕ',
-      '      ΑΝ ΟΧΙ βρέθηκε Ή Α[i] > μεγ ΤΟΤΕ',
+      '      ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ',
       '        μεγ ← Α[i]',
       '        βρέθηκε ← ΑΛΗΘΗΣ',
+      '      ΑΛΛΙΩΣ_ΑΝ Α[i] > μεγ ΤΟΤΕ',
+      '        μεγ ← Α[i]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -888,9 +901,11 @@ const MAX_EXAMPLES: CodeExample[] = [
       '  βρέθηκε ← ΨΕΥΔΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] MOD 2 = 0 ΤΟΤΕ',
-      '      ΑΝ ΟΧΙ βρέθηκε Ή Α[i] > μεγ ΤΟΤΕ',
+      '      ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ',
       '        μεγ ← Α[i]',
       '        βρέθηκε ← ΑΛΗΘΗΣ',
+      '      ΑΛΛΙΩΣ_ΑΝ Α[i] > μεγ ΤΟΤΕ',
+      '        μεγ ← Α[i]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -904,7 +919,7 @@ const MAX_EXAMPLES: CodeExample[] = [
       prepBox: 'βρέθηκε ← ΨΕΥΔΗΣ, i ← 1',
       cond1: 'i <= 5',
       cond2: 'Α[i] MOD 2 = 0',
-      cond3: 'ΟΧΙ βρέθηκε Ή\nΑ[i] > μεγ',
+      cond3: 'ΟΧΙ βρέθηκε /\nΑ[i] > μεγ',
       trueBox: 'μεγ ← Α[i], βρέθηκε ← ΑΛΗΘΗΣ',
       stepBox: 'i ← i + 1',
       postCond: 'βρέθηκε',
@@ -994,9 +1009,10 @@ const MAX_EXAMPLES: CodeExample[] = [
 
         let stepPath: [number, number][];
         if (isEven) {
-          const shouldUpdate = !found || cur > Number(maxVal);
+          const wasFound = found;
+          const shouldUpdate = !wasFound || cur > Number(maxVal);
           steps.push({
-            lineIndex: 9,
+            lineIndex: !wasFound ? 9 : 12,
             stateKind: shouldUpdate ? 'true' : 'false',
             activeNodeId: 'node-cond3',
             condLabel: shouldUpdate ? 'Νέο άρτιο max: ΑΛΗΘΗΣ' : `${cur} <= ${maxVal}: ΨΕΥΔΗΣ`,
@@ -1004,10 +1020,10 @@ const MAX_EXAMPLES: CodeExample[] = [
             vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μεγ: maxVal, i: i, 'Α[i]': cur },
             outputs: [],
             explanation: shouldUpdate
-              ? !found
-                ? `ΟΧΙ βρέθηκε → ΑΛΗΘΗΣ (πρώτος άρτιος που συναντάμε!).`
-                : `Α[${i}] (${cur}) > μεγ (${maxVal}) → ΑΛΗΘΗΣ.`
-              : `ΟΧΙ βρέθηκε Ή ${cur} > ${maxVal} → ΨΕΥΔΗΣ (παραμένει μεγ = ${maxVal}).`,
+              ? !wasFound
+                ? `ΑΝ ΟΧΙ βρέθηκε → ΑΛΗΘΗΣ (πρώτος άρτιος που συναντάμε, αρχικοποιούμε το μεγ χωρίς σύγκριση!).`
+                : `ΑΛΛΙΩΣ_ΑΝ Α[${i}] (${cur}) > μεγ (${maxVal}) → ΑΛΗΘΗΣ.`
+              : `ΑΛΛΙΩΣ_ΑΝ ${cur} > ${maxVal} → ΨΕΥΔΗΣ (παραμένει μεγ = ${maxVal}).`,
             arrayState: makeTraversalState({
               arrayName: 'Α',
               values: arr,
@@ -1021,14 +1037,16 @@ const MAX_EXAMPLES: CodeExample[] = [
             maxVal = cur;
             maxIdx = i;
             steps.push({
-              lineIndex: 10,
+              lineIndex: !wasFound ? 10 : 13,
               stateKind: 'true',
               activeNodeId: 'node-true',
-              condLabel: `μεγ ← ${maxVal}, βρέθηκε ← ΑΛΗΘΗΣ`,
+              condLabel: !wasFound ? `μεγ ← ${maxVal}, βρέθηκε ← ΑΛΗΘΗΣ` : `μεγ ← ${maxVal}`,
               path: [[336, 268], [336, 348]],
               vars: { βρέθηκε: 'ΑΛΗΘΗΣ', μεγ: maxVal, i: i },
               outputs: [],
-              explanation: `Ενημέρωση: μεγ ← ${maxVal}, βρέθηκε ← ΑΛΗΘΗΣ.`,
+              explanation: !wasFound
+                ? `Ενημέρωση: μεγ ← ${maxVal}, βρέθηκε ← ΑΛΗΘΗΣ.`
+                : `Ενημέρωση: μεγ ← ${maxVal}.`,
               arrayState: makeTraversalState({
                 arrayName: 'Α',
                 values: arr,
@@ -1045,7 +1063,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         }
 
         steps.push({
-          lineIndex: 14,
+          lineIndex: 16,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
@@ -1074,7 +1092,7 @@ const MAX_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'found' : 'discarded') }),
         },
         {
-          lineIndex: 15,
+          lineIndex: 17,
           stateKind: found ? 'true' : 'false',
           activeNodeId: 'node-post-cond',
           condLabel: `βρέθηκε = ${found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -1090,7 +1108,7 @@ const MAX_EXAMPLES: CodeExample[] = [
 
       if (found) {
         steps.push({
-          lineIndex: 16,
+          lineIndex: 18,
           stateKind: 'true',
           activeNodeId: 'node-post-true',
           condLabel: `max άρτιος = ${maxVal}`,
@@ -1103,7 +1121,7 @@ const MAX_EXAMPLES: CodeExample[] = [
       }
 
       steps.push({
-        lineIndex: 18,
+        lineIndex: 20,
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: 'ΤΕΛΟΣ',
@@ -1168,10 +1186,10 @@ export const ARRAY_MAX_UNIT: UnitContent = {
       goodCode: `θεσ ← 1\nμεγ ← Α[1]`,
     },
     {
-      title: 'Παγίδα 4: Απλό μεγ ← Α[1] σε μέγιστο υπό συνθήκη',
-      description: 'Αν ζητείται ο μέγιστος άρτιος και το Α[1] είναι περιττό (π.χ. 99), το μεγ ← Α[1] καταστρέφει το αποτέλεσμα. Χρησιμοποιήστε λογική μεταβλητή-σημαία (π.χ. βρέθηκε ← ΨΕΥΔΗΣ).',
-      badCode: `μεγ ← Α[1]\nΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν\n  ΑΝ Α[i] MOD 2 = 0 ΚΑΙ Α[i] > μεγ ...`,
-      goodCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΑΝ Α[i] MOD 2 = 0 ΚΑΙ (ΟΧΙ βρέθηκε Η Α[i] > μεγ) ΤΟΤΕ ...`,
+      title: 'Παγίδα 4: Απλό μεγ ← Α[1] ή μη ασφαλές «ΟΧΙ βρέθηκε Ή Α[i] > μεγ» σε μέγιστο υπό συνθήκη',
+      description: 'Αν ζητείται ο μέγιστος άρτιος και το Α[1] είναι περιττό (π.χ. 99), το μεγ ← Α[1] καταστρέφει το αποτέλεσμα. Επίσης η ΓΛΩΣΣΑ δεν κάνει short-circuit, άρα στο «ΟΧΙ βρέθηκε Ή Α[i] > μεγ» θα προσπαθούσε να διαβάσει απροσδιόριστο μεγ! Χρησιμοποιούμε σημαία βρέθηκε και ξεχωριστό ΑΝ ... ΑΛΛΙΩΣ_ΑΝ.',
+      badCode: `μεγ ← Α[1]\nΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν\n  ΑΝ Α[i] MOD 2 = 0 ΚΑΙ Α[i] > μεγ ΤΟΤΕ ...`,
+      goodCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΑΝ Α[i] MOD 2 = 0 ΤΟΤΕ\n    ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ\n      μεγ ← Α[i]\n      βρέθηκε ← ΑΛΗΘΗΣ\n    ΑΛΛΙΩΣ_ΑΝ Α[i] > μεγ ΤΟΤΕ\n      μεγ ← Α[i]\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 5: Υποβιβασμός στον αλγόριθμο 2ου μεγίστου',

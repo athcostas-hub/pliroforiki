@@ -609,7 +609,7 @@ export const EXTRA_SEQUENCE_EXAMPLES: CodeExample[] = [
           path: [[200, 160], [200, 228]],
           vars: { X, σ: shifted, Y: rounded },
           outputs: [],
-          explanation: `Η Α_Μ(${shifted}) αποκόπτει το δεκαδικό μέρος και δίνει τον στρογγυλοποιημένο ακέραιο Y = ${rounded}.`,
+          explanation: `Η Α_Μ(${shifted}) επιστρέφει τον μεγαλύτερο ακέραιο <= ${shifted} (για θετικούς αριθμούς, το ακέραιο μέρος) και δίνει τον στρογγυλοποιημένο ακέραιο Y = ${rounded}.`,
         },
         {
           lineIndex: 8,
@@ -1407,7 +1407,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: έτος',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ έτος',
-      '  ΑΝ (έτος MOD 4=0 ΚΑΙ έτος MOD 100<>0) Η (έτος MOD 400=0) ΤΟΤΕ',
+      '  ΑΝ (έτος MOD 4=0 ΚΑΙ έτος MOD 100<>0) Ή (έτος MOD 400=0) ΤΟΤΕ',
       "    ΓΡΑΨΕ 'Δίσεκτο'",
       '  ΑΛΛΙΩΣ',
       "    ΓΡΑΨΕ 'Κανονικό'",
@@ -1418,7 +1418,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'compound-if',
       input: 'ΔΙΑΒΑΣΕ έτος',
-      cond1: '(έτος MOD 4=0\nΚΑΙ έτος MOD 100<>0)\nΗ (έτος MOD 400=0)',
+      cond1: '(έτος MOD 4=0\nΚΑΙ έτος MOD 100<>0)\nΉ (έτος MOD 400=0)',
       trueBox: "ΓΡΑΨΕ 'Δίσεκτο'",
       trueShape: 'parallelogram',
       falseBox: "ΓΡΑΨΕ 'Κανονικό'",
@@ -1834,8 +1834,8 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'ticket-discount-or',
-    title: 'Μειωμένο Εισιτήριο (Η)',
-    summary: 'Χρήση του λογικού τελεστή Η: μειωμένο εισιτήριο 6€ για ανηλίκους (<18) ή ηλικιωμένους (>=65).',
+    title: 'Μειωμένο Εισιτήριο (Ή)',
+    summary: 'Χρήση του λογικού τελεστή Ή: μειωμένο εισιτήριο 6€ για ανηλίκους (<18) ή ηλικιωμένους (>=65).',
     inputsSpec: [{ name: 'ηλ', min: 5, max: 85, step: 1 }],
     presets: [
       { label: 'ηλ = 14', values: { ηλ: 14 } },
@@ -1848,7 +1848,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: ηλ, τιμή',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ ηλ',
-      '  ΑΝ ηλ < 18 Η ηλ >= 65 ΤΟΤΕ',
+      '  ΑΝ ηλ < 18 Ή ηλ >= 65 ΤΟΤΕ',
       '    τιμή ← 6',
       '  ΑΛΛΙΩΣ',
       '    τιμή ← 12',
@@ -1859,7 +1859,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'compound-if',
       input: 'ΔΙΑΒΑΣΕ ηλ',
-      cond1: 'ηλ<18 Η ηλ>=65',
+      cond1: 'ηλ<18 Ή ηλ>=65',
       trueBox: 'τιμή ← 6',
       trueShape: 'rect',
       falseBox: 'τιμή ← 12',
@@ -1895,12 +1895,12 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
           lineIndex: 5,
           stateKind: reduced ? 'true' : 'false',
           activeNodeId: 'node-cond',
-          condLabel: `${age}<18 Η ${age}>=65 → ${reduced ? 'Αληθής' : 'Ψευδής'}`,
+          condLabel: `${age}<18 Ή ${age}>=65 → ${reduced ? 'Αληθής' : 'Ψευδής'}`,
           path: [[230, 91], [230, 182]],
           vars: { ηλ: age, τιμή: '—' },
           outputs: [],
           explanation: reduced
-            ? `Αρκεί να ισχύει μία από τις δύο συνθήκες του Η, άρα Αληθής (μειωμένο εισιτήριο).`
+            ? `Αρκεί να ισχύει μία από τις δύο συνθήκες του Ή, άρα Αληθής (μειωμένο εισιτήριο).`
             : `Καμία από τις δύο συνθήκες δεν ισχύει για ηλικία ${age}, άρα Ψευδής (κανονικό εισιτήριο).`,
         },
         {

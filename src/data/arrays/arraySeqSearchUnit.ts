@@ -256,6 +256,25 @@ const SEQ_EXAMPLES: CodeExample[] = [
           },
         });
         i += 1;
+        steps.push({
+          lineIndex: 12,
+          stateKind: 'neutral',
+          activeNodeId: 'node-step',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { κλειδί: target, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', i: i },
+          outputs: [],
+          explanation: `i ← ${i}: Αύξηση δείκτη στο τέλος της επανάληψης.`,
+          arrayState: {
+            arrayName: 'Α',
+            mode: 'seq-search',
+            target,
+            items: buildVisItems(arr, (idx) => (found && idx === i - 1 ? 'found' : idx === i && !found ? 'active' : idx < i ? 'discarded' : 'default')),
+            pointers: !found && i <= arr.length ? [{ label: 'i', index: i, tone: 'sky' }] : found ? [{ label: 'θέση', index: i - 1, tone: 'emerald' }] : [],
+            statusText: found ? `Η σημαία βρέθηκε = ΑΛΗΘΗΣ θα τερματίσει τον βρόχο` : i <= arr.length ? `Μετάβαση στη θέση i = ${i}` : 'Τέλος πίνακα (i = 13 > 12)',
+            stats: [{ label: 'Συγκρίσεις', value: comps }],
+          },
+        });
       }
 
       const outMsg = found ? String(i - 1) : 'Δεν βρέθηκε';
@@ -344,13 +363,8 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       for (let i = 1; i <= arr.length; i++) {
         const eq = arr[i - 1] === target;
-        if (eq) {
-          matches.add(i);
-          out.push(String(i));
-          found = true;
-        }
         steps.push({
-          lineIndex: eq ? 9 : 8,
+          lineIndex: 8,
           stateKind: eq ? 'true' : 'false',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -358,18 +372,63 @@ const SEQ_EXAMPLES: CodeExample[] = [
           vars: { κλειδί: target, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', i: i, 'Α[i]': arr[i - 1] },
           outputs: [...out],
           explanation: eq
-            ? `Α[${i}] = ${target}: Εκτύπωση θέσης ${i} & βρέθηκε ← ΑΛΗΘΗΣ. Συνεχίζουμε!`
-            : `Α[${i}] = ${arr[i - 1]} ≠ ${target}.`,
+            ? `ΑΝ Α[${i}] (${arr[i - 1]}) = ${target} → ΑΛΗΘΗΣ.`
+            : `ΑΝ Α[${i}] (${arr[i - 1]}) = ${target} → ΨΕΥΔΗΣ.`,
           arrayState: {
             arrayName: 'Α',
             mode: 'seq-search',
             target,
-            items: buildVisItems(arr, (idx) => (matches.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default')),
+            items: buildVisItems(arr, (idx) => (matches.has(idx) ? 'found' : idx === i ? (eq ? 'compare' : 'discarded') : idx < i ? 'discarded' : 'default')),
             pointers: [{ label: 'i', index: i, tone: eq ? 'emerald' : 'amber' }],
-            statusText: eq ? `Βρέθηκε στη θέση ${i} (σύνολο: ${matches.size})` : `Έλεγχος θέσης ${i}: ${arr[i - 1]} ≠ ${target}`,
+            statusText: eq ? `Ταύτιση στη θέση ${i}!` : `Έλεγχος θέσης ${i}: ${arr[i - 1]} ≠ ${target}`,
             stats: [{ label: 'Εμφανίσεις', value: matches.size }],
           },
         });
+        if (eq) {
+          matches.add(i);
+          out.push(String(i));
+          found = true;
+          steps.push({
+            lineIndex: 9,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κλειδί: target, βρέθηκε: 'ΑΛΗΘΗΣ', i: i, 'Α[i]': arr[i - 1] },
+            outputs: [...out],
+            explanation: `ΓΡΑΨΕ ${i} & βρέθηκε ← ΑΛΗΘΗΣ. Συνεχίζουμε την αναζήτηση!`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(arr, (idx) => (matches.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default')),
+              pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+              statusText: `Βρέθηκε στη θέση ${i} (σύνολο: ${matches.size})`,
+              stats: [{ label: 'Εμφανίσεις', value: matches.size }],
+            },
+          });
+        }
+        if (i < arr.length) {
+          steps.push({
+            lineIndex: 12,
+            stateKind: 'neutral',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κλειδί: target, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', i: i + 1 },
+            outputs: [...out],
+            explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: Επόμενη θέση i = ${i + 1}.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(arr, (idx) => (matches.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default')),
+              pointers: [{ label: 'i', index: i + 1, tone: 'sky' }],
+              statusText: `Μετάβαση στη θέση ${i + 1}`,
+              stats: [{ label: 'Εμφανίσεις', value: matches.size }],
+            },
+          });
+        }
       }
 
       const finalOut = found ? [...out] : ['Καμία'];
@@ -408,13 +467,23 @@ const SEQ_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ Σειριακή_Σε_Ταξινομημένο',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[12], κλειδί, i',
+      '  ΛΟΓΙΚΕΣ: βρέθηκε, στοπ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ κλειδί',
+      '  βρέθηκε ← ΨΕΥΔΗΣ',
+      '  στοπ ← ΨΕΥΔΗΣ',
       '  i ← 1',
-      '  ΟΣΟ i <= 12 ΚΑΙ Α[i] < κλειδί ΕΠΑΝΑΛΑΒΕ',
-      '    i ← i + 1',
+      '  ΟΣΟ i <= 12 ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] = κλειδί ΤΟΤΕ',
+      '      βρέθηκε ← ΑΛΗΘΗΣ',
+      '      στοπ ← ΑΛΗΘΗΣ',
+      '    ΑΛΛΙΩΣ_ΑΝ Α[i] > κλειδί ΤΟΤΕ',
+      '      στοπ ← ΑΛΗΘΗΣ',
+      '    ΑΛΛΙΩΣ',
+      '      i ← i + 1',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΑΝ i <= 12 ΚΑΙ Α[i] = κλειδί ΤΟΤΕ',
+      '  ΑΝ βρέθηκε ΤΟΤΕ',
       '    ΓΡΑΨΕ i',
       '  ΑΛΛΙΩΣ',
       '    ΓΡΑΨΕ \'Όχι\'',
@@ -426,18 +495,20 @@ const SEQ_EXAMPLES: CodeExample[] = [
       const target = Math.trunc(values.κλειδί ?? 33);
       const arr = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70];
       let i = 1;
+      let found = false;
+      let stop = false;
       let comps = 0;
 
       const steps: SimStep[] = [
         {
-          lineIndex: 5,
+          lineIndex: 8,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: '',
           path: ANIM_DUMMY_PATH,
-          vars: { κλειδί: target, i: 1 },
+          vars: { κλειδί: target, βρέθηκε: 'ΨΕΥΔΗΣ', στοπ: 'ΨΕΥΔΗΣ', i: 1 },
           outputs: [],
-          explanation: `Α[12] είναι ταξινομημένος αύξων. Ψάχνουμε ${target} όσο Α[i] < ${target}.`,
+          explanation: `Α[12] είναι ταξινομημένος αύξων. Με σημαία στοπ διακόπτουμε με ασφάλεια μόλις Α[i] >= ${target} (χωρίς κίνδυνο Α[13]).`,
           arrayState: {
             arrayName: 'Α',
             mode: 'seq-search',
@@ -450,46 +521,151 @@ const SEQ_EXAMPLES: CodeExample[] = [
         },
       ];
 
-      while (i <= arr.length && arr[i - 1] < target) {
+      while (i <= arr.length && !stop) {
         comps += 1;
-        steps.push({
-          lineIndex: 7,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: '',
-          path: ANIM_DUMMY_PATH,
-          vars: { κλειδί: target, i: i, 'Α[i]': arr[i - 1] },
-          outputs: [],
-          explanation: `Α[${i}] = ${arr[i - 1]} < ${target} → ΑΛΗΘΗΣ, προχωράμε σε i = ${i + 1}.`,
-          arrayState: {
-            arrayName: 'Α',
-            mode: 'seq-search',
-            target,
-            items: buildVisItems(arr, (idx) => (idx <= i ? 'discarded' : idx === i + 1 ? 'active' : 'default')),
-            pointers: i + 1 <= arr.length ? [{ label: 'i', index: i + 1, tone: 'sky' }] : [],
-            statusText: `Α[${i}] = ${arr[i - 1]} < ${target}: προχωράμε`,
-            stats: [{ label: 'Συγκρίσεις', value: comps }],
-          },
-        });
-        i += 1;
+        const val = arr[i - 1];
+        if (val === target) {
+          found = true;
+          stop = true;
+          steps.push(
+            {
+              lineIndex: 10,
+              stateKind: 'true',
+              activeNodeId: 'node-body',
+              condLabel: '',
+              path: ANIM_DUMMY_PATH,
+              vars: { κλειδί: target, i, 'Α[i]': val, βρέθηκε: 'ΨΕΥΔΗΣ', στοπ: 'ΨΕΥΔΗΣ' },
+              outputs: [],
+              explanation: `ΑΝ Α[${i}] (${val}) = ${target} → ΑΛΗΘΗΣ! Το κλειδί βρέθηκε.`,
+              arrayState: {
+                arrayName: 'Α',
+                mode: 'seq-search',
+                target,
+                items: buildVisItems(arr, (idx) => (idx === i ? 'found' : idx < i ? 'discarded' : 'default')),
+                pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+                statusText: `Βρέθηκε Α[${i}] = ${val}!`,
+                stats: [{ label: 'Συγκρίσεις', value: comps }],
+              },
+            },
+            {
+              lineIndex: 11,
+              stateKind: 'true',
+              activeNodeId: 'node-step',
+              condLabel: '',
+              path: ANIM_DUMMY_PATH,
+              vars: { κλειδί: target, i, βρέθηκε: 'ΑΛΗΘΗΣ', στοπ: 'ΑΛΗΘΗΣ' },
+              outputs: [],
+              explanation: `βρέθηκε ← ΑΛΗΘΗΣ, στοπ ← ΑΛΗΘΗΣ. Τερματισμός βρόχου.`,
+              arrayState: {
+                arrayName: 'Α',
+                mode: 'seq-search',
+                target,
+                items: buildVisItems(arr, (idx) => (idx === i ? 'found' : idx < i ? 'discarded' : 'default')),
+                pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+                statusText: `Επιτυχία στη θέση ${i}`,
+                stats: [{ label: 'Συγκρίσεις', value: comps }],
+              },
+            }
+          );
+        } else if (val > target) {
+          stop = true;
+          steps.push(
+            {
+              lineIndex: 13,
+              stateKind: 'false',
+              activeNodeId: 'node-body',
+              condLabel: '',
+              path: ANIM_DUMMY_PATH,
+              vars: { κλειδί: target, i, 'Α[i]': val, βρέθηκε: 'ΨΕΥΔΗΣ', στοπ: 'ΨΕΥΔΗΣ' },
+              outputs: [],
+              explanation: `ΑΛΛΙΩΣ_ΑΝ Α[${i}] (${val}) > ${target} → ΑΛΗΘΗΣ: Δεν μπορεί να υπάρχει πιο δεξιά!`,
+              arrayState: {
+                arrayName: 'Α',
+                mode: 'seq-search',
+                target,
+                items: buildVisItems(arr, (idx) => (idx === i ? 'compare' : idx < i ? 'discarded' : 'default')),
+                pointers: [{ label: 'i', index: i, tone: 'rose' }],
+                statusText: `Α[${i}] = ${val} > ${target}: πρόωρη διακοπή!`,
+                stats: [{ label: 'Συγκρίσεις', value: comps }],
+              },
+            },
+            {
+              lineIndex: 14,
+              stateKind: 'false',
+              activeNodeId: 'node-step',
+              condLabel: '',
+              path: ANIM_DUMMY_PATH,
+              vars: { κλειδί: target, i, βρέθηκε: 'ΨΕΥΔΗΣ', στοπ: 'ΑΛΗΘΗΣ' },
+              outputs: [],
+              explanation: `στοπ ← ΑΛΗΘΗΣ: Εξοικονόμηση συγκρίσεων χάρη στην αύξουσα ταξινόμηση.`,
+              arrayState: {
+                arrayName: 'Α',
+                mode: 'seq-search',
+                target,
+                items: buildVisItems(arr, () => 'discarded'),
+                pointers: [{ label: 'i', index: i, tone: 'rose' }],
+                statusText: `στοπ ← ΑΛΗΘΗΣ στη θέση ${i}`,
+                stats: [{ label: 'Συγκρίσεις', value: comps }],
+              },
+            }
+          );
+        } else {
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'false',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κλειδί: target, i, 'Α[i]': val, βρέθηκε: 'ΨΕΥΔΗΣ', στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `Α[${i}] = ${val} < ${target} → μεταβαίνουμε στο ΑΛΛΙΩΣ.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(arr, (idx) => (idx === i ? 'compare' : idx < i ? 'discarded' : 'default')),
+              pointers: [{ label: 'i', index: i, tone: 'amber' }],
+              statusText: `Α[${i}] = ${val} < ${target}`,
+              stats: [{ label: 'Συγκρίσεις', value: comps }],
+            },
+          });
+          i += 1;
+          steps.push({
+            lineIndex: 16,
+            stateKind: 'neutral',
+            activeNodeId: 'node-step',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κλειδί: target, i, βρέθηκε: 'ΨΕΥΔΗΣ', στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `i ← ${i}: Προχωράμε στο επόμενο στοιχείο.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(arr, (idx) => (idx < i ? 'discarded' : idx === i ? 'active' : 'default')),
+              pointers: i <= arr.length ? [{ label: 'i', index: i, tone: 'sky' }] : [],
+              statusText: i <= arr.length ? `Μετάβαση στη θέση i = ${i}` : 'Τέλος πίνακα (i = 13 > 12)',
+              stats: [{ label: 'Συγκρίσεις', value: comps }],
+            },
+          });
+        }
       }
 
-      if (i <= arr.length) comps += 1;
-      const found = i <= arr.length && arr[i - 1] === target;
       const outMsg = found ? String(i) : 'Όχι';
       steps.push({
-        lineIndex: 9,
+        lineIndex: 19,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
         path: ANIM_DUMMY_PATH,
-        vars: { κλειδί: target, i: i, 'Α[i]': i <= arr.length ? arr[i - 1] : '-' },
+        vars: { κλειδί: target, βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', i: i },
         outputs: [outMsg],
         explanation: found
-          ? `Σταμάτησε στο Α[${i}] = ${target} → Βρέθηκε στη θέση ${i}!`
+          ? `ΑΝ βρέθηκε → ΑΛΗΘΗΣ. ΓΡΑΨΕ ${i} (${comps} συγκρίσεις)!`
           : i <= arr.length
-            ? `Σταμάτησε νωρίς στο Α[${i}] = ${arr[i - 1]} > ${target}: Δεν μπορεί να υπάρχει πιο δεξιά!`
-            : `Ξεπέρασε το 12: Δεν βρέθηκε.`,
+            ? `ΑΝ βρέθηκε → ΨΕΥΔΗΣ. Σταμάτησε νωρίς στο Α[${i}] = ${arr[i - 1]} > ${target}!`
+            : `ΑΝ βρέθηκε → ΨΕΥΔΗΣ. Εξαντλήθηκε ο πίνακας.`,
         arrayState: {
           arrayName: 'Α',
           mode: 'seq-search',
@@ -593,7 +769,29 @@ const SEQ_EXAMPLES: CodeExample[] = [
             statusText: eq ? `Αντιστοιχία: Κ[${i}]=${codes[i - 1]} → Τ[${i}]=${prices[i - 1]}€` : `Κ[${i}]=${codes[i - 1]} ≠ ${target}`,
           },
         });
-        if (!eq) i += 1;
+        if (!eq) {
+          i += 1;
+          steps.push({
+            lineIndex: 12,
+            stateKind: 'neutral',
+            activeNodeId: 'node-step',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κωδ: target, i: i, βρέθηκε: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `i ← ${i}: Μετάβαση στην επόμενη θέση.`,
+            arrayState: {
+              arrayName: 'Κ',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(codes, (idx) => (idx === i ? 'active' : idx < i ? 'discarded' : 'default')),
+              secondaryArrayName: 'Τ',
+              secondaryItems: buildVisItems(prices, (idx) => (idx === i ? 'active' : idx < i ? 'discarded' : 'default'), 101),
+              pointers: i <= codes.length ? [{ label: 'i', index: i, tone: 'sky' }] : [],
+              statusText: i <= codes.length ? `Έλεγχος θέσης i = ${i}` : 'Τέλος πίνακα (i = 11 > 10)',
+            },
+          });
+        }
       }
 
       const outText = found ? String(prices[i - 1]) : 'Άγνωστος';
@@ -675,10 +873,6 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       for (let i = 1; i <= arr.length; i++) {
         const eq = arr[i - 1] === target;
-        if (eq) {
-          cnt += 1;
-          hitSet.add(i);
-        }
         steps.push({
           lineIndex: 7,
           stateKind: eq ? 'true' : 'false',
@@ -687,17 +881,61 @@ const SEQ_EXAMPLES: CodeExample[] = [
           path: ANIM_DUMMY_PATH,
           vars: { κλειδί: target, πλ: cnt, i: i, 'Α[i]': arr[i - 1] },
           outputs: [],
-          explanation: eq ? `Α[${i}] = ${target} → πλ = ${cnt}.` : `Α[${i}] = ${arr[i - 1]} ≠ ${target}.`,
+          explanation: eq ? `ΑΝ Α[${i}] (${arr[i - 1]}) = ${target} → ΑΛΗΘΗΣ.` : `ΑΝ Α[${i}] (${arr[i - 1]}) = ${target} → ΨΕΥΔΗΣ.`,
           arrayState: {
             arrayName: 'Α',
             mode: 'seq-search',
             target,
-            items: buildVisItems(arr, (idx) => (hitSet.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default')),
+            items: buildVisItems(arr, (idx) => (hitSet.has(idx) ? 'found' : idx === i ? (eq ? 'compare' : 'discarded') : idx < i ? 'discarded' : 'default')),
             pointers: [{ label: 'i', index: i, tone: eq ? 'emerald' : 'amber' }],
-            statusText: eq ? `Ταύτιση στη θέση ${i}! (πλ = ${cnt})` : `Α[${i}] ≠ ${target}`,
+            statusText: eq ? `Ταύτιση στη θέση ${i}!` : `Α[${i}] ≠ ${target}`,
             stats: [{ label: 'πλ', value: cnt }],
           },
         });
+        if (eq) {
+          cnt += 1;
+          hitSet.add(i);
+          steps.push({
+            lineIndex: 8,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κλειδί: target, πλ: cnt, i: i, 'Α[i]': arr[i - 1] },
+            outputs: [],
+            explanation: `πλ ← πλ + 1 = ${cnt}.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(arr, (idx) => (hitSet.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default')),
+              pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+              statusText: `Αύξηση μετρητή (πλ = ${cnt})`,
+              stats: [{ label: 'πλ', value: cnt }],
+            },
+          });
+        }
+        if (i < arr.length) {
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'neutral',
+            activeNodeId: 'node-body',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κλειδί: target, πλ: cnt, i: i + 1 },
+            outputs: [],
+            explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ: Επόμενη θέση i = ${i + 1}.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(arr, (idx) => (hitSet.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default')),
+              pointers: [{ label: 'i', index: i + 1, tone: 'sky' }],
+              statusText: `Μετάβαση στη θέση ${i + 1}`,
+              stats: [{ label: 'πλ', value: cnt }],
+            },
+          });
+        }
       }
 
       steps.push({
@@ -802,7 +1040,27 @@ const SEQ_EXAMPLES: CodeExample[] = [
             statusText: eq ? `Βρέθηκε τελευταία εμφάνιση στη θέση ${i}` : `Α[${i}] = ${arr[i - 1]} ≠ ${target}`,
           },
         });
-        if (!eq) i -= 1;
+        if (!eq) {
+          i -= 1;
+          steps.push({
+            lineIndex: 12,
+            stateKind: 'neutral',
+            activeNodeId: 'node-step',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { κλειδί: target, i: i, βρέθηκε: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `i ← ${i}: Προχωράμε μία θέση προς τα αριστερά.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target,
+              items: buildVisItems(arr, (idx) => (idx === i ? 'active' : idx > i ? 'discarded' : 'default')),
+              pointers: i >= 1 ? [{ label: 'i', index: i, tone: 'sky' }] : [],
+              statusText: i >= 1 ? `Μετάβαση στη θέση i = ${i}` : 'Τέλος πίνακα (i = 0 < 1)',
+            },
+          });
+        }
       }
 
       const outText = found ? String(i) : 'Όχι';
@@ -908,7 +1166,27 @@ const SEQ_EXAMPLES: CodeExample[] = [
             statusText: ok ? `Βρέθηκε Α[${i}] = ${arr[i - 1]} >= ${lim}` : `${arr[i - 1]} < ${lim}`,
           },
         });
-        if (!ok) i += 1;
+        if (!ok) {
+          i += 1;
+          steps.push({
+            lineIndex: 12,
+            stateKind: 'neutral',
+            activeNodeId: 'node-step',
+            condLabel: '',
+            path: ANIM_DUMMY_PATH,
+            vars: { όριο: lim, i: i, βρέθηκε: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `i ← ${i}: Προχωράμε στο επόμενο στοιχείο.`,
+            arrayState: {
+              arrayName: 'Α',
+              mode: 'seq-search',
+              target: `>= ${lim}`,
+              items: buildVisItems(arr, (idx) => (idx === i ? 'active' : idx < i ? 'discarded' : 'default')),
+              pointers: i <= arr.length ? [{ label: 'i', index: i, tone: 'sky' }] : [],
+              statusText: i <= arr.length ? `Μετάβαση στη θέση i = ${i}` : 'Τέλος πίνακα (i = 13 > 12)',
+            },
+          });
+        }
       }
 
       const outMsg = found ? `${arr[i - 1]} ${i}` : 'Κανένα';
@@ -962,7 +1240,7 @@ i ← 1
       { cells: ['Μέση περίπτωση', '~ Ν / 2 συγκρίσεις — O(n)', 'ΟΣΟ i<=Ν ΚΑΙ ΟΧΙ βρέθηκε'], monoColumns: [1, 2] },
       { cells: ['Χειρότερη (δεν υπάρχει / τελευταίο)', 'Ν συγκρίσεις — O(n)', 'ΟΣΟ (έως Ν+1) ή ΓΙΑ'], monoColumns: [1, 2] },
       { cells: ['Όλες οι εμφανίσεις / συχνότητα', 'Πάντα Ν συγκρίσεις — Θ(n)', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν'], monoColumns: [1, 2] },
-      { cells: ['Ταξινομημένος (πρόωρη διακοπή)', 'Σταματά όταν Α[i] >= κλειδί', 'ΟΣΟ i<=Ν ΚΑΙ Α[i]<κλειδί ΕΠΑΝΑΛΑΒΕ'], monoColumns: [1, 2] },
+      { cells: ['Ταξινομημένος (πρόωρη διακοπή)', 'Σταματά όταν Α[i] >= κλειδί', 'ΟΣΟ i<=Ν ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ'], monoColumns: [1, 2] },
     ],
   },
   examples: SEQ_EXAMPLES,
@@ -986,16 +1264,16 @@ i ← 1
       goodCode: `! Μετά το ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ:\nΑΝ βρέθηκε ΤΟΤΕ\n  ΓΡΑΨΕ θεσ\nΑΛΛΙΩΣ\n  ΓΡΑΨΕ 'Δεν βρέθηκε'\nΤΕΛΟΣ_ΑΝ`,
     },
     {
-      title: 'Παγίδα 4: Λάθος σειρά όρων ΟΣΟ Α[i] <> χ ΚΑΙ i <= Ν',
-      description: 'Αν το χ δεν υπάρχει, το i γίνεται Ν + 1· αν ελεγχθεί πρώτα Α[Ν+1] <> χ πριν το i <= Ν προκαλείται σφάλμα εκτός ορίων!',
-      badCode: `ΟΣΟ Α[i] <> χ ΚΑΙ i <= Ν ΕΠΑΝΑΛΑΒΕ`,
-      goodCode: `ΟΣΟ i <= Ν ΚΑΙ Α[i] <> χ ΕΠΑΝΑΛΑΒΕ`,
+      title: 'Παγίδα 4: Έλεγχος στοιχείου Α[i] στη συνθήκη ΟΣΟ (χωρίς βραχυκύκλωμα)',
+      description: 'Στη ΓΛΩΣΣΑ δεν υπάρχει αποτίμηση βραχυκυκλώματος (short-circuit): ακόμη και στη μορφή «ΟΣΟ i <= Ν ΚΑΙ Α[i] <> χ», όταν i = Ν + 1 αξιολογείται και το Α[Ν + 1] προκαλώντας σφάλμα εκτός ορίων! Χρησιμοποιούμε πάντα λογική σημαία (βρέθηκε) και έλεγχο ΑΝ εντός της ΟΣΟ.',
+      badCode: `ΟΣΟ i <= Ν ΚΑΙ Α[i] <> χ ΕΠΑΝΑΛΑΒΕ\n  i ← i + 1  ! Σφάλμα Α[Ν+1] αν δεν υπάρχει το χ!\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΟΣΟ i <= Ν ΚΑΙ ΟΧΙ βρέθηκε ΕΠΑΝΑΛΑΒΕ\n  ΑΝ Α[i] = χ ΤΟΤΕ\n    βρέθηκε ← ΑΛΗΘΗΣ\n  ΑΛΛΙΩΣ\n    i ← i + 1\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 5: Πρόωρη διακοπή σε ΑΤΑΞΙΝΟΜΗΤΟ πίνακα',
-      description: 'Η βελτιστοποίηση «ΟΣΟ i <= Ν ΚΑΙ Α[i] < χ ΕΠΑΝΑΛΑΒΕ» ισχύει ΜΟΝΟ αν ο πίνακας είναι ήδη αύξων ταξινομημένος· αλλιώς σταματά στο 1ο στοιχείο > χ και χάνει το κλειδί.',
-      badCode: `! Αταξινόμητος Α = [30, 5, 18]:\nΟΣΟ i <= Ν ΚΑΙ Α[i] < 18 ΕΠΑΝΑΛΑΒΕ`,
-      goodCode: `! Ταξινομημένος αύξων Α = [5, 18, 30]:\nΟΣΟ i <= Ν ΚΑΙ Α[i] < 18 ΕΠΑΝΑΛΑΒΕ`,
+      description: 'Η πρόωρη διακοπή μόλις Α[i] > χ (με σημαία στοπ ← ΑΛΗΘΗΣ) ισχύει ΜΟΝΟ αν ο πίνακας είναι ήδη αύξων ταξινομημένος· αλλιώς σταματά στο 1ο στοιχείο > χ και χάνει το κλειδί.',
+      badCode: `! Αταξινόμητος Α = [30, 5, 18]:\n! Αν σταματήσει στο 30 > 18, χάνει το 18!`,
+      goodCode: `! ΜΟΝΟ σε αύξοντα ταξινομημένο Α = [5, 18, 30]:\nΟΣΟ i <= Ν ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ\n  ΑΝ Α[i] = χ ΤΟΤΕ ...\n  ΑΛΛΙΩΣ_ΑΝ Α[i] > χ ΤΟΤΕ\n    στοπ ← ΑΛΗΘΗΣ ...`,
     },
   ],
 };

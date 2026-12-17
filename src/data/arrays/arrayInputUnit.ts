@@ -23,6 +23,7 @@ function makeForInputEx(cfg: {
   labels: CodeExample['labels'];
   run: (values: Record<string, number>) => {
     n: number;
+    declaredLen?: number;
     arrayName: string;
     initArr: Array<number | string>;
     stepValues: Array<{ val: number; note: string }>;
@@ -38,8 +39,10 @@ function makeForInputEx(cfg: {
     lines: cfg.lines,
     labels: cfg.labels,
     buildSteps(values) {
-      const { n, arrayName, initArr, stepValues, outText } = cfg.run(values);
-      const arr = [...initArr];
+      const { n, declaredLen, arrayName, initArr, stepValues, outText } = cfg.run(values);
+      const totalLen = Math.max(declaredLen ?? initArr.length, initArr.length);
+      const arr: Array<number | string> = [...initArr];
+      while (arr.length < totalLen) arr.push('—');
       const hasInputNode = Boolean(cfg.labels.input && cfg.labels.input.trim());
       const startIdx = Math.max(0, cfg.lines.findIndex((l) => l.trim() === 'ΑΡΧΗ'));
       const inputIdx = hasInputNode
@@ -64,7 +67,7 @@ function makeForInputEx(cfg: {
           vars: { ...(hasInputNode ? { ν: '?' } : {}), i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ: Εκκίνηση καταχώρησης στον πίνακα.',
-          arrayState: makeTraversalState({ arrayName, values: [...arr] }),
+          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         ...(hasInputNode && inputIdx >= 0
           ? [
@@ -77,7 +80,7 @@ function makeForInputEx(cfg: {
                 vars: { ν: n, i: '?' },
                 outputs: [],
                 explanation: `ΔΙΑΒΑΣΕ ν: Θα συμπληρωθούν ${n} θέσεις του πίνακα.`,
-                arrayState: makeTraversalState({ arrayName, values: [...arr] }),
+                arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
               },
             ]
           : []),
@@ -90,7 +93,7 @@ function makeForInputEx(cfg: {
           vars: { ...(hasInputNode ? { ν: n } : {}), i: 1 },
           outputs: [],
           explanation: 'Αρχικοποίηση δείκτη i ← 1.',
-          arrayState: makeTraversalState({ arrayName, values: [...arr], activeIndex: 1 }),
+          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : idx === 1 ? 'active' : 'default'), pointers: [{ label: 'i', index: 1, tone: 'sky' }] }),
         },
       ];
 
@@ -107,7 +110,7 @@ function makeForInputEx(cfg: {
           arrayState: makeTraversalState({
             arrayName,
             values: [...arr],
-            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
           }),
         });
@@ -124,7 +127,7 @@ function makeForInputEx(cfg: {
           arrayState: makeTraversalState({
             arrayName,
             values: [...arr],
-            statusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'emerald' }],
             statusText: `Καταχωρήθηκε ${arrayName}[${i}] = ${arr[i - 1]}`,
           }),
@@ -141,7 +144,7 @@ function makeForInputEx(cfg: {
           arrayState: makeTraversalState({
             arrayName,
             values: [...arr],
-            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
           }),
         });
       }
@@ -156,7 +159,7 @@ function makeForInputEx(cfg: {
           vars: { ν: n, i: n + 1 },
           outputs: [],
           explanation: 'Ο πίνακας συμπληρώθηκε πλήρως.',
-          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: outIdx,
@@ -167,7 +170,7 @@ function makeForInputEx(cfg: {
           vars: { ν: n },
           outputs: [outText],
           explanation: `ΓΡΑΨΕ: ${outText}.`,
-          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: endIdx,
@@ -178,7 +181,7 @@ function makeForInputEx(cfg: {
           vars: { ν: n },
           outputs: [outText],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         }
       );
       return steps;
@@ -224,6 +227,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       const src = [14, 27, 9, 31, 18].slice(0, n);
       return {
         n,
+        declaredLen: 5,
         arrayName: 'Α',
         initArr: src.map(() => '?'),
         stepValues: src.map((val, idx) => ({ val, note: `ΔΙΑΒΑΣΕ Α[${idx + 1}]: Διαβάστηκε η τιμή ${val}.` })),
@@ -648,7 +652,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
     buildSteps(values) {
       const n = Math.max(3, Math.min(5, Math.trunc(values.ν ?? 4)));
       const src = [50, 40, 30, 20, 10];
-      const arr: Array<number | string> = Array(n).fill('?');
+      const arr: Array<number | string> = Array.from({ length: 5 }, (_, idx) => (idx < n ? '?' : '—'));
       const steps: SimStep[] = [
         {
           lineIndex: 3,
@@ -659,7 +663,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr] }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 4,
@@ -670,7 +674,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ ν = ${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr] }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 5,
@@ -681,7 +685,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: n },
           outputs: [],
           explanation: `Εκκίνηση από το τέλος i = ${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], activeIndex: n }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : idx === n ? 'active' : 'default'), pointers: [{ label: 'i', index: n, tone: 'sky' }] }),
         },
       ];
 
@@ -698,7 +702,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: [...arr],
-            statusFn: (idx) => (idx === i ? 'active' : idx > i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx > i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
           }),
         });
@@ -715,7 +719,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: [...arr],
-            statusFn: (idx) => (idx === i ? 'found' : idx > i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'found' : idx > i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'emerald' }],
           }),
         });
@@ -728,7 +732,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: i - 1 },
           outputs: [],
           explanation: `ΜΕ_ΒΗΜΑ -1: i = ${i - 1}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx >= i ? 'sorted' : 'default') }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : idx >= i ? 'sorted' : 'default') }),
         });
       }
 
@@ -742,7 +746,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: 0 },
           outputs: [],
           explanation: 'Τέλος.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: 8,
@@ -753,7 +757,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { 'Α[1]': arr[0] },
           outputs: [String(arr[0])],
           explanation: `ΓΡΑΨΕ Α[1]: ${arr[0]}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: 9,
@@ -764,7 +768,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { 'Α[1]': arr[0] },
           outputs: [String(arr[0])],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         }
       );
       return steps;
@@ -989,8 +993,8 @@ const INPUT_EXAMPLES: CodeExample[] = [
       const n = Math.max(3, Math.min(4, Math.trunc(values.ν ?? 4)));
       const srcK = [101, 102, 103, 104];
       const srcB = [17, 19, 14, 20];
-      const kArr: Array<number | string> = Array(n).fill('?');
-      const bArr: Array<number | string> = Array(n).fill('?');
+      const kArr: Array<number | string> = Array.from({ length: 4 }, (_, idx) => (idx < n ? '?' : '—'));
+      const bArr: Array<number | string> = Array.from({ length: 4 }, (_, idx) => (idx < n ? '?' : '—'));
       const steps: SimStep[] = [
         {
           lineIndex: 3,
@@ -1001,7 +1005,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
-          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], secondaryArrayName: 'Β', secondaryValues: [...bArr] }),
+          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: (idx) => (idx > n ? 'discarded' : 'default'), secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 4,
@@ -1012,7 +1016,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ ν = ${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], secondaryArrayName: 'Β', secondaryValues: [...bArr] }),
+          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: (idx) => (idx > n ? 'discarded' : 'default'), secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 5,
@@ -1023,7 +1027,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: 1 },
           outputs: [],
           explanation: 'i ← 1.',
-          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], activeIndex: 1, secondaryArrayName: 'Β', secondaryValues: [...bArr] }),
+          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: (idx) => (idx > n ? 'discarded' : idx === 1 ? 'active' : 'default'), pointers: [{ label: 'i', index: 1, tone: 'sky' }], secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
       ];
 
@@ -1040,11 +1044,11 @@ const INPUT_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Κ',
             values: [...kArr],
-            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
             secondaryArrayName: 'Β',
             secondaryValues: [...bArr],
-            secondaryStatusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
           }),
         });
         kArr[i - 1] = srcK[i - 1];
@@ -1061,11 +1065,11 @@ const INPUT_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Κ',
             values: [...kArr],
-            statusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'emerald' }],
             secondaryArrayName: 'Β',
             secondaryValues: [...bArr],
-            secondaryStatusFn: (idx) => (idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'found' : idx < i ? 'sorted' : 'default'),
           }),
         });
         steps.push({
@@ -1080,10 +1084,10 @@ const INPUT_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({
             arrayName: 'Κ',
             values: [...kArr],
-            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            statusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
             secondaryArrayName: 'Β',
             secondaryValues: [...bArr],
-            secondaryStatusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
           }),
         });
       }
@@ -1099,7 +1103,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { ν: n, i: n + 1 },
           outputs: [],
           explanation: 'Τέλος εισόδου παράλληλων πινάκων.',
-          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: () => 'sorted', secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted'), secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: 8,
@@ -1110,7 +1114,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { 'Κ[ν]': kArr[n - 1], 'Β[ν]': bArr[n - 1] },
           outputs: [outText],
           explanation: `ΓΡΑΨΕ Κ[${n}], Β[${n}]: ${outText}.`,
-          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: () => 'sorted', secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted'), secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: 9,
@@ -1121,7 +1125,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           vars: { 'Κ[ν]': kArr[n - 1], 'Β[ν]': bArr[n - 1] },
           outputs: [outText],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: () => 'sorted', secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Κ', values: [...kArr], statusFn: (idx) => (idx > n ? 'discarded' : 'sorted'), secondaryArrayName: 'Β', secondaryValues: [...bArr], secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         }
       );
       return steps;
@@ -1388,8 +1392,8 @@ export const ARRAY_INPUT_UNIT: UnitContent = {
     title: '2. Τεχνικές Καταχώρησης Τιμών',
     headers: ['Τεχνική', 'Σύνταξη ΓΛΩΣΣΑ', 'Πότε χρησιμοποιείται'],
     rows: [
-      { cells: ['Σειριακή είσοδος', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν -> ΔΙΑΒΑΣΕ Α[i]', 'Γνωστό πλήθος Ν στοιχείων'], monoColumns: [1] },
-      { cells: ['Αρχικοποίηση', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν -> Α[i] ← 0', 'Μηδενισμός μετρητών / αθροιστών'], monoColumns: [1] },
+      { cells: ['Σειριακή είσοδος', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν / ΔΙΑΒΑΣΕ Α[i]', 'Γνωστό πλήθος Ν στοιχείων'], monoColumns: [1] },
+      { cells: ['Αρχικοποίηση', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν / Α[i] ← 0', 'Μηδενισμός μετρητών / αθροιστών'], monoColumns: [1] },
       { cells: ['Με έλεγχο ορίων', 'ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ ΔΙΑΒΑΣΕ Α[i] ΜΕΧΡΙΣ_ΟΤΟΥ ...', 'Αποτροπή άκυρων τιμών εισόδου'], monoColumns: [1] },
       { cells: ['Με φρουρό (ΟΣΟ)', 'ν ← 0, ΟΣΟ χ<>0 ΚΑΙ ν<Ν ...', 'Άγνωστο πλήθος έως Ν στοιχεία'], monoColumns: [1] },
     ],
@@ -1411,7 +1415,7 @@ export const ARRAY_INPUT_UNIT: UnitContent = {
     {
       title: 'Παγίδα 3: Λάθος συνθήκη ελέγχου εγκυρότητας',
       description: 'Στη ΜΕΧΡΙΣ_ΟΤΟΥ γράφουμε τη συνθήκη ΕΓΚΥΡΟΤΗΤΑΣ (για να βγει), όχι τη συνθήκη σφάλματος.',
-      badCode: `ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n  ΔΙΑΒΑΣΕ Α[i]\nΜΕΧΡΙΣ_ΟΤΟΥ Α[i] < 0 Η Α[i] > 20`,
+      badCode: `ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n  ΔΙΑΒΑΣΕ Α[i]\nΜΕΧΡΙΣ_ΟΤΟΥ Α[i] < 0 Ή Α[i] > 20`,
       goodCode: `ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n  ΔΙΑΒΑΣΕ Α[i]\nΜΕΧΡΙΣ_ΟΤΟΥ Α[i] >= 0 ΚΑΙ Α[i] <= 20`,
     },
     {

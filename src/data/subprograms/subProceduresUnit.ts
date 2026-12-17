@@ -999,6 +999,27 @@ const PROC_EXAMPLES: CodeExample[] = [
       ];
 
       for (let i = 1; i <= n; i += 1) {
+        steps.push(
+          makeProcStep({
+            lineIndex: 14,
+            stateKind: 'neutral',
+            condLabel: `ΓΙΑ i = ${i} <= ${n}`,
+            vars: { πλ: n, i, χαρ: '*' },
+            outputs: [...printed],
+            explanation: `Έλεγχος ΓΙΑ: i = ${i} <= ${n} → ΑΛΗΘΗΣ.`,
+            phase: 'subprogram',
+            callerName,
+            subName,
+            callerVars: [{ name: 'ν', value: n }],
+            subActive: true,
+            subVars: [
+              { name: 'πλ', value: n, role: 'param' },
+              { name: 'χαρ', value: '*', role: 'param' },
+              { name: 'i', value: i, role: 'local', highlight: true },
+            ],
+            bindings,
+          })
+        );
         printed.push(`${i} *`);
         steps.push(
           makeProcStep({
@@ -1189,11 +1210,40 @@ const PROC_EXAMPLES: CodeExample[] = [
         const val = arr[i - 1];
         const chMax = val > mx;
         const chMin = val < mn;
+        steps.push(
+          makeProcStep({
+            lineIndex: 15,
+            stateKind: 'neutral',
+            condLabel: `ΓΙΑ i = ${i} (Πιν[${i}] = ${val})`,
+            vars: { i, 'Πιν[i]': val, mx, mn },
+            outputs: [],
+            explanation: `Έλεγχος στοιχείου Πιν[${i}] = ${val} σε σχέση με τα τρέχοντα mx = ${mx}, mn = ${mn}.`,
+            phase: 'subprogram',
+            callerName,
+            subName,
+            callerVars: [
+              { name: 'μεγ', value: mx },
+              { name: 'μικ', value: mn },
+            ],
+            subActive: true,
+            subVars: [
+              { name: 'Ν', value: 5, role: 'param' },
+              { name: 'mx', value: mx, role: 'param' },
+              { name: 'mn', value: mn, role: 'param' },
+              { name: 'i', value: i, role: 'local', highlight: true },
+            ],
+            bindings: [
+              { actualName: 'μεγ', actualValue: mx, formalName: 'mx', formalValue: mx, mode: 'out' },
+              { actualName: 'μικ', actualValue: mn, formalName: 'mn', formalValue: mn, mode: 'out' },
+            ],
+            arrayPreview: makePreview(i),
+          })
+        );
         if (chMax) mx = val;
         if (chMin) mn = val;
         steps.push(
           makeProcStep({
-            lineIndex: chMax ? 17 : chMin ? 20 : 15,
+            lineIndex: chMax ? 17 : chMin ? 20 : 22,
             stateKind: chMax || chMin ? 'true' : 'neutral',
             condLabel: `i=${i}: Πιν[${i}]=${val}`,
             vars: { i, 'Πιν[i]': val, mx, mn },
@@ -1363,6 +1413,30 @@ const PROC_EXAMPLES: CodeExample[] = [
       for (let i = 1; i <= 2; i += 1) {
         const j = 5 - i + 1;
         const t = arr[i - 1];
+        steps.push(
+          makeProcStep({
+            lineIndex: 15,
+            stateKind: 'neutral',
+            condLabel: `ΓΙΑ i = ${i} (ζεύγος ${i} & ${j})`,
+            vars: { i, τ: t, Πιν: `[${arr.join(',')}]` },
+            outputs: [],
+            explanation: `Επανάληψη i = ${i} (<= 5 DIV 2 = 2): Επιλογή συμμετρικού ζεύγους Πιν[${i}] = ${arr[i - 1]} και Πιν[${j}] = ${arr[j - 1]}.`,
+            phase: 'subprogram',
+            callerName,
+            subName,
+            callerVars: [{ name: 'Α[5]', value: `[${arr.join(', ')}]` }],
+            subActive: true,
+            subVars: [
+              { name: 'Ν', value: 5, role: 'param' },
+              { name: 'i', value: i, role: 'local', highlight: true },
+              { name: 'τ', value: t, role: 'local' },
+            ],
+            bindings: [
+              { actualName: 'Α[5]', actualValue: `[${arr.join(',')}]`, formalName: 'Πιν[5]', formalValue: `[${arr.join(',')}]`, mode: 'inout' },
+            ],
+            arrayPreview: makePreview(i, j),
+          })
+        );
         arr[i - 1] = arr[j - 1];
         arr[j - 1] = t;
         steps.push(
@@ -1843,7 +1917,7 @@ export const SUB_PROCEDURES_UNIT: UnitContent = {
   εξ ← χ + ψ     ! Επιστρέφει μέσω αναφοράς
 ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ`,
   syntaxDescription:
-    'Η ΔΙΑΔΙΚΑΣΙΑ δεν έχει τύπο επιστροφής στην επικεφαλίδα της και καλείται αυτόνομα με τη δεσμευμένη λέξη ΚΑΛΕΣΕ. Η επικοινωνία των παραμέτρων γίνεται με αναφορά (αμφίδρομα): όποια αλλαγή γίνει σε τυπική παράμετρο μεταφέρεται πίσω στην αντίστοιχη πραγματική μεταβλητή του καλούντος προγράμματος. Όλες οι μεταβλητές έχουν περιορισμένη εμβέλεια και μία διαδικασία μπορεί να καλεί άλλη διαδικασία ή συνάρτηση.',
+    'Η ΔΙΑΔΙΚΑΣΙΑ δεν έχει τύπο επιστροφής στην επικεφαλίδα της και καλείται αυτόνομα με τη δεσμευμένη λέξη ΚΑΛΕΣΕ. Στη ΓΛΩΣΣΑ δεν υπάρχουν ειδικές λέξεις-κλειδιά (όπως ByVal/ByRef): στις διαδικασίες η επικοινωνία των παραμέτρων γίνεται με αναφορά (αμφίδρομα), ώστε όποια αλλαγή γίνει σε τυπική παράμετρο να μεταφέρεται πίσω στην αντίστοιχη πραγματική μεταβλητή (σε παραμέτρους που χρησιμοποιούνται μόνο για είσοδο επιτρέπονται και σταθερές ή εκφράσεις). Όλες οι μεταβλητές έχουν περιορισμένη εμβέλεια και μία διαδικασία μπορεί να καλεί άλλη διαδικασία ή συνάρτηση.',
   secondaryTheory: {
     title: '2. Σύγκριση Συνάρτησης (ΣΥΝΑΡΤΗΣΗ) vs Διαδικασίας (ΔΙΑΔΙΚΑΣΙΑ)',
     headers: ['Κριτήριο', 'ΣΥΝΑΡΤΗΣΗ', 'ΔΙΑΔΙΚΑΣΙΑ'],

@@ -54,7 +54,9 @@ const AVG_EXAMPLES: CodeExample[] = [
     },
     buildSteps(values) {
       const n = Math.max(3, Math.min(5, Math.trunc(values.ν ?? 5)));
-      const arr = [12, 16, 14, 18, 10].slice(0, n);
+      const fullArr = [12, 16, 14, 18, 10];
+      const arr = fullArr.slice(0, n);
+      const visArr: Array<number | string> = fullArr.map((val, idx) => (idx < n ? val : '—'));
       let sum = 0;
       const steps: SimStep[] = [
         {
@@ -66,7 +68,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: '?', σ: '?', μ: '?', i: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: visArr, statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 5,
@@ -77,7 +79,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: n, σ: '?', μ: '?', i: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ ν = ${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: visArr, statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 6,
@@ -88,7 +90,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: n, σ: 0, μ: '?', i: 1 },
           outputs: [],
           explanation: 'Μηδενισμός αθροιστή σ ← 0.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: visArr, statusFn: (idx) => (idx > n ? 'discarded' : idx === 1 ? 'active' : 'default'), pointers: [{ label: 'i', index: 1, tone: 'sky' }] }),
         },
       ];
 
@@ -104,8 +106,8 @@ const AVG_EXAMPLES: CodeExample[] = [
           explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ.`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
-            values: arr,
-            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            values: visArr,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
           }),
         });
@@ -121,8 +123,8 @@ const AVG_EXAMPLES: CodeExample[] = [
           explanation: `σ ← σ + Α[${i}] (${arr[i - 1]}) = ${sum}.`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
-            values: arr,
-            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            values: visArr,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'emerald' }],
           }),
         });
@@ -135,7 +137,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: n, σ: sum, μ: '?', i: i + 1 },
           outputs: [],
           explanation: `Αύξηση i σε ${i + 1}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx <= i ? 'sorted' : 'default') }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: visArr, statusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default') }),
         });
       }
 
@@ -150,7 +152,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: n, σ: sum, μ: '?', i: n + 1 },
           outputs: [],
           explanation: 'Τέλος άθροισης. Τώρα γίνεται η διαίρεση.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: visArr, statusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
           lineIndex: 11,
@@ -161,7 +163,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: n, σ: sum, μ: avg },
           outputs: [avg],
           explanation: `μ ← ${sum} / ${n} = ${avg}. ΓΡΑΨΕ ${avg}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'found', statusText: `Μ.Ο. = ${avg}` }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: visArr, statusFn: (idx) => (idx > n ? 'discarded' : 'found'), statusText: `Μ.Ο. = ${avg}` }),
         },
         {
           lineIndex: 12,
@@ -172,7 +174,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { σ: sum, μ: avg },
           outputs: [avg],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'found' }),
+          arrayState: makeTraversalState({ arrayName: 'Α', values: visArr, statusFn: (idx) => (idx > n ? 'discarded' : 'found') }),
         }
       );
       return steps;
@@ -669,7 +671,7 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[5], πλ, i',
       '  ΠΡΑΓΜΑΤΙΚΕΣ: μ',
       'ΑΡΧΗ',
-      '  ! Έστω Α = [10, 14, 16, 12, 25] (1ος βρόχος -> μ)',
+      '  ! Έστω Α = [10, 14, 16, 12, 25] (1ος βρόχος → μ)',
       '  μ ← (Α[1] + Α[2] + Α[3] + Α[4] + Α[5]) / 5',
       '  πλ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
@@ -686,7 +688,7 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[5], πλ, i',
       '  ΠΡΑΓΜΑΤΙΚΕΣ: μ',
       'ΑΡΧΗ',
-      `  ! Έστω Α = [10, 14, 16, 12, ${Math.trunc(values.Α5 ?? 25)}] (1ος βρόχος -> μ)`,
+      `  ! Έστω Α = [10, 14, 16, 12, ${Math.trunc(values.Α5 ?? 25)}] (1ος βρόχος → μ)`,
       '  μ ← (Α[1] + Α[2] + Α[3] + Α[4] + Α[5]) / 5',
       '  πλ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
@@ -877,7 +879,8 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  άθρ ← 0',
       '  βάρ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν',
-      '    άθρ ← άθρ + Β[i] * Σ[i] ! βάρ←βάρ+Σ[i]',
+      '    άθρ ← άθρ + Β[i] * Σ[i]',
+      '    βάρ ← βάρ + Σ[i]',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ άθρ / βάρ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -893,8 +896,12 @@ const AVG_EXAMPLES: CodeExample[] = [
     },
     buildSteps(values) {
       const n = Math.max(3, Math.min(4, Math.trunc(values.ν ?? 4)));
-      const grades = [15, 18, 12, 20].slice(0, n);
-      const weights = [2, 3, 1, 4].slice(0, n);
+      const fullGrades = [15, 18, 12, 20];
+      const fullWeights = [2, 3, 1, 4];
+      const grades = fullGrades.slice(0, n);
+      const weights = fullWeights.slice(0, n);
+      const visGrades: Array<number | string> = fullGrades.map((v, idx) => (idx < n ? v : '—'));
+      const visWeights: Array<number | string> = fullWeights.map((v, idx) => (idx < n ? v : '—'));
       let sNum = 0;
       let sW = 0;
       const steps: SimStep[] = [
@@ -907,7 +914,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: '?', άθρ: '?', βάρ: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
-          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, secondaryArrayName: 'Σ', secondaryValues: weights }),
+          arrayState: makeTraversalState({ arrayName: 'Β', values: visGrades, statusFn: (idx) => (idx > n ? 'discarded' : 'default'), secondaryArrayName: 'Σ', secondaryValues: visWeights, secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 4,
@@ -918,7 +925,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: n, άθρ: '?', βάρ: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ ν = ${n}.`,
-          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, secondaryArrayName: 'Σ', secondaryValues: weights }),
+          arrayState: makeTraversalState({ arrayName: 'Β', values: visGrades, statusFn: (idx) => (idx > n ? 'discarded' : 'default'), secondaryArrayName: 'Σ', secondaryValues: visWeights, secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         {
           lineIndex: 6,
@@ -929,7 +936,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ν: n, άθρ: 0, βάρ: 0, i: 1 },
           outputs: [],
           explanation: 'Μηδενισμός αριθμητή άθρ και παρονομαστή βάρ.',
-          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, activeIndex: 1, secondaryArrayName: 'Σ', secondaryValues: weights }),
+          arrayState: makeTraversalState({ arrayName: 'Β', values: visGrades, statusFn: (idx) => (idx > n ? 'discarded' : idx === 1 ? 'active' : 'default'), pointers: [{ label: 'i', index: 1, tone: 'sky' }], secondaryArrayName: 'Σ', secondaryValues: visWeights, secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
       ];
 
@@ -945,12 +952,12 @@ const AVG_EXAMPLES: CodeExample[] = [
           explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ.`,
           arrayState: makeTraversalState({
             arrayName: 'Β',
-            values: grades,
-            statusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            values: visGrades,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
             secondaryArrayName: 'Σ',
-            secondaryValues: weights,
-            secondaryStatusFn: (idx) => (idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
+            secondaryValues: visWeights,
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'active' : idx < i ? 'sorted' : 'default'),
           }),
         });
         sNum += grades[i - 1] * weights[i - 1];
@@ -966,16 +973,16 @@ const AVG_EXAMPLES: CodeExample[] = [
           explanation: `+ ${grades[i - 1]}*${weights[i - 1]} → άθρ = ${sNum}, βάρ = ${sW}.`,
           arrayState: makeTraversalState({
             arrayName: 'Β',
-            values: grades,
-            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            values: visGrades,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'emerald' }],
             secondaryArrayName: 'Σ',
-            secondaryValues: weights,
-            secondaryStatusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            secondaryValues: visWeights,
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
           }),
         });
         steps.push({
-          lineIndex: 9,
+          lineIndex: 10,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
@@ -985,11 +992,11 @@ const AVG_EXAMPLES: CodeExample[] = [
           explanation: `i ← ${i + 1}.`,
           arrayState: makeTraversalState({
             arrayName: 'Β',
-            values: grades,
-            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            values: visGrades,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
             secondaryArrayName: 'Σ',
-            secondaryValues: weights,
-            secondaryStatusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+            secondaryValues: visWeights,
+            secondaryStatusFn: (idx) => (idx > n ? 'discarded' : idx <= i ? 'sorted' : 'default'),
           }),
         });
       }
@@ -1005,10 +1012,10 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { άθρ: sNum, βάρ: sW, i: n + 1 },
           outputs: [],
           explanation: 'Τέλος.',
-          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, statusFn: () => 'sorted', secondaryArrayName: 'Σ', secondaryValues: weights, secondaryStatusFn: () => 'sorted' }),
+          arrayState: makeTraversalState({ arrayName: 'Β', values: visGrades, statusFn: (idx) => (idx > n ? 'discarded' : 'sorted'), secondaryArrayName: 'Σ', secondaryValues: visWeights, secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'sorted') }),
         },
         {
-          lineIndex: 10,
+          lineIndex: 11,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: `Μ.Ο. = ${res}`,
@@ -1016,10 +1023,10 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { άθρ: sNum, βάρ: sW, ΜΟ: res },
           outputs: [res],
           explanation: `ΓΡΑΨΕ ${sNum} / ${sW} = ${res}.`,
-          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, statusFn: () => 'found', secondaryArrayName: 'Σ', secondaryValues: weights, secondaryStatusFn: () => 'found' }),
+          arrayState: makeTraversalState({ arrayName: 'Β', values: visGrades, statusFn: (idx) => (idx > n ? 'discarded' : 'found'), secondaryArrayName: 'Σ', secondaryValues: visWeights, secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'found') }),
         },
         {
-          lineIndex: 11,
+          lineIndex: 12,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
@@ -1027,7 +1034,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           vars: { ΜΟ: res },
           outputs: [res],
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
-          arrayState: makeTraversalState({ arrayName: 'Β', values: grades, statusFn: () => 'found', secondaryArrayName: 'Σ', secondaryValues: weights, secondaryStatusFn: () => 'found' }),
+          arrayState: makeTraversalState({ arrayName: 'Β', values: visGrades, statusFn: (idx) => (idx > n ? 'discarded' : 'found'), secondaryArrayName: 'Σ', secondaryValues: visWeights, secondaryStatusFn: (idx) => (idx > n ? 'discarded' : 'found') }),
         }
       );
       return steps;
@@ -1052,7 +1059,10 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  σ ← Α[1]',
       '  μεγ ← Α[1]',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
-      '    σ ← σ + Α[i]  ! και ΑΝ Α[i]>μεγ -> μεγ←Α[i]',
+      '    σ ← σ + Α[i]',
+      '    ΑΝ Α[i] > μεγ ΤΟΤΕ',
+      '      μεγ ← Α[i]',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ (σ - μεγ) / 4',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1066,7 +1076,10 @@ const AVG_EXAMPLES: CodeExample[] = [
       '  σ ← Α[1]',
       '  μεγ ← Α[1]',
       '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
-      '    σ ← σ + Α[i]  ! και ΑΝ Α[i]>μεγ -> μεγ←Α[i]',
+      '    σ ← σ + Α[i]',
+      '    ΑΝ Α[i] > μεγ ΤΟΤΕ',
+      '      μεγ ← Α[i]',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ (σ - μεγ) / 4',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -1166,7 +1179,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         });
         const isGreater = arr[i - 1] > maxVal;
         steps.push({
-          lineIndex: 8,
+          lineIndex: 9,
           stateKind: isGreater ? 'true' : 'false',
           activeNodeId: 'node-cond2',
           condLabel: `${arr[i - 1]} > ${maxVal}: ${isGreater ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -1190,7 +1203,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           maxVal = arr[i - 1];
           maxIdx = i;
           steps.push({
-            lineIndex: 8,
+            lineIndex: 10,
             stateKind: 'true',
             activeNodeId: 'node-true',
             condLabel: `μεγ ← ${maxVal}`,
@@ -1207,7 +1220,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           });
         }
         steps.push({
-          lineIndex: 9,
+          lineIndex: 12,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
@@ -1235,7 +1248,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'discarded' : 'sorted') }),
         },
         {
-          lineIndex: 10,
+          lineIndex: 13,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: `(${sum}-${maxVal})/4 = ${trimmed}`,
@@ -1246,7 +1259,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === maxIdx ? 'discarded' : 'found') }),
         },
         {
-          lineIndex: 11,
+          lineIndex: 14,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
@@ -1441,13 +1454,19 @@ const AVG_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ ΜΟ_Με_Φρουρό',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], σ, i',
+      '  ΛΟΓΙΚΕΣ: στοπ',
       'ΑΡΧΗ',
       '  ! Έστω Α = [12, 16, 14, -1, -1]',
       '  σ ← 0',
       '  i ← 1',
-      '  ΟΣΟ i <= 5 ΚΑΙ Α[i] <> -1 ΕΠΑΝΑΛΑΒΕ',
-      '    σ ← σ + Α[i]',
-      '    i ← i + 1',
+      '  στοπ ← ΨΕΥΔΗΣ',
+      '  ΟΣΟ i <= 5 ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] <> -1 ΤΟΤΕ',
+      '      σ ← σ + Α[i]',
+      '      i ← i + 1',
+      '    ΑΛΛΙΩΣ',
+      '      στοπ ← ΑΛΗΘΗΣ',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΑΝ i > 1 ΤΟΤΕ',
       '    ΓΡΑΨΕ σ / (i - 1)',
@@ -1458,13 +1477,19 @@ const AVG_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ ΜΟ_Με_Φρουρό',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], σ, i',
+      '  ΛΟΓΙΚΕΣ: στοπ',
       'ΑΡΧΗ',
       `  ! Έστω Α = [12, 16, 14, ${Math.trunc(values.Α4 ?? -1)}, -1]`,
       '  σ ← 0',
       '  i ← 1',
-      '  ΟΣΟ i <= 5 ΚΑΙ Α[i] <> -1 ΕΠΑΝΑΛΑΒΕ',
-      '    σ ← σ + Α[i]',
-      '    i ← i + 1',
+      '  στοπ ← ΨΕΥΔΗΣ',
+      '  ΟΣΟ i <= 5 ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ Α[i] <> -1 ΤΟΤΕ',
+      '      σ ← σ + Α[i]',
+      '      i ← i + 1',
+      '    ΑΛΛΙΩΣ',
+      '      στοπ ← ΑΛΗΘΗΣ',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΑΝ i > 1 ΤΟΤΕ',
       '    ΓΡΑΨΕ σ / (i - 1)',
@@ -1473,10 +1498,10 @@ const AVG_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'while-post-if-loop',
-      prepBox: 'σ ← 0, i ← 1',
-      cond1: 'i<=5 ΚΑΙ\nΑ[i]<>-1',
-      bodyBox: 'σ ← σ + Α[i]',
-      stepBox: 'i ← i + 1',
+      prepBox: 'σ←0, i←1, στοπ←Ψ',
+      cond1: 'i<=5 ΚΑΙ\nΟΧΙ στοπ',
+      bodyBox: 'ΑΝ Α[i]<>-1: σ←σ+Α[i]',
+      stepBox: 'i←i+1 / στοπ←Α',
       postCond: 'i > 1',
       postTrueBox: 'ΓΡΑΨΕ σ / (i - 1)',
       out: '',
@@ -1486,6 +1511,7 @@ const AVG_EXAMPLES: CodeExample[] = [
       const arr = [12, 16, 14, a4, -1];
       let sum = 0;
       let i = 1;
+      let stop = false;
 
       const ENTRY: [number, number][] = [[190, 72], [190, 146]];
       const BACK: [number, number][] = [
@@ -1499,39 +1525,40 @@ const AVG_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         {
-          lineIndex: 3,
+          lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
           path: [[190, 22]],
-          vars: { 'Α[4]': a4, σ: '?', i: '?' },
+          vars: { 'Α[4]': a4, σ: '?', i: '?', στοπ: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 6,
+          lineIndex: 8,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
-          condLabel: 'σ ← 0, i ← 1',
+          condLabel: 'σ←0, i←1, στοπ←Ψ',
           path: [[190, 22], [190, 72]],
-          vars: { σ: 0, i: 1 },
+          vars: { σ: 0, i: 1, στοπ: 'ΨΕΥΔΗΣ' },
           outputs: [],
-          explanation: 'σ ← 0, i ← 1.',
+          explanation: 'σ ← 0, i ← 1, στοπ ← ΨΕΥΔΗΣ (ασφαλής έλεγχος χωρίς βραχυκύκλωση).',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
         },
       ];
 
-      while (i <= 5 && arr[i - 1] !== -1) {
+      let iter = 0;
+      while (i <= 5 && !stop) {
         steps.push({
-          lineIndex: 7,
+          lineIndex: 9,
           stateKind: 'true',
           activeNodeId: 'node-cond',
-          condLabel: `Α[${i}]=${arr[i - 1]} <> -1`,
-          path: i === 1 ? ENTRY : BACK,
-          vars: { σ: sum, i: i, 'Α[i]': arr[i - 1] },
+          condLabel: `i=${i}<=5 ΚΑΙ ΟΧΙ στοπ`,
+          path: iter === 0 ? ENTRY : BACK,
+          vars: { σ: sum, i: i, στοπ: 'ΨΕΥΔΗΣ', 'Α[i]': arr[i - 1] },
           outputs: [],
-          explanation: `Α[${i}] = ${arr[i - 1]} <> -1 → ΑΛΗΘΗΣ.`,
+          explanation: `i = ${i} <= 5 ΚΑΙ ΟΧΙ στοπ → ΑΛΗΘΗΣ.`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: arr,
@@ -1539,53 +1566,85 @@ const AVG_EXAMPLES: CodeExample[] = [
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
           }),
         });
-        sum += arr[i - 1];
-        steps.push({
-          lineIndex: 8,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: `σ ← ${sum}`,
-          path: [[190, 146], [190, 228]],
-          vars: { σ: sum, i: i },
-          outputs: [],
-          explanation: `σ ← ${sum}.`,
-          arrayState: makeTraversalState({
-            arrayName: 'Α',
-            values: arr,
-            statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
-            pointers: [{ label: 'i', index: i, tone: 'emerald' }],
-          }),
-        });
-        i += 1;
-        steps.push({
-          lineIndex: 9,
-          stateKind: 'true',
-          activeNodeId: 'node-step',
-          condLabel: `i ← ${i}`,
-          path: [[190, 228], [190, 288]],
-          vars: { σ: sum, i: i },
-          outputs: [],
-          explanation: `i ← ${i}.`,
-          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'default') }),
-        });
+        if (arr[i - 1] !== -1) {
+          sum += arr[i - 1];
+          steps.push({
+            lineIndex: 11,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: `Α[${i}]<>-1 → σ ← ${sum}`,
+            path: [[190, 146], [190, 228]],
+            vars: { σ: sum, i: i, στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `Α[${i}] = ${arr[i - 1]} <> -1 → σ ← ${sum}.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx <= i ? 'sorted' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+            }),
+          });
+          i += 1;
+          steps.push({
+            lineIndex: 12,
+            stateKind: 'true',
+            activeNodeId: 'node-step',
+            condLabel: `i ← ${i}`,
+            path: [[190, 228], [190, 288]],
+            vars: { σ: sum, i: i, στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `i ← ${i}.`,
+            arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'default') }),
+          });
+        } else {
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'false',
+            activeNodeId: 'node-body',
+            condLabel: `Α[${i}] = -1: ΑΛΛΙΩΣ`,
+            path: [[190, 146], [190, 228]],
+            vars: { σ: sum, i: i, στοπ: 'ΨΕΥΔΗΣ', 'Α[i]': -1 },
+            outputs: [],
+            explanation: `Βρέθηκε ο φρουρός Α[${i}] = -1 → εκτέλεση ΑΛΛΙΩΣ.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx < i ? 'sorted' : 'discarded'),
+              pointers: [{ label: 'i', index: i, tone: 'rose' }],
+            }),
+          });
+          stop = true;
+          steps.push({
+            lineIndex: 14,
+            stateKind: 'false',
+            activeNodeId: 'node-step',
+            condLabel: 'στοπ ← ΑΛΗΘΗΣ',
+            path: [[190, 228], [190, 288]],
+            vars: { σ: sum, i: i, στοπ: 'ΑΛΗΘΗΣ' },
+            outputs: [],
+            explanation: `στοπ ← ΑΛΗΘΗΣ για τερματισμό του βρόχου.`,
+            arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'discarded') }),
+          });
+        }
+        iter += 1;
       }
 
       const hasItems = i > 1;
       const avg = hasItems ? fmtAvg(sum / (i - 1)) : '-';
       steps.push(
         {
-          lineIndex: 7,
+          lineIndex: 9,
           stateKind: 'false',
           activeNodeId: 'node-cond',
-          condLabel: `Α[${i}] = -1: ΨΕΥΔΗΣ`,
-          path: i === 1 ? ENTRY : BACK,
-          vars: { σ: sum, i: i },
+          condLabel: stop ? 'ΟΧΙ στοπ: ΨΕΥΔΗΣ' : 'i = 6 <= 5: ΨΕΥΔΗΣ',
+          path: iter === 0 ? ENTRY : BACK,
+          vars: { σ: sum, i: i, στοπ: stop ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
           outputs: [],
-          explanation: `Βρέθηκε ο φρουρός -1 στη θέση ${i}. Πλήθος έγκυρων στοιχείων: i - 1 = ${i - 1}.`,
+          explanation: `Έξοδος από τον βρόχο. Πλήθος έγκυρων στοιχείων: i - 1 = ${i - 1}.`,
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'sorted' : 'discarded') }),
         },
         {
-          lineIndex: 11,
+          lineIndex: 17,
           stateKind: hasItems ? 'true' : 'false',
           activeNodeId: 'node-post-cond',
           condLabel: `i = ${i} > 1: ${hasItems ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -1601,7 +1660,7 @@ const AVG_EXAMPLES: CodeExample[] = [
 
       if (hasItems) {
         steps.push({
-          lineIndex: 12,
+          lineIndex: 18,
           stateKind: 'true',
           activeNodeId: 'node-post-true',
           condLabel: `Μ.Ο. = ${avg}`,
@@ -1614,7 +1673,7 @@ const AVG_EXAMPLES: CodeExample[] = [
       }
 
       steps.push({
-        lineIndex: 14,
+        lineIndex: 20,
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: 'ΤΕΛΟΣ',

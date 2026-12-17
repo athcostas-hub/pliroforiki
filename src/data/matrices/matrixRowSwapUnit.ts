@@ -1755,7 +1755,10 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
       '      σ ← σ + Α[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΑΝ i = 1 Ή σ < μικ_σ ΤΟΤΕ',
+      '    ΑΝ i = 1 ΤΟΤΕ',
+      '      μικ_σ ← σ',
+      '      θεσ ← 1',
+      '    ΑΛΛΙΩΣ_ΑΝ σ < μικ_σ ΤΟΤΕ',
       '      μικ_σ ← σ',
       '      θεσ ← i',
       '    ΤΕΛΟΣ_ΑΝ',
@@ -1916,48 +1919,43 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             )
           );
         }
-        const isBetter = r === 1 || s < minSum;
-        steps.push(
-          makeMatrixStep(
-            9,
-            isBetter ? 'true' : 'false',
-            { i: r, σ: s, μικ_σ: r === 1 ? '?' : minSum, θεσ: r === 1 ? '?' : minR },
-            [],
-            isBetter
-              ? r === 1
-                ? `ΑΝ i = 1 → ΑΛΗΘΗΣ! Αρχικοποίηση ελάχιστου αθροίσματος από τη γραμμή 1 (${s}).`
-                : `ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΑΛΗΘΗΣ! Νέα ελάχιστη γραμμή.`
-              : `ΑΝ i = 1 Ή σ (${s}) < μικ_σ (${minSum}) → ΨΕΥΔΗΣ.`,
-            {
-              arrayName: 'Α',
-              rows: 3,
-              cols: 3,
-              grid: snapshotTokens(tokens, (rr) => (rr === r ? 'compare' : r > 1 && rr === minR ? 'found' : 'default')),
-              rowIds: [...rowIds],
-              rowSummaries: [...sums],
-              rowSummaryLabel: 'Άθρ.',
-              activeRow: r,
-              mode: 'row-swap',
-              statusText: `Έλεγχος ελάχιστου αθροίσματος (${s})`,
-            },
-            'node-cond'
-          )
-        );
-        if (isBetter) {
+        if (r === 1) {
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { i: r, σ: s, μικ_σ: '?', θεσ: '?' },
+              [],
+              `ΑΝ i = 1 → ΑΛΗΘΗΣ! Αρχικοποίηση ελάχιστου αθροίσματος από τη γραμμή 1 (${s}).`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === r ? 'compare' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                mode: 'row-swap',
+                statusText: `Αρχικοποίηση ελάχιστου αθροίσματος (${s})`,
+              },
+              'node-cond'
+            )
+          );
           minSum = s;
-          minR = r;
+          minR = 1;
           steps.push(
             makeMatrixStep(
               10,
               'true',
-              { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+              { i: r, σ: s, μικ_σ: minSum, θεσ: '?' },
               [],
               `μικ_σ ← ${minSum}.`,
               {
                 arrayName: 'Α',
                 rows: 3,
                 cols: 3,
-                grid: snapshotTokens(tokens, (rr) => (rr === minR ? 'found' : 'default')),
+                grid: snapshotTokens(tokens, (rr) => (rr === 1 ? 'found' : 'default')),
                 rowIds: [...rowIds],
                 rowSummaries: [...sums],
                 rowSummaryLabel: 'Άθρ.',
@@ -1971,7 +1969,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
               'true',
               { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
               [],
-              `θεσ ← ${minR}: Καταγραφή της γραμμής με το ελάχιστο άθροισμα.`,
+              `θεσ ← 1: Καταγραφή της 1ης γραμμής ως αρχικής ελάχιστης.`,
               {
                 arrayName: 'Α',
                 rows: 3,
@@ -1982,14 +1980,106 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
                 rowSummaryLabel: 'Άθρ.',
                 activeRow: r,
                 mode: 'row-swap',
-                statusText: `Ελάχιστη γραμμή: ${minR} (άθροισμα ${minSum})`,
+                statusText: `Ελάχιστη γραμμή: 1 (άθροισμα ${minSum})`,
               }
             )
           );
+        } else {
+          steps.push(
+            makeMatrixStep(
+              9,
+              'false',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+              [],
+              `ΑΝ i = 1 → ΨΕΥΔΗΣ (i = ${r}). Έλεγχος ΑΛΛΙΩΣ_ΑΝ.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === r ? 'compare' : rr === minR ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                mode: 'row-swap',
+                statusText: `Έλεγχος ελάχιστου αθροίσματος (${s})`,
+              },
+              'node-cond'
+            )
+          );
+          const isBetter = s < minSum;
+          steps.push(
+            makeMatrixStep(
+              12,
+              isBetter ? 'true' : 'false',
+              { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+              [],
+              isBetter
+                ? `ΑΛΛΙΩΣ_ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΑΛΗΘΗΣ! Νέα ελάχιστη γραμμή.`
+                : `ΑΛΛΙΩΣ_ΑΝ σ (${s}) < μικ_σ (${minSum}) → ΨΕΥΔΗΣ.`,
+              {
+                arrayName: 'Α',
+                rows: 3,
+                cols: 3,
+                grid: snapshotTokens(tokens, (rr) => (rr === r ? 'compare' : rr === minR ? 'found' : 'default')),
+                rowIds: [...rowIds],
+                rowSummaries: [...sums],
+                rowSummaryLabel: 'Άθρ.',
+                activeRow: r,
+                mode: 'row-swap',
+                statusText: `Σύγκριση σ=${s} με μικ_σ=${minSum}`,
+              },
+              'node-cond'
+            )
+          );
+          if (isBetter) {
+            minSum = s;
+            minR = r;
+            steps.push(
+              makeMatrixStep(
+                13,
+                'true',
+                { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+                [],
+                `μικ_σ ← ${minSum}.`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr) => (rr === minR ? 'found' : 'default')),
+                  rowIds: [...rowIds],
+                  rowSummaries: [...sums],
+                  rowSummaryLabel: 'Άθρ.',
+                  activeRow: r,
+                  mode: 'row-swap',
+                  statusText: `μικ_σ ← ${minSum}`,
+                }
+              ),
+              makeMatrixStep(
+                14,
+                'true',
+                { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
+                [],
+                `θεσ ← ${minR}: Καταγραφή της γραμμής με το ελάχιστο άθροισμα.`,
+                {
+                  arrayName: 'Α',
+                  rows: 3,
+                  cols: 3,
+                  grid: snapshotTokens(tokens, (rr) => (rr === minR ? 'found' : 'default')),
+                  rowIds: [...rowIds],
+                  rowSummaries: [...sums],
+                  rowSummaryLabel: 'Άθρ.',
+                  activeRow: r,
+                  mode: 'row-swap',
+                  statusText: `Ελάχιστη γραμμή: ${minR} (άθροισμα ${minSum})`,
+                }
+              )
+            );
+          }
         }
         steps.push(
           makeMatrixStep(
-            12,
+            15,
             'neutral',
             { i: r, σ: s, μικ_σ: minSum, θεσ: minR },
             [],
@@ -2008,7 +2098,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
             }
           ),
           makeMatrixStep(
-            13,
+            16,
             'neutral',
             { i: r, μικ_σ: minSum, θεσ: minR },
             [],
@@ -2033,7 +2123,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeMatrixStep(
-          14,
+          17,
           minR !== 1 ? 'true' : 'false',
           { μικ_σ: minSum, θεσ: minR },
           [],
@@ -2062,7 +2152,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
           const vMin = tokens[minR - 1][c - 1].value;
           steps.push(
             makeMatrixStep(
-              15,
+              18,
               'neutral',
               { θεσ: minR, j: c },
               [],
@@ -2082,7 +2172,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
               }
             ),
             makeMatrixStep(
-              16,
+              19,
               'neutral',
               { θεσ: minR, j: c, temp: tmp },
               [],
@@ -2102,7 +2192,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
               }
             ),
             makeMatrixStep(
-              17,
+              20,
               'neutral',
               { θεσ: minR, j: c, temp: tmp },
               [],
@@ -2131,7 +2221,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
           }
           steps.push(
             makeMatrixStep(
-              18,
+              21,
               'true',
               { θεσ: minR, j: c, temp: tmp },
               [],
@@ -2152,7 +2242,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
               }
             ),
             makeMatrixStep(
-              19,
+              22,
               'neutral',
               { θεσ: minR, j: c, temp: tmp },
               [],
@@ -2177,7 +2267,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
 
       steps.push(
         makeMatrixStep(
-          20,
+          23,
           'neutral',
           { 'Σ[1]': sums[0] },
           [],
@@ -2195,7 +2285,7 @@ const ROW_SWAP_EXAMPLES: CodeExample[] = [
           }
         ),
         makeMatrixStep(
-          21,
+          24,
           'neutral',
           { 'Σ[1]': sums[0] },
           [],
@@ -3462,22 +3552,22 @@ export const MATRIX_ROW_SWAP_UNIT: UnitContent = {
       title: 'Παγίδα 3: Επανάληψη μέχρι Μ αντί Μ DIV 2 στην αντιστροφή',
       description:
         'Αν στην αντιστροφή γραμμών το i πάει από 1 έως Μ, οι γραμμές θα ανταλλαχθούν ΔΥΟ φορές και ο πίνακας θα επιστρέψει στην αρχική του κατάσταση!',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ! Ανταλλαγή i ↔ Μ - i + 1`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ DIV 2\n  ! Ανταλλαγή i ↔ Μ - i + 1`,
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    temp ← Α[i, j]\n    Α[i, j] ← Α[Μ - i + 1, j]\n    Α[Μ - i + 1, j] ← temp\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ DIV 2\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    temp ← Α[i, j]\n    Α[i, j] ← Α[Μ - i + 1, j]\n    Α[Μ - i + 1, j] ← temp\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 4: Παράλειψη παράλληλων πινάκων κατά την ανταλλαγή γραμμών',
       description:
         'Αν κάθε γραμμή αντιστοιχεί σε ένα όνομα ΟΝ[i] ή άθροισμα Σ[i], όταν ανταλλάσσουμε τις γραμμές γ1, γ2 του Α πρέπει ΟΠΩΣΔΗΠΟΤΕ να ανταλλάξουμε και ΟΝ[γ1] ↔ ΟΝ[γ2].',
-      badCode: `! Ανταλλάσσει μόνο τον Α[ , ]`,
-      goodCode: `! Ανταλλάσσει Α[γ1,j] ↔ Α[γ2,j] ΚΑΙ ΟΝ[γ1] ↔ ΟΝ[γ2]`,
+      badCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  temp ← Α[γ1, j]\n  Α[γ1, j] ← Α[γ2, j]\n  Α[γ2, j] ← temp\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n! Ξεχάστηκε η ανταλλαγή των ΟΝ[γ1], ΟΝ[γ2]!`,
+      goodCode: `t_ον ← ΟΝ[γ1]\nΟΝ[γ1] ← ΟΝ[γ2]\nΟΝ[γ2] ← t_ον\nΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  temp ← Α[γ1, j]\n  Α[γ1, j] ← Α[γ2, j]\n  Α[γ2, j] ← temp\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 5: Επιτόπια αναστροφή τετραγωνικού Α[Ν, Ν] σε όλο τον πίνακα',
       description:
         'Για αναστροφή στον ίδιο πίνακα Α, ανταλλάσσουμε Α[i, j] ↔ Α[j, i] ΜΟΝΟ για το άνω τρίγωνο (j ΑΠΟ i + 1 ΜΕΧΡΙ Ν). Αν διασχίσουμε j = 1..Ν ανταλλάσσονται διπλά και μένει ίδιος!',
-      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! Α[i, j] ↔ Α[j, i]`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν - 1\n  ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ Ν\n    ! Α[i, j] ↔ Α[j, i]`,
+      badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    temp ← Α[i, j]\n    Α[i, j] ← Α[j, i]\n    Α[j, i] ← temp\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν - 1\n  ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ Ν\n    temp ← Α[i, j]\n    Α[i, j] ← Α[j, i]\n    Α[j, i] ← temp\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
   ],
 };

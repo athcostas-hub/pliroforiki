@@ -25,6 +25,7 @@ function makeSumEx(cfg: {
   run: (values: Record<string, number>) => {
     arrayName: string;
     arr: number[];
+    declaredLen?: number;
     extraVarName?: string;
     extraVarVal?: number;
     stepMode?: 'for' | 'odd-idx';
@@ -47,6 +48,7 @@ function makeSumEx(cfg: {
       const {
         arrayName,
         arr,
+        declaredLen,
         extraVarName,
         extraVarVal,
         stepMode,
@@ -55,9 +57,16 @@ function makeSumEx(cfg: {
         secondaryArr,
         transformFn,
       } = cfg.run(values);
-      const secOutArr: Array<number | string> = secondaryArr ? [...secondaryArr] : [];
-      let sum = 0;
       const n = arr.length;
+      const fullLen = declaredLen && declaredLen > n ? declaredLen : n;
+      const displayArr: Array<number | string> =
+        fullLen > n ? [...arr, ...Array(fullLen - n).fill('—')] : arr;
+      const secOutArr: Array<number | string> = secondaryArr
+        ? fullLen > secondaryArr.length
+          ? [...secondaryArr, ...Array(fullLen - secondaryArr.length).fill('—')]
+          : [...secondaryArr]
+        : [];
+      let sum = 0;
       const added = new Set<number>();
       const baseVars = (): Record<string, string | number> =>
         extraVarName ? { [extraVarName]: extraVarVal ?? 0, σ: sum } : { σ: sum };
@@ -114,9 +123,11 @@ function makeSumEx(cfg: {
           explanation: 'ΑΡΧΗ: Εκκίνηση υπολογισμού αθροίσματος.',
           arrayState: makeTraversalState({
             arrayName,
-            values: arr,
+            values: displayArr,
+            statusFn: fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
             secondaryArrayName: secondaryName,
             secondaryValues: secOutArr.length ? secOutArr : undefined,
+            secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
           }),
         },
         ...(hasInputNode
@@ -134,9 +145,11 @@ function makeSumEx(cfg: {
                   : `Δεδομένα πίνακα ${arrayName} = [${arr.join(', ')}].`,
                 arrayState: makeTraversalState({
                   arrayName,
-                  values: arr,
+                  values: displayArr,
+                  statusFn: fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
                   secondaryArrayName: secondaryName,
                   secondaryValues: secOutArr.length ? secOutArr : undefined,
+                  secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
                 }),
               },
             ]
@@ -152,10 +165,13 @@ function makeSumEx(cfg: {
           explanation: 'Αρχικοποίηση αθροιστή σ ← 0 και δείκτη i ← 1.',
           arrayState: makeTraversalState({
             arrayName,
-            values: arr,
-            activeIndex: 1,
+            values: displayArr,
+            statusFn: fullLen > n ? (idx) => (idx > n ? 'discarded' : idx === 1 ? 'active' : 'default') : undefined,
+            activeIndex: fullLen > n ? undefined : 1,
+            pointers: fullLen > n ? [{ label: 'i', index: 1, tone: 'sky' }] : undefined,
             secondaryArrayName: secondaryName,
             secondaryValues: secOutArr.length ? secOutArr : undefined,
+            secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
           }),
         },
       ];
@@ -178,11 +194,12 @@ function makeSumEx(cfg: {
           explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ.`,
           arrayState: makeTraversalState({
             arrayName,
-            values: arr,
-            statusFn: (idx) => (idx === i ? 'compare' : added.has(idx) ? 'found' : idx < i ? 'discarded' : 'default'),
+            values: displayArr,
+            statusFn: (idx) => (idx > n ? 'discarded' : idx === i ? 'compare' : added.has(idx) ? 'found' : idx < i ? 'discarded' : 'default'),
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
             secondaryArrayName: secondaryName,
             secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+            secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
           }),
         });
 
@@ -200,12 +217,13 @@ function makeSumEx(cfg: {
               : `Έλεγχος ΑΝ (${condLabelText}) για ${arrayName}[${i}] = ${val} → ΨΕΥΔΗΣ (παράλειψη).`,
             arrayState: makeTraversalState({
               arrayName,
-              values: arr,
+              values: displayArr,
               statusFn: (idx) =>
-                idx === i ? (ok ? 'found' : 'discarded') : added.has(idx) ? 'found' : idx < i ? 'discarded' : 'default',
+                idx > n ? 'discarded' : idx === i ? (ok ? 'found' : 'discarded') : added.has(idx) ? 'found' : idx < i ? 'discarded' : 'default',
               pointers: [{ label: 'i', index: i, tone: ok ? 'emerald' : 'rose' }],
               secondaryArrayName: secondaryName,
               secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+              secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
               statusText: `Τρέχον άθροισμα σ = ${sum}`,
             }),
           });
@@ -228,11 +246,12 @@ function makeSumEx(cfg: {
               explanation: `Προσθήκη ${arrayName}[${i}] = ${val} → σ = ${sum}.`,
               arrayState: makeTraversalState({
                 arrayName,
-                values: arr,
-                statusFn: (idx) => (added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+                values: displayArr,
+                statusFn: (idx) => (idx > n ? 'discarded' : added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
                 pointers: [{ label: 'i', index: i, tone: 'emerald' }],
                 secondaryArrayName: secondaryName,
                 secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+                secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
                 statusText: `Τρέχον άθροισμα σ = ${sum}`,
               }),
             });
@@ -259,10 +278,11 @@ function makeSumEx(cfg: {
             explanation: `Αύξηση δείκτη i σε ${i + inc}.`,
             arrayState: makeTraversalState({
               arrayName,
-              values: arr,
-              statusFn: (idx) => (added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+              values: displayArr,
+              statusFn: (idx) => (idx > n ? 'discarded' : added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
               secondaryArrayName: secondaryName,
               secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+              secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
             }),
           });
         } else {
@@ -295,11 +315,12 @@ function makeSumEx(cfg: {
             explanation: note,
             arrayState: makeTraversalState({
               arrayName,
-              values: arr,
-              statusFn: (idx) => (added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+              values: displayArr,
+              statusFn: (idx) => (idx > n ? 'discarded' : added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
               pointers: [{ label: 'i', index: i, tone: ok ? 'emerald' : 'rose' }],
               secondaryArrayName: secondaryName,
               secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+              secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
               statusText: `Τρέχον άθροισμα σ = ${sum}`,
             }),
           });
@@ -315,10 +336,11 @@ function makeSumEx(cfg: {
             explanation: `Αύξηση δείκτη i σε ${i + inc}.`,
             arrayState: makeTraversalState({
               arrayName,
-              values: arr,
-              statusFn: (idx) => (added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
+              values: displayArr,
+              statusFn: (idx) => (idx > n ? 'discarded' : added.has(idx) ? 'found' : idx <= i ? 'discarded' : 'default'),
               secondaryArrayName: secondaryName,
               secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+              secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
             }),
           });
         }
@@ -336,10 +358,11 @@ function makeSumEx(cfg: {
           explanation: 'Τέλος επαναλήψεων.',
           arrayState: makeTraversalState({
             arrayName,
-            values: arr,
-            statusFn: (idx) => (added.has(idx) ? 'found' : 'discarded'),
+            values: displayArr,
+            statusFn: (idx) => (idx > n ? 'discarded' : added.has(idx) ? 'found' : 'discarded'),
             secondaryArrayName: secondaryName,
             secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+            secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
           }),
         },
         {
@@ -353,10 +376,11 @@ function makeSumEx(cfg: {
           explanation: `ΓΡΑΨΕ σ: Το συνολικό άθροισμα είναι ${sum}.`,
           arrayState: makeTraversalState({
             arrayName,
-            values: arr,
-            statusFn: (idx) => (added.has(idx) ? 'found' : 'discarded'),
+            values: displayArr,
+            statusFn: (idx) => (idx > n ? 'discarded' : added.has(idx) ? 'found' : 'discarded'),
             secondaryArrayName: secondaryName,
             secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+            secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
           }),
         },
         {
@@ -370,10 +394,11 @@ function makeSumEx(cfg: {
           explanation: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ.',
           arrayState: makeTraversalState({
             arrayName,
-            values: arr,
-            statusFn: (idx) => (added.has(idx) ? 'found' : 'discarded'),
+            values: displayArr,
+            statusFn: (idx) => (idx > n ? 'discarded' : added.has(idx) ? 'found' : 'discarded'),
             secondaryArrayName: secondaryName,
             secondaryValues: secOutArr.length ? [...secOutArr] : undefined,
+            secondaryStatusFn: secOutArr.length && fullLen > n ? (idx) => (idx > n ? 'discarded' : 'default') : undefined,
           }),
         }
       );
@@ -420,6 +445,7 @@ const SUM_EXAMPLES: CodeExample[] = [
       return {
         arrayName: 'Α',
         arr: [12, 8, 15, 5, 20].slice(0, n),
+        declaredLen: 5,
         extraVarName: 'ν',
         extraVarVal: n,
         includeFn: () => true,
@@ -579,6 +605,7 @@ const SUM_EXAMPLES: CodeExample[] = [
       return {
         arrayName: 'Α',
         arr: [10, 50, 20, 60, 30, 70].slice(0, n),
+        declaredLen: 6,
         extraVarName: 'ν',
         extraVarVal: n,
         stepMode: 'odd-idx',
@@ -669,6 +696,7 @@ const SUM_EXAMPLES: CodeExample[] = [
       return {
         arrayName: 'Π',
         arr: [2, 3, 1, 4, 2].slice(0, n),
+        declaredLen: 5,
         secondaryName: 'Τ',
         secondaryArr: [10, 5, 20, 4, 15].slice(0, n),
         extraVarName: 'ν',
@@ -719,6 +747,7 @@ const SUM_EXAMPLES: CodeExample[] = [
       return {
         arrayName: 'Α',
         arr: [5, 10, 3, 7, 15].slice(0, n),
+        declaredLen: 5,
         secondaryName: 'Σ',
         secondaryArr: Array(n).fill(0),
         extraVarName: 'ν',
@@ -745,13 +774,19 @@ const SUM_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ Άθροισμα_Με_Όριο',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], όριο, σ, i',
+      '  ΛΟΓΙΚΕΣ: στοπ',
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ όριο',
       '  σ ← 0',
       '  i ← 1',
-      '  ΟΣΟ i <= 5 ΚΑΙ σ + Α[i] <= όριο ΕΠΑΝΑΛΑΒΕ',
-      '    σ ← σ + Α[i]',
-      '    i ← i + 1',
+      '  στοπ ← ΨΕΥΔΗΣ',
+      '  ΟΣΟ i <= 5 ΚΑΙ ΟΧΙ στοπ ΕΠΑΝΑΛΑΒΕ',
+      '    ΑΝ σ + Α[i] <= όριο ΤΟΤΕ',
+      '      σ ← σ + Α[i]',
+      '      i ← i + 1',
+      '    ΑΛΛΙΩΣ',
+      '      στοπ ← ΑΛΗΘΗΣ',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ σ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -759,10 +794,10 @@ const SUM_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'while-loop',
       input: 'ΔΙΑΒΑΣΕ όριο',
-      prepBox: 'σ ← 0, i ← 1',
-      cond1: 'i<=5 ΚΑΙ σ+Α[i]<=όριο',
-      bodyBox: 'σ ← σ + Α[i]',
-      stepBox: 'i ← i + 1',
+      prepBox: 'σ←0, i←1, στοπ←ΨΕΥΔΗΣ',
+      cond1: 'i<=5 ΚΑΙ ΟΧΙ στοπ',
+      bodyBox: 'ΑΝ σ+Α[i]<=όριο: σ←σ+Α[i]',
+      stepBox: 'i←i+1 / στοπ←ΑΛΗΘΗΣ',
       out: 'ΓΡΑΨΕ σ',
     },
     buildSteps(values) {
@@ -770,52 +805,53 @@ const SUM_EXAMPLES: CodeExample[] = [
       const arr = [10, 12, 8, 15, 20];
       let sum = 0;
       let i = 1;
+      let stop = false;
       const steps: SimStep[] = [
         {
-          lineIndex: 3,
+          lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
           path: LOOP_START_PATH,
-          vars: { όριο: '?', σ: '?', i: '?' },
+          vars: { όριο: '?', σ: '?', i: '?', στοπ: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 4,
+          lineIndex: 5,
           stateKind: 'neutral',
           activeNodeId: 'node-input',
           condLabel: `όριο = ${lim}`,
           path: LOOP_INPUT_PATH,
-          vars: { όριο: lim, σ: '?', i: '?' },
+          vars: { όριο: lim, σ: '?', i: '?', στοπ: '?' },
           outputs: [],
           explanation: `ΔΙΑΒΑΣΕ όριο = ${lim}.`,
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 5,
+          lineIndex: 8,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
-          condLabel: 'σ ← 0, i ← 1',
+          condLabel: 'σ←0, i←1, στοπ←ΨΕΥΔΗΣ',
           path: LOOP_PREP_PATH,
-          vars: { όριο: lim, σ: 0, i: 1 },
+          vars: { όριο: lim, σ: 0, i: 1, στοπ: 'ΨΕΥΔΗΣ' },
           outputs: [],
-          explanation: 'σ ← 0, i ← 1.',
+          explanation: 'σ ← 0, i ← 1, στοπ ← ΨΕΥΔΗΣ (ασφαλής διακοπή χωρίς κίνδυνο εκτός ορίων).',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1 }),
         },
       ];
 
-      while (i <= 5 && sum + arr[i - 1] <= lim) {
+      while (i <= 5 && !stop) {
         steps.push({
-          lineIndex: 7,
+          lineIndex: 9,
           stateKind: 'true',
           activeNodeId: 'node-cond',
-          condLabel: `${sum}+${arr[i - 1]} <= ${lim}: ΑΛΗΘΗΣ`,
+          condLabel: `i=${i}<=5 ΚΑΙ ΟΧΙ στοπ`,
           path: i === 1 ? LOOP_COND_ENTRY_PATH : LOOP_COND_BACK_PATH,
-          vars: { όριο: lim, σ: sum, i: i, 'Α[i]': arr[i - 1] },
+          vars: { όριο: lim, σ: sum, i: i, 'Α[i]': arr[i - 1], στοπ: 'ΨΕΥΔΗΣ' },
           outputs: [],
-          explanation: `σ + Α[${i}] = ${sum + arr[i - 1]} <= ${lim} → ΑΛΗΘΗΣ.`,
+          explanation: `i = ${i} <= 5 ΚΑΙ ΟΧΙ στοπ → ΑΛΗΘΗΣ. Είσοδος για έλεγχο σ + Α[${i}].`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: arr,
@@ -823,54 +859,88 @@ const SUM_EXAMPLES: CodeExample[] = [
             pointers: [{ label: 'i', index: i, tone: 'sky' }],
           }),
         });
-        sum += arr[i - 1];
-        steps.push({
-          lineIndex: 8,
-          stateKind: 'true',
-          activeNodeId: 'node-body',
-          condLabel: `σ ← ${sum}`,
-          path: LOOP_BODY_PATH,
-          vars: { όριο: lim, σ: sum, i: i },
-          outputs: [],
-          explanation: `σ ← ${sum}.`,
-          arrayState: makeTraversalState({
-            arrayName: 'Α',
-            values: arr,
-            statusFn: (idx) => (idx <= i ? 'found' : 'default'),
-            pointers: [{ label: 'i', index: i, tone: 'emerald' }],
-          }),
-        });
-        i += 1;
-        steps.push({
-          lineIndex: 9,
-          stateKind: 'true',
-          activeNodeId: 'node-step',
-          condLabel: `i ← ${i}`,
-          path: LOOP_STEP_PATH,
-          vars: { όριο: lim, σ: sum, i: i },
-          outputs: [],
-          explanation: `i ← ${i}.`,
-          arrayState: makeTraversalState({
-            arrayName: 'Α',
-            values: arr,
-            statusFn: (idx) => (idx < i ? 'found' : 'default'),
-          }),
-        });
+        if (sum + arr[i - 1] <= lim) {
+          sum += arr[i - 1];
+          steps.push({
+            lineIndex: 11,
+            stateKind: 'true',
+            activeNodeId: 'node-body',
+            condLabel: `σ ← ${sum}`,
+            path: LOOP_BODY_PATH,
+            vars: { όριο: lim, σ: sum, i: i, στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `ΑΝ σ + Α[${i}] <= ${lim} → ΑΛΗΘΗΣ. σ ← ${sum}.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx <= i ? 'found' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: 'emerald' }],
+            }),
+          });
+          i += 1;
+          steps.push({
+            lineIndex: 12,
+            stateKind: 'true',
+            activeNodeId: 'node-step',
+            condLabel: `i ← ${i}`,
+            path: LOOP_STEP_PATH,
+            vars: { όριο: lim, σ: sum, i: i, στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `i ← ${i}.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx < i ? 'found' : 'default'),
+            }),
+          });
+        } else {
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'false',
+            activeNodeId: 'node-body',
+            condLabel: `${sum}+${arr[i - 1]} > ${lim}`,
+            path: LOOP_BODY_PATH,
+            vars: { όριο: lim, σ: sum, i: i, 'Α[i]': arr[i - 1], στοπ: 'ΨΕΥΔΗΣ' },
+            outputs: [],
+            explanation: `ΑΝ ${sum} + ${arr[i - 1]} = ${sum + arr[i - 1]} <= ${lim} → ΨΕΥΔΗΣ (υπέρβαση ορίου).`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx === i ? 'discarded' : idx < i ? 'found' : 'default'),
+              pointers: [{ label: 'i', index: i, tone: 'rose' }],
+            }),
+          });
+          stop = true;
+          steps.push({
+            lineIndex: 14,
+            stateKind: 'false',
+            activeNodeId: 'node-step',
+            condLabel: 'στοπ ← ΑΛΗΘΗΣ',
+            path: LOOP_STEP_PATH,
+            vars: { όριο: lim, σ: sum, i: i, στοπ: 'ΑΛΗΘΗΣ' },
+            outputs: [],
+            explanation: 'ΑΛΛΙΩΣ: στοπ ← ΑΛΗΘΗΣ (διακοπή πριν ξεπεράσει το όριο).',
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: arr,
+              statusFn: (idx) => (idx < i ? 'found' : 'discarded'),
+            }),
+          });
+        }
       }
 
       steps.push(
         {
-          lineIndex: 7,
+          lineIndex: 9,
           stateKind: 'false',
           activeNodeId: 'node-cond',
-          condLabel: 'Υπέρβαση ορίου: ΨΕΥΔΗΣ',
+          condLabel: stop ? 'ΟΧΙ στοπ: ΨΕΥΔΗΣ' : 'i = 6 <= 5: ΨΕΥΔΗΣ',
           path: LOOP_COND_BACK_PATH,
-          vars: { όριο: lim, σ: sum, i: i },
+          vars: { όριο: lim, σ: sum, i: i, στοπ: stop ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ' },
           outputs: [],
-          explanation:
-            i <= 5
-              ? `${sum} + ${arr[i - 1]} = ${sum + arr[i - 1]} > ${lim} → Σταματά πριν ξεπεράσει το όριο!`
-              : 'Ολοκληρώθηκαν όλα τα στοιχεία.',
+          explanation: stop
+            ? `Η σημαία στοπ έγινε ΑΛΗΘΗΣ → έξοδος από την ΟΣΟ πριν ξεπεράσει το όριο!`
+            : 'Ολοκληρώθηκαν όλα τα στοιχεία.',
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: arr,
@@ -878,7 +948,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           }),
         },
         {
-          lineIndex: 11,
+          lineIndex: 17,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: `σ = ${sum}`,
@@ -889,7 +959,7 @@ const SUM_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx < i ? 'found' : 'discarded') }),
         },
         {
-          lineIndex: 12,
+          lineIndex: 18,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
@@ -926,7 +996,7 @@ export const ARRAY_SUM_UNIT: UnitContent = {
       { cells: ['Συνολικό άθροισμα', 'σ ← σ + Α[i]', 'σ ← 0 πριν τον βρόχο'], monoColumns: [1] },
       { cells: ['Επιλεκτικό άθροισμα', 'ΑΝ Α[i] > 0 ΤΟΤΕ (εντός του σ ← σ + Α[i])', 'Συνδυάζεται με δομή επιλογής ΑΝ'], monoColumns: [1] },
       { cells: ['Εσωτερικό γινόμενο', 'σ ← σ + Π[i] * Τ[i]', 'Π.χ. ποσότητα × τιμή μονάδας'], monoColumns: [1] },
-      { cells: ['Άθροισμα μέχρι όριο', 'ΟΣΟ i<=Ν ΚΑΙ σ+Α[i]<=όριο', 'Πρόληψη υπέρβασης προϋπολογισμού'], monoColumns: [1] },
+      { cells: ['Άθροισμα μέχρι όριο', 'ΟΣΟ i<=Ν ΚΑΙ ΟΧΙ στοπ (με ΑΝ εντός)', 'Ασφαλής πρόληψη υπέρβασης ορίου χωρίς Α[Ν+1]'], monoColumns: [1] },
       { cells: ['Συχνότητα / Κατανομή', 'ΣΥΧ[Β[i]] ← ΣΥΧ[Β[i]] + 1', 'Μηδενισμός του ΣΥΧ πριν τον βρόχο'], monoColumns: [1] },
     ],
   },
@@ -960,7 +1030,7 @@ export const ARRAY_SUM_UNIT: UnitContent = {
       title: 'Παγίδα 5: Έμμεση δεικτοδότηση χωρίς προηγούμενο μηδενισμό του ΣΥΧ',
       description: 'Όταν μετράμε συχνότητες εμφάνισης (π.χ. ψήφων 1..5) με ΣΥΧ[Α[i]] ← ΣΥΧ[Α[i]] + 1, αν ξεχάσουμε να μηδενίσουμε πρώτα τον ΣΥΧ, οι μετρητές ξεκινούν από τυχαίες τιμές.',
       badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΣΥΧ[Α[i]] ← ΣΥΧ[Α[i]] + 1\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
-      goodCode: `ΓΙΑ κ ΑΠΟ 1 ΜΕΧΡΙ 5 -> ΣΥΧ[κ] ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΣΥΧ[Α[i]] ← ΣΥΧ[Α[i]] + 1\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ κ ΑΠΟ 1 ΜΕΧΡΙ 5\n  ΣΥΧ[κ] ← 0\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΣΥΧ[Α[i]] ← ΣΥΧ[Α[i]] + 1\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
   ],
 };

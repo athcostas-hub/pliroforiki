@@ -31,10 +31,11 @@ function makeStdMinEx(cfg: {
     buildSteps(values) {
       const { arr, arrName = 'Α', secName, secArr, useLte = false, outMode } = cfg.run(values);
       const n = arr.length;
-      let minVal = arr[0];
-      let minPos = 1;
+      const startIdx = outMode === 'second' ? 3 : 2;
+      let minVal = outMode === 'second' ? Math.min(arr[0], arr[1]) : arr[0];
+      let minPos = outMode === 'second' ? (arr[0] <= arr[1] ? 1 : 2) : 1;
       let maxVal = arr[0];
-      let secMin = 9999;
+      let secMin = outMode === 'second' ? Math.max(arr[0], arr[1]) : arr[0];
 
       const buildVars = (iVal: number | string): Record<string, string | number> => {
         if (outMode === 'pos') return { θεσ: minPos, [`${arrName}[θεσ]`]: minVal, i: iVal };
@@ -46,7 +47,7 @@ function makeStdMinEx(cfg: {
 
       const isRange = outMode === 'range';
       const isMulti = outMode === 'second';
-      const loopCondLine = isRange || isMulti ? 7 : 6;
+      const loopCondLine = outMode === 'second' ? 12 : isRange ? 7 : 6;
       const P_START: [number, number][] = isRange || isMulti ? [[185, 22]] : [[190, 23]];
       const P_PREP: [number, number][] = isRange || isMulti ? [[185, 22], [185, 70]] : [[190, 23], [190, 76]];
       const P_ENTRY: [number, number][] = isRange || isMulti ? [[185, 70], [185, 140]] : [[190, 76], [190, 152]];
@@ -77,14 +78,14 @@ function makeStdMinEx(cfg: {
         outMode === 'range'
           ? `μικ ← ${arrName}[1] (${minVal}), μεγ ← ${arrName}[1] (${maxVal})`
           : outMode === 'second'
-            ? `μικ1 ← ${arrName}[1] (${minVal}), μικ2 ← 9999`
+            ? `μικ1 ← ${minVal}, μικ2 ← ${secMin}`
             : `μικ ← ${arrName}[1] (${minVal})`;
 
       const prepExplanation =
         outMode === 'range'
           ? `Αρχικοποίηση με το 1ο στοιχείο: μικ ← ${arrName}[1] (${minVal}) και μεγ ← ${arrName}[1] (${maxVal}).`
           : outMode === 'second'
-            ? `Αρχικοποίηση: μικ1 ← ${arrName}[1] (${minVal}) και μικ2 ← 9999.`
+            ? `Αρχικοποίηση από τα δύο πρώτα στοιχεία (${arrName}[1]=${arr[0]}, ${arrName}[2]=${arr[1]}) χωρίς «μαγικούς» αριθμούς: μικ1 ← ${minVal}, μικ2 ← ${secMin}.`
             : `Αρχικοποίηση με το 1ο στοιχείο: μικ = ${minVal} (θέση 1).`;
 
       const steps: SimStep[] = [
@@ -105,14 +106,14 @@ function makeStdMinEx(cfg: {
           activeNodeId: 'node-prep',
           condLabel: prepCondLabel,
           path: P_PREP,
-          vars: buildVars(2),
+          vars: buildVars(startIdx),
           outputs: [],
           explanation: prepExplanation,
           arrayState: makeTraversalState({
             arrayName: arrName,
             values: arr,
-            statusFn: (idx) => (idx === 1 ? 'found' : 'default'),
-            pointers: [{ label: 'min', index: 1, tone: 'emerald' }],
+            statusFn: (idx) => (idx === minPos ? 'found' : outMode === 'second' && idx <= 2 ? 'sorted' : 'default'),
+            pointers: [{ label: 'min', index: minPos, tone: 'emerald' }],
             secondaryArrayName: secName,
             secondaryValues: secArr,
             secondaryStatusFn: (idx) => (idx === 1 ? 'found' : 'default'),
@@ -120,14 +121,14 @@ function makeStdMinEx(cfg: {
         },
       ];
 
-      for (let i = 2; i <= n; i++) {
+      for (let i = startIdx; i <= n; i++) {
         const cur = arr[i - 1];
         steps.push({
           lineIndex: loopCondLine,
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= ${n}`,
-          path: i === 2 ? P_ENTRY : P_BACK,
+          path: i === startIdx ? P_ENTRY : P_BACK,
           vars: { ...buildVars(i), [`${arrName}[i]`]: cur },
           outputs: [],
           explanation: `Έλεγχος ${i} <= ${n} → ΑΛΗΘΗΣ. Εξετάζεται το ${arrName}[${i}] = ${cur}.`,
@@ -149,7 +150,7 @@ function makeStdMinEx(cfg: {
         if (outMode === 'second') {
           const isSmaller1 = cur < minVal;
           steps.push({
-            lineIndex: 8,
+            lineIndex: 13,
             stateKind: isSmaller1 ? 'true' : 'false',
             activeNodeId: 'node-cond2',
             condLabel: `${cur} < ${minVal}: ${isSmaller1 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -174,7 +175,7 @@ function makeStdMinEx(cfg: {
             minVal = cur;
             minPos = i;
             steps.push({
-              lineIndex: 9,
+              lineIndex: 14,
               stateKind: 'true',
               activeNodeId: 'node-true',
               condLabel: `μικ2←${secMin}, μικ1←${minVal}`,
@@ -194,7 +195,7 @@ function makeStdMinEx(cfg: {
           } else {
             const isSmaller2 = cur < secMin && cur > minVal;
             steps.push({
-              lineIndex: 11,
+              lineIndex: 16,
               stateKind: isSmaller2 ? 'true' : 'false',
               activeNodeId: 'node-cond3',
               condLabel: `${cur} < ${secMin} ΚΑΙ ${cur} > ${minVal}: ${isSmaller2 ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -214,7 +215,7 @@ function makeStdMinEx(cfg: {
             if (isSmaller2) {
               secMin = cur;
               steps.push({
-                lineIndex: 12,
+                lineIndex: 17,
                 stateKind: 'true',
                 activeNodeId: 'node-c2',
                 condLabel: `μικ2 ← ${secMin}`,
@@ -806,9 +807,14 @@ const MIN_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[5], μικ1, μικ2, i',
       'ΑΡΧΗ',
       '  ! Έστω Α = [30, 10, 14, 25, 40]',
-      '  μικ1 ← Α[1]',
-      '  μικ2 ← 9999',
-      '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
+      '  ΑΝ Α[1] < Α[2] ΤΟΤΕ',
+      '    μικ1 ← Α[1]',
+      '    μικ2 ← Α[2]',
+      '  ΑΛΛΙΩΣ',
+      '    μικ1 ← Α[2]',
+      '    μικ2 ← Α[1]',
+      '  ΤΕΛΟΣ_ΑΝ',
+      '  ΓΙΑ i ΑΠΟ 3 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] < μικ1 ΤΟΤΕ',
       '      μικ2 ← μικ1',
       '      μικ1 ← Α[i]',
@@ -825,9 +831,14 @@ const MIN_EXAMPLES: CodeExample[] = [
       '  ΑΚΕΡΑΙΕΣ: Α[5], μικ1, μικ2, i',
       'ΑΡΧΗ',
       `  ! Έστω Α = [30, 10, ${Math.trunc(v.Α3 ?? 14)}, 25, 40]`,
-      '  μικ1 ← Α[1]',
-      '  μικ2 ← 9999',
-      '  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5',
+      '  ΑΝ Α[1] < Α[2] ΤΟΤΕ',
+      '    μικ1 ← Α[1]',
+      '    μικ2 ← Α[2]',
+      '  ΑΛΛΙΩΣ',
+      '    μικ1 ← Α[2]',
+      '    μικ2 ← Α[1]',
+      '  ΤΕΛΟΣ_ΑΝ',
+      '  ΓΙΑ i ΑΠΟ 3 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] < μικ1 ΤΟΤΕ',
       '      μικ2 ← μικ1',
       '      μικ1 ← Α[i]',
@@ -840,7 +851,7 @@ const MIN_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-multi-if-loop',
-      prepBox: 'μικ1 ← Α[1], μικ2 ← 9999, i ← 2',
+      prepBox: 'μικ1, μικ2 από Α[1], Α[2], i ← 3',
       cond1: 'i <= 5',
       cond2: 'Α[i] < μικ1',
       trueBox: 'μικ2 ← μικ1, μικ1 ← Α[i]',
@@ -854,7 +865,7 @@ const MIN_EXAMPLES: CodeExample[] = [
   {
     id: 'min-positive-filtered',
     title: 'Ελάχιστος θετικός αριθμός',
-    summary: 'Εύρεση ελάχιστου Α[i] > 0 όταν υπάρχουν αρνητικοί/μηδέν στην αρχή (χρήση βρέθηκε).',
+    summary: 'Εύρεση ελάχιστου Α[i] > 0 όταν υπάρχουν αρνητικοί/μηδέν στην αρχή (χρήση βρέθηκε και ΑΛΛΙΩΣ_ΑΝ χωρίς short-circuit).',
     inputsSpec: [{ name: 'Α3', min: -5, max: 25, step: 1 }],
     presets: [
       { label: 'Α3 = 7 (θετικός)', values: { Α3: 7 } },
@@ -871,9 +882,11 @@ const MIN_EXAMPLES: CodeExample[] = [
       '  βρέθηκε ← ΨΕΥΔΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] > 0 ΤΟΤΕ',
-      '      ΑΝ ΟΧΙ βρέθηκε Ή Α[i] < μικ ΤΟΤΕ',
+      '      ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ',
       '        μικ ← Α[i]',
       '        βρέθηκε ← ΑΛΗΘΗΣ',
+      '      ΑΛΛΙΩΣ_ΑΝ Α[i] < μικ ΤΟΤΕ',
+      '        μικ ← Α[i]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -892,9 +905,11 @@ const MIN_EXAMPLES: CodeExample[] = [
       '  βρέθηκε ← ΨΕΥΔΗΣ',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] > 0 ΤΟΤΕ',
-      '      ΑΝ ΟΧΙ βρέθηκε Ή Α[i] < μικ ΤΟΤΕ',
+      '      ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ',
       '        μικ ← Α[i]',
       '        βρέθηκε ← ΑΛΗΘΗΣ',
+      '      ΑΛΛΙΩΣ_ΑΝ Α[i] < μικ ΤΟΤΕ',
+      '        μικ ← Α[i]',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
@@ -908,7 +923,7 @@ const MIN_EXAMPLES: CodeExample[] = [
       prepBox: 'βρέθηκε ← ΨΕΥΔΗΣ, i ← 1',
       cond1: 'i <= 5',
       cond2: 'Α[i] > 0',
-      cond3: 'ΟΧΙ βρέθηκε Ή\nΑ[i] < μικ',
+      cond3: 'ΟΧΙ βρέθηκε /\nΑ[i] < μικ',
       trueBox: 'μικ ← Α[i], βρέθηκε ← ΑΛΗΘΗΣ',
       stepBox: 'i ← i + 1',
       postCond: 'βρέθηκε',
@@ -998,9 +1013,10 @@ const MIN_EXAMPLES: CodeExample[] = [
 
         let stepPath: [number, number][];
         if (pos) {
-          const shouldUpdate = !found || cur < Number(minVal);
+          const wasFound = found;
+          const shouldUpdate = !wasFound || cur < Number(minVal);
           steps.push({
-            lineIndex: 9,
+            lineIndex: !wasFound ? 9 : 12,
             stateKind: shouldUpdate ? 'true' : 'false',
             activeNodeId: 'node-cond3',
             condLabel: shouldUpdate ? 'Νέο θετικό min: ΑΛΗΘΗΣ' : `${cur} >= ${minVal}: ΨΕΥΔΗΣ`,
@@ -1008,10 +1024,10 @@ const MIN_EXAMPLES: CodeExample[] = [
             vars: { βρέθηκε: found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ', μικ: minVal, i: i, 'Α[i]': cur },
             outputs: [],
             explanation: shouldUpdate
-              ? !found
-                ? `ΟΧΙ βρέθηκε → ΑΛΗΘΗΣ (πρώτος θετικός αριθμός!).`
-                : `Α[${i}] (${cur}) < μικ (${minVal}) → ΑΛΗΘΗΣ.`
-              : `ΟΧΙ βρέθηκε Ή ${cur} < ${minVal} → ΨΕΥΔΗΣ (παραμένει μικ = ${minVal}).`,
+              ? !wasFound
+                ? `ΑΝ ΟΧΙ βρέθηκε → ΑΛΗΘΗΣ (πρώτος θετικός αριθμός, αρχικοποιούμε το μικ χωρίς σύγκριση!).`
+                : `ΑΛΛΙΩΣ_ΑΝ Α[${i}] (${cur}) < μικ (${minVal}) → ΑΛΗΘΗΣ.`
+              : `ΑΛΛΙΩΣ_ΑΝ ${cur} < ${minVal} → ΨΕΥΔΗΣ (παραμένει μικ = ${minVal}).`,
             arrayState: makeTraversalState({
               arrayName: 'Α',
               values: arr,
@@ -1025,14 +1041,16 @@ const MIN_EXAMPLES: CodeExample[] = [
             minVal = cur;
             minIdx = i;
             steps.push({
-              lineIndex: 10,
+              lineIndex: !wasFound ? 10 : 13,
               stateKind: 'true',
               activeNodeId: 'node-true',
-              condLabel: `μικ ← ${minVal}, βρέθηκε ← ΑΛΗΘΗΣ`,
+              condLabel: !wasFound ? `μικ ← ${minVal}, βρέθηκε ← ΑΛΗΘΗΣ` : `μικ ← ${minVal}`,
               path: [[336, 268], [336, 348]],
               vars: { βρέθηκε: 'ΑΛΗΘΗΣ', μικ: minVal, i: i },
               outputs: [],
-              explanation: `Ενημέρωση: μικ ← ${minVal}, βρέθηκε ← ΑΛΗΘΗΣ.`,
+              explanation: !wasFound
+                ? `Ενημέρωση: μικ ← ${minVal}, βρέθηκε ← ΑΛΗΘΗΣ.`
+                : `Ενημέρωση: μικ ← ${minVal}.`,
               arrayState: makeTraversalState({
                 arrayName: 'Α',
                 values: arr,
@@ -1049,7 +1067,7 @@ const MIN_EXAMPLES: CodeExample[] = [
         }
 
         steps.push({
-          lineIndex: 14,
+          lineIndex: 16,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
@@ -1078,7 +1096,7 @@ const MIN_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (idx === minIdx ? 'found' : 'discarded') }),
         },
         {
-          lineIndex: 15,
+          lineIndex: 17,
           stateKind: found ? 'true' : 'false',
           activeNodeId: 'node-post-cond',
           condLabel: `βρέθηκε = ${found ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -1094,7 +1112,7 @@ const MIN_EXAMPLES: CodeExample[] = [
 
       if (found) {
         steps.push({
-          lineIndex: 16,
+          lineIndex: 18,
           stateKind: 'true',
           activeNodeId: 'node-post-true',
           condLabel: `min θετικός = ${minVal}`,
@@ -1107,7 +1125,7 @@ const MIN_EXAMPLES: CodeExample[] = [
       }
 
       steps.push({
-        lineIndex: 18,
+        lineIndex: 20,
         stateKind: 'neutral',
         activeNodeId: 'node-end',
         condLabel: 'ΤΕΛΟΣ',
@@ -1172,10 +1190,10 @@ export const ARRAY_MIN_UNIT: UnitContent = {
       goodCode: `ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν\n  ΑΝ Α[i] < μικ ΤΟΤΕ\n    μικ ← Α[i]\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
-      title: 'Παγίδα 4: Απλό μικ ← Α[1] σε ελάχιστο υπό συνθήκη',
-      description: 'Αν ζητείται ο ελάχιστος θετικός και το Α[1] είναι -8, το «μικ ← Α[1]» χαλάει το αποτέλεσμα. Χρησιμοποιούμε σημαία «βρέθηκε».',
-      badCode: `μικ ← Α[1]\nΑΝ Α[i] > 0 ΚΑΙ Α[i] < μικ ...`,
-      goodCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΑΝ Α[i] > 0 ΚΑΙ (ΟΧΙ βρέθηκε Η Α[i] < μικ) ...`,
+      title: 'Παγίδα 4: Απλό μικ ← Α[1] ή μη ασφαλές «ΟΧΙ βρέθηκε Ή Α[i] < μικ» σε ελάχιστο υπό συνθήκη',
+      description: 'Αν ζητείται ο ελάχιστος θετικός και το Α[1] είναι -8, το «μικ ← Α[1]» χαλάει το αποτέλεσμα. Επίσης η ΓΛΩΣΣΑ δεν κάνει short-circuit, άρα στο «ΟΧΙ βρέθηκε Ή Α[i] < μικ» θα προσπαθούσε να διαβάσει απροσδιόριστο μικ! Χρησιμοποιούμε σημαία «βρέθηκε» και ξεχωριστό ΑΝ ... ΑΛΛΙΩΣ_ΑΝ.',
+      badCode: `μικ ← Α[1]\nΑΝ Α[i] > 0 ΚΑΙ Α[i] < μικ ΤΟΤΕ ...`,
+      goodCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΑΝ Α[i] > 0 ΤΟΤΕ\n    ΑΝ ΟΧΙ βρέθηκε ΤΟΤΕ\n      μικ ← Α[i]\n      βρέθηκε ← ΑΛΗΘΗΣ\n    ΑΛΛΙΩΣ_ΑΝ Α[i] < μικ ΤΟΤΕ\n      μικ ← Α[i]\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 5: Κριτήριο ισοβαθμίας (tie-breaker) σε παράλληλους πίνακες',

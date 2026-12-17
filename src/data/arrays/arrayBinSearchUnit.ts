@@ -52,7 +52,7 @@ function makeStandardBinEx(cfg: {
 
       const steps: SimStep[] = [
         {
-          lineIndex: 7,
+          lineIndex: 8,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: '',
@@ -80,7 +80,7 @@ function makeStandardBinEx(cfg: {
         const midVal = arr[mid - 1];
 
         steps.push({
-          lineIndex: 9,
+          lineIndex: 10,
           stateKind: 'neutral',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -112,7 +112,7 @@ function makeStandardBinEx(cfg: {
         if (midVal === target) {
           found = true;
           steps.push({
-            lineIndex: 11,
+            lineIndex: 12,
             stateKind: 'true',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -144,7 +144,7 @@ function makeStandardBinEx(cfg: {
             high = mid - 1;
           }
           steps.push({
-            lineIndex: goRight ? 13 : 15,
+            lineIndex: goRight ? 14 : 16,
             stateKind: 'false',
             activeNodeId: 'node-step',
             condLabel: '',
@@ -220,7 +220,8 @@ const STANDARD_LINES_ASC = [
   'ΑΡΧΗ',
   '  ΔΙΑΒΑΣΕ κλειδί',
   '  αρχή ← 1',
-  '  τέλος ← 15  ! βρέθηκε ← ΨΕΥΔΗΣ',
+  '  τέλος ← 15',
+  '  βρέθηκε ← ΨΕΥΔΗΣ',
   '  ΟΣΟ αρχή <= τέλος ΚΑΙ ΟΧΙ βρέθηκε ΕΠΑΝΑΛΑΒΕ',
   '    μέσο ← (αρχή + τέλος) DIV 2',
   '    ΑΝ Α[μέσο] = κλειδί ΤΟΤΕ',
@@ -308,6 +309,7 @@ const BIN_EXAMPLES: CodeExample[] = [
       '  ΔΙΑΒΑΣΕ κλειδί',
       '  αρχή ← 1',
       '  τέλος ← 15  ! Πίνακας ΦΘΙΝΩΝ',
+      '  βρέθηκε ← ΨΕΥΔΗΣ',
       '  ΟΣΟ αρχή <= τέλος ΚΑΙ ΟΧΙ βρέθηκε ΕΠΑΝΑΛΑΒΕ',
       '    μέσο ← (αρχή + τέλος) DIV 2',
       '    ΑΝ Α[μέσο] = κλειδί ΤΟΤΕ',
@@ -366,6 +368,7 @@ const BIN_EXAMPLES: CodeExample[] = [
       '  ΔΙΑΒΑΣΕ κωδ',
       '  αρχή ← 1',
       '  τέλος ← 12  ! Κ ταξινομημένος',
+      '  βρέθηκε ← ΨΕΥΔΗΣ',
       '  ΟΣΟ αρχή <= τέλος ΚΑΙ ΟΧΙ βρέθηκε ΕΠΑΝΑΛΑΒΕ',
       '    μέσο ← (αρχή + τέλος) DIV 2',
       '    ΑΝ Κ[μέσο] = κωδ ΤΟΤΕ',
@@ -425,7 +428,8 @@ const BIN_EXAMPLES: CodeExample[] = [
       'ΑΡΧΗ',
       '  ΔΙΑΒΑΣΕ κλειδί',
       '  αρχή ← 1',
-      '  τέλος ← 15  ! θεσ ← 0',
+      '  τέλος ← 15',
+      '  θεσ ← 0',
       '  ΟΣΟ αρχή <= τέλος ΕΠΑΝΑΛΑΒΕ',
       '    μέσο ← (αρχή + τέλος) DIV 2',
       '    ΑΝ Α[μέσο] = κλειδί ΤΟΤΕ',
@@ -449,7 +453,7 @@ const BIN_EXAMPLES: CodeExample[] = [
       let ans = 0;
       const steps: SimStep[] = [
         {
-          lineIndex: 6,
+          lineIndex: 7,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: '',
@@ -472,7 +476,7 @@ const BIN_EXAMPLES: CodeExample[] = [
         const mid = Math.floor((low + high) / 2);
         const val = arr[mid - 1];
         steps.push({
-          lineIndex: 8,
+          lineIndex: 9,
           stateKind: 'neutral',
           activeNodeId: 'node-body',
           condLabel: '',
@@ -494,7 +498,7 @@ const BIN_EXAMPLES: CodeExample[] = [
           ans = mid;
           high = mid - 1;
           steps.push({
-            lineIndex: 11,
+            lineIndex: 12,
             stateKind: 'true',
             activeNodeId: 'node-body',
             condLabel: '',
@@ -514,7 +518,7 @@ const BIN_EXAMPLES: CodeExample[] = [
         } else if (val < target) {
           low = mid + 1;
           steps.push({
-            lineIndex: 13,
+            lineIndex: 14,
             stateKind: 'false',
             activeNodeId: 'node-step',
             condLabel: '',
@@ -534,7 +538,7 @@ const BIN_EXAMPLES: CodeExample[] = [
         } else {
           high = mid - 1;
           steps.push({
-            lineIndex: 15,
+            lineIndex: 16,
             stateKind: 'false',
             activeNodeId: 'node-step',
             condLabel: '',
@@ -555,7 +559,7 @@ const BIN_EXAMPLES: CodeExample[] = [
       }
 
       steps.push({
-        lineIndex: 18,
+        lineIndex: 19,
         stateKind: ans > 0 ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -625,7 +629,7 @@ export const ARRAY_BIN_SEARCH_UNIT: UnitContent = {
     },
     {
       title: 'Παγίδα 3: αρχή ← μέσο ή τέλος ← μέσο (χωρίς +1 / -1)',
-      description: 'Αν δεν προσθέσουμε/αφαιρέσουμε 1, όταν μείνουν 2 στοιχεία (π.χ. αρχή=6, τέλος=6, μέσο=6) ο βρόχος γίνεται ΑΤΕΡΜΩΝ σε αποτυχημένη αναζήτηση!',
+      description: 'Αν δεν προσθέσουμε/αφαιρέσουμε 1, όταν μείνουν 2 στοιχεία (π.χ. αρχή=5, τέλος=6, μέσο=5) ή 1 στοιχείο (αρχή=6, τέλος=6, μέσο=6) ο βρόχος γίνεται ΑΤΕΡΜΩΝ σε αποτυχημένη αναζήτηση!',
       badCode: `αρχή ← μέσο\nτέλος ← μέσο`,
       goodCode: `αρχή ← μέσο + 1\nτέλος ← μέσο - 1`,
     },

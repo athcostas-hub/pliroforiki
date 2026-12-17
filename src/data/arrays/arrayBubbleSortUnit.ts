@@ -15,7 +15,7 @@ function makeBubbleEx(cfg: {
   lines: string[];
   getLines?: CodeExample['getLines'];
   variant: 'textbook-asc' | 'desc' | 'early-stop' | 'parallel' | 'forward';
-  run: (values: Record<string, number>) => { arr: number[]; secArr?: number[] };
+  run: (values: Record<string, number>) => { arr: number[]; secArr?: number[]; declaredLen?: number };
 }): CodeExample {
   return {
     id: cfg.id,
@@ -27,8 +27,9 @@ function makeBubbleEx(cfg: {
     ...(cfg.getLines ? { getLines: cfg.getLines } : {}),
     labels: { kind: 'array-animation', input: 'Δεδομένα', out: 'Ταξινομημένος' },
     buildSteps(values) {
-      const { arr, secArr } = cfg.run(values);
+      const { arr, secArr, declaredLen } = cfg.run(values);
       const n = arr.length;
+      const fullLen = declaredLen && declaredLen > n ? declaredLen : n;
       const work: TokenItem[] = arr.map((v, idx) => ({ id: idx + 1, value: v }));
       const secWork: TokenItem[] | undefined = secArr
         ? secArr.map((v, idx) => ({ id: 101 + idx, value: v }))
@@ -36,12 +37,16 @@ function makeBubbleEx(cfg: {
 
       const snapshot = (
         statusAt: (slot1Based: number) => ArrayCellStatus
-      ): { primary: ArrayVisItem[]; secondary?: ArrayVisItem[] } => ({
-        primary: work.map((it, idx) => ({ id: it.id, value: it.value, status: statusAt(idx + 1) })),
-        secondary: secWork
+      ): { primary: ArrayVisItem[]; secondary?: ArrayVisItem[] } => {
+        const primary: ArrayVisItem[] = work.map((it, idx) => ({ id: it.id, value: it.value, status: statusAt(idx + 1) }));
+        for (let slot = n + 1; slot <= fullLen; slot++) {
+          primary.push({ id: 1000 + slot, value: '—', status: 'discarded' });
+        }
+        const secondary: ArrayVisItem[] | undefined = secWork
           ? secWork.map((it, idx) => ({ id: it.id, value: it.value, status: statusAt(idx + 1) }))
-          : undefined,
-      });
+          : undefined;
+        return { primary, secondary };
+      };
 
       let comps = 0;
       let swaps = 0;
@@ -51,6 +56,10 @@ function makeBubbleEx(cfg: {
         cfg.variant === 'early-stop' && cfg.lines[cmpLineIdx]?.includes('αντιμετάθεση')
           ? cmpLineIdx
           : cmpLineIdx + 1;
+      const innerEndIdx = Math.max(
+        swapLineIdx + 1,
+        cfg.lines.findIndex((l, idx) => idx > cmpLineIdx && l.trim() === 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ')
+      );
       const steps: SimStep[] = [
         {
           lineIndex: startLineIdx,
@@ -154,6 +163,29 @@ function makeBubbleEx(cfg: {
                   ],
                 },
               });
+            } else {
+              steps.push({
+                lineIndex: innerEndIdx,
+                stateKind: 'neutral',
+                activeNodeId: 'node-step',
+                condLabel: '',
+                path: ANIM_DUMMY_PATH,
+                vars: { Πέρασμα: pass, j, Αντιμετ: swaps },
+                outputs: [],
+                explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): Καμία αντιμετάθεση, προχωράμε στον επόμενο έλεγχο.`,
+                arrayState: {
+                  arrayName: 'Α',
+                  mode: 'bubble-sort',
+                  items: snapshot((slot) => (slot > sortedBoundary ? 'sorted' : 'default')).primary,
+                  pointers: j < n - pass ? [{ label: 'j', index: j + 1, tone: 'sky' }] : [],
+                  statusText: j < n - pass ? `Επόμενο ζεύγος j = ${j + 1}` : `Ολοκλήρωση περάσματος ${pass}`,
+                  stats: [
+                    { label: 'Πέρασμα', value: pass },
+                    { label: 'Συγκρίσεις', value: comps },
+                    { label: 'Αντιμεταθέσεις', value: swaps },
+                  ],
+                },
+              });
             }
           }
         }
@@ -246,6 +278,30 @@ function makeBubbleEx(cfg: {
                   comparePair: [j - 1, j],
                   swapped: true,
                   statusText: `Αντιμετάθεση θέσεων [${j - 1}] ⇄ [${j}]`,
+                  stats: [
+                    { label: 'Συγκρίσεις', value: comps },
+                    { label: 'Αντιμεταθέσεις', value: swaps },
+                  ],
+                },
+              });
+            } else {
+              steps.push({
+                lineIndex: innerEndIdx,
+                stateKind: 'neutral',
+                activeNodeId: 'node-step',
+                condLabel: '',
+                path: ANIM_DUMMY_PATH,
+                vars: { i: i, j, Αντιμετ: swaps },
+                outputs: [],
+                explanation: `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): Καμία αντιμετάθεση, προχωράμε στον επόμενο έλεγχο.`,
+                arrayState: {
+                  arrayName: cfg.variant === 'parallel' ? 'Β' : 'Α',
+                  mode: 'bubble-sort',
+                  items: snapshot((slot) => (slot < i - 1 ? 'sorted' : 'default')).primary,
+                  secondaryArrayName: cfg.variant === 'parallel' ? 'Κ' : undefined,
+                  secondaryItems: snapshot((slot) => (slot < i - 1 ? 'sorted' : 'default')).secondary,
+                  pointers: j > i ? [{ label: 'j', index: j - 1, tone: 'amber' }] : [],
+                  statusText: j > i ? `Επόμενο ζεύγος j = ${j - 1}` : `Ολοκλήρωση περάσματος i = ${i}`,
                   stats: [
                     { label: 'Συγκρίσεις', value: comps },
                     { label: 'Αντιμεταθέσεις', value: swaps },
@@ -398,7 +454,7 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
   makeBubbleEx({
     id: 'sort-early-stop',
     title: 'Βελτιωμένη (με σημαία)',
-    summary: 'Αν σε ένα πέρασμα στα 10 στοιχεία δεν γίνει καμία αντιμετάθεση (σημαία = ΨΕΥΔΗΣ), σταματά αμέσως!',
+    summary: 'Αν σε ένα πέρασμα στα 10 στοιχεία δεν γίνει καμία αντιμετάθεση (done = ΑΛΗΘΗΣ), σταματά αμέσως!',
     inputsSpec: [{ name: 'Α10', min: 5, max: 99, step: 5 }],
     presets: [
       { label: 'Α10 = 45 (πάει στη μέση)', values: { Α10: 45 } },
@@ -409,21 +465,21 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ Βελτιωμένη_Φυσαλίδα',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[10], i, j, temp',
-      '  ΛΟΓΙΚΕΣ: έγινε_αντιμετάθεση',
+      '  ΛΟΓΙΚΕΣ: done',
       'ΑΡΧΗ',
       '  i ← 2',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    έγινε_αντιμετάθεση ← ΨΕΥΔΗΣ',
+      '    done ← ΑΛΗΘΗΣ',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
       '        temp ← Α[j - 1]',
       '        Α[j - 1] ← Α[j]',
       '        Α[j] ← temp',
-      '        έγινε_αντιμετάθεση ← ΑΛΗΘΗΣ',
+      '        done ← ΨΕΥΔΗΣ',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    i ← i + 1',
-      '  ΜΕΧΡΙΣ_ΟΤΟΥ i > 10 Η ΟΧΙ έγινε_αντιμετάθεση',
+      '  ΜΕΧΡΙΣ_ΟΤΟΥ done = ΑΛΗΘΗΣ Ή i > 10',
       '  ΓΡΑΨΕ Α[1], Α[10]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -444,22 +500,22 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
       'ΠΡΟΓΡΑΜΜΑ Καλύτερη_Περίπτωση',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[10], i, j, temp',
-      '  ΛΟΓΙΚΕΣ: έγινε_αντιμετάθεση',
+      '  ΛΟΓΙΚΕΣ: done',
       'ΑΡΧΗ',
       '  ! Έστω Α = [8, 16, 24, 32, 40, 48, 56, 64, 72, 80]',
       '  i ← 2',
       '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    έγινε_αντιμετάθεση ← ΨΕΥΔΗΣ',
+      '    done ← ΑΛΗΘΗΣ',
       '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
       '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
       '        temp ← Α[j - 1]',
       '        Α[j - 1] ← Α[j]',
       '        Α[j] ← temp',
-      '        έγινε_αντιμετάθεση ← ΑΛΗΘΗΣ',
+      '        done ← ΨΕΥΔΗΣ',
       '      ΤΕΛΟΣ_ΑΝ',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    i ← i + 1',
-      '  ΜΕΧΡΙΣ_ΟΤΟΥ i > 10 Η ΟΧΙ έγινε_αντιμετάθεση',
+      '  ΜΕΧΡΙΣ_ΟΤΟΥ done = ΑΛΗΘΗΣ Ή i > 10',
       '  ΓΡΑΨΕ Α[1], Α[10]',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
@@ -470,22 +526,22 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
         'ΠΡΟΓΡΑΜΜΑ Καλύτερη_Περίπτωση',
         'ΜΕΤΑΒΛΗΤΕΣ',
         '  ΑΚΕΡΑΙΕΣ: Α[10], i, j, temp',
-        '  ΛΟΓΙΚΕΣ: έγινε_αντιμετάθεση',
+        '  ΛΟΓΙΚΕΣ: done',
         'ΑΡΧΗ',
         `  ! Έστω Α = [${vals.join(', ')}]`,
         '  i ← 2',
         '  ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ',
-        '    έγινε_αντιμετάθεση ← ΨΕΥΔΗΣ',
+        '    done ← ΑΛΗΘΗΣ',
         '    ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1',
         '      ΑΝ Α[j - 1] > Α[j] ΤΟΤΕ',
         '        temp ← Α[j - 1]',
         '        Α[j - 1] ← Α[j]',
         '        Α[j] ← temp',
-        '        έγινε_αντιμετάθεση ← ΑΛΗΘΗΣ',
+        '        done ← ΨΕΥΔΗΣ',
         '      ΤΕΛΟΣ_ΑΝ',
         '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
         '    i ← i + 1',
-        '  ΜΕΧΡΙΣ_ΟΤΟΥ i > 10 Η ΟΧΙ έγινε_αντιμετάθεση',
+        '  ΜΕΧΡΙΣ_ΟΤΟΥ done = ΑΛΗΘΗΣ Ή i > 10',
         '  ΓΡΑΨΕ Α[1], Α[10]',
         'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
       ];
@@ -527,7 +583,7 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
     variant: 'textbook-asc',
     run(v) {
       const n = Math.max(6, Math.min(10, Math.trunc(v.ν ?? 10)));
-      return { arr: Array.from({ length: n }, (_, i) => (n - i) * 10) };
+      return { arr: Array.from({ length: n }, (_, i) => (n - i) * 10), declaredLen: 10 };
     },
   }),
   makeBubbleEx({
