@@ -1391,10 +1391,10 @@ const FN_EXAMPLES: CodeExample[] = [
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Τιμολόγηση',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΠΡΑΓΜΑΤΙΚΕΣ: τιμή, ποσ, τελ',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: τιμή, ποσοστό, τελ',
       'ΑΡΧΗ',
-      '  ΔΙΑΒΑΣΕ τιμή, ποσ',
-      '  τελ ← ΤελικήΤιμή(τιμή, ποσ)',
+      '  ΔΙΑΒΑΣΕ τιμή, ποσοστό',
+      '  τελ ← ΤελικήΤιμή(τιμή, ποσοστό)',
       '  ΓΡΑΨΕ τελ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
       '',
@@ -1416,22 +1416,22 @@ const FN_EXAMPLES: CodeExample[] = [
       const subName = 'ΤελικήΤιμή(α, π): ΠΡΑΓΜΑΤΙΚΗ';
       const bindings: SubprogramBinding[] = [
         { actualName: 'τιμή', actualValue: price, formalName: 'α', formalValue: price, mode: 'in' },
-        { actualName: 'ποσ', actualValue: pct, formalName: 'π', formalValue: pct, mode: 'in' },
+        { actualName: 'ποσοστό', actualValue: pct, formalName: 'π', formalValue: pct, mode: 'in' },
       ];
 
       return [
         makeFnStep({
           lineIndex: 4,
           condLabel: 'Είσοδος',
-          vars: { τιμή: price, ποσ: pct, τελ: '?' },
+          vars: { τιμή: price, ποσοστό: pct, τελ: '?' },
           outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ τιμή, ποσ: τιμή = ${price}, ποσοστό = ${pct}%.`,
+          explanation: `ΔΙΑΒΑΣΕ τιμή, ποσοστό: τιμή = ${price}, ποσοστό = ${pct}%.`,
           phase: 'caller',
           callerName,
           subName,
           callerVars: [
             { name: 'τιμή', value: price, highlight: true },
-            { name: 'ποσ', value: pct, highlight: true },
+            { name: 'ποσοστό', value: pct, highlight: true },
             { name: 'τελ', value: '?' },
           ],
           subActive: false,
@@ -1442,7 +1442,7 @@ const FN_EXAMPLES: CodeExample[] = [
           lineIndex: 5,
           stateKind: 'true',
           condLabel: 'Κλήση Συνάρτησης',
-          vars: { τιμή: price, ποσ: pct, α: price, π: pct },
+          vars: { τιμή: price, ποσοστό: pct, α: price, π: pct },
           outputs: [],
           explanation: `Κλήση ΤελικήΤιμή(${price}, ${pct}): Οι παράμετροι α, π παίρνουν τις τιμές, ενώ η έκπτ είναι τοπική μεταβλητή.`,
           phase: 'call',
@@ -1451,7 +1451,7 @@ const FN_EXAMPLES: CodeExample[] = [
           callExpression: `τελ ← ΤελικήΤιμή(${price}, ${pct})`,
           callerVars: [
             { name: 'τιμή', value: price },
-            { name: 'ποσ', value: pct },
+            { name: 'ποσοστό', value: pct },
             { name: 'τελ', value: '?' },
           ],
           subActive: true,
@@ -1474,7 +1474,7 @@ const FN_EXAMPLES: CodeExample[] = [
           subName,
           callerVars: [
             { name: 'τιμή', value: price },
-            { name: 'ποσ', value: pct },
+            { name: 'ποσοστό', value: pct },
             { name: 'τελ', value: '?' },
           ],
           subActive: true,
@@ -1498,7 +1498,7 @@ const FN_EXAMPLES: CodeExample[] = [
           subName,
           callerVars: [
             { name: 'τιμή', value: price },
-            { name: 'ποσ', value: pct },
+            { name: 'ποσοστό', value: pct },
             { name: 'τελ', value: '?' },
           ],
           subActive: true,
@@ -1514,7 +1514,7 @@ const FN_EXAMPLES: CodeExample[] = [
           lineIndex: 15,
           stateKind: 'true',
           condLabel: `Επιστροφή ${finalP}`,
-          vars: { τιμή: price, ποσ: pct, τελ: finalP },
+          vars: { τιμή: price, ποσοστό: pct, τελ: finalP },
           outputs: [],
           explanation: `Επιστροφή ${finalP} στο κύριο πρόγραμμα -> τελ ← ${finalP}.`,
           phase: 'return',
@@ -1523,7 +1523,7 @@ const FN_EXAMPLES: CodeExample[] = [
           callExpression: `τελ ← ${finalP}`,
           callerVars: [
             { name: 'τιμή', value: price },
-            { name: 'ποσ', value: pct },
+            { name: 'ποσοστό', value: pct },
             { name: 'τελ', value: finalP, highlight: true },
           ],
           subActive: true,
@@ -1537,7 +1537,7 @@ const FN_EXAMPLES: CodeExample[] = [
         makeFnStep({
           lineIndex: 6,
           condLabel: 'Έξοδος',
-          vars: { τιμή: price, ποσ: pct, τελ: finalP },
+          vars: { τιμή: price, ποσοστό: pct, τελ: finalP },
           outputs: [String(finalP)],
           explanation: `ΓΡΑΨΕ τελ: Εμφανίζεται η τελική τιμή ${finalP}.`,
           phase: 'caller',
@@ -1545,7 +1545,7 @@ const FN_EXAMPLES: CodeExample[] = [
           subName,
           callerVars: [
             { name: 'τιμή', value: price },
-            { name: 'ποσ', value: pct },
+            { name: 'ποσοστό', value: pct },
             { name: 'τελ', value: finalP, highlight: true },
           ],
           subActive: false,

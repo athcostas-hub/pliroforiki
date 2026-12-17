@@ -1403,7 +1403,7 @@ export const TheoryView: React.FC<TheoryViewProps> = ({ unit }) => {
                       return (
                         <td
                           key={cellIdx}
-                          className={`px-3 sm:px-4 py-2.5 align-top leading-relaxed break-words ${cellClasses}`}
+                          className={`px-3 sm:px-4 py-2.5 align-top leading-relaxed whitespace-pre-line break-words ${cellClasses}`}
                         >
                           {cell}
                         </td>

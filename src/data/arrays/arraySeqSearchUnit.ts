@@ -145,7 +145,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       const finalOut = found ? String(pos) : 'Όχι';
       steps.push({
-        lineIndex: 16,
+        lineIndex: found ? 17 : 19,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -279,7 +279,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       const outMsg = found ? String(i - 1) : 'Δεν βρέθηκε';
       steps.push({
-        lineIndex: 14,
+        lineIndex: found ? 17 : 15,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -433,7 +433,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       const finalOut = found ? [...out] : ['Καμία'];
       steps.push({
-        lineIndex: 13,
+        lineIndex: found ? 16 : 14,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -654,7 +654,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       const outMsg = found ? String(i) : 'Όχι';
       steps.push({
-        lineIndex: 19,
+        lineIndex: found ? 20 : 22,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -796,7 +796,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       const outText = found ? String(prices[i - 1]) : 'Άγνωστος';
       steps.push({
-        lineIndex: 15,
+        lineIndex: found ? 16 : 18,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -1065,7 +1065,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       const outText = found ? String(i) : 'Όχι';
       steps.push({
-        lineIndex: 15,
+        lineIndex: found ? 16 : 18,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',
@@ -1191,7 +1191,7 @@ const SEQ_EXAMPLES: CodeExample[] = [
 
       const outMsg = found ? `${arr[i - 1]} ${i}` : 'Κανένα';
       steps.push({
-        lineIndex: 15,
+        lineIndex: found ? 16 : 18,
         stateKind: found ? 'true' : 'false',
         activeNodeId: 'node-out',
         condLabel: '',

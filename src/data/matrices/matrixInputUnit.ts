@@ -310,7 +310,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
     id: 'mat-in-formula',
     title: 'Υπολογισμός Α[i, j] ← i*10 + j',
     summary: 'Αυτόματη συμπλήρωση στοιχείων από μαθηματικό τύπο των δεικτών i και j.',
-    inputsSpec: [{ name: 'συντελ', min: 10, max: 20, step: 10 }],
+    inputsSpec: [{ name: 'συντελ', min: 10, max: 100, step: 10 }],
     presets: [
       { label: 'συντελ = 10', values: { συντελ: 10 } },
       { label: 'συντελ = 20', values: { συντελ: 20 } },
@@ -328,6 +328,21 @@ const INPUT_EXAMPLES: CodeExample[] = [
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
+    getLines(values) {
+      const k = Math.trunc(values.συντελ ?? 10);
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Τύπος_Θέσης',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Α[3, 4], i, j',
+        'ΑΡΧΗ',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+        '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
+        `      Α[i, j] ← i * ${k} + j`,
+        '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      ];
+    },
     labels: { kind: 'matrix-stage', input: 'Τύπος i, j', out: 'Α[3,4]' },
     buildSteps(values) {
       const k = Math.trunc(values.συντελ ?? 10);
@@ -413,6 +428,22 @@ const INPUT_EXAMPLES: CodeExample[] = [
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
+    getLines(values) {
+      const off = Math.trunc(values.μετατόπ ?? 0);
+      const expr = off === 0 ? 'i * j' : `(i + ${off}) * (j + ${off})`;
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Προπαίδεια',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Π[4, 4], i, j',
+        'ΑΡΧΗ',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4',
+        '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
+        `      Π[i, j] ← ${expr}`,
+        '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      ];
+    },
     labels: { kind: 'matrix-stage', input: 'Π[i, j] ← i * j', out: 'Π[4,4]' },
     buildSteps(values) {
       const off = Math.trunc(values.μετατόπ ?? 0);
@@ -600,6 +631,21 @@ const INPUT_EXAMPLES: CodeExample[] = [
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
+    getLines(values) {
+      const mul = Math.trunc(values.συντελ ?? 2);
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Μετασχηματισμός_Πίνακα',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: Α[3, 3], Β[3, 3], i, j',
+        'ΑΡΧΗ',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
+        '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3',
+        `      Α[i, j] ← ${mul} * Β[i, j]`,
+        '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+      ];
+    },
     labels: { kind: 'matrix-stage', input: 'Β[3,3]', out: 'Α[i,j]' },
     buildSteps(values) {
       const mul = Math.trunc(values.συντελ ?? 2);

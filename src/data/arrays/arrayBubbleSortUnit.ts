@@ -757,9 +757,29 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         {
-          lineIndex: 6,
+          lineIndex: 4,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { flag: '?', i: '?', Συγκρ: 0 },
+          outputs: [],
+          explanation: `ΑΡΧΗ: Εκκίνηση ελέγχου ταξινόμησης για τον πίνακα Α = [${arr.join(', ')}].`,
+          arrayState: {
+            arrayName: 'Α',
+            mode: 'bubble-sort',
+            items: buildItems(() => 'default'),
+            statusText: 'Εκκίνηση ελέγχου ταξινόμησης',
+            stats: [
+              { label: 'flag', value: '?' },
+              { label: 'Συγκρίσεις', value: 0 },
+            ],
+          },
+        },
+        {
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
           condLabel: '',
           path: ANIM_DUMMY_PATH,
           vars: { flag: 'ΑΛΗΘΗΣ', i: 1, Συγκρ: 0 },
@@ -1047,9 +1067,20 @@ const BUBBLE_EXAMPLES: CodeExample[] = [
 
       const steps: SimStep[] = [
         {
-          lineIndex: 5,
+          lineIndex: 3,
           stateKind: 'neutral',
           activeNodeId: 'node-start',
+          condLabel: '',
+          path: ANIM_DUMMY_PATH,
+          vars: { i: '?', j: '?', λ: '?', Συγκρ: 0 },
+          outputs: [],
+          explanation: `ΑΡΧΗ: Εκκίνηση συγχώνευσης των ταξινομημένων πινάκων Α[4] και Β[4] στον Γ[8].`,
+          arrayState: buildMergeState('Εκκίνηση συγχώνευσης Α και Β'),
+        },
+        {
+          lineIndex: 5,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
           condLabel: '',
           path: ANIM_DUMMY_PATH,
           vars: { i: 1, j: 1, λ: 1, Συγκρ: 0 },
