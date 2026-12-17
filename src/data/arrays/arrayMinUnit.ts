@@ -687,7 +687,7 @@ const MIN_EXAMPLES: CodeExample[] = [
     presets: [
       { label: 'Α5 = 10 (ισοπαλία)', values: { Α5: 10 } },
       { label: 'Α5 = 5 (νέο min)', values: { Α5: 5 } },
-      { label: 'Α5 = 20 (μένει θέση 2)', values: { Α5: 20 } },
+      { label: 'Α5 = 20 (μένει θέση 4)', values: { Α5: 20 } },
     ],
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Τελευταία_Θέση_Μιν',

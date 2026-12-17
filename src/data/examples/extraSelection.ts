@@ -1642,7 +1642,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
     labels: {
       kind: 'compound-if',
       input: 'ΔΙΑΒΑΣΕ x',
-      cond1: 'x>=10 ΚΑΙ <=20',
+      cond1: 'x >= 10 ΚΑΙ\nx <= 20',
       trueBox: "ΓΡΑΨΕ 'Εντός ορίων'",
       trueShape: 'parallelogram',
       falseBox: "ΓΡΑΨΕ 'Εκτός ορίων'",

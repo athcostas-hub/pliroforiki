@@ -1239,7 +1239,7 @@ const MAX_EXAMPLES: CodeExample[] = [
     summary: 'Εντοπίζει το ολικό max και μετράει σε πόσα κελιά εμφανίζεται (ισοβαθμίες).',
     inputsSpec: [{ name: 'τιμή', min: 20, max: 50, step: 10 }],
     presets: [
-      { label: 'τιμή = 40 (3 ισοβαθμίες)', values: { τιμή: 40 } },
+      { label: 'τιμή = 40 (4 ισοβαθμίες)', values: { τιμή: 40 } },
       { label: 'τιμή = 50 (2 ισοβαθμίες)', values: { τιμή: 50 } },
       { label: 'τιμή = 30', values: { τιμή: 30 } },
     ],
