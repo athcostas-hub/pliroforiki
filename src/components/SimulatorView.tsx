@@ -297,7 +297,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
                 }`}
               >
                 <span className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">
                     Παράδειγμα:
                   </span>
                   <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -367,7 +367,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
                   }`}
                 >
                   <span className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">
                       {activeExample.inputsSpec.length === 0 ? 'Σενάριο:' : 'Είσοδος:'}
                     </span>
                     <span
