@@ -27,6 +27,11 @@ const GLOSSA_LINES: Array<{
   { num: '04', emphasis: 'mid', tokens: [{ text: 'ΑΡΧΗ', kind: 'kw' }] },
   {
     num: '05',
+    emphasis: 'low',
+    tokens: [{ text: '  ! Έστω ο πίνακας Α[10] ήδη καταχωρισμένος', kind: 'muted' }],
+  },
+  {
+    num: '06',
     emphasis: 'mid',
     tokens: [
       { text: '  max ', kind: 'id' },
@@ -37,7 +42,7 @@ const GLOSSA_LINES: Array<{
     ],
   },
   {
-    num: '06',
+    num: '07',
     emphasis: 'high',
     tokens: [
       { text: '  θέση ', kind: 'id' },
@@ -47,7 +52,7 @@ const GLOSSA_LINES: Array<{
     ],
   },
   {
-    num: '07',
+    num: '08',
     emphasis: 'high',
     tokens: [
       { text: '  ΓΙΑ ', kind: 'kw' },
@@ -59,7 +64,7 @@ const GLOSSA_LINES: Array<{
     ],
   },
   {
-    num: '08',
+    num: '09',
     emphasis: 'high',
     active: true,
     tokens: [
@@ -71,7 +76,7 @@ const GLOSSA_LINES: Array<{
     ],
   },
   {
-    num: '09',
+    num: '10',
     emphasis: 'high',
     tokens: [
       { text: '      max ', kind: 'id' },
@@ -80,7 +85,7 @@ const GLOSSA_LINES: Array<{
     ],
   },
   {
-    num: '10',
+    num: '11',
     emphasis: 'high',
     tokens: [
       { text: '      θέση ', kind: 'id' },
@@ -88,10 +93,10 @@ const GLOSSA_LINES: Array<{
       { text: ' i', kind: 'id' },
     ],
   },
-  { num: '11', emphasis: 'mid', tokens: [{ text: '    ΤΕΛΟΣ_ΑΝ', kind: 'kw' }] },
-  { num: '12', emphasis: 'mid', tokens: [{ text: '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', kind: 'kw' }] },
-  { num: '13', emphasis: 'low', tokens: [{ text: '  ΓΡΑΨΕ ', kind: 'kw' }, { text: 'max, θέση', kind: 'id' }] },
-  { num: '14', emphasis: 'low', tokens: [{ text: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ', kind: 'kw' }] },
+  { num: '12', emphasis: 'mid', tokens: [{ text: '    ΤΕΛΟΣ_ΑΝ', kind: 'kw' }] },
+  { num: '13', emphasis: 'mid', tokens: [{ text: '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', kind: 'kw' }] },
+  { num: '14', emphasis: 'low', tokens: [{ text: '  ΓΡΑΨΕ ', kind: 'kw' }, { text: 'max, θέση', kind: 'id' }] },
+  { num: '15', emphasis: 'low', tokens: [{ text: 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ', kind: 'kw' }] },
 ];
 
 function GlossaCodeBackdrop({ isDark }: { isDark: boolean }) {
@@ -233,14 +238,14 @@ const FEATURE_CARDS = [
     index: '02',
     title: 'Οπτικοποιήσεις Πινάκων & Δομών',
     description:
-      'Κατανόησε διαισθητικά πίνακες 1Δ και 2Δ, αλγορίθμους αναζήτησης και ταξινόμησης, στοίβα, ουρά, λίστες, δέντρα και γράφους μέσα από καθαρά σχήματα.',
+      'Κατανόησε διαισθητικά πίνακες 1Δ και 2Δ, αλγορίθμους αναζήτησης και ταξινόμησης, στοίβα, ουρά, λίστες, δένδρα και γράφους μέσα από καθαρά σχήματα.',
     icon: Layers,
   },
   {
     index: '03',
     title: 'Θεωρία, Παγίδες & Τεστ',
     description:
-      'Συνοπτικοί πίνακες σύνταξης, οι πιο συχνές παγίδες των Πανελληνίων Εξετάσεων και ερωτήσεις αυτοαξιολόγησης με άμεση αιτιολόγηση.',
+      'Συνοπτικοί πίνακες σύνταξης, οι πιο συχνές παγίδες των Πανελλαδικών Εξετάσεων και ερωτήσεις αυτοαξιολόγησης με άμεση αιτιολόγηση.',
     icon: BookOpenCheck,
   },
 ];
@@ -263,7 +268,7 @@ export function HomeView({ theme, onStartUnit }: HomeViewProps) {
           <p className="text-sm sm:text-[15px] lg:text-[15.5px] text-slate-700 dark:text-slate-200/90 leading-[1.6] max-w-[50ch]">
             Δες πώς εκτελείται κάθε πρόγραμμα σε ΓΛΩΣΣΑ, παρακολούθησε ταυτόχρονα τις τιμές των
             μεταβλητών και τα διαγράμματα ροής, και εξασκήσου με στοχευμένη θεωρία, παγίδες και
-            τεστ για μεθοδική προετοιμασία στις Πανελλήνιες Εξετάσεις.
+            τεστ για μεθοδική προετοιμασία στις Πανελλαδικές Εξετάσεις.
           </p>
 
           <div className="pt-1 flex flex-col items-start gap-2">

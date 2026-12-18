@@ -1508,7 +1508,7 @@ export const EXTRA_COMPOUND_IF_EXAMPLES: CodeExample[] = [
     title: 'Έλεγχος Διαίρεσης (β<>0)',
     summary: 'Προστασία από διαίρεση με το μηδέν πριν εκτελεστεί η πράξη α / β.',
     inputsSpec: [
-      { name: 'α', min: -50, max: 100, step: 5 },
+      { name: 'α', min: -50, max: 100, step: 1 },
       { name: 'β', min: -10, max: 20, step: 1 },
     ],
     presets: [
@@ -3250,7 +3250,7 @@ export const EXTRA_SELECT_CASE_EXAMPLES: CodeExample[] = [
     id: 'parcel-zone',
     title: 'Ζώνες Απόστασης (km)',
     summary: 'Μικτή σύνταξη ΕΠΙΛΕΞΕ με εύρος (1..20, 21..100) και συγκριτικό τελεστή (> 100).',
-    inputsSpec: [{ name: 'χλμ', min: 0, max: 300, step: 5 }],
+    inputsSpec: [{ name: 'χλμ', min: 0, max: 300, step: 1 }],
     presets: [
       { label: 'χλμ = 12', values: { χλμ: 12 } },
       { label: 'χλμ = 65', values: { χλμ: 65 } },

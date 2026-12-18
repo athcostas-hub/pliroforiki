@@ -469,6 +469,7 @@ export interface UnitContent {
 export interface QuizQuestion {
   id: string;
   unitId: UnitId;
+  level?: 'basic' | 'advanced';
   question: string;
   code?: string;
   options: string[];

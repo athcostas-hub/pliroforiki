@@ -66,7 +66,7 @@ function makeForInputEx(cfg: {
           path: LOOP_START_PATH,
           vars: { ...(hasInputNode ? { ν: '?' } : {}), i: '?' },
           outputs: [],
-          explanation: 'ΑΡΧΗ: Εκκίνηση καταχώρησης στον πίνακα.',
+          explanation: 'ΑΡΧΗ: Εκκίνηση καταχώρισης στον πίνακα.',
           arrayState: makeTraversalState({ arrayName, values: [...arr], statusFn: (idx) => (idx > n ? 'discarded' : 'default') }),
         },
         ...(hasInputNode && inputIdx >= 0
@@ -282,7 +282,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   }),
   makeForInputEx({
     id: 'inp-formula-fill',
-    title: 'Καταχώρηση με τύπο (i * β)',
+    title: 'Καταχώριση με τύπο (i * β)',
     summary: 'Παραγωγή στοιχείων πίνακα βάσει του δείκτη i: Α[i] ← i * β.',
     inputsSpec: [{ name: 'β', min: 2, max: 5, step: 1 }],
     presets: [
@@ -328,12 +328,12 @@ const INPUT_EXAMPLES: CodeExample[] = [
   {
     id: 'inp-validated-grade',
     title: 'Έλεγχος εγκυρότητας εισόδου',
-    summary: 'Καταχώρηση 4 βαθμών [0..20] απορρίπτοντας λανθασμένη τιμή με ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ.',
+    summary: 'Καταχώριση 4 βαθμών [0..20] απορρίπτοντας λανθασμένη τιμή με ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ.',
     inputsSpec: [{ name: 'β1', min: -3, max: 22, step: 1 }],
     presets: [
-      { label: 'β1 = 22 (λάθος -> 18)', values: { β1: 22 } },
+      { label: 'β1 = 22 (λάθος → 18)', values: { β1: 22 } },
       { label: 'β1 = 15 (έγκυρο)', values: { β1: 15 } },
-      { label: 'β1 = -2 (λάθος -> 12)', values: { β1: -2 } },
+      { label: 'β1 = -2 (λάθος → 12)', values: { β1: -2 } },
     ],
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Έγκυροι_Βαθμοί',
@@ -619,7 +619,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'inp-reverse-fill',
-    title: 'Αντίστροφη καταχώρηση',
+    title: 'Αντίστροφη καταχώριση',
     summary: 'Γέμισμα πίνακα από τη θέση ν προς τη θέση 1 (π.χ. αποθήκευση ψηφίων αριθμού).',
     inputsSpec: [{ name: 'ν', min: 3, max: 5, step: 1 }],
     presets: [
@@ -794,7 +794,9 @@ const INPUT_EXAMPLES: CodeExample[] = [
       '  ΟΣΟ χ <> 0 ΚΑΙ ν < 5 ΕΠΑΝΑΛΑΒΕ',
       '    ν ← ν + 1',
       '    Α[ν] ← χ',
-      '    ΔΙΑΒΑΣΕ χ',
+      '    ΑΝ ν < 5 ΤΟΤΕ',
+      '      ΔΙΑΒΑΣΕ χ',
+      '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '  ΓΡΑΨΕ ν',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
@@ -805,7 +807,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       prepBox: 'ν ← 0',
       cond1: 'χ<>0 ΚΑΙ ν<5',
       bodyBox: 'ν←ν+1, Α[ν]←χ',
-      stepBox: 'ΔΙΑΒΑΣΕ χ',
+      stepBox: 'ΑΝ ν<5: ΔΙΑΒΑΣΕ χ',
       stepShape: 'parallelogram',
       out: 'ΓΡΑΨΕ ν',
     },
@@ -889,22 +891,40 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         });
         sIdx += 1;
-        x = stream[sIdx] ?? 0;
-        steps.push({
-          lineIndex: 9,
-          stateKind: 'true',
-          activeNodeId: 'node-step',
-          condLabel: `ΔΙΑΒΑΣΕ χ=${x}`,
-          path: LOOP_STEP_PATH,
-          vars: { χ: x, ν: n },
-          outputs: [],
-          explanation: `ΔΙΑΒΑΣΕ χ: Επόμενη τιμή ${x}.`,
-          arrayState: makeTraversalState({
-            arrayName: 'Α',
-            values: [...arr],
-            statusFn: (idx) => (idx <= n ? 'sorted' : 'default'),
-          }),
-        });
+        if (n < 5) {
+          x = stream[sIdx] ?? 0;
+          steps.push({
+            lineIndex: 10,
+            stateKind: 'true',
+            activeNodeId: 'node-step',
+            condLabel: `ΔΙΑΒΑΣΕ χ=${x}`,
+            path: LOOP_STEP_PATH,
+            vars: { χ: x, ν: n },
+            outputs: [],
+            explanation: `ΑΝ ν < 5 ΑΛΗΘΗΣ → ΔΙΑΒΑΣΕ χ: Επόμενη τιμή ${x}.`,
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: [...arr],
+              statusFn: (idx) => (idx <= n ? 'sorted' : 'default'),
+            }),
+          });
+        } else {
+          steps.push({
+            lineIndex: 9,
+            stateKind: 'false',
+            activeNodeId: 'node-step',
+            condLabel: 'ν = 5: πλήρης',
+            path: LOOP_STEP_PATH,
+            vars: { χ: x, ν: n },
+            outputs: [],
+            explanation: 'ΑΝ ν < 5 ΨΕΥΔΗΣ: Ο πίνακας γέμισε (ν = 5), οπότε δεν ζητείται νέα είσοδος.',
+            arrayState: makeTraversalState({
+              arrayName: 'Α',
+              values: [...arr],
+              statusFn: (idx) => (idx <= n ? 'sorted' : 'default'),
+            }),
+          });
+        }
       }
 
       steps.push(
@@ -924,14 +944,14 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
         {
-          lineIndex: 11,
+          lineIndex: 13,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: `ν = ${n}`,
           path: LOOP_EXIT_PATH,
           vars: { ν: n },
           outputs: [String(n)],
-          explanation: `ΓΡΑΨΕ ν: Καταχωρήθηκαν ${n} στοιχεία.`,
+          explanation: `ΓΡΑΨΕ ν: Καταχωρίστηκαν ${n} στοιχεία.`,
           arrayState: makeTraversalState({
             arrayName: 'Α',
             values: [...arr],
@@ -939,7 +959,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
         {
-          lineIndex: 12,
+          lineIndex: 14,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
@@ -959,13 +979,13 @@ const INPUT_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'inp-parallel-read',
-    title: 'Παράλληλη καταχώρηση Κ, Β',
+    title: 'Παράλληλη καταχώριση Κ, Β',
     summary: 'Ταυτόχρονη ανάγνωση ζεύγους τιμών (Κωδικός, Βαθμός) στην ίδια θέση i δύο πινάκων.',
-    inputsSpec: [{ name: 'ν', min: 3, max: 4, step: 1 }],
+    inputsSpec: [{ name: 'ν', min: 2, max: 4, step: 1 }],
     presets: [
       { label: 'ν = 4', values: { ν: 4 } },
       { label: 'ν = 3', values: { ν: 3 } },
-      { label: 'ν = 4 (εκτύπωση)', values: { ν: 4 } },
+      { label: 'ν = 2', values: { ν: 2 } },
     ],
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Είσοδος_Παράλληλων',
@@ -990,7 +1010,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       out: 'ΓΡΑΨΕ Κ[ν], Β[ν]',
     },
     buildSteps(values) {
-      const n = Math.max(3, Math.min(4, Math.trunc(values.ν ?? 4)));
+      const n = Math.max(2, Math.min(4, Math.trunc(values.ν ?? 4)));
       const srcK = [101, 102, 103, 104];
       const srcB = [17, 19, 14, 20];
       const kArr: Array<number | string> = Array.from({ length: 4 }, (_, idx) => (idx < n ? '?' : '—'));
@@ -1133,8 +1153,8 @@ const INPUT_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'inp-clamp-negative',
-    title: 'Καταχώρηση με διόρθωση < 0',
-    summary: 'Εισαγωγή τιμών στον πίνακα Α όπου κάθε αρνητική είσοδος καταχωρείται ως 0.',
+    title: 'Καταχώριση με διόρθωση < 0',
+    summary: 'Εισαγωγή τιμών στον πίνακα Α όπου κάθε αρνητική είσοδος καταχωρίζεται ως 0.',
     inputsSpec: [{ name: 'χ2', min: -10, max: 15, step: 5 }],
     presets: [
       { label: 'χ2 = -5 (γίνεται 0)', values: { χ2: -5 } },
@@ -1142,7 +1162,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       { label: 'χ2 = -10 (γίνεται 0)', values: { χ2: -10 } },
     ],
     lines: [
-      'ΠΡΟΓΡΑΜΜΑ Καταχώρηση_Μη_Αρνητικών',
+      'ΠΡΟΓΡΑΜΜΑ Καταχώριση_Μη_Αρνητικών',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[5], χ, i',
       'ΑΡΧΗ',
@@ -1376,20 +1396,20 @@ const INPUT_EXAMPLES: CodeExample[] = [
 
 export const ARRAY_INPUT_UNIT: UnitContent = {
   id: 'array-input',
-  shortTitle: 'Καταχώρηση τιμών',
-  title: 'Καταχώρηση Τιμών σε Πίνακα',
+  shortTitle: 'Καταχώριση τιμών',
+  title: 'Καταχώριση Τιμών σε Πίνακα',
   subtitle:
     'Ανάγνωση δεδομένων (ΔΙΑΒΑΣΕ Α[i]), αρχικοποίηση με σταθερή τιμή ή τύπο, έλεγχος εγκυρότητας εισόδου και μερική συμπλήρωση με φρουρό.',
-  syntaxTitle: '1. Καταχώρηση Στοιχείων σε Πίνακα Α[Ν]',
+  syntaxTitle: '1. Καταχώριση Στοιχείων σε Πίνακα Α[Ν]',
   syntaxCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν
   ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ
     ΔΙΑΒΑΣΕ Α[i]
   ΜΕΧΡΙΣ_ΟΤΟΥ Α[i] >= 0
 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
   syntaxDescription:
-    'Η καταχώρηση τιμών γεμίζει τις θέσεις μνήμης του πίνακα. Μπορεί να γίνει μαζικά με ΔΙΑΒΑΣΕ Α[i], με ανάθεση τιμών (Α[i] ← ...), ή ελεγχόμενα με ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ ... ΜΕΧΡΙΣ_ΟΤΟΥ.',
+    'Η καταχώριση τιμών γεμίζει τις θέσεις μνήμης του πίνακα. Μπορεί να γίνει μαζικά με ΔΙΑΒΑΣΕ Α[i], με ανάθεση τιμών (Α[i] ← ...), ή ελεγχόμενα με ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ ... ΜΕΧΡΙΣ_ΟΤΟΥ.',
   secondaryTheory: {
-    title: '2. Τεχνικές Καταχώρησης Τιμών',
+    title: '2. Τεχνικές Καταχώρισης Τιμών',
     headers: ['Τεχνική', 'Σύνταξη ΓΛΩΣΣΑ', 'Πότε χρησιμοποιείται'],
     rows: [
       { cells: ['Σειριακή είσοδος', 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν / ΔΙΑΒΑΣΕ Α[i]', 'Γνωστό πλήθος Ν στοιχείων'], monoColumns: [1] },
@@ -1407,7 +1427,7 @@ export const ARRAY_INPUT_UNIT: UnitContent = {
       goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΔΙΑΒΑΣΕ Α[i]\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
-      title: 'Παγίδα 2: Χρήση πίνακα πριν καταχωρηθούν τιμές',
+      title: 'Παγίδα 2: Χρήση πίνακα πριν καταχωριστούν τιμές',
       description: 'Αν προσπαθήσουμε να προσθέσουμε ή να εκτυπώσουμε το Α[i] πριν διαβαστεί ή αρχικοποιηθεί, η θέση έχει σκουπίδια (απροσδιόριστη τιμή).',
       badCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n  σ ← σ + Α[i]  ! Ακαθόριστο Α[i]\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
       goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n  ΔΙΑΒΑΣΕ Α[i]\n  σ ← σ + Α[i]\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
@@ -1420,9 +1440,9 @@ export const ARRAY_INPUT_UNIT: UnitContent = {
     },
     {
       title: 'Παγίδα 4: Υπερχείλιση σε εισαγωγή με φρουρό',
-      description: 'Όταν διαβάζουμε μέχρι τιμή-φρουρό, πρέπει πάντα να ελέγχουμε ν < μέγεθος_πίνακα πριν γράψουμε Α[ν].',
+      description: 'Όταν διαβάζουμε μέχρι τιμή-φρουρό, πρέπει πάντα να ελέγχουμε ν < μέγεθος_πίνακα πριν γράψουμε Α[ν] και πριν διαβάσουμε την επόμενη τιμή.',
       badCode: `ΟΣΟ χ <> 0 ΕΠΑΝΑΛΑΒΕ\n  ν ← ν + 1\n  Α[ν] ← χ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
-      goodCode: `ΟΣΟ χ <> 0 ΚΑΙ ν < 100 ΕΠΑΝΑΛΑΒΕ\n  ν ← ν + 1\n  Α[ν] ← χ\n  ΔΙΑΒΑΣΕ χ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΟΣΟ χ <> 0 ΚΑΙ ν < 100 ΕΠΑΝΑΛΑΒΕ\n  ν ← ν + 1\n  Α[ν] ← χ\n  ΑΝ ν < 100 ΤΟΤΕ\n    ΔΙΑΒΑΣΕ χ\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 5: Μεταβλητό μέγεθος στη δήλωση ή μαζική αντιγραφή Α ← Β',

@@ -1479,7 +1479,7 @@ const AVG_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-avg-best-row',
     title: 'Καλύτερη γραμμή βάσει Μ.Ο.',
-    summary: 'Εντοπισμός της γραμμής με τον υψηλότερο μέσο όρο (max_μο, θέσ_γρ).',
+    summary: 'Εντοπισμός της γραμμής με τον υψηλότερο μέσο όρο (μεγ_μο, θεσ) με ασφαλή αρχικοποίηση στην 1η γραμμή.',
     inputsSpec: [{ name: 'ενίσχυση', min: 0, max: 6, step: 2 }],
     presets: [
       { label: 'κανονικά (3η καλύτερη)', values: { ενίσχυση: 0 } },
@@ -1489,25 +1489,27 @@ const AVG_EXAMPLES: CodeExample[] = [
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Καλύτερη_Γραμμή',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΠΡΑΓΜΑΤΙΚΕΣ: Β[3, 4], σ, μο, max_μο',
+      '  ΠΡΑΓΜΑΤΙΚΕΣ: Β[3, 4], σ, μο, μεγ_μο',
       '  ΑΚΕΡΑΙΕΣ: i, j, θεσ',
       'ΑΡΧΗ',
-      '  max_μο ← -1',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '    σ ← 0',
       '    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
       '      σ ← σ + Β[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
       '    μο ← σ / 4',
-      '    ΑΝ μο > max_μο ΤΟΤΕ',
-      '      max_μο ← μο',
+      '    ΑΝ i = 1 ΤΟΤΕ',
+      '      μεγ_μο ← μο',
+      '      θεσ ← 1',
+      '    ΑΛΛΙΩΣ_ΑΝ μο > μεγ_μο ΤΟΤΕ',
+      '      μεγ_μο ← μο',
       '      θεσ ← i',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ θεσ, max_μο',
+      '  ΓΡΑΨΕ θεσ, μεγ_μο',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
-    labels: { kind: 'matrix-stage', input: 'Β[3, 4]', out: 'θεσ, max_μο' },
+    labels: { kind: 'matrix-stage', input: 'Β[3, 4]', out: 'θεσ, μεγ_μο' },
     buildSteps(values) {
       const boost = Math.trunc(values.ενίσχυση ?? 0);
       const mat = [
@@ -1516,7 +1518,7 @@ const AVG_EXAMPLES: CodeExample[] = [
         [17, 16, 18, 17],
       ];
       const avgs: Array<string | number> = ['?', '?', '?'];
-      let maxAvg = -1;
+      let maxAvg: number | string = '?';
       let bestRow: number | string = '?';
       const steps: SimStep[] = [];
       const snap = (
@@ -1537,7 +1539,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           statusText,
           stats: [
             { label: 'θεσ', value: bestRow },
-            { label: 'max_μο', value: maxAvg },
+            { label: 'μεγ_μο', value: maxAvg },
           ],
         });
 
@@ -1545,30 +1547,19 @@ const AVG_EXAMPLES: CodeExample[] = [
         makeMatrixStep(
           4,
           'neutral',
-          { max_μο: '?', θεσ: '?' },
+          { μεγ_μο: '?', θεσ: '?' },
           [],
-          'ΑΡΧΗ: Θα υπολογίσουμε τον Μ.Ο. κάθε γραμμής και θα βρούμε τη μεγαλύτερη.',
+          'ΑΡΧΗ: Θα υπολογίσουμε τον Μ.Ο. κάθε γραμμής με ασφαλή αρχικοποίηση στην 1η γραμμή (i = 1).',
           snap(undefined, undefined, undefined, 'Εύρεση γραμμής με τον μέγιστο Μ.Ο.'),
           'node-start'
-        )
-      );
-      steps.push(
-        makeMatrixStep(
-          5,
-          'neutral',
-          { max_μο: -1, θεσ: '?' },
-          [],
-          'Αρχικοποίηση max_μο ← -1 (μικρότερο από κάθε δυνατό βαθμό).',
-          snap(undefined, undefined, undefined, 'max_μο ← -1'),
-          'node-prep'
         )
       );
       for (let r = 1; r <= 3; r++) {
         steps.push(
           makeMatrixStep(
-            6,
+            5,
             'true',
-            { i: r, σ: '?', max_μο: maxAvg, θεσ: bestRow },
+            { i: r, σ: '?', μεγ_μο: maxAvg, θεσ: bestRow },
             [],
             `Εξωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
             snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'active' : 'default'), `Έναρξη γραμμής ${r}`),
@@ -1578,9 +1569,9 @@ const AVG_EXAMPLES: CodeExample[] = [
         let s = 0;
         steps.push(
           makeMatrixStep(
-            7,
+            6,
             'neutral',
-            { i: r, σ: 0, max_μο: maxAvg, θεσ: bestRow },
+            { i: r, σ: 0, μεγ_μο: maxAvg, θεσ: bestRow },
             [],
             `Γραμμή ${r}: σ ← 0.`,
             snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}: σ ← 0`),
@@ -1591,9 +1582,9 @@ const AVG_EXAMPLES: CodeExample[] = [
           const val = mat[r - 1][c - 1];
           steps.push(
             makeMatrixStep(
-              8,
+              7,
               'true',
-              { i: r, j: c, 'Β[i,j]': val, σ: s, max_μο: maxAvg, θεσ: bestRow },
+              { i: r, j: c, 'Β[i,j]': val, σ: s, μεγ_μο: maxAvg, θεσ: bestRow },
               [],
               `Εσωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
               snap(
@@ -1608,9 +1599,9 @@ const AVG_EXAMPLES: CodeExample[] = [
           s += val;
           steps.push(
             makeMatrixStep(
-              9,
+              8,
               'true',
-              { i: r, j: c, 'Β[i,j]': val, σ: s, max_μο: maxAvg, θεσ: bestRow },
+              { i: r, j: c, 'Β[i,j]': val, σ: s, μεγ_μο: maxAvg, θεσ: bestRow },
               [],
               `σ ← σ + Β[${r}, ${c}] (${val}) = ${s}.`,
               snap(
@@ -1624,9 +1615,9 @@ const AVG_EXAMPLES: CodeExample[] = [
           );
           steps.push(
             makeMatrixStep(
-              10,
+              9,
               'neutral',
-              { i: r, j: c, σ: s, max_μο: maxAvg, θεσ: bestRow },
+              { i: r, j: c, σ: s, μεγ_μο: maxAvg, θεσ: bestRow },
               [],
               c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ολοκληρώθηκε το άθροισμα σ = ${s}.`,
               snap(r, c, (rr) => (rr === bestRow ? 'found' : 'default'), `Γραμμή ${r}: σ = ${s}`),
@@ -1638,58 +1629,96 @@ const AVG_EXAMPLES: CodeExample[] = [
         avgs[r - 1] = avg;
         steps.push(
           makeMatrixStep(
-            11,
+            10,
             'true',
-            { i: r, σ: s, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+            { i: r, σ: s, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
             [],
             `μο ← ${s} / 4 = ${avg}.`,
             snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'active' : 'default'), `Γραμμή ${r}: Μ.Ο. = ${avg}`),
             'node-prep'
           )
         );
-        const beat = avg > maxAvg;
-        steps.push(
-          makeMatrixStep(
-            12,
-            beat ? 'true' : 'false',
-            { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
-            [],
-            beat ? `ΑΝ μο (${avg}) > max_μο (${maxAvg}) → ΑΛΗΘΗΣ! Νέο ρεκόρ.` : `ΑΝ μο (${avg}) > max_μο (${maxAvg}) → ΨΕΥΔΗΣ.`,
-            snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'), `Σύγκριση Μ.Ο.=${avg} vs max_μο=${maxAvg}`),
-            'node-cond'
-          )
-        );
-        if (beat) {
+        if (r === 1) {
+          steps.push(
+            makeMatrixStep(
+              11,
+              'true',
+              { i: r, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
+              [],
+              'ΑΝ i = 1 ΤΟΤΕ → ΑΛΗΘΗΣ! Η 1η γραμμή αρχικοποιεί το μεγ_μο (λειτουργεί και για αρνητικές τιμές).',
+              snap(r, undefined, (rr) => (rr === r ? 'compare' : 'default'), `Αρχικοποίηση με 1η γραμμή (Μ.Ο. = ${avg})`),
+              'node-cond'
+            )
+          );
           maxAvg = avg;
+          steps.push(
+            makeMatrixStep(
+              12,
+              'true',
+              { i: r, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
+              [],
+              `μεγ_μο ← ${maxAvg}.`,
+              snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Αρχικό μεγ_μο = ${maxAvg}`),
+              'node-body'
+            )
+          );
+          bestRow = 1;
           steps.push(
             makeMatrixStep(
               13,
               'true',
-              { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+              { i: r, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
               [],
-              `max_μο ← ${maxAvg}.`,
-              snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Νέο max_μο = ${maxAvg}`),
+              'θεσ ← 1.',
+              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), 'Καλύτερη έως τώρα: Γραμμή 1'),
               'node-body'
             )
           );
-          bestRow = r;
+        } else {
+          const beat = avg > Number(maxAvg);
           steps.push(
             makeMatrixStep(
               14,
-              'true',
-              { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+              beat ? 'true' : 'false',
+              { i: r, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
               [],
-              `θεσ ← ${bestRow}.`,
-              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Καλύτερη έως τώρα: Γραμμή ${bestRow}`),
-              'node-body'
+              beat ? `ΑΛΛΙΩΣ_ΑΝ μο (${avg}) > μεγ_μο (${maxAvg}) → ΑΛΗΘΗΣ! Νέο ρεκόρ.` : `ΑΛΛΙΩΣ_ΑΝ μο (${avg}) > μεγ_μο (${maxAvg}) → ΨΕΥΔΗΣ.`,
+              snap(r, undefined, (rr) => (rr === bestRow ? 'found' : rr === r ? 'compare' : 'default'), `Σύγκριση Μ.Ο.=${avg} vs μεγ_μο=${maxAvg}`),
+              'node-cond'
             )
           );
+          if (beat) {
+            maxAvg = avg;
+            steps.push(
+              makeMatrixStep(
+                15,
+                'true',
+                { i: r, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
+                [],
+                `μεγ_μο ← ${maxAvg}.`,
+                snap(r, undefined, (rr) => (rr === r ? 'found' : 'default'), `Νέο μεγ_μο = ${maxAvg}`),
+                'node-body'
+              )
+            );
+            bestRow = r;
+            steps.push(
+              makeMatrixStep(
+                16,
+                'true',
+                { i: r, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
+                [],
+                `θεσ ← ${bestRow}.`,
+                snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Καλύτερη έως τώρα: Γραμμή ${bestRow}`),
+                'node-body'
+              )
+            );
+          }
         }
         steps.push(
           makeMatrixStep(
-            16,
+            18,
             'neutral',
-            { i: r, μο: avg, max_μο: maxAvg, θεσ: bestRow },
+            { i: r, μο: avg, μεγ_μο: maxAvg, θεσ: bestRow },
             [],
             r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): ελέγχθηκαν όλες οι γραμμές.`,
             snap(r, undefined, (rr) => (rr === bestRow ? 'found' : 'default'), `Καλύτερη έως τώρα: Γραμμή ${bestRow}`),
@@ -1699,20 +1728,20 @@ const AVG_EXAMPLES: CodeExample[] = [
       }
       steps.push(
         makeMatrixStep(
-          17,
+          19,
           'true',
-          { θεσ: bestRow, max_μο: maxAvg },
+          { θεσ: bestRow, μεγ_μο: maxAvg },
           [`${bestRow} ${maxAvg}`],
-          `ΓΡΑΨΕ θεσ, max_μο: Καλύτερη είναι η γραμμή ${bestRow} με Μ.Ο. ${maxAvg}.`,
+          `ΓΡΑΨΕ θεσ, μεγ_μο: Καλύτερη είναι η γραμμή ${bestRow} με Μ.Ο. ${maxAvg}.`,
           snap(Number(bestRow), undefined, (rr) => (rr === bestRow ? 'sorted' : 'discarded'), `Καλύτερη γραμμή: ${bestRow} (Μ.Ο. = ${maxAvg})`),
           'node-out'
         )
       );
       steps.push(
         makeMatrixStep(
-          18,
+          20,
           'neutral',
-          { θεσ: bestRow, max_μο: maxAvg },
+          { θεσ: bestRow, μεγ_μο: maxAvg },
           [`${bestRow} ${maxAvg}`],
           'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση καλύτερης γραμμής.',
           snap(Number(bestRow), undefined, (rr) => (rr === bestRow ? 'sorted' : 'discarded'), `Καλύτερη γραμμή: ${bestRow} (Μ.Ο. = ${maxAvg})`),
@@ -1973,8 +2002,8 @@ export const MATRIX_AVG_UNIT: UnitContent = {
       title: 'Παγίδα 5: Μηδενισμός του πλ έξω από το ΓΙΑ i σε επιλεκτικό Μ.Ο. ανά γραμμή',
       description:
         'Όταν υπολογίζουμε επιλεκτικό μέσο όρο ΚΑΘΕ γραμμής (π.χ. θετικών), τόσο το σ ← 0 όσο ΚΑΙ το πλ ← 0 πρέπει να μπαίνουν μέσα στο ΓΙΑ i, πριν το ΓΙΑ j.',
-      badCode: `πλ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  πλ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
+      badCode: `πλ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! ... υπολογισμός σ, πλ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  σ ← 0\n  πλ ← 0\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! ... υπολογισμός σ, πλ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
   ],
 };

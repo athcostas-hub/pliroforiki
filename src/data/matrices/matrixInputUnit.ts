@@ -37,7 +37,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { i: '?', j: '?' },
           outputs: [],
-          explanation: 'Ο πίνακας Α[3, 3] είναι αρχικά κενός. Ξεκινά η καταχώρηση κατά γραμμές.',
+          explanation: 'Ο πίνακας Α[3, 3] είναι αρχικά κενός. Ξεκινά η καταχώριση κατά γραμμές.',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: grid.map((r) => [...r]),
@@ -59,7 +59,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
             modeCell && rr === r && cc === c ? modeCell : v !== '?' ? 'found' : 'default',
           statusText:
             modeCell === 'active' && r && c
-              ? `Καταχώρηση Α[${r}, ${c}] ← ${grid[r - 1][c - 1]}`
+              ? `Καταχώριση Α[${r}, ${c}] ← ${grid[r - 1][c - 1]}`
               : r && c
                 ? `Θέση Α[${r}, ${c}]`
                 : r
@@ -87,7 +87,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
         path: MATRIX_DUMMY_PATH,
         vars: { i: 3, j: 3 },
         outputs: [],
-        explanation: 'Ολοκληρώθηκε η καταχώρηση και των 9 θέσεων του πίνακα Α[3, 3].',
+        explanation: 'Ολοκληρώθηκε η καταχώριση και των 9 θέσεων του πίνακα Α[3, 3].',
         matrixState: buildMatrixState({
           arrayName: 'Α',
           values: grid.map((row) => [...row]),
@@ -134,7 +134,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { j: '?', i: '?' },
           outputs: [],
-          explanation: 'Καταχώρηση ανά στήλη (1η στήλη ολόκληρη, μετά 2η, μετά 3η).',
+          explanation: 'Καταχώριση ανά στήλη (1η στήλη ολόκληρη, μετά 2η, μετά 3η).',
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: grid.map((r) => [...r]),
@@ -182,7 +182,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
         path: MATRIX_DUMMY_PATH,
         vars: { j: 3, i: 3 },
         outputs: [],
-        explanation: 'Ολοκληρώθηκε η καταχώρηση και των 3 στηλών.',
+        explanation: 'Ολοκληρώθηκε η καταχώριση και των 3 στηλών.',
         matrixState: buildMatrixState({
           arrayName: 'Α',
           values: grid.map((row) => [...row]),
@@ -197,7 +197,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   {
     id: 'mat-in-identity',
     title: 'Μοναδιαίος πίνακας Ι',
-    summary: 'Καταχώρηση 1 στην κύρια διαγώνιο (i = j) και 0 σε όλες τις υπόλοιπες θέσεις.',
+    summary: 'Καταχώριση 1 στην κύρια διαγώνιο (i = j) και 0 σε όλες τις υπόλοιπες θέσεις.',
     inputsSpec: [{ name: 'διαγώνιος', min: 1, max: 9, step: 1 }],
     presets: [
       { label: 'τιμή = 1 (Μοναδιαίος)', values: { διαγώνιος: 1 } },
@@ -375,7 +375,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           path: MATRIX_DUMMY_PATH,
           vars: { συντελ: k, i: '?', j: '?' },
           outputs: [],
-          explanation: `Καταχώρηση χωρίς ΔΙΑΒΑΣΕ: κάθε κελί παίρνει την τιμή i * ${k} + j.`,
+          explanation: `Καταχώριση χωρίς ΔΙΑΒΑΣΕ: κάθε κελί παίρνει την τιμή i * ${k} + j.`,
           matrixState: buildMatrixState({
             arrayName: 'Α',
             values: grid.map((r) => [...r]),
@@ -384,7 +384,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           }),
         },
       ];
-      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare', text = 'Καταχώρηση με τύπο') =>
+      const snap = (r?: number, c?: number, cellSt?: 'active' | 'compare', text = 'Καταχώριση με τύπο') =>
         buildMatrixState({
           arrayName: 'Α',
           values: grid.map((row) => [...row]),
@@ -419,7 +419,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
           values: grid.map((row) => [...row]),
           mode: 'input',
           statusFn: () => 'sorted',
-          statusText: 'Ολοκλήρωση καταχώρησης με τύπο',
+          statusText: 'Ολοκλήρωση καταχώρισης με τύπο',
         }),
       });
       return steps;
@@ -831,7 +831,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
   },
   {
     id: 'mat-in-partial-row',
-    title: 'Μερική καταχώρηση γραμμών (-1)',
+    title: 'Μερική καταχώριση γραμμών (-1)',
     summary: 'Κάθε γραμμή δέχεται έως 4 τιμές μέχρι φρουρό -1· οι υπόλοιπες θέσεις συμπληρώνονται με 0.',
     inputsSpec: [{ name: 'όριο1', min: 1, max: 4, step: 1 }],
     presets: [
@@ -840,7 +840,7 @@ const INPUT_EXAMPLES: CodeExample[] = [
       { label: '1η γραμμή: πλήρης (4)', values: { όριο1: 4 } },
     ],
     lines: [
-      'ΠΡΟΓΡΑΜΜΑ Μερική_Καταχώρηση_Γραμμών',
+      'ΠΡΟΓΡΑΜΜΑ Μερική_Καταχώριση_Γραμμών',
       'ΜΕΤΑΒΛΗΤΕΣ',
       '  ΑΚΕΡΑΙΕΣ: Α[3, 4], i, j, k, x',
       'ΑΡΧΗ',
@@ -884,14 +884,14 @@ const INPUT_EXAMPLES: CodeExample[] = [
             values: grid.map((r) => [...r]),
             rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
             mode: 'input',
-            statusText: 'Έναρξη μερικής καταχώρησης ανά γραμμή (φρουρός -1)',
+            statusText: 'Έναρξη μερικής καταχώρισης ανά γραμμή (φρουρός -1)',
           }),
         },
       ];
 
       const rowLabels = ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'];
       const baseSt = (v: number | string) => (v === 0 ? 'discarded' : v !== '?' ? 'found' : 'default');
-      const snap = (r?: number, c?: number, statusFn?: (rr: number, cc: number, v: number | string) => 'active' | 'compare' | 'found' | 'discarded' | 'default', text = 'Μερική καταχώρηση') =>
+      const snap = (r?: number, c?: number, statusFn?: (rr: number, cc: number, v: number | string) => 'active' | 'compare' | 'found' | 'discarded' | 'default', text = 'Μερική καταχώριση') =>
         buildMatrixState({
           arrayName: 'Α',
           values: grid.map((row) => [...row]),
@@ -961,14 +961,14 @@ const INPUT_EXAMPLES: CodeExample[] = [
         path: MATRIX_DUMMY_PATH,
         vars: { i: 3, Κατάσταση: 'Έτοιμος' },
         outputs: [],
-        explanation: 'Ολοκληρώθηκε η μερική καταχώρηση: όλες οι κενές θέσεις κάθε γραμμής έχουν τιμή 0.',
+        explanation: 'Ολοκληρώθηκε η μερική καταχώριση: όλες οι κενές θέσεις κάθε γραμμής έχουν τιμή 0.',
         matrixState: buildMatrixState({
           arrayName: 'Α',
           values: grid.map((row) => [...row]),
           rowLabels: ['Μαθ.1', 'Μαθ.2', 'Μαθ.3'],
           mode: 'input',
           statusFn: (_rr, _cc, v) => (v === 0 ? 'discarded' : 'sorted'),
-          statusText: 'Μερική καταχώρηση ολοκληρώθηκε (κενές θέσεις = 0)',
+          statusText: 'Μερική καταχώριση ολοκληρώθηκε (κενές θέσεις = 0)',
         }),
       });
       return steps;
@@ -978,20 +978,20 @@ const INPUT_EXAMPLES: CodeExample[] = [
 
 export const MATRIX_INPUT_UNIT: UnitContent = {
   id: 'matrix-input',
-  shortTitle: 'Καταχώρηση τιμών (2D)',
-  title: 'Καταχώρηση Τιμών σε Δισδιάστατο Πίνακα',
+  shortTitle: 'Καταχώριση τιμών (2D)',
+  title: 'Καταχώριση Τιμών σε Δισδιάστατο Πίνακα',
   subtitle:
     'Ανάγνωση δεδομένων (ΔΙΑΒΑΣΕ Α[i, j]) κατά γραμμές ή στήλες, συμπλήρωση με τύπους, έλεγχος εγκυρότητας εισόδου και κατασκευή ανάστροφου πίνακα.',
-  syntaxTitle: '1. Καταχώρηση Με ΔΙΑΒΑΣΕ ή Εκχώρηση',
+  syntaxTitle: '1. Καταχώριση Με ΔΙΑΒΑΣΕ ή Εκχώρηση',
   syntaxCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ
   ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν
     ΔΙΑΒΑΣΕ Α[i, j]
   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
 ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
   syntaxDescription:
-    'Η καταχώρηση τιμών σε δισδιάστατο πίνακα γίνεται είτε από το πληκτρολόγιο/είσοδο με ΔΙΑΒΑΣΕ Α[i, j] είτε υπολογιστικά με εκχώρηση (π.χ. μοναδιαίος πίνακας, προπαίδεια, ανάστροφος). Όταν οι τιμές πρέπει να πληρούν περιορισμούς (π.χ. βαθμοί 0..20), τοποθετούμε βρόχο ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ ... ΜΕΧΡΙΣ_ΟΤΟΥ μέσα στον εσωτερικό βρόχο.',
+    'Η καταχώριση τιμών σε δισδιάστατο πίνακα γίνεται είτε από το πληκτρολόγιο/είσοδο με ΔΙΑΒΑΣΕ Α[i, j] είτε υπολογιστικά με εκχώρηση (π.χ. μοναδιαίος πίνακας, προπαίδεια, ανάστροφος). Όταν οι τιμές πρέπει να πληρούν περιορισμούς (π.χ. βαθμοί 0..20), τοποθετούμε βρόχο ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ ... ΜΕΧΡΙΣ_ΟΤΟΥ μέσα στον εσωτερικό βρόχο.',
   secondaryTheory: {
-    title: '2. Συνηθισμένα Μοτίβα Καταχώρησης 2D Πινάκων',
+    title: '2. Συνηθισμένα Μοτίβα Καταχώρισης 2D Πινάκων',
     headers: ['Τεχνική', 'Εσωτερική Εντολή', 'Περίπτωση Χρήσης'],
     rows: [
       {
@@ -1011,7 +1011,7 @@ export const MATRIX_INPUT_UNIT: UnitContent = {
         monoColumns: [1],
       },
       {
-        cells: ['Μερική καταχώρηση γραμμής', 'ΟΣΟ j <= Ν ΚΑΙ x <> -1 ... + ΓΙΑ k ΑΠΟ j ΜΕΧΡΙ Ν', 'Εισαγωγή έως Ν τιμών ανά γραμμή και μηδενισμός υπολοίπου'],
+        cells: ['Μερική καταχώριση γραμμής', 'ΟΣΟ j <= Ν ΚΑΙ x <> -1 ... + ΓΙΑ k ΑΠΟ j ΜΕΧΡΙ Ν', 'Εισαγωγή έως Ν τιμών ανά γραμμή και μηδενισμός υπολοίπου'],
         monoColumns: [1],
       },
     ],
@@ -1030,14 +1030,14 @@ export const MATRIX_INPUT_UNIT: UnitContent = {
       description:
         'Αν ο Α έχει διαστάσεις Α[Μ, Ν], ο ανάστροφός του Β έχει διαστάσεις Β[Ν, Μ]. Ο βρόχος διατρέχει το Α και γράφει στο Β[j, i].',
       badCode: `Β[3, 4] ← ανάστροφος του Α[3, 4] ! μόνο αν Μ=Ν\nΒ[i, j] ← Α[i, j]`,
-      goodCode: `! Α[2, 3] -> Β[3, 2]\nΒ[j, i] ← Α[i, j]`,
+      goodCode: `! Α[2, 3] → Β[3, 2]\nΒ[j, i] ← Α[i, j]`,
     },
     {
       title: 'Παγίδα 3: Σύνταξη ελέγχου εγκυρότητας έξω από τους βρόχους',
       description:
         'Το ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ ... ΜΕΧΡΙΣ_ΟΤΟΥ μπαίνει ΜΕΣΑ στον βρόχο των i, j, ώστε αν δοθεί λάθος τιμή να ξαναδιαβαστεί μόνο το συγκεκριμένο κελί.',
       badCode: `ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2\n    ΔΙΑΒΑΣΕ Β[i, j]`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3\n    ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n      ΔΙΑΒΑΣΕ Β[i, j]\n    ΜΕΧΡΙΣ_ΟΤΟΥ Β[i, j] >= 0 ΚΑΙ Β[i, j] <= 20`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3\n    ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n      ΔΙΑΒΑΣΕ Β[i, j]\n    ΜΕΧΡΙΣ_ΟΤΟΥ Β[i, j] >= 0 ΚΑΙ Β[i, j] <= 20\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 4: Απώλεια αρχικοποίησης μη-διαγώνιων στοιχείων',

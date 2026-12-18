@@ -474,31 +474,37 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
             <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
           </marker>
         </defs>
-        <line x1="180" y1="6" x2="180" y2="26" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
-        <line x1="180" y1="96" x2="180" y2="118" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
-        <line x1="180" y1="158" x2="180" y2="174" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
-        <polyline points="180,210 180,224 52,224 52,16 176,16" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
-        <polyline points="248,62 308,62 308,236 180,236 180,250" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
+        <line x1="180" y1="2" x2="180" y2="14" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
+        <line x1="180" y1="44" x2="180" y2="60" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
+        <line x1="180" y1="122" x2="180" y2="140" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
+        <line x1="180" y1="174" x2="180" y2="186" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
+        <polyline points="180,218 180,232 52,232 52,53 176,53" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
+        <polyline points="246,92 310,92 310,242 180,242 180,253" fill="none" className="stroke-slate-400 dark:stroke-slate-600 stroke-2" markerEnd="url(#th-arrow-f)" />
 
-        <text x="228" y="109" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[10.5px] font-bold">
+        <text x="228" y="132" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[10.5px] font-bold">
           ✓ Εντός ορίων
         </text>
-        <text x="278" y="51" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[10.5px] font-bold">
+        <text x="282" y="82" textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[10.5px] font-bold">
           ✕ Λήξη
         </text>
 
-        <polygon points="180,28 248,62 180,96 112,62" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
-        <text x="180" y="62" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11.5px] font-semibold">
+        <rect x="122" y="16" width="116" height="28" className="fill-slate-100 dark:fill-slate-800 stroke-slate-400 dark:stroke-slate-600 stroke-2" />
+        <text x="180" y="30" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-mono font-semibold">
+          i ← αρχή
+        </text>
+
+        <polygon points="180,62 246,92 180,122 114,92" className="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-400 stroke-2" />
+        <text x="180" y="92" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           i εντός ορίων
         </text>
 
-        <rect x="114" y="120" width="132" height="38" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
-        <text x="180" y="139" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11.5px] font-semibold">
+        <rect x="114" y="142" width="132" height="32" className="fill-emerald-50/70 dark:fill-emerald-950/30 stroke-emerald-600 dark:stroke-emerald-400 stroke-2" />
+        <text x="180" y="158" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
           εντολές σώματος
         </text>
 
-        <rect x="114" y="176" width="132" height="34" className="fill-slate-100 dark:fill-slate-800 stroke-slate-400 dark:stroke-slate-600 stroke-2" />
-        <text x="180" y="193" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11.5px] font-mono font-semibold">
+        <rect x="114" y="188" width="132" height="30" className="fill-slate-100 dark:fill-slate-800 stroke-slate-400 dark:stroke-slate-600 stroke-2" />
+        <text x="180" y="203" textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-mono font-semibold">
           i ← i + βήμα
         </text>
       </svg>
@@ -577,7 +583,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         {[14, 42, 19, 31, 55].map((val, idx) => {
           const x = 34 + idx * 60;
           const isSwap = idx === 1 || idx === 2;
-          const isSorted = idx === 4;
+          const isSorted = idx === 0;
           return (
             <g key={val}>
               <rect
@@ -608,11 +614,11 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           ⇄ 42 &gt; 19
         </text>
         <rect x="18" y="152" width="324" height="76" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="180" y="178" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11.5px] font-mono font-semibold">
-          προσ ← Α[j-1] : Α[j-1] ← Α[j]
+        <text x="180" y="176" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10.5px] font-mono font-semibold">
+          προσ ← Α[j-1] · Α[j-1] ← Α[j] · Α[j] ← προσ
         </text>
         <text x="180" y="206" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[11px] font-semibold">
-          Το μεγαλύτερο στοιχείο «ανεβαίνει» στο τέλος
+          Το μικρότερο στοιχείο «ανεβαίνει» στην αρχή (Α[1])
         </text>
       </svg>
     );
@@ -690,24 +696,25 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           ↑ Pop (Απώθηση)
         </text>
         <polyline
-          points="118,54 118,210 242,210 242,54"
+          points="118,52 118,216 242,216 242,52"
           fill="none"
           className="stroke-slate-400 dark:stroke-slate-600 stroke-[2.2]"
         />
         {[
+          { slot: 5, val: '—', empty: true },
           { slot: 4, val: '—', empty: true },
           { slot: 3, val: '35', isTop: true },
           { slot: 2, val: '20' },
           { slot: 1, val: '10' },
         ].map((item, idx) => {
-          const y = 60 + idx * 36;
+          const y = 58 + idx * 31;
           return (
             <g key={item.slot}>
               <rect
                 x="128"
                 y={y}
                 width="104"
-                height="30"
+                height="26"
                 rx="6"
                 className={
                   item.isTop
@@ -717,16 +724,16 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
                       : 'fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.6]'
                 }
               />
-              <text x="180" y={y + 15} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-mono font-bold">
+              <text x="180" y={y + 13} textAnchor="middle" dominantBaseline="middle" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-mono font-bold">
                 {item.val}
               </text>
-              <text x="102" y={y + 15} textAnchor="end" dominantBaseline="middle" className="fill-slate-400 dark:fill-slate-500 text-[10.5px] font-mono">
+              <text x="102" y={y + 13} textAnchor="end" dominantBaseline="middle" className="fill-slate-400 dark:fill-slate-500 text-[10.5px] font-mono">
                 ΣΤ[{item.slot}]
               </text>
             </g>
           );
         })}
-        <text x="254" y="111" dominantBaseline="middle" className="fill-sky-600 dark:fill-sky-400 text-[11.5px] font-mono font-bold">
+        <text x="254" y="133" dominantBaseline="middle" className="fill-sky-600 dark:fill-sky-400 text-[11.5px] font-mono font-bold">
           ← top = 3
         </text>
         <text x="180" y="238" textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10.5px] font-mono font-medium">
@@ -839,7 +846,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
                 : unitId === 'matrix-row-swap'
                   ? ['temp ← Α[γ1, j] · Α[γ1, j] ← Α[γ2, j]', 'Α[γ2, j] ← temp  (για j = 1..Ν)']
                   : unitId === 'matrix-bubble-sort'
-                    ? ['ΓΙΑ κ = 1..Μ · ΓΙΑ i = 2..Ν · ΓΙΑ j = Ν..i', 'Σύγκριση & αντιμετάθεση γειτονικών']
+                    ? ['ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ · ΓΙΑ k ΑΠΟ 2 ΜΕΧΡΙ Ν', 'ΓΙΑ j ΑΠΟ Ν ΜΕΧΡΙ k ΜΕ_ΒΗΜΑ -1']
                     : ['ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ', 'ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν → επεξεργασία Α[i, j]'];
 
     const sampleMatrix = [
@@ -1159,8 +1166,8 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
           Φύλλα
         </text>
         <rect x="12" y="196" width="336" height="48" rx="8" className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700 stroke-[1.5]" />
-        <text x="180" y="220" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[10.5px] font-semibold">
-          1 γονέας ανά κόμβο · ΔΔΑ: Αριστερά &lt; Ρίζα &lt; Δεξιά
+        <text x="180" y="220" textAnchor="middle" dominantBaseline="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-semibold">
+          1 γονέας ανά κόμβο (εκτός ρίζας) · ΔΔΑ: Αρ. &lt; Ρίζα &lt; Δεξ.
         </text>
       </svg>
     );
@@ -1191,8 +1198,8 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
         <line x1="54" y1="80" x2="90" y2="146" className="stroke-slate-400 dark:stroke-slate-600 stroke-[1.8]" />
         <line x1="126" y1="80" x2="90" y2="146" className="stroke-emerald-500 stroke-2" />
         {[
-          { x: 54, y: 80, lbl: 'A' },
-          { x: 126, y: 80, lbl: 'B' },
+          { x: 54, y: 80, lbl: 'Α' },
+          { x: 126, y: 80, lbl: 'Β' },
           { x: 90, y: 146, lbl: 'Γ' },
         ].map((n) => (
           <g key={`u-${n.lbl}`}>
@@ -1237,7 +1244,7 @@ const SchematicFlowchart: React.FC<{ unitId: UnitId }> = ({ unitId }) => {
   // Schematic for array traversal / input / sum / avg / max / min
   const arrayFooterText =
     unitId === 'array-input'
-      ? 'ΔΙΑΒΑΣΕ Α[i] για i ← 1 έως Ν'
+      ? 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Ν → ΔΙΑΒΑΣΕ Α[i]'
       : unitId === 'array-sum'
         ? 'άθρ ← άθρ + Α[i]'
         : unitId === 'array-avg'

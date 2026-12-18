@@ -67,6 +67,7 @@ function makeListStep(params: {
   listPointers: DSListPointer[];
   isDoubly?: boolean;
   memoryCompare?: DSMemoryCompare;
+  customArrayRep?: DSArrayRepresentation;
   highlights?: Array<{ label: string; text: string }>;
   stats?: Array<{ label: string; value: string | number }>;
   statusText?: string;
@@ -88,7 +89,8 @@ function makeListStep(params: {
       listPointers: params.listPointers,
       isDoubly: params.isDoubly,
       memoryCompare: params.memoryCompare,
-      arrayRepresentation: buildListArrayRep(params.listNodes, params.listPointers, params.isDoubly),
+      arrayRepresentation:
+        params.customArrayRep ?? buildListArrayRep(params.listNodes, params.listPointers, params.isDoubly),
       highlights: params.highlights,
       stats: params.stats,
       statusText: params.statusText,
@@ -130,6 +132,33 @@ const LIST_EXAMPLES: CodeExample[] = [
         })),
       });
 
+      // Physical slots sorted by scattered memory addresses so ΕΠΟΜΕΝΟΣ[i] jumps non-contiguously
+      const slotByLogical = scenario === 1 ? [1, 3, 2, 4] : [2, 1, 4, 3];
+      const logicalBySlot = scenario === 1 ? [0, 2, 1, 3] : [1, 0, 3, 2];
+
+      const buildScatteredRep = (activeLogical: number): DSArrayRepresentation => {
+        const dataVals = logicalBySlot.map((lIdx) => vals[lIdx]);
+        const nextVals = logicalBySlot.map((lIdx) =>
+          lIdx < vals.length - 1 ? slotByLogical[lIdx + 1] : '0 (NULL)'
+        );
+        const statuses = logicalBySlot.map((lIdx): 'default' | 'active' | 'highlight' =>
+          lIdx === activeLogical ? 'active' : lIdx < activeLogical ? 'highlight' : 'default'
+        );
+        return {
+          title: 'Υλοποίηση Απλά Συνδεδεμένης Λίστας με Παράλληλους Πίνακες (Διάσπαρτες Θέσεις)',
+          caption: `Η λογική σειρά ακολουθεί τα «άλματα» του ΕΠΟΜΕΝΟΣ[i] (${slotByLogical.join(' → ')} → 0)· η τιμή 0 συμβολίζει το NULL (τέλος λίστας).`,
+          kind: 'parallel-arrays',
+          pointers: [
+            { label: 'ΚΕΦΑΛΗ', value: slotByLogical[0], tone: 'emerald' },
+            { label: 'ΤΡΕΧΩΝ', value: slotByLogical[activeLogical], tone: 'sky' },
+          ],
+          arrays: [
+            { name: 'ΔΕΔΟΜΕΝΑ[i]', values: dataVals, cellStatuses: statuses },
+            { name: 'ΕΠΟΜΕΝΟΣ[i]', values: nextVals, cellStatuses: statuses },
+          ],
+        };
+      };
+
       return [
         makeListStep({
           condLabel: `Κόμβος 1: ${vals[0]} (Θέση ${addrs[0]})`,
@@ -141,6 +170,7 @@ const LIST_EXAMPLES: CodeExample[] = [
           subtitle: 'Οργάνωση στη Μνήμη (Κόμβος 1/4)',
           diagramCaption: 'Κάθε κόμβος αποτελείται από 2 μέρη: [ Δεδομένα | Δείκτης ]',
           memoryCompare: baseMem(0),
+          customArrayRep: buildScatteredRep(0),
           listNodes: vals.map((v, i) => ({
             id: i,
             value: v,
@@ -162,6 +192,7 @@ const LIST_EXAMPLES: CodeExample[] = [
           explanation: `Ακολουθούμε τον δείκτη του ${vals[0]} και μεταβαίνουμε στον 2ο κόμβο (${vals[1]}, θέση ${addrs[1]}), παρότι δεν είναι γειτονικός στη μνήμη.`,
           subtitle: 'Δείκτες Μετάβασης (Κόμβος 2/4)',
           memoryCompare: baseMem(1),
+          customArrayRep: buildScatteredRep(1),
           listNodes: vals.map((v, i) => ({
             id: i,
             value: v,
@@ -180,6 +211,7 @@ const LIST_EXAMPLES: CodeExample[] = [
           explanation: `Ο δείκτης του ${vals[1]} μας οδηγεί στον 3ο κόμβο (${vals[2]}, θέση ${addrs[2]}). Ο δικός του δείκτης δείχνει στον τελευταίο κόμβο (θέση ${addrs[3]}).`,
           subtitle: 'Δείκτες Μετάβασης (Κόμβος 3/4)',
           memoryCompare: baseMem(2),
+          customArrayRep: buildScatteredRep(2),
           listNodes: vals.map((v, i) => ({
             id: i,
             value: v,
@@ -198,6 +230,7 @@ const LIST_EXAMPLES: CodeExample[] = [
           explanation: `Φτάσαμε στον 4ο και τελευταίο κόμβο (${vals[3]}, θέση ${addrs[3]}). Δεν έχει επόμενο, γι' αυτό ο δείκτης του έχει την ειδική τιμή NULL (συμβολίζεται με ●).`,
           subtitle: 'Ολοκλήρωση Μονής Σύνδεσης (Κόμβος 4/4)',
           memoryCompare: baseMem(3),
+          customArrayRep: buildScatteredRep(3),
           listNodes: vals.map((v, i) => ({
             id: i,
             value: v,
@@ -582,11 +615,11 @@ export const DS_LISTS_UNIT: UnitContent = {
     {
       title: '3. Τι σημαίνει το σύμβολο ● (NULL)',
       description:
-        'Το σύμβολο ● (NULL) δείχνει απουσία επόμενου (ή προηγούμενου) κόμβου: εμφανίζεται στον τελευταίο κόμβο, στον πρώτο κόμβο της διπλής λίστας και στην Κεφαλή όταν η λίστα είναι άδεια.',
+        'Το σύμβολο ● (NULL) δείχνει απουσία επόμενου (ή προηγούμενου) κόμβου: εμφανίζεται στον τελευταίο κόμβο, στον πρώτο κόμβο της διπλής λίστας και στην Κεφαλή όταν η λίστα είναι άδεια. Σε υλοποίηση με παράλληλους πίνακες (δείκτες 1..Ν), το 0 χρησιμοποιείται μόνο ως σύμβαση για το NULL — δεν αποτελεί τιμή δεδομένων ούτε θέση κόμβου.',
       badLabel: 'Συχνή Παρανόηση',
       goodLabel: 'Σωστή Ιδέα',
-      badCode: 'Ο τελευταίος κόμβος δείχνει πίσω στον πρώτο ή έχει τιμή 0.',
-      goodCode: 'Ο δείκτης του τελευταίου κόμβου είναι NULL (●), που σημαίνει τέλος της λίστας.',
+      badCode: 'Ο τελευταίος κόμβος δείχνει πίσω στον πρώτο ή αποθηκεύει τον αριθμό 0 ως δεδομένο.',
+      goodCode: 'Ο δείκτης του τελευταίου κόμβου είναι NULL (●) — τέλος λίστας (σε πίνακες 1..Ν συμβολίζεται συμβατικά με 0).',
     },
     {
       title: '4. Απλή vs Διπλά Συνδεδεμένη Λίστα',
@@ -604,7 +637,7 @@ export const DS_LISTS_UNIT: UnitContent = {
       badLabel: 'Συχνή Παρανόηση',
       goodLabel: 'Σωστή Ιδέα',
       badCode: 'Αλλάζουμε πρώτα τον δείκτη του προηγούμενου να δείχνει στον νέο κόμβο (χάνοντας το υπόλοιπο της λίστας).',
-      goodCode: 'Πρώτα: Νέος -> Επόμενος. Έπειτα: Προηγούμενος -> Νέος (ή Κεφαλή -> Νέος στην αρχή).',
+      goodCode: 'Πρώτα: Νέος → Επόμενος. Έπειτα: Προηγούμενος → Νέος (ή Κεφαλή → Νέος στην αρχή).',
     },
   ],
 };

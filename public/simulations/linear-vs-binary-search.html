@@ -426,8 +426,8 @@
             scene.add(mesh);
         }
 
-        createFloorBanner('ΣΕΙΡΙΑΚΗ ΑΝΑΖΗΤΗΣΗ  O(n)', '#fb7185', -6.3);
-        createFloorBanner('ΔΥΑΔΙΚΗ ΑΝΑΖΗΤΗΣΗ  O(log n)', '#4ade80', 6.5);
+        createFloorBanner('ΣΕΙΡΙΑΚΗ ΑΝΑΖΗΤΗΣΗ  (έως Ν βήματα · συμπλ. O(n))', '#fb7185', -6.3);
+        createFloorBanner('ΔΥΑΔΙΚΗ ΑΝΑΖΗΤΗΣΗ  (έως ⌈log₂(N+1)⌉ · συμπλ. O(log n))', '#4ade80', 6.5);
 
         // --- Sprites για Αριθμούς & Δείκτες ---
         function makeTextSprite(text, bgColor, borderColor, scaleW = 1.25, scaleH = 0.65) {
@@ -723,7 +723,7 @@
                 setBarStyle(midBar, 'mid');
 
                 document.getElementById('bin-steps').textContent = bState.steps;
-                document.getElementById('bin-mid').textContent = `${bState.mid} (Π=${midBar.value})`;
+                document.getElementById('bin-mid').textContent = `${bState.mid} (Α[${bState.mid}]=${midBar.value})`;
 
                 if (midBar.value === targetX) {
                     bState.found = true;

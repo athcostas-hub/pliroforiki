@@ -982,44 +982,41 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
       });
 
       for (let i = 1; i <= 2; i++) {
-        steps.push(makeMatrixStep(7, 'true', { i, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], `Εξωτερικός βρόχος αγώνων: i ← ${i} (${labels[i - 1]}).`, snapMatch(i, undefined, false, `Ομάδα i = ${labels[i - 1]}`)));
+        steps.push(makeMatrixStep(7, 'true', { i, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], `Εξωτερικός βρόχος αγώνων: i ← ${i} (${labels[i - 1]}).`, snapMatch(i, undefined, false, `Ομάδα i = ${labels[i - 1]}`)));
         for (let j = i + 1; j <= 3; j++) {
-          steps.push(makeMatrixStep(8, 'true', { i, j, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], `Εσωτερικός βρόχος: j ← ${j} (αγώνας ${labels[i - 1]} - ${labels[j - 1]}).`, snapMatch(i, j, true, `Αγώνας ${labels[i - 1]} - ${labels[j - 1]}`)));
+          steps.push(makeMatrixStep(8, 'true', { i, j, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], `Εσωτερικός βρόχος: j ← ${j} (αγώνας ${labels[i - 1]} - ${labels[j - 1]}).`, snapMatch(i, j, true, `Αγώνας ${labels[i - 1]} - ${labels[j - 1]}`)));
           const gi = goals[i - 1][j - 1];
           const gj = goals[j - 1][i - 1];
           const winI = gi > gj;
-          steps.push(makeMatrixStep(9, winI ? 'true' : 'false', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], winI ? `ΑΝ Γ[${i},${j}] (${gi}) > Γ[${j},${i}] (${gj}) → ΑΛΗΘΗΣ! Νίκη ${labels[i - 1]}.` : `ΑΝ Γ[${i},${j}] (${gi}) > Γ[${j},${i}] (${gj}) → ΨΕΥΔΗΣ.`, snapMatch(i, j, true, `Σύγκριση σκορ ${gi}-${gj}`)));
+          steps.push(makeMatrixStep(9, winI ? 'true' : 'false', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], winI ? `ΑΝ Γ[${i},${j}] (${gi}) > Γ[${j},${i}] (${gj}) → ΑΛΗΘΗΣ! Νίκη ${labels[i - 1]}.` : `ΑΝ Γ[${i},${j}] (${gi}) > Γ[${j},${i}] (${gj}) → ΨΕΥΔΗΣ.`, snapMatch(i, j, true, `Σύγκριση σκορ ${gi}-${gj}`)));
           if (winI) {
             pts[i - 1] += 3;
             const msg = `${labels[i - 1]} - ${labels[j - 1]} (${gi}-${gj}): Νίκη ${labels[i - 1]} (+3 β.)`;
-            outs.push(msg);
             played.add(`${i}-${j}`);
             played.add(`${j}-${i}`);
-            steps.push(makeMatrixStep(10, 'true', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], msg, snapMatch(i, j, true, msg)));
+            steps.push(makeMatrixStep(10, 'true', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], msg, snapMatch(i, j, true, msg)));
           } else {
             const winJ = gi < gj;
-            steps.push(makeMatrixStep(11, winJ ? 'true' : 'false', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], winJ ? `ΑΛΛΙΩΣ_ΑΝ Γ[${i},${j}] (${gi}) < Γ[${j},${i}] (${gj}) → ΑΛΗΘΗΣ! Νίκη ${labels[j - 1]}.` : `ΑΛΛΙΩΣ_ΑΝ Γ[${i},${j}] (${gi}) < Γ[${j},${i}] (${gj}) → ΨΕΥΔΗΣ (Ισοπαλία!).`, snapMatch(i, j, true, `Έλεγχος νίκης ${labels[j - 1]}`)));
+            steps.push(makeMatrixStep(11, winJ ? 'true' : 'false', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], winJ ? `ΑΛΛΙΩΣ_ΑΝ Γ[${i},${j}] (${gi}) < Γ[${j},${i}] (${gj}) → ΑΛΗΘΗΣ! Νίκη ${labels[j - 1]}.` : `ΑΛΛΙΩΣ_ΑΝ Γ[${i},${j}] (${gi}) < Γ[${j},${i}] (${gj}) → ΨΕΥΔΗΣ (Ισοπαλία!).`, snapMatch(i, j, true, `Έλεγχος νίκης ${labels[j - 1]}`)));
             if (winJ) {
               pts[j - 1] += 3;
               const msg = `${labels[i - 1]} - ${labels[j - 1]} (${gi}-${gj}): Νίκη ${labels[j - 1]} (+3 β.)`;
-              outs.push(msg);
               played.add(`${i}-${j}`);
               played.add(`${j}-${i}`);
-              steps.push(makeMatrixStep(12, 'true', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], msg, snapMatch(i, j, true, msg)));
+              steps.push(makeMatrixStep(12, 'true', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], msg, snapMatch(i, j, true, msg)));
             } else {
               pts[i - 1] += 1;
-              steps.push(makeMatrixStep(14, 'neutral', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], `Ισοπαλία (${gi}-${gj}): +1 βαθμός στην ${labels[i - 1]} (Β[${i}] ← ${pts[i - 1]}).`, snapMatch(i, j, true, `Ισοπαλία: Β[${i}] ← ${pts[i - 1]}`)));
+              steps.push(makeMatrixStep(14, 'neutral', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], `Ισοπαλία (${gi}-${gj}): +1 βαθμός στην ${labels[i - 1]} (Β[${i}] ← ${pts[i - 1]}).`, snapMatch(i, j, true, `Ισοπαλία: Β[${i}] ← ${pts[i - 1]}`)));
               pts[j - 1] += 1;
               const msg = `${labels[i - 1]} - ${labels[j - 1]} (${gi}-${gj}): Ισοπαλία (+1 β. σε κάθε ομάδα)`;
-              outs.push(msg);
               played.add(`${i}-${j}`);
               played.add(`${j}-${i}`);
-              steps.push(makeMatrixStep(15, 'neutral', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], `Ισοπαλία (${gi}-${gj}): +1 βαθμός στην ${labels[j - 1]} (Β[${j}] ← ${pts[j - 1]}).`, snapMatch(i, j, true, msg)));
+              steps.push(makeMatrixStep(15, 'neutral', { i, j, Σκορ: `${gi}-${gj}`, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], `Ισοπαλία (${gi}-${gj}): +1 βαθμός στην ${labels[j - 1]} (Β[${j}] ← ${pts[j - 1]}).`, snapMatch(i, j, true, msg)));
             }
           }
-          steps.push(makeMatrixStep(17, 'neutral', { i, j, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], j < 3 ? `Τέλος αγώνα με j = ${j}.` : `Ολοκληρώθηκαν οι αγώνες για i = ${i}.`, snapMatch(i, j, false, `Ολοκλήρωση αγώνα`)));
+          steps.push(makeMatrixStep(17, 'neutral', { i, j, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], j < 3 ? `Τέλος αγώνα με j = ${j}.` : `Ολοκληρώθηκαν οι αγώνες για i = ${i}.`, snapMatch(i, j, false, `Ολοκλήρωση αγώνα`)));
         }
-        steps.push(makeMatrixStep(18, 'neutral', { i, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [...outs], i < 2 ? `Τέλος βήματος i = ${i}.` : 'Ολοκληρώθηκαν όλοι οι αγώνες.', snapMatch(i, undefined, false, `Τέλος βήματος i = ${i}`)));
+        steps.push(makeMatrixStep(18, 'neutral', { i, 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] }, [], i < 2 ? `Τέλος βήματος i = ${i}.` : 'Ολοκληρώθηκαν όλοι οι αγώνες.', snapMatch(i, undefined, false, `Τέλος βήματος i = ${i}`)));
       }
 
       steps.push({
@@ -1029,7 +1026,7 @@ const TRAVERSAL_EXAMPLES: CodeExample[] = [
         condLabel: '',
         path: MATRIX_DUMMY_PATH,
         vars: { 'Β[1]': pts[0], 'Β[2]': pts[1], 'Β[3]': pts[2] },
-        outputs: [...outs],
+        outputs: [],
         explanation: `Τελική βαθμολογία: ${labels[0]}=${pts[0]}, ${labels[1]}=${pts[1]}, ${labels[2]}=${pts[2]}.`,
         matrixState: buildMatrixState({
           arrayName: 'Γ',
@@ -1085,7 +1082,7 @@ export const MATRIX_TRAVERSAL_UNIT: UnitContent = {
         monoColumns: [1, 2],
       },
       {
-        cells: ['Μετατροπή 2D -> 1D (γραμμή-γραμμή)', 'θέση ← (i - 1) * Ν + j', 'Β[(i - 1) * Ν + j] ← Α[i, j] (Α[Μ, Ν] -> Β[Μ*Ν])'],
+        cells: ['Μετατροπή 2D → 1D (γραμμή-γραμμή)', 'θέση ← (i - 1) * Ν + j', 'Β[(i - 1) * Ν + j] ← Α[i, j] (Α[Μ, Ν] → Β[Μ*Ν])'],
         monoColumns: [1, 2],
       },
     ],
@@ -1121,7 +1118,7 @@ export const MATRIX_TRAVERSAL_UNIT: UnitContent = {
       goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4\n    ΓΡΑΨΕ Α[i, j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
-      title: 'Παγίδα 5: Μετατροπή 2D -> 1D χωρίς σωστό τύπο θέσης',
+      title: 'Παγίδα 5: Μετατροπή 2D → 1D χωρίς σωστό τύπο θέσης',
       description:
         'Για αποθήκευση πίνακα Α[Μ, Ν] κατά γραμμές σε μονοδιάστατο Β[Μ*Ν], ο δείκτης στον Β είναι (i - 1) * Ν + j (ή χρήση ανεξάρτητου μετρητή κ ← κ + 1).',
       badCode: `Β[i * Ν + j] ← Α[i, j]  ! Ξεκινά από Ν+1 αντί 1`,

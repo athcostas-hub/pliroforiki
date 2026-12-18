@@ -518,20 +518,20 @@ const STACK_EXAMPLES: CodeExample[] = [
     title: 'Έλεγχος υποχείλισης (top = 0)',
     summary:
       'Πριν κάθε Pop ελέγχουμε ΑΝ top > 0. Όταν top = 0, η στοίβα είναι κενή και δεν επιτρέπεται εξαγωγή.',
-    inputsSpec: [{ name: 'pop_πλήθος', min: 2, max: 6, step: 1 }],
+    inputsSpec: [{ name: 'πλ_εξαγ', min: 2, max: 6, step: 1 }],
     presets: [
-      { label: '5 εξαγωγές (υποχείλιση)', values: { pop_πλήθος: 5 } },
-      { label: '3 εξαγωγές (μένει 1)', values: { pop_πλήθος: 3 } },
-      { label: '4 εξαγωγές (αδειάζει)', values: { pop_πλήθος: 4 } },
+      { label: '5 εξαγωγές (υποχείλιση)', values: { πλ_εξαγ: 5 } },
+      { label: '3 εξαγωγές (μένει 1)', values: { πλ_εξαγ: 3 } },
+      { label: '4 εξαγωγές (αδειάζει)', values: { πλ_εξαγ: 4 } },
     ],
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Υποχείλισης',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, i, pop_πλήθος, εξ',
+      '  ΑΚΕΡΑΙΕΣ: ΣΤ[5], top, i, πλ_εξαγ, εξ',
       'ΑΡΧΗ',
       '  ! Έστω ΣΤ = [12, 24, 36, 48] με top = 4',
-      '  ΔΙΑΒΑΣΕ pop_πλήθος',
-      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ pop_πλήθος',
+      '  ΔΙΑΒΑΣΕ πλ_εξαγ',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ πλ_εξαγ',
       '    ΑΝ top > 0 ΤΟΤΕ',
       '      εξ ← ΣΤ[top]',
       '      top ← top - 1',
@@ -543,7 +543,7 @@ const STACK_EXAMPLES: CodeExample[] = [
     ],
     labels: { kind: 'array-animation', input: 'Δεδομένα', out: 'Έλεγχος' },
     buildSteps(values) {
-      const pops = Math.max(1, Math.min(7, Math.trunc(values.pop_πλήθος ?? 5)));
+      const pops = Math.max(1, Math.min(7, Math.trunc(values.πλ_εξαγ ?? 5)));
       const slots: Array<number | null> = [12, 24, 36, 48, null];
       let top = 4;
       const outs: string[] = [];
@@ -561,11 +561,11 @@ const STACK_EXAMPLES: CodeExample[] = [
         makeStackStep({
           lineIndex: 5,
           stateKind: 'neutral',
-          vars: { top, pop_πλήθος: pops },
-          explanation: `ΔΙΑΒΑΣΕ pop_πλήθος: Θα επιχειρήσουμε ${pops} διαδοχικές εξαγωγές (Pop).`,
+          vars: { top, πλ_εξαγ: pops },
+          explanation: `ΔΙΑΒΑΣΕ πλ_εξαγ: Θα επιχειρήσουμε ${pops} διαδοχικές εξαγωγές (Pop).`,
           slots: [...slots],
           top,
-          statusText: `Είσοδος: pop_πλήθος = ${pops}`,
+          statusText: `Είσοδος: πλ_εξαγ = ${pops}`,
         }),
       ];
 
@@ -574,7 +574,7 @@ const STACK_EXAMPLES: CodeExample[] = [
           makeStackStep({
             lineIndex: 6,
             stateKind: 'neutral',
-            vars: { i, pop_πλήθος: pops, top },
+            vars: { i, πλ_εξαγ: pops, top },
             outputs: [...outs],
             explanation: `Επανάληψη i = ${i} από ${pops}.`,
             slots: [...slots],
@@ -719,7 +719,7 @@ const STACK_EXAMPLES: CodeExample[] = [
     title: 'Κορυφή (Peek) & εμφάνιση από top',
     summary:
       'Ανάγνωση της κορυφής ΣΤ[top] χωρίς εξαγωγή (Peek) και εμφάνιση όλων των στοιχείων από το top έως τη βάση 1.',
-    inputsSpec: [{ name: 'κορυφή', min: 10, max: 99, step: 11 }],
+    inputsSpec: [{ name: 'κορυφή', min: 10, max: 99, step: 1 }],
     presets: [
       { label: 'κορυφή = 88', values: { κορυφή: 88 } },
       { label: 'κορυφή = 33', values: { κορυφή: 33 } },
@@ -1937,7 +1937,7 @@ export const ARRAY_STACK_UNIT: UnitContent = {
       { cells: ['Εισαγωγή (Push)', 'top < Ν', 'Πρώτα top ← top + 1, μετά ΣΤ[top] ← τιμή'], monoColumns: [1, 2] },
       { cells: ['Εξαγωγή (Pop)', 'top >= 1 (ή top > 0)', 'Πρώτα τιμή ← ΣΤ[top], μετά top ← top - 1'], monoColumns: [1, 2] },
       { cells: ['Κορυφή χωρίς εξαγωγή (Peek)', 'top >= 1 (ή top > 0)', 'Ανάγνωση ΣΤ[top], ο top δεν αλλάζει'], monoColumns: [1, 2] },
-      { cells: ['Χρονική πολυπλοκότητα', 'O(1) σε Push / Pop', 'Σταθερός χρόνος ανεξάρτητα από το Ν'], monoColumns: [1] },
+      { cells: ['Χρονική πολυπλοκότητα (συμπλ.)', 'Σταθερά βήματα — O(1) σε Push / Pop', 'Σταθερός χρόνος ανεξάρτητα από το Ν (εκτός ύλης ο συμβολισμός O)'], monoColumns: [1] },
     ],
   },
   examples: STACK_EXAMPLES,
@@ -1971,7 +1971,7 @@ top ← top + 1
       description:
         'Αν η στοίβα είναι άδεια (top = 0), η εντολή χ ← ΣΤ[top] επιχειρεί ανάγνωση του ΣΤ[0] που δεν υπάρχει στη ΓΛΩΣΣΑ!',
       badCode: `χ ← ΣΤ[top]
-top ← top - 1 ! Αν top=0 -> ΣΤ[0]!`,
+top ← top - 1 ! Αν top=0 → ΣΤ[0]!`,
       goodCode: `ΑΝ top >= 1 ΤΟΤΕ
   χ ← ΣΤ[top]
   top ← top - 1

@@ -60,7 +60,7 @@ const BUILTIN_FUNCTIONS = new Set([
   'Ε',
 ]);
 
-function tokenizeGlossaLine(line: string): React.ReactNode[] {
+export function tokenizeGlossaLine(line: string): React.ReactNode[] {
   const tokenRegex =
     /('[^']*'|!.*$|<-|←|<=|>=|<>|(?<![\p{L}\p{N}_])[Α-ΩA-ZΆΈΉΊΌΎΏ_]+(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])\d+(?:\.\d+)?(?![\p{L}\p{N}_]))/gu;
   const parts: React.ReactNode[] = [];

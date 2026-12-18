@@ -1028,20 +1028,22 @@ const MAX_EXAMPLES: CodeExample[] = [
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Καλύτερη_Στήλη',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: Π[3, 4], i, j, σ, max_σ, καλ_στ',
+      '  ΑΚΕΡΑΙΕΣ: Π[3, 4], i, j, σ, μεγ_σ, καλ_στ',
       'ΑΡΧΗ',
-      '  max_σ ← -1',
       '  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4',
       '    σ ← 0',
       '    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3',
       '      σ ← σ + Π[i, j]',
       '    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '    ΑΝ σ > max_σ ΤΟΤΕ',
-      '      max_σ ← σ',
+      '    ΑΝ j = 1 ΤΟΤΕ',
+      '      μεγ_σ ← σ',
+      '      καλ_στ ← 1',
+      '    ΑΛΛΙΩΣ_ΑΝ σ > μεγ_σ ΤΟΤΕ',
+      '      μεγ_σ ← σ',
       '      καλ_στ ← j',
       '    ΤΕΛΟΣ_ΑΝ',
       '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
-      '  ΓΡΑΨΕ καλ_στ, max_σ',
+      '  ΓΡΑΨΕ καλ_στ, μεγ_σ',
       'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
     ],
     labels: { kind: 'matrix-stage', input: 'Π[3, 4]', out: 'καλ_στ' },
@@ -1053,7 +1055,7 @@ const MAX_EXAMPLES: CodeExample[] = [
         [12, 10, 14, 11],
       ];
       const colSums: Array<string | number> = ['?', '?', '?', '?'];
-      let maxSum = -1;
+      let maxSum: number | string = '?';
       let bestCol: number | string = '?';
       const steps: SimStep[] = [];
       const snap = (
@@ -1078,30 +1080,19 @@ const MAX_EXAMPLES: CodeExample[] = [
         makeMatrixStep(
           3,
           'neutral',
-          { max_σ: '?', καλ_στ: '?' },
+          { μεγ_σ: '?', καλ_στ: '?' },
           [],
-          'ΑΡΧΗ: Υπολογίζουμε το άθροισμα κάθε στήλης και κρατάμε τη στήλη με το μεγαλύτερο.',
+          'ΑΡΧΗ: Υπολογίζουμε το άθροισμα κάθε στήλης με ασφαλή αρχικοποίηση στην 1η στήλη (j = 1).',
           snap(),
           'node-start'
-        )
-      );
-      steps.push(
-        makeMatrixStep(
-          4,
-          'neutral',
-          { max_σ: -1, καλ_στ: '?' },
-          [],
-          'max_σ ← -1: Αρχικοποίηση μέγιστου αθροίσματος στήλης.',
-          snap(undefined, undefined, undefined, 'max_σ ← -1'),
-          'node-prep'
         )
       );
       for (let c = 1; c <= 4; c++) {
         steps.push(
           makeMatrixStep(
-            5,
+            4,
             'true',
-            { j: c, σ: '?', max_σ: maxSum, καλ_στ: bestCol },
+            { j: c, σ: '?', μεγ_σ: maxSum, καλ_στ: bestCol },
             [],
             `Εξωτερικός βρόχος: j = ${c} (από 1 μέχρι 4).`,
             snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : cc === c ? 'active' : 'default'), `Έναρξη στήλης ${c}`),
@@ -1111,9 +1102,9 @@ const MAX_EXAMPLES: CodeExample[] = [
         let s = 0;
         steps.push(
           makeMatrixStep(
-            6,
+            5,
             'neutral',
-            { j: c, σ: 0, max_σ: maxSum, καλ_στ: bestCol },
+            { j: c, σ: 0, μεγ_σ: maxSum, καλ_στ: bestCol },
             [],
             `Στήλη ${c}: σ ← 0.`,
             snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Στήλη ${c}: σ ← 0`),
@@ -1124,9 +1115,9 @@ const MAX_EXAMPLES: CodeExample[] = [
           const val = mat[r - 1][c - 1];
           steps.push(
             makeMatrixStep(
-              7,
+              6,
               'true',
-              { j: c, i: r, 'Π[i,j]': val, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              { j: c, i: r, 'Π[i,j]': val, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
               [],
               `Εσωτερικός βρόχος: i = ${r} (από 1 μέχρι 3).`,
               snap(r, c, (rr, cc) => (rr === r && cc === c ? 'active' : cc === bestCol ? 'found' : 'default'), `Στήλη ${c}, γραμμή ${r}`),
@@ -1136,9 +1127,9 @@ const MAX_EXAMPLES: CodeExample[] = [
           s += val;
           steps.push(
             makeMatrixStep(
-              8,
+              7,
               'true',
-              { j: c, i: r, 'Π[i,j]': val, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              { j: c, i: r, 'Π[i,j]': val, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
               [],
               `σ ← σ + Π[${r}, ${c}] (${val}) = ${s}.`,
               snap(r, c, (rr, cc) => (rr === r && cc === c ? 'active' : cc === bestCol ? 'found' : 'default'), `Στήλη ${c}: μερικό σ = ${s}`),
@@ -1147,9 +1138,9 @@ const MAX_EXAMPLES: CodeExample[] = [
           );
           steps.push(
             makeMatrixStep(
-              9,
+              8,
               'neutral',
-              { j: c, i: r, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              { j: c, i: r, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
               [],
               r < 3 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): επόμενη γραμμή i = ${r + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (i): σύνολο στήλης ${c} = ${s}.`,
               snap(r, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Στήλη ${c}: σύνολο σ = ${s}`),
@@ -1158,49 +1149,87 @@ const MAX_EXAMPLES: CodeExample[] = [
           );
         }
         colSums[c - 1] = s;
-        const beat = s > maxSum;
-        steps.push(
-          makeMatrixStep(
-            10,
-            beat ? 'true' : 'false',
-            { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
-            [],
-            beat ? `ΑΝ σ (${s}) > max_σ (${maxSum}) → ΑΛΗΘΗΣ! Νέα καλύτερη στήλη.` : `ΑΝ σ (${s}) > max_σ (${maxSum}) → ΨΕΥΔΗΣ.`,
-            snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : cc === c ? 'compare' : 'default'), `Στήλη ${c} (σ=${s}) vs max_σ=${maxSum}`),
-            'node-cond'
-          )
-        );
-        if (beat) {
+        if (c === 1) {
+          steps.push(
+            makeMatrixStep(
+              9,
+              'true',
+              { j: c, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
+              [],
+              'ΑΝ j = 1 ΤΟΤΕ → ΑΛΗΘΗΣ! Η 1η στήλη αρχικοποιεί το μεγ_σ (λειτουργεί και για αρνητικά αθροίσματα).',
+              snap(undefined, c, (_rr, cc) => (cc === c ? 'compare' : 'default'), `Αρχικοποίηση με 1η στήλη (σ = ${s})`),
+              'node-cond'
+            )
+          );
           maxSum = s;
+          steps.push(
+            makeMatrixStep(
+              10,
+              'true',
+              { j: c, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
+              [],
+              `μεγ_σ ← ${maxSum}.`,
+              snap(undefined, c, (_rr, cc) => (cc === c ? 'found' : 'default'), `Αρχικό μεγ_σ = ${maxSum}`),
+              'node-body'
+            )
+          );
+          bestCol = 1;
           steps.push(
             makeMatrixStep(
               11,
               'true',
-              { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              { j: c, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
               [],
-              `max_σ ← ${maxSum}.`,
-              snap(undefined, c, (_rr, cc) => (cc === c ? 'found' : 'default'), `Νέο max_σ = ${maxSum}`),
+              'καλ_στ ← 1.',
+              snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Κορυφαία: Στήλη 1 (${maxSum})`),
               'node-body'
             )
           );
-          bestCol = c;
+        } else {
+          const beat = s > Number(maxSum);
           steps.push(
             makeMatrixStep(
               12,
-              'true',
-              { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+              beat ? 'true' : 'false',
+              { j: c, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
               [],
-              `καλ_στ ← ${bestCol}.`,
-              snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Κορυφαία: Στήλη ${bestCol} (${maxSum})`),
-              'node-body'
+              beat ? `ΑΛΛΙΩΣ_ΑΝ σ (${s}) > μεγ_σ (${maxSum}) → ΑΛΗΘΗΣ! Νέα καλύτερη στήλη.` : `ΑΛΛΙΩΣ_ΑΝ σ (${s}) > μεγ_σ (${maxSum}) → ΨΕΥΔΗΣ.`,
+              snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : cc === c ? 'compare' : 'default'), `Στήλη ${c} (σ=${s}) vs μεγ_σ=${maxSum}`),
+              'node-cond'
             )
           );
+          if (beat) {
+            maxSum = s;
+            steps.push(
+              makeMatrixStep(
+                13,
+                'true',
+                { j: c, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
+                [],
+                `μεγ_σ ← ${maxSum}.`,
+                snap(undefined, c, (_rr, cc) => (cc === c ? 'found' : 'default'), `Νέο μεγ_σ = ${maxSum}`),
+                'node-body'
+              )
+            );
+            bestCol = c;
+            steps.push(
+              makeMatrixStep(
+                14,
+                'true',
+                { j: c, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
+                [],
+                `καλ_στ ← ${bestCol}.`,
+                snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Κορυφαία: Στήλη ${bestCol} (${maxSum})`),
+                'node-body'
+              )
+            );
+          }
         }
         steps.push(
           makeMatrixStep(
-            14,
+            16,
             'neutral',
-            { j: c, σ: s, max_σ: maxSum, καλ_στ: bestCol },
+            { j: c, σ: s, μεγ_σ: maxSum, καλ_στ: bestCol },
             [],
             c < 4 ? `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): επόμενη στήλη j = ${c + 1}.` : `ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ (j): ελέγχθηκαν όλες οι στήλες.`,
             snap(undefined, c, (_rr, cc) => (cc === bestCol ? 'found' : 'default'), `Κορυφαία: Στήλη ${bestCol} (${maxSum})`),
@@ -1210,20 +1239,20 @@ const MAX_EXAMPLES: CodeExample[] = [
       }
       steps.push(
         makeMatrixStep(
-          15,
+          17,
           'true',
-          { καλ_στ: bestCol, max_σ: maxSum },
+          { καλ_στ: bestCol, μεγ_σ: maxSum },
           [`${bestCol} ${maxSum}`],
-          `ΓΡΑΨΕ καλ_στ, max_σ: Νικήτρια είναι η στήλη ${bestCol} με σύνολο ${maxSum}.`,
+          `ΓΡΑΨΕ καλ_στ, μεγ_σ: Νικήτρια είναι η στήλη ${bestCol} με σύνολο ${maxSum}.`,
           snap(undefined, Number(bestCol), (_r, c) => (c === bestCol ? 'sorted' : 'discarded'), `Νικήτρια Στήλη ${bestCol} (Σύνολο = ${maxSum})`),
           'node-out'
         )
       );
       steps.push(
         makeMatrixStep(
-          16,
+          18,
           'neutral',
-          { καλ_στ: bestCol, max_σ: maxSum },
+          { καλ_στ: bestCol, μεγ_σ: maxSum },
           [`${bestCol} ${maxSum}`],
           'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ: Ολοκληρώθηκε η εύρεση καλύτερης στήλης.',
           snap(undefined, Number(bestCol), (_r, c) => (c === bestCol ? 'sorted' : 'discarded'), `Νικήτρια Στήλη ${bestCol} (Σύνολο = ${maxSum})`),
@@ -1556,7 +1585,7 @@ const MAX_EXAMPLES: CodeExample[] = [
     id: 'mat-max-row-names',
     title: 'Καλύτερη επίδοση & Παράλληλο Όνομα',
     summary: 'Εντοπισμός γραμμής με το υψηλότερο στοιχείο και εμφάνιση ονόματος από παράλληλο ΟΝ[i].',
-    inputsSpec: [{ name: 'σκορ2', min: 10, max: 100, step: 15 }],
+    inputsSpec: [{ name: 'σκορ2', min: 10, max: 100, step: 1 }],
     presets: [
       { label: 'Ελένη = 85', values: { σκορ2: 85 } },
       { label: 'Ελένη = 98 (1η)', values: { σκορ2: 98 } },
@@ -1805,15 +1834,15 @@ export const MATRIX_MAX_UNIT: UnitContent = {
       title: 'Παγίδα 1: μεγ ← 0 σε πίνακα με αρνητικά στοιχεία',
       description:
         'Αν όλα τα στοιχεία μίας γραμμής είναι αρνητικά (π.χ. θερμοκρασίες -5, -8, -3), η αρχικοποίηση μεγ ← 0 θα δώσει λανθασμένα 0 αντί -3. Αρχικοποιούμε πάντα με Α[i, 1].',
-      badCode: `μεγ ← 0\nΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν`,
-      goodCode: `μεγ ← Α[i, 1]\nΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν`,
+      badCode: `μεγ ← 0\nΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  ΑΝ Α[i, j] > μεγ ΤΟΤΕ\n    μεγ ← Α[i, j]\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `μεγ ← Α[i, 1]\nΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν\n  ΑΝ Α[i, j] > μεγ ΤΟΤΕ\n    μεγ ← Α[i, j]\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 2: Μη επανα-αρχικοποίηση του μεγ σε κάθε γραμμή',
       description:
         'Αν θέσουμε μεγ ← Α[1, 1] έξω από το ΓΙΑ i και ξεχάσουμε μεγ ← Α[i, 1] μέσα, το ΜΧ[2] θα κληρονομήσει το μέγιστο της 1ης γραμμής!',
-      badCode: `μεγ ← Α[1, 1]\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  μεγ ← Α[i, 1]\n  ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν ...`,
+      badCode: `μεγ ← Α[1, 1]\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! ... σύγκριση με μεγ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  μεγ ← Α[i, 1]\n  ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Ν\n    ! ... σύγκριση με μεγ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 3: Ξεχασμένες συντεταγμένες γρ, στ κατά την αρχικοποίηση',
@@ -1826,15 +1855,15 @@ export const MATRIX_MAX_UNIT: UnitContent = {
       title: 'Παγίδα 4: Διατήρηση παλιού μεγ στο Α[i, 1] κατά το max στήλης',
       description:
         'Στο max στήλης j η αρχικοποίηση είναι Α[1, j] (σταθερή 1η γραμμή), ΟΧΙ Α[j, 1]!',
-      badCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ ← Α[j, 1] ! Λάθος!`,
-      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ ← Α[1, j]`,
+      badCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ ← Α[j, 1] ! Λάθος!\n  ! ... έλεγχος στήλης j\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n  μεγ ← Α[1, j]\n  ! ... έλεγχος στήλης j\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
     {
       title: 'Παγίδα 5: Μέγιστο υπό συνθήκη ανά γραμμή — επαναφορά σημαίας',
       description:
         'Όταν ζητείται το μεγαλύτερο άρτιο (ή θετικό) στοιχείο ΚΑΘΕ γραμμής, η σημαία βρέθηκε ← ΨΕΥΔΗΣ πρέπει να μηδενίζεται στην αρχή ΚΑΘΕ γραμμής (μέσα στο ΓΙΑ i).',
-      badCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
-      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  βρέθηκε ← ΨΕΥΔΗΣ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν ...`,
+      badCode: `βρέθηκε ← ΨΕΥΔΗΣ\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! ... έλεγχος συνθήκης\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      goodCode: `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Μ\n  βρέθηκε ← ΨΕΥΔΗΣ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Ν\n    ! ... έλεγχος συνθήκης\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
     },
   ],
 };

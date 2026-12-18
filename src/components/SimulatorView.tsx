@@ -547,7 +547,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({ unit }) => {
                       </button>
                     </div>
 
-                    <form onSubmit={handleCustomSubmit} className="space-y-2.5">
+                    <form onSubmit={handleCustomSubmit} noValidate className="space-y-2.5">
                       <div className="space-y-2">
                         {activeExample.inputsSpec.map((spec, idx) => (
                           <label

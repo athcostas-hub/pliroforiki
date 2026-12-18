@@ -684,11 +684,15 @@ const AVG_EXAMPLES: CodeExample[] = [
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Άνω_Του_Μέσου',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: Α[5], πλ, i',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], σ, πλ, i',
       '  ΠΡΑΓΜΑΤΙΚΕΣ: μ',
       'ΑΡΧΗ',
-      '  ! Έστω Α = [10, 14, 16, 12, 25] (1ος βρόχος → μ)',
-      '  μ ← (Α[1] + Α[2] + Α[3] + Α[4] + Α[5]) / 5',
+      '  ! Έστω Α = [10, 14, 16, 12, 25]',
+      '  σ ← 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+      '    σ ← σ + Α[i]',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  μ ← σ / 5',
       '  πλ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] > μ ΤΟΤΕ',
@@ -701,11 +705,15 @@ const AVG_EXAMPLES: CodeExample[] = [
     getLines: (values) => [
       'ΠΡΟΓΡΑΜΜΑ Άνω_Του_Μέσου',
       'ΜΕΤΑΒΛΗΤΕΣ',
-      '  ΑΚΕΡΑΙΕΣ: Α[5], πλ, i',
+      '  ΑΚΕΡΑΙΕΣ: Α[5], σ, πλ, i',
       '  ΠΡΑΓΜΑΤΙΚΕΣ: μ',
       'ΑΡΧΗ',
-      `  ! Έστω Α = [10, 14, 16, 12, ${Math.trunc(values.Α5 ?? 25)}] (1ος βρόχος → μ)`,
-      '  μ ← (Α[1] + Α[2] + Α[3] + Α[4] + Α[5]) / 5',
+      `  ! Έστω Α = [10, 14, 16, 12, ${Math.trunc(values.Α5 ?? 25)}]`,
+      '  σ ← 0',
+      '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
+      '    σ ← σ + Α[i]',
+      '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+      '  μ ← σ / 5',
       '  πλ ← 0',
       '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5',
       '    ΑΝ Α[i] > μ ΤΟΤΕ',
@@ -717,7 +725,7 @@ const AVG_EXAMPLES: CodeExample[] = [
     ],
     labels: {
       kind: 'for-if-loop',
-      prepBox: 'Υπολογισμός μ, πλ ← 0, i ← 1',
+      prepBox: '1ος βρόχος → μ, πλ ← 0',
       cond1: 'i <= 5',
       cond2: 'Α[i] > μ',
       trueBox: 'πλ ← πλ + 1',
@@ -727,7 +735,8 @@ const AVG_EXAMPLES: CodeExample[] = [
     buildSteps(values) {
       const a5 = Math.trunc(values.Α5 ?? 25);
       const arr = [10, 14, 16, 12, a5];
-      const avgNum = arr.reduce((a, b) => a + b, 0) / 5;
+      const total = arr.reduce((a, b) => a + b, 0);
+      const avgNum = total / 5;
       const avgStr = fmtAvg(avgNum);
       let cnt = 0;
       const above = new Set<number>();
@@ -749,20 +758,53 @@ const AVG_EXAMPLES: CodeExample[] = [
           activeNodeId: 'node-start',
           condLabel: 'Έναρξη',
           path: [[190, 23]],
-          vars: { 'Α[5]': a5, μ: '?', πλ: '?' },
+          vars: { 'Α[5]': a5, σ: '?', μ: '?', πλ: '?' },
           outputs: [],
           explanation: 'ΑΡΧΗ.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
         },
         {
-          lineIndex: 7,
+          lineIndex: 6,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: '1ος βρόχος: σ ← 0',
+          path: [[190, 23], [190, 76]],
+          vars: { σ: 0, μ: '?', πλ: '?' },
+          outputs: [],
+          explanation: 'Αρχικοποίηση αθροιστή σ ← 0 για τον 1ο βρόχο υπολογισμού μέσου όρου.',
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr }),
+        },
+        {
+          lineIndex: 8,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: `σ = ${total}`,
+          path: [[190, 23], [190, 76]],
+          vars: { σ: total, μ: '?', πλ: '?' },
+          outputs: [],
+          explanation: `1ος βρόχος ΓΙΑ (i=1..5): αθροίζονται τα 5 στοιχεία → σ = ${arr.join(' + ')} = ${total}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: () => 'sorted', statusText: `Άθροισμα σ = ${total}` }),
+        },
+        {
+          lineIndex: 10,
+          stateKind: 'neutral',
+          activeNodeId: 'node-prep',
+          condLabel: `μ = ${avgStr}`,
+          path: [[190, 23], [190, 76]],
+          vars: { σ: total, μ: avgStr, πλ: '?' },
+          outputs: [],
+          explanation: `μ ← σ / 5 = ${total} / 5 = ${avgStr}.`,
+          arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusText: `Μέσος όρος μ = ${avgStr}` }),
+        },
+        {
+          lineIndex: 11,
           stateKind: 'neutral',
           activeNodeId: 'node-prep',
           condLabel: `μ = ${avgStr}, πλ ← 0`,
           path: [[190, 23], [190, 76]],
-          vars: { μ: avgStr, πλ: 0, i: 1 },
+          vars: { σ: total, μ: avgStr, πλ: 0, i: 1 },
           outputs: [],
-          explanation: `1ος βρόχος έδωσε μ = ${avgStr}. Τώρα μετράμε πόσα Α[i] > ${avgStr}.`,
+          explanation: `Αρχικοποίηση πλ ← 0. Ξεκινά ο 2ος βρόχος για καταμέτρηση Α[i] > ${avgStr}.`,
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, activeIndex: 1, statusText: `Μέσος όρος μ = ${avgStr}` }),
         },
       ];
@@ -770,7 +812,7 @@ const AVG_EXAMPLES: CodeExample[] = [
       for (let i = 1; i <= 5; i++) {
         const ok = arr[i - 1] > avgNum;
         steps.push({
-          lineIndex: 8,
+          lineIndex: 12,
           stateKind: 'true',
           activeNodeId: 'node-cond',
           condLabel: `i = ${i} <= 5`,
@@ -786,7 +828,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           }),
         });
         steps.push({
-          lineIndex: 9,
+          lineIndex: 13,
           stateKind: ok ? 'true' : 'false',
           activeNodeId: 'node-cond2',
           condLabel: `${arr[i - 1]} > ${avgStr}: ${ok ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ'}`,
@@ -807,7 +849,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           cnt += 1;
           above.add(i);
           steps.push({
-            lineIndex: 10,
+            lineIndex: 14,
             stateKind: 'true',
             activeNodeId: 'node-true',
             condLabel: `πλ ← ${cnt}`,
@@ -824,7 +866,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           });
         }
         steps.push({
-          lineIndex: 12,
+          lineIndex: 16,
           stateKind: 'true',
           activeNodeId: 'node-step',
           condLabel: `i ← ${i + 1}`,
@@ -840,18 +882,18 @@ const AVG_EXAMPLES: CodeExample[] = [
 
       steps.push(
         {
-          lineIndex: 8,
+          lineIndex: 12,
           stateKind: 'false',
           activeNodeId: 'node-cond',
           condLabel: 'i = 6 <= 5: ΨΕΥΔΗΣ',
           path: BACK,
           vars: { μ: avgStr, πλ: cnt, i: 6 },
           outputs: [],
-          explanation: 'Τέλος.',
+          explanation: 'Τέλος 2ου βρόχου.',
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (above.has(idx) ? 'found' : 'discarded') }),
         },
         {
-          lineIndex: 13,
+          lineIndex: 17,
           stateKind: 'neutral',
           activeNodeId: 'node-out',
           condLabel: `πλ = ${cnt}`,
@@ -862,7 +904,7 @@ const AVG_EXAMPLES: CodeExample[] = [
           arrayState: makeTraversalState({ arrayName: 'Α', values: arr, statusFn: (idx) => (above.has(idx) ? 'found' : 'discarded') }),
         },
         {
-          lineIndex: 14,
+          lineIndex: 18,
           stateKind: 'neutral',
           activeNodeId: 'node-end',
           condLabel: 'ΤΕΛΟΣ',
@@ -880,11 +922,11 @@ const AVG_EXAMPLES: CodeExample[] = [
     id: 'avg-weighted',
     title: 'Σταθμισμένος μέσος όρος',
     summary: 'Μέσος όρος με παράλληλο πίνακα συντελεστών Σ[i]: (Β[i]*Σ[i]) / άθροισμα Σ[i].',
-    inputsSpec: [{ name: 'ν', min: 3, max: 4, step: 1 }],
+    inputsSpec: [{ name: 'ν', min: 2, max: 4, step: 1 }],
     presets: [
       { label: 'ν = 4', values: { ν: 4 } },
       { label: 'ν = 3', values: { ν: 3 } },
-      { label: 'ν = 4 (όλα)', values: { ν: 4 } },
+      { label: 'ν = 2', values: { ν: 2 } },
     ],
     lines: [
       'ΠΡΟΓΡΑΜΜΑ Σταθμισμένος_ΜΟ',
@@ -911,7 +953,7 @@ const AVG_EXAMPLES: CodeExample[] = [
       out: 'ΓΡΑΨΕ άθρ / βάρ',
     },
     buildSteps(values) {
-      const n = Math.max(3, Math.min(4, Math.trunc(values.ν ?? 4)));
+      const n = Math.max(2, Math.min(4, Math.trunc(values.ν ?? 4)));
       const fullGrades = [15, 18, 12, 20];
       const fullWeights = [2, 3, 1, 4];
       const grades = fullGrades.slice(0, n);

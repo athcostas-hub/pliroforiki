@@ -138,19 +138,19 @@ const GRAPH_EXAMPLES: CodeExample[] = [
 
       if (mode === 0) {
         const baseNodes: DSGraphNode[] = [
-          { id: 'A', label: 'A (Ρίζα)', x: 280, y: 46 },
-          { id: 'B', label: 'B', x: 165, y: 128 },
+          { id: 'Α', label: 'Α (Ρίζα)', x: 280, y: 46 },
+          { id: 'Β', label: 'Β', x: 165, y: 128 },
           { id: 'Γ', label: 'Γ', x: 395, y: 128 },
           { id: 'Δ', label: 'Δ', x: 105, y: 215 },
-          { id: 'E', label: 'E', x: 225, y: 215 },
-          { id: 'Z', label: 'Z', x: 395, y: 215 },
+          { id: 'Ε', label: 'Ε', x: 225, y: 215 },
+          { id: 'Ζ', label: 'Ζ', x: 395, y: 215 },
         ];
         const baseEdges: DSGraphEdge[] = [
-          { from: 'A', to: 'B', directed: true },
-          { from: 'A', to: 'Γ', directed: true },
-          { from: 'B', to: 'Δ', directed: true },
-          { from: 'B', to: 'E', directed: true },
-          { from: 'Γ', to: 'Z', directed: true },
+          { from: 'Α', to: 'Β', directed: true },
+          { from: 'Α', to: 'Γ', directed: true },
+          { from: 'Β', to: 'Δ', directed: true },
+          { from: 'Β', to: 'Ε', directed: true },
+          { from: 'Γ', to: 'Ζ', directed: true },
         ];
 
         return [
@@ -158,7 +158,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             condLabel: 'Ιδιότητα 1: Μοναδική Ρίζα',
             subtitle: 'Δένδρο (Ειδική περίπτωση Γράφου)',
             diagramCaption: 'Στο δένδρο υπάρχει 1 ρίζα (Α) από την οποία ξεκινούν όλα τα μονοπάτια',
-            graphNodes: baseNodes.map((n) => (n.id === 'A' ? { ...n, status: 'active' } : n)),
+            graphNodes: baseNodes.map((n) => (n.id === 'Α' ? { ...n, status: 'active' } : n)),
             graphEdges: baseEdges,
             stats: [
               { label: 'Κορυφές', value: 6 },
@@ -166,7 +166,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
               { label: 'Κύκλοι', value: '0 (Απαγορεύονται)' },
             ],
             highlights: [
-              { label: 'Κορυφή A', text: 'Είναι η ρίζα: δεν έχει κανέναν γονέα.' },
+              { label: 'Κορυφή Α', text: 'Είναι η ρίζα: δεν έχει κανέναν γονέα.' },
               { label: 'Σχέση', text: 'Κάθε δένδρο αποτελεί μια ειδική, περιορισμένη μορφή γράφου.' },
             ],
             vars: {
@@ -183,10 +183,10 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             subtitle: 'Δένδρο (Ειδική περίπτωση Γράφου)',
             diagramCaption: 'Κάθε κόμβος εκτός της ρίζας έχει ακριβώς έναν γονέα και κανέναν κύκλο',
             graphNodes: baseNodes.map((n) =>
-              n.id === 'B' || n.id === 'Δ' || n.id === 'E' ? { ...n, status: 'visited' } : n
+              n.id === 'Β' || n.id === 'Δ' || n.id === 'Ε' ? { ...n, status: 'visited' } : n
             ),
             graphEdges: baseEdges.map((e) =>
-              e.from === 'B' || e.to === 'B' ? { ...e, status: 'visited' } : e
+              e.from === 'Β' || e.to === 'Β' ? { ...e, status: 'visited' } : e
             ),
             stats: [
               { label: 'Κορυφές', value: 6 },
@@ -211,20 +211,20 @@ const GRAPH_EXAMPLES: CodeExample[] = [
 
       // Mode 1: General Graph
       const nodes: DSGraphNode[] = [
-        { id: 'A', label: 'A', x: 160, y: 68 },
-        { id: 'B', label: 'B', x: 390, y: 68 },
+        { id: 'Α', label: 'Α', x: 160, y: 68 },
+        { id: 'Β', label: 'Β', x: 390, y: 68 },
         { id: 'Γ', label: 'Γ', x: 115, y: 205 },
         { id: 'Δ', label: 'Δ', x: 280, y: 152 },
-        { id: 'E', label: 'E', x: 435, y: 205 },
+        { id: 'Ε', label: 'Ε', x: 435, y: 205 },
       ];
       const edges: DSGraphEdge[] = [
-        { from: 'A', to: 'B' },
-        { from: 'A', to: 'Γ' },
-        { from: 'A', to: 'Δ' },
-        { from: 'B', to: 'Δ' },
-        { from: 'B', to: 'E' },
+        { from: 'Α', to: 'Β' },
+        { from: 'Α', to: 'Γ' },
+        { from: 'Α', to: 'Δ' },
+        { from: 'Β', to: 'Δ' },
+        { from: 'Β', to: 'Ε' },
         { from: 'Γ', to: 'Δ' },
-        { from: 'Δ', to: 'E' },
+        { from: 'Δ', to: 'Ε' },
       ];
 
       return [
@@ -237,7 +237,7 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             e.from === 'Δ' || e.to === 'Δ' ? { ...e, status: 'active' } : e
           ),
           auxLabel: 'Γείτονες της κορυφής Δ',
-          auxItems: ['A', 'B', 'Γ', 'E'],
+          auxItems: ['Α', 'Β', 'Γ', 'Ε'],
           stats: [
             { label: 'Κορυφές', value: 5 },
             { label: 'Ακμές', value: 7 },
@@ -257,23 +257,23 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             'Στον γράφο καταργείται η έννοια της ρίζας και του "γονέα": οι κορυφές συνδέονται ελεύθερα μεταξύ τους.',
         }),
         makeGraphStep({
-          condLabel: 'Παρουσία Κύκλου (A - B - Δ - A)',
+          condLabel: 'Παρουσία Κύκλου (Α - Β - Δ - Α)',
           subtitle: 'Γενικός Γράφος',
           diagramCaption: 'Σε έναν γράφο μπορούμε να ξεκινήσουμε από μια κορυφή και να επιστρέψουμε σε αυτήν (κύκλος)',
           graphNodes: nodes.map((n) =>
-            n.id === 'A' || n.id === 'B' || n.id === 'Δ' ? { ...n, status: 'found' } : n
+            n.id === 'Α' || n.id === 'Β' || n.id === 'Δ' ? { ...n, status: 'found' } : n
           ),
           graphEdges: edges.map((e) =>
-            (e.from === 'A' && e.to === 'B') ||
-            (e.from === 'B' && e.to === 'Δ') ||
-            (e.from === 'A' && e.to === 'Δ')
+            (e.from === 'Α' && e.to === 'Β') ||
+            (e.from === 'Β' && e.to === 'Δ') ||
+            (e.from === 'Α' && e.to === 'Δ')
               ? { ...e, status: 'visited' }
               : e
           ),
           traversalLabel: 'Κλειστό μονοπάτι (Κύκλος)',
-          traversalOrder: ['A', 'B', 'Δ', 'A'],
+          traversalOrder: ['Α', 'Β', 'Δ', 'Α'],
           stats: [
-            { label: 'Κύκλος', value: 'A — B — Δ — A' },
+            { label: 'Κύκλος', value: 'Α — Β — Δ — Α' },
             { label: 'Είναι Δένδρο;', value: 'Όχι' },
           ],
           highlights: [
@@ -281,12 +281,12 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             { label: 'Χρήση', text: 'Ιδανικός για δρόμους, δίκτυα υπολογιστών και κοινωνικά δίκτυα.' },
           ],
           vars: {
-            'Κύκλος': 'A - B - Δ - A',
+            'Κύκλος': 'Α - Β - Δ - Α',
             'Περιορισμός': 'Επιτρέπονται κύκλοι',
             'Κανόνας': 'Κάθε δένδρο είναι γράφος, όχι το αντίστροφο',
           },
           explanation:
-            'Η διαδρομή A — B — Δ — A σχηματίζει κύκλο. Ένα δένδρο δεν επιτρέπει ποτέ κύκλους, ενώ ένας γράφος τούς επιτρέπει.',
+            'Η διαδρομή Α — Β — Δ — Α σχηματίζει κύκλο. Ένα δένδρο δεν επιτρέπει ποτέ κύκλους, ενώ ένας γράφος τούς επιτρέπει.',
         }),
       ];
     },
@@ -763,8 +763,8 @@ const GRAPH_EXAMPLES: CodeExample[] = [
             { label: 'Γιατί μετράει το πλήθος;', text: 'Κάθε φορά που μπαίνεις σε μια περιοχή και βγαίνεις από αυτήν, χρησιμοποιείς 2 γέφυρες (ζευγάρι).' },
           ],
           vars: {
-            'Γέφυρες Α': 3,
-            'Γέφυρες Β': 5,
+            'Γέφυρες A': 3,
+            'Γέφυρες B': 5,
             'Γέφυρες C': 3,
             'Γέφυρες D': 3,
           },
@@ -841,7 +841,7 @@ export const DS_GRAPHS_UNIT: UnitContent = {
   examples: GRAPH_EXAMPLES,
   traps: [
     {
-      title: '«Κάθε γράφος είναι δένδρο»',
+      title: '1. «Κάθε γράφος είναι δένδρο»',
       description:
         'Προσοχή στη φορά της πρότασης! Τα δένδρα είναι υποσύνολο των γράφων, όχι το αντίστροφο.',
       badLabel: 'Συχνή Παρανόηση',
@@ -850,7 +850,7 @@ export const DS_GRAPHS_UNIT: UnitContent = {
       goodCode: 'Κάθε δένδρο είναι γράφος, αλλά ένας γράφος με κύκλους ή χωρίς ρίζα ΔΕΝ είναι δένδρο.',
     },
     {
-      title: 'Σύγχυση Facebook (Αμφίδρομο) vs Twitter (Μονόδρομο)',
+      title: '2. Σύγχυση Facebook (Αμφίδρομο) vs Twitter (Μονόδρομο)',
       description:
         'Στο Facebook η φιλία ισχύει υποχρεωτικά και για τους δύο, ενώ στο Twitter (και στο WWW) η σύνδεση έχει κατεύθυνση.',
       badLabel: 'Συχνή Παρανόηση',
@@ -859,7 +859,7 @@ export const DS_GRAPHS_UNIT: UnitContent = {
       goodCode: 'Facebook → Μη κατευθυνόμενος (αμφίδρομος) · Twitter & WWW → Κατευθυνόμενοι (με βέλη).',
     },
     {
-      title: '«Αμφίδρομη σύνδεση» σε Κατευθυνόμενο Γράφο',
+      title: '3. «Αμφίδρομη σύνδεση» σε Κατευθυνόμενο Γράφο',
       description:
         'Σε έναν κατευθυνόμενο γράφο (π.χ. WWW ή Twitter), δύο κόμβοι μπορούν να συνδέονται αμοιβαία μόνο με δύο αντίθετα βέλη.',
       badLabel: 'Συχνή Παρανόηση',
@@ -868,7 +868,7 @@ export const DS_GRAPHS_UNIT: UnitContent = {
       goodCode: 'Αν η C δείχνει στη Z και η Z δείχνει στην C, σχεδιάζουμε δύο ξεχωριστά αντίθετα τόξα (C → Z και Z → C).',
     },
     {
-      title: 'Μοντελοποίηση των 7 Γεφυρών του Königsberg',
+      title: '4. Μοντελοποίηση των 7 Γεφυρών του Königsberg',
       description:
         'Οι μαθητές συχνά μπερδεύουν τι αναπαριστούν οι κορυφές και τι οι ακμές στο πρόβλημα του Euler.',
       badLabel: 'Συχνή Παρανόηση',
@@ -877,13 +877,13 @@ export const DS_GRAPHS_UNIT: UnitContent = {
       goodCode: 'Οι 4 περιοχές ξηράς είναι οι κορυφές (A, B, C, D) και οι 7 γέφυρες είναι οι ακμές μεταξύ τους.',
     },
     {
-      title: 'Κριτήριο Διαδρομής Euler & Άθροισμα Βαθμών = 2 * m',
+      title: '5. Κριτήριο Διαδρομής Euler & Άθροισμα Βαθμών = 2 * m',
       description:
-        'Σε κάθε μη κατευθυνόμενο γράφο, το άθροισμα των βαθμών όλων των κορυφών είναι ίσο με 2 * m (πάντα άρτιος). Για να διασχίσουμε κάθε ακμή ακριβώς 1 φορά: αν θέλουμε να επιστρέψουμε στην αφετηρία, ΟΛΕΣ οι κορυφές πρέπει να έχουν άρτιο βαθμό (0 περιττές)· αν τερματίσουμε σε άλλη κορυφή, ακριβώς 2 κορυφές έχουν περιττό βαθμό.',
+        'Σε κάθε μη κατευθυνόμενο γράφο, το άθροισμα των βαθμών όλων των κορυφών είναι ίσο με 2 * m (πάντα άρτιος). Για να διασχίσουμε κάθε ακμή ακριβώς 1 φορά (σε συνεκτικό γράφο): αν θέλουμε να επιστρέψουμε στην αφετηρία, ΟΛΕΣ οι κορυφές πρέπει να έχουν άρτιο βαθμό (0 περιττές)· αν τερματίσουμε σε άλλη κορυφή, ακριβώς 2 κορυφές έχουν περιττό βαθμό.',
       badLabel: 'Συχνή Παρανόηση',
       goodLabel: 'Σωστή Ιδέα',
       badCode: 'Αν ένας γράφος έχει 2 κορυφές περιττού βαθμού, μπορώ να περάσω κάθε ακμή μία φορά και να γυρίσω στην αρχή.',
-      goodCode: '0 περιττές → κλειστή διαδρομή (επιστροφή στην αφετηρία). 2 περιττές → ανοικτή διαδρομή (αρχή ≠ τέλος).',
+      goodCode: 'Σε συνεκτικό γράφο: 0 περιττές → κλειστή διαδρομή (επιστροφή στην αφετηρία). 2 περιττές → ανοικτή διαδρομή (αρχή ≠ τέλος).',
     },
   ],
 };

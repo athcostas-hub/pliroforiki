@@ -226,7 +226,7 @@ const FN_EXAMPLES: CodeExample[] = [
             },
           ],
           returnValue: sq,
-          returnTarget: `Τετράγωνο(${a}) -> ${sq}`,
+          returnTarget: `Τετράγωνο(${a}) → ${sq}`,
         }),
         makeFnStep({
           lineIndex: 6,
@@ -398,7 +398,7 @@ const FN_EXAMPLES: CodeExample[] = [
           ],
           bindings: [{ actualName: 'ν', actualValue: n, formalName: 'κ', formalValue: n, mode: 'in' }],
           returnValue: boolStr,
-          returnTarget: `Άρτιος(${n}) -> ${boolStr}`,
+          returnTarget: `Άρτιος(${n}) → ${boolStr}`,
         }),
         makeFnStep({
           lineIndex: isEven ? 6 : 8,
@@ -615,7 +615,7 @@ const FN_EXAMPLES: CodeExample[] = [
             { actualName: '2', actualValue: 2, formalName: 'εκθ', formalValue: 2, mode: 'in' },
           ],
           returnValue: pow1,
-          returnTarget: `Δύναμη(${a}, 2) -> ${pow1}`,
+          returnTarget: `Δύναμη(${a}, 2) → ${pow1}`,
           callHistory: [...history],
         })
       );
@@ -752,7 +752,7 @@ const FN_EXAMPLES: CodeExample[] = [
             { actualName: '3', actualValue: 3, formalName: 'εκθ', formalValue: 3, mode: 'in' },
           ],
           returnValue: pow2,
-          returnTarget: `Δύναμη(${b}, 3) -> ${pow2}`,
+          returnTarget: `Δύναμη(${b}, 3) → ${pow2}`,
           callHistory: [...history],
         })
       );
@@ -934,7 +934,7 @@ const FN_EXAMPLES: CodeExample[] = [
             ],
             bindings: [{ actualName: 'κ', actualValue: k, formalName: 'm', formalValue: k, mode: 'in' }],
             returnValue: fact,
-            returnTarget: `Παραγοντικό(${k}) -> ${fact}`,
+            returnTarget: `Παραγοντικό(${k}) → ${fact}`,
             callHistory: [...history],
           })
         );
@@ -1042,7 +1042,7 @@ const FN_EXAMPLES: CodeExample[] = [
           condLabel: 'Κλήση από ΓΡΑΨΕ',
           vars: { χ: x, ψ: y, ζ: z },
           outputs: [],
-          explanation: `Το ΓΡΑΨΕ καλεί Μέγιστος(${x}, ${y}, ${z}). Αντιστοίχιση κατά σειρά θέσης: χ->α, ψ->β, ζ->γ.`,
+          explanation: `Το ΓΡΑΨΕ καλεί Μέγιστος(${x}, ${y}, ${z}). Αντιστοίχιση κατά σειρά θέσης: χ→α, ψ→β, ζ→γ.`,
           phase: 'call',
           callerName,
           subName,
@@ -1098,8 +1098,8 @@ const FN_EXAMPLES: CodeExample[] = [
           outputs: [],
           explanation:
             y > x
-              ? `${y} > ${x} είναι ΑΛΗΘΗΣ -> μεγ ← ${y}.`
-              : `${y} > ${x} είναι ΨΕΥΔΗΣ -> μεγ παραμένει ${maxVal}.`,
+              ? `${y} > ${x} είναι ΑΛΗΘΗΣ → μεγ ← ${y}.`
+              : `${y} > ${x} είναι ΨΕΥΔΗΣ → μεγ παραμένει ${maxVal}.`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -1131,8 +1131,8 @@ const FN_EXAMPLES: CodeExample[] = [
           outputs: [],
           explanation:
             z > prevMax
-              ? `${z} > ${prevMax} είναι ΑΛΗΘΗΣ -> μεγ ← ${z}.`
-              : `${z} > ${prevMax} είναι ΨΕΥΔΗΣ -> μεγ παραμένει ${maxVal}.`,
+              ? `${z} > ${prevMax} είναι ΑΛΗΘΗΣ → μεγ ← ${z}.`
+              : `${z} > ${prevMax} είναι ΨΕΥΔΗΣ → μεγ παραμένει ${maxVal}.`,
           phase: 'subprogram',
           callerName,
           subName,
@@ -1204,7 +1204,7 @@ const FN_EXAMPLES: CodeExample[] = [
           ],
           bindings,
           returnValue: maxVal,
-          returnTarget: `Μέγιστος(${x}, ${y}, ${z}) -> ${maxVal}`,
+          returnTarget: `Μέγιστος(${x}, ${y}, ${z}) → ${maxVal}`,
         })
       );
 
@@ -1336,7 +1336,7 @@ const FN_EXAMPLES: CodeExample[] = [
           condLabel: 'Επιστροφή στο Κύριο',
           vars: { χ: x, y: dbl },
           outputs: [],
-          explanation: `Επιστροφή ${dbl} -> y ← ${dbl}. Το χ εξακολουθεί να είναι ${x}!`,
+          explanation: `Επιστροφή ${dbl} → y ← ${dbl}. Το χ εξακολουθεί να είναι ${x}!`,
           phase: 'return',
           callerName,
           subName,
@@ -1352,7 +1352,7 @@ const FN_EXAMPLES: CodeExample[] = [
           ],
           bindings: [{ actualName: 'χ', actualValue: x, formalName: 'α', formalValue: dbl, mode: 'in' }],
           returnValue: dbl,
-          returnTarget: `Διπλάσιο(${x}) -> ${dbl}`,
+          returnTarget: `Διπλάσιο(${x}) → ${dbl}`,
         }),
         makeFnStep({
           lineIndex: 6,
@@ -1516,7 +1516,7 @@ const FN_EXAMPLES: CodeExample[] = [
           condLabel: `Επιστροφή ${finalP}`,
           vars: { τιμή: price, ποσοστό: pct, τελ: finalP },
           outputs: [],
-          explanation: `Επιστροφή ${finalP} στο κύριο πρόγραμμα -> τελ ← ${finalP}.`,
+          explanation: `Επιστροφή ${finalP} στο κύριο πρόγραμμα → τελ ← ${finalP}.`,
           phase: 'return',
           callerName,
           subName,
@@ -1532,7 +1532,7 @@ const FN_EXAMPLES: CodeExample[] = [
           ],
           bindings,
           returnValue: finalP,
-          returnTarget: `ΤελικήΤιμή(${price}, ${pct}) -> ${finalP}`,
+          returnTarget: `ΤελικήΤιμή(${price}, ${pct}) → ${finalP}`,
         }),
         makeFnStep({
           lineIndex: 6,
@@ -1783,7 +1783,7 @@ const FN_EXAMPLES: CodeExample[] = [
           condLabel: `Επιστροφή & Έξοδος: ${count}`,
           vars: { όριο: limit, πλ: count },
           outputs: [String(count)],
-          explanation: `Επιστρέφεται ${count} -> πλ ← ${count} και ΓΡΑΨΕ πλ εμφανίζει ${count}.`,
+          explanation: `Επιστρέφεται ${count} → πλ ← ${count} και ΓΡΑΨΕ πλ εμφανίζει ${count}.`,
           phase: 'return',
           callerName,
           subName,
@@ -1796,7 +1796,7 @@ const FN_EXAMPLES: CodeExample[] = [
           subVars: [],
           bindings,
           returnValue: count,
-          returnTarget: `Πλήθος(Α, 5, ${limit}) -> ${count}`,
+          returnTarget: `Πλήθος(Α, 5, ${limit}) → ${count}`,
           arrayPreview: makeArrPreview(),
         })
       );
@@ -1984,7 +1984,7 @@ const FN_EXAMPLES: CodeExample[] = [
           subVars: [],
           bindings: [{ actualName: 'χ', actualValue: a, formalName: 'ν', formalValue: a, mode: 'in' }],
           returnValue: t1,
-          returnTarget: `Τετρ(${a}) -> ${t1}`,
+          returnTarget: `Τετρ(${a}) → ${t1}`,
           callStack: [
             { name: callerName, kind: 'program', active: false, note: 'Αναμονή ΆθρΤετρ', vars: mainVarsInit },
             {
@@ -2087,7 +2087,7 @@ const FN_EXAMPLES: CodeExample[] = [
         makeFnStep({
           lineIndex: 6,
           stateKind: 'true',
-          condLabel: `Επιστροφή ${res} -> ΓΡΑΨΕ ${res}`,
+          condLabel: `Επιστροφή ${res} → ΓΡΑΨΕ ${res}`,
           vars: { α: a, β: b, αποτ: res },
           outputs: [String(res)],
           explanation: `Η ΆθρΤετρ κλείνει, η στοίβα μένει μόνο με το κύριο πρόγραμμα (Επ.0), αποτ ← ${res} και ΓΡΑΨΕ αποτ εμφανίζει ${res}.`,
@@ -2104,7 +2104,7 @@ const FN_EXAMPLES: CodeExample[] = [
           subVars: [],
           bindings: [],
           returnValue: res,
-          returnTarget: `ΆθρΤετρ(${a}, ${b}) -> ${res}`,
+          returnTarget: `ΆθρΤετρ(${a}, ${b}) → ${res}`,
           callStack: [
             {
               name: callerName,
@@ -2157,6 +2157,32 @@ const FN_EXAMPLES: CodeExample[] = [
       '  ΆθροισμαΈως ← σ',
       'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ',
     ],
+    getLines: (values) => {
+      const x0 = Math.trunc(values.x ?? 4);
+      return [
+        'ΠΡΟΓΡΑΜΜΑ Έλεγχος_Εμβέλειας',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: x, i, αποτ',
+        'ΑΡΧΗ',
+        `  x ← ${x0}`,
+        '  i ← 100',
+        '  αποτ ← ΆθροισμαΈως(x)',
+        '  ΓΡΑΨΕ x, i, αποτ',
+        'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ',
+        '',
+        'ΣΥΝΑΡΤΗΣΗ ΆθροισμαΈως(x): ΑΚΕΡΑΙΑ',
+        'ΜΕΤΑΒΛΗΤΕΣ',
+        '  ΑΚΕΡΑΙΕΣ: x, i, σ',
+        'ΑΡΧΗ',
+        '  σ ← 0',
+        '  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ x',
+        '    σ ← σ + i',
+        '  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ',
+        '  x ← 999  ! Αλλάζει ΜΟΝΟ το τοπικό x!',
+        '  ΆθροισμαΈως ← σ',
+        'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ',
+      ];
+    },
     labels: { kind: 'subprogram-stage', input: 'x, i (ομώνυμες)', out: 'Αμετάβλητα x, i' },
     buildSteps(values) {
       const x0 = Math.trunc(values.x ?? 4);
@@ -2221,7 +2247,7 @@ const FN_EXAMPLES: CodeExample[] = [
         makeFnStep({
           lineIndex: 16,
           stateKind: 'true',
-          condLabel: `Τοπικός βρόχος i = 1..${x0} -> σ = ${sum}`,
+          condLabel: `Τοπικός βρόχος i = 1..${x0} → σ = ${sum}`,
           vars: { 'Κύριο.i': 100, 'Συν.i': x0, σ: sum },
           outputs: [],
           explanation: `Ο τοπικός βρόχος ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ${x0} μεταβάλλει ΜΟΝΟ το τοπικό i (1..${x0}). Το i = 100 του κυρίου προγράμματος παραμένει ανέπαφο!`,
@@ -2302,7 +2328,7 @@ const FN_EXAMPLES: CodeExample[] = [
           subVars: [],
           bindings: [],
           returnValue: sum,
-          returnTarget: `ΆθροισμαΈως(${x0}) -> ${sum}`,
+          returnTarget: `ΆθροισμαΈως(${x0}) → ${sum}`,
           callStack: [
             {
               name: callerName,
@@ -2403,8 +2429,8 @@ export const SUB_FUNCTIONS_UNIT: UnitContent = {
       title: 'Παγίδα 4: Προσδοκία αλλαγής παραμέτρου από Συνάρτηση',
       description:
         'Όλες οι παράμετροι μιας ΣΥΝΑΡΤΗΣΗΣ δέχονται τιμές εισόδου (με τιμή). Αν θέλουμε ένα υποπρόγραμμα να τροποποιεί μεταβλητές του κυρίου προγράμματος ή να επιστρέφει 2+ τιμές, χρησιμοποιούμε ΔΙΑΔΙΚΑΣΙΑ.',
-      badCode: `! Η συνάρτηση ΔΕΝ μπορεί να αλλάξει\n! δύο μεταβλητές χ, ψ με αναφορά`,
-      goodCode: `! Χρήση ΔΙΑΔΙΚΑΣΙΑΣ όταν επιστρέφουμε\n! 0 ή >=2 αποτελέσματα`,
+      badCode: `ΣΥΝΑΡΤΗΣΗ Ανταλλαγή(χ, ψ): ΑΚΕΡΑΙΑ\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: χ, ψ, τ\nΑΡΧΗ\n  τ ← χ\n  χ ← ψ\n  ψ ← τ\n  Ανταλλαγή ← χ   ! Οι αλλαγές σε χ, ψ χάνονται!\nΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ`,
+      goodCode: `ΔΙΑΔΙΚΑΣΙΑ Ανταλλαγή(χ, ψ)\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: χ, ψ, τ\nΑΡΧΗ\n  τ ← χ\n  χ ← ψ\n  ψ ← τ\nΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ`,
     },
     {
       title: 'Παγίδα 5: Απαγορευμένη Αναδρομή (ΌνομαΣυν ← ΌνομαΣυν * i)',
@@ -2417,7 +2443,7 @@ export const SUB_FUNCTIONS_UNIT: UnitContent = {
       title: 'Παγίδα 6: ΔΙΑΒΑΣΕ/ΓΡΑΨΕ, Επιστροφή Πίνακα ή Αδήλωτος Μετρητής i',
       description:
         'Μέσα σε ΣΥΝΑΡΤΗΣΗ δεν διαβάζουμε/εκτυπώνουμε (ΔΙΑΒΑΣΕ/ΓΡΑΨΕ) και δεν επιστρέφουμε ολόκληρο πίνακα (μόνο απλό τύπο). Επίσης, κάθε τοπική μεταβλητή όπως ο δείκτης i πρέπει να δηλώνεται στο ΜΕΤΑΒΛΗΤΕΣ της ίδιας της συνάρτησης.',
-      badCode: `ΣΥΝΑΡΤΗΣΗ Αθρ(ν): ΑΚΕΡΑΙΑ\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: ν\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν  ! i αδήλωτο!\n    ΔΙΑΒΑΣΕ χ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`,
+      badCode: `ΣΥΝΑΡΤΗΣΗ Αθρ(ν): ΑΚΕΡΑΙΑ\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: ν\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν  ! i αδήλωτο!\n    ΔΙΑΒΑΣΕ χ          ! ΔΙΑΒΑΣΕ & αδήλωτο χ!\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ`,
       goodCode: `ΣΥΝΑΡΤΗΣΗ Αθρ(Α, ν): ΑΚΕΡΑΙΑ\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[10], ν, i, σ\nΑΡΧΗ\n  σ ← 0\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν\n    σ ← σ + Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  Αθρ ← σ\nΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ`,
     },
   ],
